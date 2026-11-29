@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 520" width="460" height="520">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="460" height="520" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Stage 1: Unit Testing -->
+  <rect x="18" y="16" width="424" height="114" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.8"/>
+  <rect x="18" y="16" width="424" height="28" rx="10" fill="#dcfce7"/>
+  <rect x="18" y="34" width="424" height="10" fill="#dcfce7"/>
+  <text x="32" y="35" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="800" fill="#166534">1. Unit Testing: Each Module Verified in Isolation</text>
+
+  <!-- 3 Independent Modules -->
+  <rect x="34" y="58" width="114" height="56" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="91" y="81" text-anchor="middle" font-family="'Fira Code',monospace" font-size="13" font-weight="800" fill="#14532d">Module A</text>
+  <text x="91" y="101" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#15803d">[PASS] Green</text>
+
+  <rect x="173" y="58" width="114" height="56" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="230" y="81" text-anchor="middle" font-family="'Fira Code',monospace" font-size="13" font-weight="800" fill="#14532d">Module B</text>
+  <text x="230" y="101" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#15803d">[PASS] Green</text>
+
+  <rect x="312" y="58" width="114" height="56" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="369" y="81" text-anchor="middle" font-family="'Fira Code',monospace" font-size="13" font-weight="800" fill="#14532d">Module C</text>
+  <text x="369" y="101" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#15803d">[PASS] Green</text>
+
+  <!-- Down Arrow 1 -> 2 -->
+  <line x1="230" y1="130" x2="230" y2="158" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="136" y="135" width="188" height="19" rx="9" fill="#e2e8f0"/>
+  <text x="230" y="148" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="800" fill="#334155">Assemble &amp; Wire Interfaces</text>
+
+  <!-- Stage 2: Integration Testing (Core Focus) -->
+  <rect x="18" y="162" width="424" height="222" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.4"/>
+  <rect x="18" y="162" width="424" height="30" rx="10" fill="#0284c7"/>
+  <rect x="18" y="182" width="424" height="10" fill="#0284c7"/>
+  <text x="32" y="182" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="800" fill="#ffffff">2. Integration Testing: Verify Interfaces &amp; Contracts</text>
+
+  <!-- Connected Modules inside Stage 2 -->
+  <rect x="36" y="210" width="110" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="91" y="233" text-anchor="middle" font-family="'Fira Code',monospace" font-size="12.5" font-weight="800" fill="#0c4a6e">Controller</text>
+  <text x="91" y="250" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#0369a1">Module A</text>
+
+  <rect x="175" y="210" width="110" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="230" y="233" text-anchor="middle" font-family="'Fira Code',monospace" font-size="12.5" font-weight="800" fill="#0c4a6e">Service</text>
+  <text x="230" y="250" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#0369a1">Module B</text>
+
+  <rect x="314" y="210" width="110" height="52" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="369" y="233" text-anchor="middle" font-family="'Fira Code',monospace" font-size="12.5" font-weight="800" fill="#0c4a6e">Repository</text>
+  <text x="369" y="250" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#0369a1">Module C</text>
+
+  <!-- Interface Arrows between A-B and B-C -->
+  <line x1="146" y1="236" x2="173" y2="236" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)"/>
+  <line x1="285" y1="236" x2="312" y2="236" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)" marker-start="url(#arr-amber)"/>
+
+  <!-- Interface Risk Callouts -->
+  <rect x="36" y="276" width="388" height="44" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="230" y="294" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="800" fill="#b45309">Interface &amp; Contract Check Focus</text>
+  <text x="230" y="312" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#92400e">Param Order / Data Format / Preconditions / Versions / Locks</text>
+
+  <!-- Shared External Dependencies -->
+  <rect x="78" y="332" width="144" height="36" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="150" y="354" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#334155">Database / File System</text>
+
+  <rect x="238" y="332" width="144" height="36" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="310" y="354" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="700" fill="#334155">External API / Queue</text>
+
+  <!-- Down Arrow 2 -> 3 -->
+  <line x1="230" y1="384" x2="230" y2="412" stroke="#64748b" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="136" y="389" width="188" height="19" rx="9" fill="#e2e8f0"/>
+  <text x="230" y="402" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="800" fill="#334155">Full System Assembled</text>
+
+  <!-- Stage 3: System Testing -->
+  <rect x="18" y="416" width="424" height="86" rx="10" fill="#ffffff" stroke="#a78bfa" stroke-width="1.8"/>
+  <rect x="18" y="416" width="424" height="28" rx="10" fill="#ede9fe"/>
+  <rect x="18" y="434" width="424" height="10" fill="#ede9fe"/>
+  <text x="32" y="435" font-family="'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="800" fill="#5b21b6">3. System Testing: End-to-End Whole-Product Verification</text>
+  <text x="230" y="468" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="700" fill="#334155">Full HW/SW Environment → Scenarios, Perf, Security &amp; Reliability</text>
+  <text x="230" y="489" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#64748b">(Maps to top level of V-Model: System Requirements / SRS)</text>
+</svg>

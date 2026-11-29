@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="'Helvetica Neue',Arial,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="360" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="320" y="30" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0b3c5d">Acceptance Testing Progression: Internal Checks to Production Delivery</text>
+
+  <!-- Stage 1: Alpha -->
+  <g>
+    <rect x="20" y="54" width="136" height="178" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>
+    <rect x="20" y="54" width="136" height="32" rx="9" fill="#6366f1"/>
+    <rect x="20" y="74" width="136" height="12" fill="#6366f1"/>
+    <text x="88" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">1. Alpha Testing</text>
+    <text x="88" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#4338ca">Controlled Internal</text>
+    <text x="28" y="128" font-size="10.8" fill="#334155">• Internal Dev / QA</text>
+    <text x="28" y="148" font-size="10.8" fill="#334155">• Simulated workflows</text>
+    <text x="28" y="168" font-size="10.8" fill="#334155">• Catch major blockers</text>
+    <rect x="28" y="188" width="120" height="32" rx="6" fill="#eef2ff"/>
+    <text x="88" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#4338ca">Vendor Site</text>
+  </g>
+
+  <line x1="156" y1="143" x2="174" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: Beta -->
+  <g>
+    <rect x="176" y="54" width="136" height="178" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="176" y="54" width="136" height="32" rx="9" fill="#0284c7"/>
+    <rect x="176" y="74" width="136" height="12" fill="#0284c7"/>
+    <text x="244" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">2. Beta Testing</text>
+    <text x="244" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Real-World Field</text>
+    <text x="184" y="128" font-size="10.8" fill="#334155">• Early external users</text>
+    <text x="184" y="148" font-size="10.8" fill="#334155">• Real devices &amp; nets</text>
+    <text x="184" y="168" font-size="10.8" fill="#334155">• Gather UX feedback</text>
+    <rect x="184" y="188" width="120" height="32" rx="6" fill="#e0f2fe"/>
+    <text x="244" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0369a1">Canary Release</text>
+  </g>
+
+  <line x1="312" y1="143" x2="330" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: UAT / OAT -->
+  <g>
+    <rect x="332" y="54" width="144" height="178" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+    <rect x="332" y="54" width="144" height="32" rx="9" fill="#d97706"/>
+    <rect x="332" y="74" width="144" height="12" fill="#d97706"/>
+    <text x="404" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">3. UAT / OAT Sign-Off</text>
+    <text x="404" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Client &amp; Ops Review</text>
+    <text x="340" y="128" font-size="10.8" fill="#334155">• UAT: Business flows</text>
+    <text x="340" y="148" font-size="10.8" fill="#334155">• OAT: Backup &amp; alerts</text>
+    <text x="340" y="168" font-size="10.8" fill="#334155">• Contract / Compliance</text>
+    <rect x="340" y="188" width="128" height="32" rx="6" fill="#fef3c7"/>
+    <text x="404" y="208" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">Go / No-Go Decision</text>
+  </g>
+
+  <line x1="476" y1="143" x2="494" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Production -->
+  <g>
+    <rect x="496" y="54" width="124" height="178" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+    <rect x="496" y="54" width="124" height="32" rx="9" fill="#16a34a"/>
+    <rect x="496" y="74" width="124" height="12" fill="#16a34a"/>
+    <text x="558" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">4. Go Live</text>
+    <circle cx="558" cy="116" r="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <path d="M 549 116 L 555 122 L 568 109" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="558" y="156" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">Production</text>
+    <text x="558" y="176" text-anchor="middle" font-size="10.2" fill="#166534">All criteria met</text>
+    <text x="558" y="194" text-anchor="middle" font-size="10.2" fill="#166534">Formal delivery</text>
+  </g>
+
+  <!-- Bottom Comparison Box -->
+  <g>
+    <rect x="20" y="250" width="600" height="92" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="36" y="274" font-size="12.2" font-weight="800" fill="#0b3c5d">Key Distinction: System Testing vs. Acceptance Testing</text>
+    <text x="36" y="298" font-size="11.2" fill="#334155">• <tspan font-weight="700" fill="#0369a1">System Testing (Verification)</tspan>: Led by QA / Engineering to confirm the system matches specs &amp; NFRs.</text>
+    <text x="36" y="320" font-size="11.2" fill="#334155">• <tspan font-weight="700" fill="#b45309">Acceptance Testing (Validation)</tspan>: Led by Client / Business to confirm it solves real needs for sign-off.</text>
+  </g>
+</svg>

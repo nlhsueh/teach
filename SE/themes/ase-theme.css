@@ -6626,3 +6626,911 @@ section:has(div.alt-interactive-stage) h2 {
   line-height: 1.32 !important;
   margin-bottom: 4px !important;
 }
+
+/* ==========================================================================
+   Interactive MC/DC Truth Table & Independence Pair Explorer (.mcdc-interactive-stage)
+   ========================================================================== */
+section:has(div.mcdc-interactive-stage) {
+  background-color: #eaf2f8 !important;
+  background-image: linear-gradient(135deg, #eef6fb 0%, #e4eff7 100%) !important;
+  box-shadow: inset 0 6px 0 0 #0284c7;
+  padding: 36px 40px 30px 40px;
+}
+
+section:has(div.mcdc-interactive-stage) h2 {
+  font-size: 27px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+}
+
+.mcdc-interactive-stage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  gap: 10px;
+}
+
+.mcdc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.mcdc-mode-btn {
+  flex: 1;
+  background: #ffffff;
+  color: #334155;
+  border: 1.5px solid #cbd5e1;
+  padding: 6px 8px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.mcdc-mode-btn:hover {
+  border-color: #0284c7;
+  color: #0284c7;
+  background: #f0f9ff;
+}
+
+.mcdc-mode-btn.is-active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+}
+
+.mcdc-content-grid {
+  display: grid;
+  grid-template-columns: 645px 1fr;
+  gap: 14px;
+  height: 444px;
+  box-sizing: border-box;
+}
+
+.mcdc-left-card,
+.mcdc-right-card {
+  background: #ffffff;
+  border: 1.8px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 444px;
+  max-height: 444px;
+}
+
+.mcdc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12.2px !important;
+  margin: 0 !important;
+}
+
+.mcdc-table th {
+  background: #0f2742 !important;
+  color: #ffffff !important;
+  padding: 5.5px 6px !important;
+  font-size: 11.8px !important;
+  font-weight: 800;
+  border: 1px solid #1e3a5f !important;
+  text-align: center;
+}
+
+.mcdc-table th.is-col-focus {
+  background: #d97706 !important;
+  color: #ffffff !important;
+}
+
+.mcdc-table td {
+  padding: 5px 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  font-size: 12.2px !important;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  height: 33px;
+  transition: all 0.16s ease;
+}
+
+.mcdc-table td.mcdc-role-cell {
+  text-align: left !important;
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11.4px !important;
+  font-weight: 700;
+  padding: 4px 8px !important;
+}
+
+.mcdc-row {
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mcdc-row:hover td {
+  background: #f0f9ff;
+}
+
+.mcdc-row.is-dimmed td {
+  opacity: 0.46;
+  background: #f8fafc;
+}
+
+.mcdc-row.is-pair-active td {
+  background: #eff6ff !important;
+  border-top: 2px solid #0284c7 !important;
+  border-bottom: 2px solid #0284c7 !important;
+}
+
+.mcdc-row.is-suite-active td {
+  background: #f0fdf4 !important;
+}
+
+.mcdc-row.is-row-inspected td {
+  background: #e0f2fe !important;
+  border-top: 2px solid #0284c7 !important;
+  border-bottom: 2px solid #0284c7 !important;
+}
+
+.mcdc-table td.is-cell-flip {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 0 0 2px #f59e0b;
+}
+
+.mcdc-table td.is-cell-fixed {
+  background: #e2e8f0 !important;
+  color: #334155 !important;
+  font-weight: 800 !important;
+}
+
+.mcdc-table td.is-out-flip-f {
+  background: #ffe4e6 !important;
+  color: #be123c !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 0 0 2px #f43f5e;
+}
+
+.mcdc-table td.is-out-flip-t {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  font-weight: 900 !important;
+  box-shadow: inset 0 0 0 2px #16a34a;
+}
+
+.mcdc-pair-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mcdc-pair-card {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-left: 5px solid #64748b;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mcdc-pair-card:hover {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.mcdc-pair-card.is-card-active {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  border-left-color: #d97706;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.16);
+}
+
+.mcdc-pair-card.is-card-verified {
+  background: #f0fdf4;
+  border-color: #86efac;
+  border-left-color: #16a34a;
+}
+
+.mcdc-pair-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.2px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.mcdc-pair-sub {
+  font-size: 11.3px;
+  color: #334155;
+  font-family: 'Fira Code', monospace;
+  line-height: 1.32;
+}
+
+.mcdc-legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  padding-top: 5px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* ==========================================================================
+   SQA Slide 06 Ported Interactive Stages (.mut-concept-stage, .bpt-qa-stage, .met-interactive-stage, .eq-reveal-*)
+   ========================================================================== */
+section:has(div.mut-concept-stage),
+section:has(div.bpt-qa-stage),
+section:has(div.met-interactive-stage) {
+  background-color: #eaf2f8 !important;
+  background-image: linear-gradient(135deg, #eef6fb 0%, #e4eff7 100%) !important;
+  box-shadow: inset 0 6px 0 0 #0284c7;
+  padding: 36px 40px 30px 40px;
+}
+
+section:has(div.mut-concept-stage) h2,
+section:has(div.bpt-qa-stage) h2,
+section:has(div.met-interactive-stage) h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+}
+
+.eq-reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1.5px solid #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.eq-reveal-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.eq-reveal-box {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #f5f3ff;
+  border: 1.4px solid #a78bfa;
+  border-left: 4px solid #7c3aed;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #3b0764;
+}
+
+.eq-reveal-box.is-hidden {
+  display: none;
+}
+
+.wbp-status-box {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1.4px solid #f59e0b;
+  color: #92400e;
+  font-size: 11.6px;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
+.wbp-status-box.is-solved {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+/* Conceptual Mutation Testing Sandbox (.mut-concept-stage) */
+.mut-concept-stage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  gap: 8px;
+}
+
+.mc-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 14px;
+  height: 446px;
+}
+
+.mc-card {
+  background: #ffffff;
+  border: 1.8px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 446px;
+}
+
+.mc-origin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.mc-mutants-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.mc-mutant-tile {
+  border-radius: 9px;
+  border: 1.8px solid #fda4af;
+  background: #fff1f2;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.22s ease;
+}
+
+.mc-mutant-tile.is-killed {
+  border-color: #4ade80;
+  background: #dcfce7;
+  transform: scale(0.97);
+}
+
+.mc-mutant-id {
+  font-size: 14px;
+  font-weight: 900;
+  color: #be123c;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+.mc-mutant-tile.is-killed .mc-mutant-id {
+  color: #15803d;
+  text-decoration: line-through;
+}
+
+.mc-mutant-kind {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.25;
+}
+
+.mc-mutant-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1.5px 7px;
+  border-radius: 10px;
+  background: #e11d48;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.mc-mutant-tile.is-killed .mc-mutant-badge {
+  background: #16a34a;
+}
+
+.mc-test-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 6px 0;
+  flex: 1;
+}
+
+.mc-test-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1.6px solid #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.mc-test-btn:hover {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.mc-test-btn.is-active {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.16);
+}
+
+.mc-test-btn.is-weak.is-active {
+  border-color: #f59e0b;
+  background: #fef3c7;
+}
+
+.mc-test-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.mc-test-desc {
+  font-size: 10.8px;
+  color: #475569;
+  margin-top: 1px;
+}
+
+.mc-test-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #e2e8f0;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.mc-test-btn.is-active .mc-test-pill {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.mc-test-btn.is-weak.is-active .mc-test-pill {
+  background: #d97706;
+  color: #ffffff;
+}
+
+/* Basis Path vs 6.1 Coverage Think-First Q&A (.bpt-qa-stage) */
+.bpt-qa-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.bpt-qa-prompt {
+  background: #ffffff;
+  border: 2px solid #0284c7;
+  border-left: 6px solid #0284c7;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: #0f172a;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.1);
+}
+
+.bpt-qa-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.bpt-qa-opt {
+  background: #ffffff;
+  border: 1.8px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.16s ease;
+}
+
+.bpt-qa-opt:hover {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.bpt-qa-opt.is-correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.2);
+}
+
+.bpt-qa-opt.is-wrong {
+  border-color: #e11d48;
+  background: #ffe4e6;
+  color: #881337;
+}
+
+.bpt-qa-answer {
+  display: block;
+  background: #ffffff;
+  border: 1.8px solid #10b981;
+  border-top: 5px solid #10b981;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 14.8px;
+  line-height: 1.5;
+  color: #1e293b;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
+}
+
+.bpt-qa-answer.is-hidden {
+  display: none;
+}
+
+/* Interactive Code Complexity Metrics Lab (.met-interactive-stage) */
+.met-interactive-stage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  user-select: none;
+  gap: 8px;
+}
+
+.met-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  height: 446px;
+}
+
+.met-card {
+  background: #ffffff;
+  border: 1.8px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 11px 14px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 446px;
+}
+
+.met-code-box {
+  background: #f8fafc;
+  border: 1.4px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 11.4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  overflow: hidden;
+  justify-content: center;
+}
+
+.met-code-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2.5px 6px;
+  border-radius: 4px;
+  border-left: 3.5px solid transparent;
+  color: #334155;
+  white-space: pre;
+}
+
+.met-code-line.is-vg {
+  background: #eff6ff;
+  border-left-color: #0284c7;
+  color: #0c4a6e;
+  font-weight: 700;
+}
+
+.met-code-line.is-nest {
+  background: #fef3c7;
+  border-left-color: #d97706;
+  color: #92400e;
+  font-weight: 700;
+}
+
+.met-code-line.is-danger {
+  background: #ffe4e6;
+  border-left-color: #e11d48;
+  color: #9f1239;
+  font-weight: 700;
+}
+
+.met-code-line.is-guard {
+  background: #dcfce7;
+  border-left-color: #16a34a;
+  color: #065f46;
+  font-weight: 700;
+}
+
+.met-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.met-tag.is-blue { background: #dbeafe; color: #1d4ed8; }
+.met-tag.is-amber { background: #fde68a; color: #92400e; }
+.met-tag.is-red { background: #fecdd3; color: #be123c; }
+.met-tag.is-green { background: #bbf7d0; color: #15803d; }
+
+.met-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.met-kpi-box {
+  background: #f8fafc;
+  border: 1.4px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.met-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.met-kpi-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: #0b3c5d;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  line-height: 1.25;
+}
+
+.met-kpi-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* ==========================================================================
+   Ch08 Interactive Integration Strategy Simulator (.int-interactive-stage)
+   ========================================================================== */
+section:has(div.int-interactive-stage) {
+  background-color: #eef6fb !important;
+  background-image: linear-gradient(135deg, #eef6fb 0%, #e4eff7 100%) !important;
+  box-shadow: inset 0 6px 0 0 #0284c7 !important;
+}
+
+.int-interactive-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.shrink-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 7px 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.shrink-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.shrink-btn {
+  border: 1.4px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.shrink-btn:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+.shrink-btn.is-primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.shrink-btn.is-primary:hover {
+  background: #0369a1;
+}
+
+.shrink-btn.is-active {
+  background: #0b3c5d;
+  border-color: #0b3c5d;
+  color: #ffffff;
+}
+
+.shrink-panel {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.shrink-panel-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0b3c5d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.2px solid #e2e8f0;
+  padding-bottom: 5px;
+}
+
+.shrink-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+.shrink-badge.is-done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.shrink-banner {
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #0284c7;
+  line-height: 1.38;
+}
+
+.shrink-banner.is-done {
+  background: #15803d;
+}
+
+.shrink-kpi {
+  background: #f8fafc;
+  border: 1.2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.shrink-kpi .k-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.shrink-kpi .k-val {
+  font-size: 15px;
+  font-weight: 900;
+  color: #0b3c5d;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+.int-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.02fr);
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.int-svg-wrap {
+  background: #f8fafc;
+  border: 1.2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.int-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  max-height: 285px;
+}
+
+.int-node rect {
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.int-node.st-pending rect { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 2; }
+.int-node.st-real rect { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+.int-node.st-driver rect { fill: #ffedd5; stroke: #ea580c; stroke-width: 2.5; stroke-dasharray: 5 3; }
+.int-node.st-stub rect { fill: #f3e8ff; stroke: #9333ea; stroke-width: 2.5; stroke-dasharray: 5 3; }
+.int-node.st-focus rect { fill: #dbeafe; stroke: #0284c7; stroke-width: 3; }
+
+.int-kpi-triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.int-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.int-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.int-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}

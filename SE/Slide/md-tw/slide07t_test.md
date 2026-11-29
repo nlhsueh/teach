@@ -3,7 +3,7 @@ marp: true
 theme: ase-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
-header: '軟體工程 | 第七章：軟體測試與品質驗證'
+header: '軟體工程 | 第七章：軟體測試 (一) — 黑箱與白箱測試'
 footer: '薛念林 教授 · 逢甲大學資訊工程學系'
 ---
 
@@ -12,20 +12,20 @@ footer: '薛念林 教授 · 逢甲大學資訊工程學系'
 
 # 軟體工程 (Software Engineering)
 
-### 第七章：軟體測試與品質驗證 (Software Testing & Quality Verification)
+### 第七章：軟體測試 (一) — 黑箱與白箱測試 (Software Testing I: Black-Box and White-Box Testing)
 
 **薛念林 教授**
 逢甲大學 資訊工程學系
 
 <!--
-歡迎來到第七章：軟體測試與品質驗證 (Software Testing and Quality Verification)。
+歡迎來到第七章：軟體測試 (一) — 黑箱與白箱測試 (Software Testing I: Black-Box and White-Box Testing)。
 
-在軟體工程中，撰寫程式碼只是完成了一半的工作。要交付一套高可靠度、可正式上線營運的系統，必須仰賴嚴謹、可重複且具科學基礎的品質驗證技術——涵蓋靜態程式碼檢視、黑箱規格導向測試、白箱結構與變異分析，以及結合測試替身 (Test Doubles) 的模組化整合測試。
+在軟體工程中，撰寫程式碼只是完成了一半的工作。要交付一套高可靠度、可正式上線營運的系統，必須仰賴嚴謹、可重複且具科學基礎的品質驗證技術——涵蓋靜態程式碼檢視、黑箱規格導向測試（BVA、EP、Pairwise、狀態轉換與屬性測試），以及白箱結構覆蓋率與變異分析。
 
 難字與專業術語解說：
 - quality verification: 品質驗證（透過系統化檢視與測試確認軟體符合規格與品質標準的工程活動）
 - static inspection: 靜態檢視（不執行程式碼，直接透過人工審查或語法樹分析找出潛在缺陷的技術）
-- test double: 測試替身（在單元與整合測試中用以替代真實外部依賴的模擬物件總稱）
+- white-box structural coverage: 白箱結構覆蓋率（透視原始碼控制流與分支結構，量化測試套件對內部邏輯執行程度的指標）
 -->
 ---
 <!-- _class: outline-slide -->
@@ -43,21 +43,20 @@ footer: '薛念林 教授 · 逢甲大學資訊工程學系'
     </ul>
   </div>
   <div>
-    <h3>Part 2：組合測試、白箱覆蓋與整合測試</h3>
+    <h3>Part 2：組合測試、白箱覆蓋與變異測試</h3>
     <ul>
       <li><a href="#64"><b>7.4 組合測試、狀態轉換與屬性基礎測試：</b></a>成對組合測試 (Pairwise / All-Pairs) 與 IPO 貪婪演算法追蹤、AllPairs4J、狀態轉換測試、屬性基礎測試（jqwik 與反例縮減 Shrinking）、變質關係 (MR)。</li>
-      <li><a href="#86"><b>7.5 白箱覆蓋率、基本路徑與變異測試：</b></a>規格與程式碼四象限、敘述／分支／條件覆蓋率 (SC/BC/CC)、短路求值與 JaCoCo 黃色菱形、多重條件覆蓋 (MCC)、路徑爆炸、航太級 MC/DC、McCabe 圈複雜度 V(G) 與基本路徑測試、迴圈／資料流與認知複雜度 (CogC)、變異測試（RIPR 模型、等價變異體、PITest）。</li>
-      <li><a href="#113"><b>7.6 整合測試、測試替身與 Mockito：</b></a>V 模型契約失配、建構子依賴注入 (Constructor DI)、由下而上（驅動模組 Drivers）vs. 由上而下（樁模組 Stubs）vs. 三明治策略、五大測試替身、Mockito（mock, spy, verify）、脆弱測試 (Brittle Tests)。</li>
+      <li><a href="#87"><b>7.5 白箱覆蓋率、基本路徑與變異測試：</b></a>規格與程式碼四象限、敘述／分支／條件覆蓋率 (SC/BC/CC)、短路求值與 JaCoCo 黃色菱形、多重條件覆蓋 (MCC)、路徑爆炸、航太級 MC/DC、McCabe 圈複雜度 V(G) 與基本路徑測試、認知複雜度 (CogC)、變異測試（RIPR 模型、等價變異體、PITest）。</li>
     </ul>
   </div>
 </div>
 
 <!--
-這是我們第七章的完整課程藍圖，統整了軟體品質與測試生命週期的核心技術。
+這是我們第七章（軟體測試一：黑箱與白箱測試）的完整課程藍圖。
 
 在左欄的 Part 1 中，7.1 節從 ISTQB 七大軟體測試原則出發，探討多維度測試分類體系、測試案例解剖學，以及 AI 系統面臨的測試預言機難題 (Test Oracle Problem)；7.2 節剖析靜態軟體檢視、Fagan 正式檢視流程、全生命週期審查標的與自動化靜態分析工具鏈；7.3 節則深入黑箱邊界值分析 (BVA) 與等價分割法 (EP) 的經典案例。
 
-在右欄的 Part 2 中，7.4 節涵蓋 Pairwise 組合測試、狀態轉換測試，以及結合 jqwik 的屬性基礎測試與變質測試；7.5 節打開透明玻璃盒，一路推進至航太級 MC/DC 結構覆蓋率與變異測試 (Mutation Testing)；最後 7.6 節探討整合測試策略、Gerard Meszaros 的五大測試替身，以及使用 Mockito 進行行為驗證的實務技巧。
+在右欄的 Part 2 中，7.4 節涵蓋 Pairwise 組合測試、狀態轉換測試，以及結合 jqwik 的屬性基礎測試與變質測試；7.5 節打開透明玻璃盒，一路推進至航太級 MC/DC 結構覆蓋率、McCabe 基本路徑測試、認知複雜度與變異測試 (Mutation Testing)。（整合測試與系統測試則於第八章「軟體測試二」深入探討。）
 
 難字與專業術語解說：
 - combinatorial explosion: 組合爆炸（當輸入參數與取值增加時，測試組合數呈指數級暴增的現象）
@@ -3662,7 +3661,7 @@ class AirlineReservationStateTest {
 - missing requirement blind spot: 遺漏需求盲區（規格書有要求但工程師忘記實作的功能，白箱測試即使達 100% 覆蓋率也完全無法察覺）
 -->
 ---
-## 白箱涵蓋度包含階層 (Subsumption Hierarchy) 與經典基準程式
+## 白箱涵蓋度包含階層 (Subsumption Hierarchy)
 
 <div class="split73">
 <div class="left">
@@ -3677,9 +3676,9 @@ class AirlineReservationStateTest {
   6: print Y
   ```
   - 包含 <strong>2 個決策（<code>D1, D2</code>）</strong>、<strong>4 個原子條件（<code>C1..C4</code>）</strong>，以及 <strong>4 條控制流路徑（<code>a-c-e</code>、<code>a-c-d</code>、<code>a-b-e</code>、<code>a-b-d</code>）</strong>。
-* **涵蓋度包含階層（`A → B` 代表達成 `100% A` 必然保證達成 `100% B`）：**
-  - **路徑涵蓋度 (Path Coverage)** → <strong>多重條件涵蓋度 (MCC, `2`<sup>`n`</sup>)</strong> → <strong>MC/DC (`n + 1`)</strong> → <strong>分支／條件複合涵蓋度 (B/CC)</strong> → <strong>分支涵蓋度 (BC)</strong> → <strong>敘述涵蓋度 (SC)</strong>。
-  - *關鍵例外：*<strong>條件涵蓋度 (CC) 並不包含分支涵蓋度 (BC)</strong>（在非短路求值下反之亦然）！
+* **涵蓋度兩大包含軸線（`A → B` 代表達成 `100% A` 必然保證達成 `100% B`）：**
+  - **邏輯條件軸：**<strong>多重條件涵蓋 (MCC, `2`<sup>`n`</sup>)</strong> → <strong>MC/DC (`n + 1`)</strong> → <strong>分支／條件 (B/CC)</strong> → <strong>BC &amp; CC</strong> → <strong>SC</strong>。
+  - **控制流路徑軸：**<strong>路徑涵蓋度 (All-Paths)</strong> → <strong>分支涵蓋度 (BC)</strong> → <strong>敘述涵蓋度 (SC)</strong>（⚠️ 路徑涵蓋**不保證** MCC，兩者互不包含；非短路下 CC 與 BC 亦互不包含！）。
 
 </div>
 <div class="right">
@@ -3807,7 +3806,7 @@ class AirlineReservationStateTest {
 - Control Flow Graph (CFG) edge activation: 控制流圖邊激活（當測試案例實際走過決策節點的 True 或 False 分支時，將對應控制流邊點亮標記為已涵蓋的動態追蹤機制）
 -->
 ---
-## 1. 敘述涵蓋度 (SC) 與 2. 分支／決策涵蓋度 (BC)
+## 敘述涵蓋度 (SC) 與分支／決策涵蓋度 (BC)
 
 <div class="card-deck">
 
@@ -3816,7 +3815,7 @@ class AirlineReservationStateTest {
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 1. 敘述涵蓋度（僅需 1 筆測資即達 `SC100`！）
+### 敘述涵蓋度（僅需 1 筆測資即達 `SC100`！）
 - **目標：** 讓每一行可執行敘述句（第 `1..6` 行）至少被執行過一次。
 - **單一測試案例：** <strong><code>t1 = (A=2, B=0, X=3)</code></strong>
   - 第 2 行：`(2 > 1) and (0 == 0)` 為 `True` → 執行第 3 行（`Y = 2`）。
@@ -3831,7 +3830,7 @@ class AirlineReservationStateTest {
 </div>
 <div class="card" data-marpit-fragment>
 
-### 2. 分支／決策涵蓋度（2 筆測資達成 `BC100`）
+### 分支／決策涵蓋度（2 筆測資達成 `BC100`）
 - **目標：** 每個決策（`D1` 與 `D2`）的 **`True` 分支**與 **`False` 分支**皆須至少走過一次（涵蓋所有控制流邊 `a, b, c, d, e`）。
 
 | 測試案例 `(A, B, X)` | `D1: (A>1) AND (B==0)` | `D2: (A==2) OR (X>1)` | CFG 路徑 |
@@ -3853,11 +3852,11 @@ class AirlineReservationStateTest {
 - Statement Coverage vs. Branch Coverage: 敘述涵蓋度 vs. 分支涵蓋度（僅要求每行指令執行一次 vs. 要求每個決策判斷的真假分支走向皆被執行）
 -->
 ---
-## 3. 條件涵蓋度 (CC)、覆蓋率悖論與 JaCoCo 的「黃色菱形」
+## 條件涵蓋度 (Condition Coverage, CC)
 
 <div class="card-deck">
 
-> <strong>條件涵蓋度 (Condition Coverage, CC)</strong> 要求每個原子布林條件（`C`<sub>`i`</sub>）皆須經歷 `True` 與 `False`——這與分支涵蓋度及<strong>短路求值 (Short-Circuit Evaluation)</strong> 產生了著名的覆蓋率悖論！
+> <strong>條件涵蓋度 (CC)</strong> 要求每個原子布林條件（`C`<sub>`i`</sub>）皆須經歷 `True` 與 `False` 兩種真假值。
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
@@ -3871,7 +3870,7 @@ class AirlineReservationStateTest {
 | **`t2`** | **`False`** | **`True`** | **`False`** |
 
 - 原子條件 `p` 涵蓋了 `{T, F}`（100%），`q` 也涵蓋了 `{F, T}`（100%）→ **達成 100% 條件涵蓋度 (CC)**！
-- 但整體決策 `p && q` 卻<strong>恆為 `False`</strong> → <strong>分支涵蓋度 (BC) 僅有 50%</strong>（`if` 區塊內部一行都沒執行到）！
+- 但整體決策 `p && q` 卻<strong>恆為 `False`</strong> → <strong>分支涵蓋度 (BC) 僅有 50%</strong>（`if` 區塊內部從未執行）！
 - **分支／條件複合涵蓋度 (B/CC)：** 同時要求滿足兩者（`100% CC + 100% BC`）。
 
 </div>
@@ -3879,11 +3878,12 @@ class AirlineReservationStateTest {
 
 ### 短路求值與 JaCoCo 的 75% 黃色菱形解密
 - **短路求值規則（Java/C/Python 中的 `&&` 與 `||`）：**
-  - 在 `if (p && q)` 中，當 `p == False`（如 `t2`）時，CPU 會<strong>直接短路跳過、不計算 `q`</strong>（此時 `q` 是「未執行」，而非 `True`）！
-  - 若要讓 `q` 真正經歷 `True` 與 `False`，前提是 `p` 必須為 `True`——這也迫使整體 `p && q` 同時經歷 `True` 與 `False`（<strong>共需 3 筆測資：<code>(T,F), (F,x), (T,T)</code></strong>）。
-- **為何 JaCoCo 在 `if (A && B)` 顯示黃色菱形（`3/4 = 75%`）：**
-  - Java 編譯器會將 `if (A && B)` 編譯為 **2 道位元組碼條件跳躍指令（`IFEQ A`, `IFEQ B`）= 共 4 個位元組碼分支**。
-  - 若僅測試 `(A=T, B=T)` 與 `(A=F, 短路)`，只走過 `3 / 4` 個位元組碼分支（漏掉 `A=T, B=F` → <strong>顯示 75% 黃色菱形</strong>）！
+  - 在 `if (p && q)` 中，當 `p == False` 時會<strong>直接短路略過 `q`</strong>（此時 `q` 為「未執行」而非 `True`）！
+  - 要讓 `q` 真正經歷 `T/F`，`p` 必須為 `True`，迫使整體 `p && q` 同時經歷 `T/F`（<strong>需 3 筆測資：<code>(T,F), (F,x), (T,T)</code></strong>）。
+- **為何 JaCoCo 顯示 75% 黃色菱形（`3/4` 分支）：**
+  - `if (A && B)` 會編譯為 **2 道位元組碼跳躍指令（`IFEQ A`, `IFEQ B`）= 4 個分支**。
+  - 若僅測 `(T,T)` 與 `(F,x)` 只走過 `3/4` 分支（漏掉 `(T,F)` → <strong>顯示 75% 黃色菱形</strong>）！
+  - **核心結論：** 在短路 `&&` / `||` 下，<strong>JaCoCo Branch Coverage = 短路 CC（即 B/CC）</strong>——強於純 BC，弱於 MC/DC。
 
 </div>
 </div>
@@ -3896,16 +3896,16 @@ class AirlineReservationStateTest {
 - short-circuit evaluation: 短路求值（在 `A && B` 中若 `A` 為 False，或在 `A || B` 中若 `A` 為 True，程式直接略過不計算右式 `B` 的求值機制）
 -->
 ---
-## 4. 分支／條件實戰推演（`sample-code-01`：`CC100` vs. `BC100`）
+## 分支／條件實戰推演 (Branch/Condition Walkthrough)
 
 <div class="card-deck">
 
-> 實際追蹤為何 2 筆測資能達成 **100% 條件涵蓋度 (`CC100`) 卻未達分支涵蓋度**，而另一組 3 筆測資能達成 **100% 分支涵蓋度 (`BC100`) 卻未達條件涵蓋度**！
+> 在**非短路求值**下 `CC100` 與 `BC100` 互不包含；但在<strong>短路求值（<code>&&</code>，如 JaCoCo）</strong>下，**達成 `100% CC` 必然保證達成 `100% BC`（`CC100 ⇒ BC100`）**！
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 目標程式碼 (`sample-code-01`) 與 `SC100`
+### 目標程式碼與 `SC100`
 ```java
 1: read(X, Y)
 2: if ((X > 10) && (Y == 1))  // c1: X>10, c2: Y==1, b1: c1&&c2
@@ -3916,19 +3916,20 @@ class AirlineReservationStateTest {
 7:     X = 3;
 8: print X
 ```
-- **以 2 筆測資達成 `100% 敘述涵蓋度 (SC100)`：**
-  - 必須進入第 `3`、`5` 與 `7` 行：
-  - **`(X=11, Y=1)`** 進入第 3 行；**`(X=12, Y=11)`** 則同時進入第 5 行與第 7 行！
+- **1. `SC100`（2 筆測資）：** **`(11, 1)`** 進第 3 行；**`(12, 11)`** 進第 5, 7 行。
+- **2. 為何短路求值下 `CC100 ⇒ BC100`（JaCoCo）：**
+  - 在測試集 A 的 `(9, 1)` 中，`c1 = F` 會**直接短路跳過 `c2`**（`c2` 未實際執行 `T`），故在 JaCoCo 中**並未達成 `CC100`**！
+  - 要讓 `c2` 真正執行 `T`，前提是 `c1 = T`（此時 `b1 = T`），故**短路求值下達成 `CC100` 必隱含 `BC100`（即 `B/CC`）**！
 
 </div>
 <div class="card" data-marpit-fragment>
 
 ### `CC100`（非 `BC100`）vs. `BC100`（非 `CC100`）
-- **測試集 A（達成 `CC100`，但 `b1` 恆為 `False` → 未達 `BC100`）：**
+- **測試集 A（非短路下達 `CC100`，但 `b1` 恆為 `F` → 未達 `BC100`）：**
 
 | `X` | `Y` | `c1` | `c2` | `b1 (c1&&c2)` | `c3/b2` | `c4/b3` |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **9** | **1** | F | T | **_F_** | F | F |
+| **9** | **1** | F | T *(短路略過)* | **_F_** | F | F |
 | **12** | **11** | T | F | **_F_** | T | T |
 
 - **測試集 B（達成 `BC100`，但 `c1` 恆為 `True` → 未達 `CC100`）：**
@@ -3944,138 +3945,259 @@ class AirlineReservationStateTest {
 </div>
 
 <!--
-透過 `sample-code-01` 的具體推演可以清楚看出，為何**分支／條件複合涵蓋度 (Branch/Condition Coverage, B/CC)** 必須同時強制要求兩項準則皆達 100%。
+透過這段具體推演可以清楚看出，為何**分支／條件複合涵蓋度 (Branch/Condition Coverage, B/CC)** 必須同時強制要求兩項準則皆達 100%。
 
 難字與專業術語解說：
 - Branch/Condition Coverage (B/CC): 分支與條件複合涵蓋度（同時要求每個原子條件皆經歷 T/F，且每個整體決策分支亦經歷 T/F 的覆蓋標準）
 -->
 ---
-## 5. 多重條件涵蓋度 (MCC)、6. 路徑涵蓋度與 7. 航太級 MC/DC
+## 案例研討：`Triangle.java` 能否達成 100% 覆蓋率？
 
 <div class="card-deck">
 
-> 當 `2`<sup>`n`</sup> 的**多重條件涵蓋度 (MCC)** 與 `4`<sup>`20`</sup> 的**路徑涵蓋度 (Path Coverage)** 發生指數級爆炸時，<strong>MC/DC（修改條件／決策涵蓋度）</strong>僅需 **`n + 1` 筆線性測試案例**即可嚴格證明每個條件的獨立影響力！
+> 位元組碼覆蓋率分析（JaCoCo）能精準揭露：因**不可行死分支 (Infeasible Dead Branch)** 導致 **100% 條件／分支涵蓋度在數學上完全不可能達成**的陷阱！
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### MCC (`2`<sup>`n`</sup>) 與迴圈路徑爆炸 (`4`<sup>`20`</sup>)
-- **多重條件涵蓋度 (Multiple Condition Coverage, MCC)：**
-  - 要求測試單一決策內部所有原子條件的 **`2`<sup>`n`</sup> 種真值表排列組合**。
-  - 在雙決策基準程式中（各含 `n=2` 個條件），MCC 僅需 4 筆測資：`(2,0,4), (2,1,1), (1,0,2), (1,1,1)`——但卻仍漏掉控制流路徑 `a-c-d`（需補 `(3,0,1)`）！
-  - 若單一決策含 `n = 10` 個條件，MCC 將暴增至 **2<sup>10</sup> = 1,024** 筆測試！
-- **路徑涵蓋度 (Path Coverage) 與迴圈爆炸陷阱：**
-  - 一個最多迭代 20 次且內含 4 分支判斷的單一迴圈，會產生 **4<sup>20</sup> = 2<sup>40</sup> ≈ 1.1 × 10<sup>12</sup>（1.1 兆）條路徑**——證明含迴圈程式絕不可能窮舉所有路徑！
+### 課堂挑戰：讓 `Triangle.java` 達成 100% 覆蓋率
+```java
+public String classify(int a, int b, int c) {
+    if (a <= 0 || b <= 0 || c <= 0 ||
+        a + b <= c || a + c <= b || b + c <= a) return "Invalid";
+    if (a == b && b == c && a == c) return "Equilateral"; // 100%?
+    if (a == b || b == c || a == c) return "Isosceles";
+    return "Scalene";
+}
+```
+- **挑戰任務：** 請設計測試案例 `(a, b, c)`，使 `if (a == b && b == c && a == c)` 中的**每一個原子條件**皆經歷 **`True`** 與 **`False`**（涵蓋全部 `6 / 6` 個 JaCoCo 分支）！
+- **實測結果：** 即便測完正三角形 `(3,3,3)`、三種等腰 `(3,3,4)`、`(3,4,3)`、`(4,3,3)` 與不等邊 `(3,4,5)`，該行依然**永遠卡在黃色菱形（`5 / 6 = 83.3%`）**！
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### 航太級 MC/DC（DO-178C Level A 與 ISO 26262 ASIL D）
-- **為何波音、空中巴士與車規標準強制要求 MC/DC：**
-  - 將 **`2`<sup>`n`</sup>** 種指數組合精準壓縮至 **`n + 1`（至多 `2n`）筆線性測資**！
-- **核心要求——獨立影響配對 (Independence Pairs)：**
-  - 每一個原子條件 **`C`<sub>`i`</sub>** 都必須找到一組測試配對 `(Test X, Test Y)`，滿足：
-    1. <strong>僅有 `C`<sub>`i`</sub> 的真假值翻轉（`T ↔ F`）</strong>，其餘所有條件均保持固定不變；
-    2. 整體的<strong>決策輸出結果也隨之翻轉（`T ↔ F`）</strong>！
+### 為何永遠不可能達 100%：等號遞移律陷阱
+- **短路求值下 `a == b && b == c && a == c` 的真假分支檢驗：**
+
+| 子條件 | `True` 分支測試案例 | `False` 分支測試案例 |
+| :---: | :---: | :---: |
+| **`1. a == b`** | `(3, 3, 3)` | `(3, 4, 5)` |
+| **`2. b == c`** | `(3, 3, 3)` (`a==b` 為 T) | `(3, 3, 4)` (`a==b` 為 T, `b==c` 為 F) |
+| **`3. a == c`** | `(3, 3, 3)` (前兩項皆 T) | **不可能達成！(`a==b && b==c` ⇒ `a==c`)** |
+
+- **數學矛盾（等號遞移律 Transitivity of Equality）：**
+  - 在短路 `&&` 下，唯有當 **`a == b` 為 `True` 且 `b == c` 為 `True`** 時，CPU 才會繼續執行第 3 個條件 `a == c`。
+  - 依遞移律（`a = b` 且 `b = c` → `a = c`），此時 **`a == c` 在數學上永遠不可能為 `False`**！
+- **重構解方：** 移除多餘的 `&& a == c` → 改寫為 **`if (a == b && b == c)`** 即刻達成 **`100%` 覆蓋率**！
 
 </div>
 </div>
 </div>
 
 <!--
-MC/DC 的精髓在於證明：在固定其他所有條件不變的前提下，每一個原子條件皆能「獨立翻轉」最終的決策結果，且理論上最少僅需 `n + 1` 筆測試案例。
+在 `Triangle.java` 實習中，若要求學生撰寫 JUnit 測試將 JaCoCo 分支覆蓋率推上 100%，大家會發現第 5 行 `if (a == b && b == c && a == c)` 永遠卡在 `5 / 6`（83.3% 黃色菱形）。原因在於短路求值（`&&`）下，程式只有在 `a == b` 為真且 `b == c` 為真時才會檢查第三個條件 `a == c`；然而根據數學上的等號遞移律，此時 `a` 必定等於 `c`，不可能出現 `a == c` 為 False 的情況！移除冗餘的 `&& a == c` 即可消除死分支並達成 100% 覆蓋率。
+
+難字與專業術語解說：
+- infeasible branch / dead branch: 不可行分支／死分支（因前後條件矛盾或數學遞移律限制，在任何輸入下皆不可能被觸發的邏輯分支）
+- transitivity of equality: 等號遞移律（當 `a == b` 且 `b == c` 成立時，數學上必然推導出 `a == c` 恆成立的性質）
+-->
+---
+## 多重條件涵蓋度 (MCC) 與 MC/DC
+
+<div class="card-deck">
+
+> 當 `2`<sup>`n`</sup> 的**多重條件涵蓋度**隨條件數呈指數級爆炸時，<strong>MC/DC（修改條件／決策涵蓋度）</strong>僅需 **`n + 1` 筆線性測試案例**即可嚴格證明每個條件的獨立影響力！
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 多重條件涵蓋度 (`MCC`, `2`<sup>`n`</sup>)
+- **定義（窮舉 `2`<sup>`n`</sup> 種真值表組合）：**
+  - 要求測試單一決策內部 `n` 個原子條件的**所有 `2`<sup>`n`</sup> 種真假值排列組合**。
+- **基準程式推演（每個決策含 `n = 2` 個條件）：**
+  - `D1 (A>1 and B==0)` 與 `D2 (A==2 or X>1)` 各有 `2`<sup>`2`</sup> `= 4` 種真值組合：**`(T,T), (T,F), (F,T), (F,F)`**。
+  - 透過重疊 `D1` 與 `D2` 可用 4 筆測資達成：**`(2,0,4), (2,1,1), (1,0,2), (1,1,1)`**。
+- **指數級爆炸瓶頸：**
+  - 若航太或車用決策含 `n = 10` 個條件，MCC 需 **`2`<sup>`10`</sup> `= 1,024` 筆測試**（`n = 20` 更高達 **1,048,576 筆**），在實務上無法窮舉！
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 修改條件／決策涵蓋度 (`MC/DC`)
+- **為何 DO-178C Level A 與 ISO 26262 ASIL D 強制要求 MC/DC：**
+  - 將 **`2`<sup>`n`</sup>** 種指數組合精準壓縮至 **`n + 1` 筆線性測資**（例如 `n = 10`，`1,024 → 11` 筆測資）！
+- **核心要求——獨立影響配對 (Independence Pairs)：**
+  - 每一個原子條件 **`C`<sub>`i`</sub>** 都必須找到一組測試配對 `(Test X, Test Y)`，滿足：
+    1. <strong>僅有 `C`<sub>`i`</sub> 的真假值翻轉（`T ↔ F`）</strong>，其餘所有條件均保持固定不變；
+    2. 整體的<strong>決策輸出結果也隨之翻轉（`T ↔ F`）</strong>！
+- **遮蔽式 (Masking) vs. 唯一成因 (Unique-Cause) MC/DC：**
+  - 美國聯邦航空總署（FAA）採認 **Masking MC/DC**，允許非受測子運算式在邏輯上被短路遮蔽（`F && ...` 或 `T || ...`）。
+
+</div>
+</div>
+</div>
+
+<!--
+MC/DC 的精髓在於證明：在固定其他所有條件不變的前提下，每一個原子條件皆能「獨立翻轉」最終的決策結果，將 `2^n` 種指數組合壓縮至僅需 `n + 1` 筆線性測試案例。
 
 難字與專業術語解說：
 - Modified Condition / Decision Coverage (MC/DC): 修改條件／決策涵蓋度（要求證明每一個原子條件在固定其他條件不變下，皆能獨立翻轉整體決策結果的航太與車規最高白箱標準）
 -->
 ---
-## MC/DC 推導實戰 (1/2)：`Decision = (A || B) && C` 真值表分析
+## 互動式 MC/DC 真值表與獨立配對探索器：`Decision = (A || B) && C`
 
-> 針對 `n = 3` 個條件（完整真值表共 `2`<sup>`3`</sup> `= 8` 列），我們只需精挑 **`n + 1 = 4` 列 `{#2, #4, #5, #6}`**！
+<div class="mcdc-interactive-stage" id="mcdc-explorer">
+<div class="mcdc-toolbar">
+  <button type="button" class="mcdc-mode-btn is-active" data-mcdc="all">1. 完整 2³=8 真值表</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairA">2. 條件 A 配對 (#2 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairB">3. 條件 B 配對 (#2 ↔ #4)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairC">4. 條件 C 配對 (#5 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="suite">5. 最終 MC/DC 測試集 {#2,#4,#5,#6}</button>
+</div>
 
-| 列號 | `A` | `B` | `C` | `(A \|\| B) && C` | MC/DC 挑選狀態與獨立配對角色 |
-| :---: | :---: | :---: | :---: | :---: | :--- |
-| #1 | F | F | F | F | 捨棄（`C = F` 會短路並遮蔽 `(A \|\| B)` 的變化） |
-| **#2** | **F** | **F** | **T** | **F** | **入選 (1/4)：** 共用基準錨點——與 **#6** 配對驗證 `A`，並與 **#4** 配對驗證 `B` |
-| #3 | F | T | F | F | 捨棄（可改用 #5 搭配 #6 來測試條件 `C`） |
-| **#4** | **F** | **T** | **T** | **T** | **入選 (2/4)：** 與 **#2** 配對，證明翻轉 `B`（`F → T`）能獨立翻轉整體決策 |
-| **#5** | **T** | **F** | **F** | **F** | **入選 (3/4)：** 與 **#6** 配對，證明翻轉 `C`（`F → T`）能獨立翻轉整體決策 |
-| **#6** | **T** | **F** | **T** | **T** | **入選 (4/4)：** 共用基準錨點——與 **#2** 配對驗證 `A`，並與 **#5** 配對驗證 `C` |
-| #7 | T | T | F | F | 捨棄（在 `A \|\| B` 中 `A = T` 與 `B = T` 會互相遮蔽） |
-| #8 | T | T | T | T | 捨棄（在 `A \|\| B` 中 `A = T` 與 `B = T` 會互相遮蔽） |
+<div class="mcdc-content-grid">
+<div class="mcdc-left-card">
+  <table class="mcdc-table">
+    <thead>
+      <tr>
+        <th style="width: 46px;">列號</th>
+        <th id="mcdc-th-A" style="width: 48px;">A</th>
+        <th id="mcdc-th-B" style="width: 48px;">B</th>
+        <th id="mcdc-th-C" style="width: 48px;">C</th>
+        <th style="width: 118px;">(A || B) &amp;&amp; C</th>
+        <th>MC/DC 挑選狀態與獨立配對角色（可點擊任一列）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="mcdc-row" data-mrow="1">
+        <td>#1</td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-1">捨棄：<code>C=F</code> 短路遮蔽 <code>(A || B)</code></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="2">
+        <td><strong>#2</strong></td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-2">★ <strong>入選 (1/4)：</strong>共用錨點 — 配 <strong>#6 驗 A</strong>、配 <strong>#4 驗 B</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="3">
+        <td>#3</td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-3">捨棄：改用 <code>#5 ↔ #6</code> 驗證條件 <code>C</code></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="4">
+        <td><strong>#4</strong></td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-4">★ <strong>入選 (2/4)：</strong>與 <strong>#2</strong> 配對，證明翻轉 <strong>B</strong> 獨立翻轉決策</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="5">
+        <td><strong>#5</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-5">★ <strong>入選 (3/4)：</strong>與 <strong>#6</strong> 配對，證明翻轉 <strong>C</strong> 獨立翻轉決策</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="6">
+        <td><strong>#6</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-6">★ <strong>入選 (4/4)：</strong>共用錨點 — 配 <strong>#2 驗 A</strong>、配 <strong>#5 驗 C</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="7">
+        <td>#7</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-7">捨棄：<code>A=T</code> 與 <code>B=T</code> 在 OR 中互相遮蔽</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="8">
+        <td>#8</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-8">捨棄：<code>A=T</code> 與 <code>B=T</code> 在 OR 中互相遮蔽</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="mcdc-legend-bar">
+    <span><span class="alt-legend-dot" style="background:#fef3c7;border:1.5px solid #f59e0b;"></span>翻轉目標條件 (F ↔ T)</span>
+    <span><span class="alt-legend-dot" style="background:#e2e8f0;border:1.5px solid #94a3b8;"></span>固定不變條件</span>
+    <span><span class="alt-legend-dot" style="background:#dcfce7;border:1.5px solid #16a34a;"></span>決策輸出翻轉 (F ↔ T)</span>
+  </div>
+</div>
 
+<div class="mcdc-right-card">
+  <div>
+    <span class="ep-badge-pill ep-badge-blue" id="mcdc-badge">MCC 2³ = 8 列 → MC/DC n + 1 = 4 列</span>
+    <h3 class="ep-title-text" id="mcdc-title" style="font-size: 16.5px; margin-top: 3px;">步驟 1：完整真值表與共用基準錨點挑選</h3>
+  </div>
+
+  <div class="mcdc-pair-cards">
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairA">
+      <div class="mcdc-pair-hdr">
+        <span>1. 條件 A 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(<strong>A=F</strong>, B=F, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(<strong>A=T</strong>, B=F, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairB">
+      <div class="mcdc-pair-hdr">
+        <span>2. 條件 B 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #4</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(A=F, <strong>B=F</strong>, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #4(A=F, <strong>B=T</strong>, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairC">
+      <div class="mcdc-pair-hdr">
+        <span>3. 條件 C 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #5 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#5(A=T, B=F, <strong>C=F</strong>) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(A=T, B=F, <strong>C=T</strong>) ➔ <strong>T</strong></div>
+    </div>
+  </div>
+
+  <div id="mcdc-desc-box" style="font-size: 12.2px; line-height: 1.42; color: #1e293b; background: #f8fafc; border: 1.3px solid #cbd5e1; border-radius: 8px; padding: 7px 10px;">
+    • <strong>為何僅需 4 列？</strong> 第 <strong>#2</strong> 列與第 <strong>#6</strong> 列同時扮演多組配對的共用基準錨點！<br/>
+    • 三組配對聯集：<code>{#2, #6} ∪ {#2, #4} ∪ {#5, #6} = {#2, #4, #5, #6}</code>（僅需 <strong><code>n + 1 = 4</code> 筆測資</strong>）。
+  </div>
+
+  <div id="mcdc-tip-banner" style="padding: 6px 10px; border-radius: 8px; background: #fffbeb; border: 1.4px solid #f59e0b; color: #92400e; font-size: 11.5px; font-weight: 700; line-height: 1.34;">
+    💡 點擊上方按鈕 2–5、右側任一獨立配對卡片，或左側真值表任一列 #1..#8 進行動態驗證！
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+這座互動式 MC/DC 探索器動態展示 `Decision = (A || B) && C` 如何透過共用 `#2` 與 `#6` 作為基準錨點列（Anchor Rows），以三組獨立影響配對 `A: (#2, #6)`、`B: (#2, #4)` 與 `C: (#5, #6)` 將 `2^3 = 8` 列真值表精準壓縮為 `n + 1 = 4` 筆 MC/DC 測試案例 `{#2, #4, #5, #6}`。
+
+難字與專業術語解說：
+- Independence Pair: 獨立影響配對（一對測試案例中，僅目標條件真假值改變、其餘條件固定不變，且整體決策輸出隨之翻轉的配對證據）
+-->
 ---
-## MC/DC 推導實戰 (2/2)：驗證 3 組獨立影響配對 `{#2, #4, #5, #6}`
+## 路徑涵蓋度 (Path Coverage) 與迴圈爆炸陷阱
 
 <div class="card-deck">
 
-> 透過共用 **`#2`** 與 **`#6`** 作為基準錨點列，僅需 **`n + 1 = 4` 筆測試案例**即可完整證明 `A`、`B`、`C` 三個條件皆能獨立翻轉決策結果！
+> 即使單一決策內部的條件組合皆已測試，跨決策的**路徑涵蓋度 (Path Coverage)** 仍須檢驗從入口到出口的每條控制流組合——直到**迴圈引發指數級路徑爆炸 (`4`<sup>`20`</sup>)**！
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 條件 `A` 與條件 `B` 的獨立影響配對
-- **1. 條件 `A` → 配對 `(#2, #6)`：**
-  - `#2`：`(A=F, B=F, C=T) → Decision = F`
-  - `#6`：`(A=T, B=F, C=T) → Decision = T`
-  - *證明：* `B=F, C=T` 保持固定；僅翻轉 <strong><code>A</code>（<code>F↔T</code>）</strong>即導致 <strong><code>Decision</code>（<code>F↔T</code>）</strong>隨之翻轉！
-- **2. 條件 `B` → 配對 `(#2, #4)`：**
-  - `#2`：`(A=F, B=F, C=T) → Decision = F`
-  - `#4`：`(A=F, B=T, C=T) → Decision = T`
-  - *證明：* `A=F, C=T` 保持固定；僅翻轉 <strong><code>B</code>（<code>F↔T</code>）</strong>即導致 <strong><code>Decision</code>（<code>F↔T</code>）</strong>隨之翻轉！
+### 無迴圈控制流圖之全路徑涵蓋 (All-Paths Coverage)
+- **定義：** 要求控制流程圖（CFG）中**從程式入口到出口的每一條可能執行路徑**皆至少被走過一次。
+- **雙決策基準程式（共 `2 × 2 = 4` 條路徑）：**
+  - 包含 4 條獨立路徑：**`a-c-e`**、**`a-c-d`**、**`a-b-e`** 與 **`a-b-d`**。
+- **為何 MCC (`2`<sup>`n`</sup>) 與路徑涵蓋度互不包含：**
+  - 4 筆 MCC 測試集 `(2,0,4), (2,1,1), (1,0,2), (1,1,1)` 雖窮舉了 `D1` 與 `D2` 內部的所有真值組合，卻**從未走過路徑 `a-c-d`**（需補測 **`(3, 0, 1)`**）！
+  - 若未走過路徑 `a-c-d`，第 3 行（`Y = A`）永遠會被第 5 行（`Y = X`）覆寫，導致第 3 行的錯誤被完全遮蔽！
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### 條件 `C` 的獨立影響配對與工程結論
-- **3. 條件 `C` → 配對 `(#5, #6)`：**
-  - `#5`：`(A=T, B=F, C=F) → Decision = F`
-  - `#6`：`(A=T, B=F, C=T) → Decision = T`
-  - *證明：* `A=T, B=F` 保持固定；僅翻轉 <strong><code>C</code>（<code>F↔T</code>）</strong>即導致 <strong><code>Decision</code>（<code>F↔T</code>）</strong>隨之翻轉！
-- **工程實務結論：**
-  - 無須執行 `2`<sup>`3`</sup> `= 8` 筆 MCC 窮舉測試，僅憑 <strong><code>{#2, #4, #5, #6}</code>（<code>n + 1 = 4</code> 筆測資）</strong>即可 100% 滿足 DO-178C Level A 的 MC/DC 認證要求！
+### 迴圈路徑爆炸陷阱 (`4`<sup>`20`</sup>) → 為何需要基本路徑測試？
+- **含迴圈程式的組合爆炸：**
+  - 假設程式包含**一個最多迭代 `20` 次的單一迴圈**，且迴圈體內部有一個 4 分支的 `if-else` 判斷：
+  - 總路徑數高達 **`4`<sup>`20`</sup> `= 2`<sup>`40`</sup> `≈ 1.1 × 10`<sup>`12`</sup>（約 1.1 兆條路徑）**！
+  - 即使高速電腦**每秒執行 100 萬筆測試**，光跑完這一個迴圈的所有路徑就需要 **12.7 天**！
+- **工程解方——McCabe 基本路徑測試 (Basis Path Testing)：**
+  - 放棄窮舉 `4`<sup>`20`</sup> 次重複展開的迴圈路徑，改以**圈複雜度 `V(G)`** 鎖定最少量的**線性獨立基本路徑基底**！
 
 </div>
 </div>
 </div>
 
 <!--
-因為第 `#2` 列與第 `#6` 列同時扮演多組配對的共用基準錨點（Anchor Rows），聯集 `{#2, #4, #5, #6}` 總共僅需 `n + 1 = 4` 筆測試案例，即可完成三個條件的獨立性證明。
+路徑涵蓋度（Path Coverage）要求走過控制流程圖中從入口到出口的每一條端到端路徑。在無迴圈程式中（如雙決策基準程式的 4 條路徑）雖可完整窮舉，但只要加入一個迭代 20 次的迴圈，路徑數就會暴增至 `4^20 ≈ 1.1 兆` 條——這正是為何我們在實務上必須依賴 Thomas McCabe 的圈複雜度 `V(G)` 與基本路徑測試。
 
 難字與專業術語解說：
-- Independence Pair: 獨立影響配對（一對測試案例中，僅目標條件真假值改變、其餘條件固定不變，且整體決策輸出隨之翻轉的配對證據）
+- Path Coverage (All-Paths): 路徑涵蓋度（要求控制流圖中從入口到出口的每一條可能路徑組合皆被執行過的白箱覆蓋標準）
+- loop path explosion: 迴圈路徑爆炸（當控制流圖包含迴圈時，路徑數量隨迭代次數呈指數級暴增而無法窮舉的現象）
 -->
----
-## 安全關鍵系統標準：航太 DO-178C 與車規 ISO 26262
-
-<div class="card-deck">
-
-> 在安全關鍵（Safety-Critical）的航太與車用電子系統中，結構化白箱涵蓋度是飛機獲准首航或電動車獲准量產上市前具法律強制力的適航認證門檻。
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 航太 DO-178C 與車規 ISO 26262 等級對照表
-| 失效嚴重度 | DO-178C | ISO 26262 | 強制要求之白箱結構涵蓋度 |
-| :--- | :---: | :---: | :--- |
-| **災難級 (Catastrophic)** | **DAL A** | **ASIL D** | **100% SC + BC + MC/DC** |
-| **危險級 (Hazardous)** | **DAL B** | **ASIL C** | **100% SC + BC** *(建議 MC/DC)* |
-| **重大級 (Major)** | **DAL C** | **ASIL B/A** | **100% SC** *(ASIL B 要求 BC)* |
-| **輕微級 (Minor)** | **DAL D/E** | **QM** | 標準功能性驗證 |
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 唯一成因 (Unique-Cause) vs. 遮蔽式 (Masking) MC/DC
-- **1. 唯一成因 MC/DC (Unique-Cause MC/DC)：**
-  - 嚴格要求字面上僅能有 1 個條件 `C_i` 翻轉，其餘所有條件字面值必須完全固定。
-  - *限制：* 當同一變數在耦合判斷式如 `(A && B) || (!A && C)` 中重複出現兩次時，將無法找到唯一成因配對。
-- **2. 遮蔽式 MC/DC (Masking MC/DC，FAA 認證採認標準)：**
-  - 允許耦合的子條件同步變動，只要非受測的子運算式在邏輯上被短路或遮蔽（Masked）而不影響最終輸出即可！
-
-</div>
-</div>
-</div>
 
 ---
 ## 破除 100% 程式碼覆蓋率的三大迷思（古德哈特定律 Goodhart's Law）
@@ -4117,95 +4239,140 @@ MC/DC 的精髓在於證明：在固定其他所有條件不變的前提下，�
 - Goodhart's Law: 古德哈特定律（當一個度量指標被當作硬性績效考核目標時，工程師便會透過無斷言測試等方式迎合數字，使其失去衡量品質的意義）
 -->
 ---
-## 白箱案例研討：`Triangle.java` 死分支與 `LoanCalculator` 三階段演進
+## 基本路徑測試 (Basis Path Testing) 四步標準流程
 
 <div class="card-deck">
 
-> 位元組碼覆蓋率分析能精準揭露<strong>數學上不可行的死分支</strong>（`Triangle.java`），並量化驗證<strong>「黑箱測試 + 白箱補強」</strong>如何逐步推進至 `100% BC`。
+> 由 **Thomas J. McCabe (1976)** 提出，透過控制流程圖（CFG）找出「線性獨立路徑基底」，達成 **100% 敘述與分支涵蓋**。
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
+<div class="content-columns">
+<div class="content-text">
 
-### 1. `Triangle.java` 與永遠卡在 83.3% 的死分支
-```java
-if (a <= 0 || b <= 0 || c <= 0 ||
-    a + b <= c || a + c <= b || b + c <= a) return "Invalid";
-if (a == b && b == c && a == c) return "Equilateral"; // 5/6 (83.3%)!
-if (a == b || b == c || a == c) return "Isosceles";
-return "Scalene";
-```
-- <strong>數學遞移律陷阱：</strong> 當 `a == b` 與 `b == c` 同時為 `True` 時，<strong>`a == c` 在數學上永遠不可能為 `False`</strong>（不可行死分支）！
-- **修復方案：** 移除多餘的 `&& a == c` → 立即達成 `100% (22/22)` 分支涵蓋度！
+- **Step 1 — 繪製控制流程圖 (CFG)：** 將複合條件（如 `if (A && B)`）**拆解為單一二元判斷節點**。
+- **Step 2 — 計算圈複雜度 `V(G)`**（決定線性獨立路徑數上限）：
+  1. **區域空間公式：** **`V(G) = R`**（封閉區域數 + 外部無限區域 `1`）。
+  2. **圖論邊點公式：** **`V(G) = E - N + 2`**（`E` 為有向邊數，`N` 為節點數）。
+  3. **判定節點公式：** **`V(G) = P + 1`**（`P` 為二元判定節點數；無判斷時 `V(G) = 1`）。
+- **Step 3 — 導出基本獨立路徑集：** 找出 `V(G)` 條每次**至少走過一條新邊**的線性獨立路徑。
+- **Step 4 — 設計測試案例：** 為每條路徑設計輸入資料，並排查不可行路徑。
 
 </div>
-<div class="card" data-marpit-fragment>
+<div class="content-figure">
 
-### 2. `BinarySearch` 與 `LoanCalculator` 覆蓋率演進
-- **`BinarySearch`（2 筆測資達 `100% BC`）：** `search(1, [1,3,5]) → 0` 與 `search(6, [1,3]) → -1`。
-- **`LoanCalculator` 三階段覆蓋率演進：**
-
-| 測試階段 | 測試設計策略 | 分支涵蓋度 (BC) |
-| :--- | :--- | :---: |
-| **1. WeakTest** | 2–3 筆正常路徑 (Happy Path) 貸款測資 | **~65%** |
-| **2. PairwiseTest** | `AllPairs4J` 二維成對組合表（8 筆測資） | **~90%** |
-| **3. StrongTest** | 白箱顯微鏡補強（觸發 `rate < 2.0` 地板值） | **100%** |
+![Linear vs Branch CFG](../../img/ch07/basis_path_cfg_intro.svg)
 
 </div>
 </div>
 </div>
 
 <!--
-觀察 `LoanCalculator` 的三階段演進：階段 1（快樂路徑）、階段 2（黑箱 Pairwise 成對組合）能自動推進至約 90% 分支涵蓋度；接著透過階段 3 檢視 JaCoCo 紅黃標記，發現只差一筆多重優惠疊加觸發 `if (rate < 2.0) rate = 2.0;` 利率下限的測資，補上後即完美達成 100%！
-
-難字與專業術語解說：
-- infeasible branch / path: 不可行分支／死路徑（因前後條件矛盾或數學遞移律限制，在任何輸入下皆不可能被觸發的邏輯分支）
--->
----
-## 基本路徑測試 (McCabe, 1976)：四步 SOP 與複合條件拆解
-
-<div class="card-deck">
-
-> **Thomas J. McCabe (1976)** 將圖論引入軟體工程：以**圈複雜度 `V(G)`** 精確定義控制流程圖中「**線性獨立基本路徑基底**」的數量上限，保證達成 **100% 敘述與分支涵蓋**！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 13.8px; line-height: 1.33;">
-
-### McCabe 基本路徑測試四步驟標準流程
-1. **步驟 1 — 繪製控制流程圖 (CFG)：**
-   - 將所有複合布林條件（如 `if (A && B)`）**拆解為獨立的單一二元判定節點**！
-2. **步驟 2 — 計算圈複雜度 `V(G)`（三種等價公式）：**
-   - **平面區域公式：** **`V(G) = R`**（封閉區域數 + 外部無限區域 `1`）
-   - **歐拉邊點公式：** **`V(G) = E - N + 2`**（`E` 為有向邊數，`N` 為節點數）
-   - **判定節點公式：** **`V(G) = P + 1`**（`P` 為二元判定節點數；無分支時 `V(G) = 1`）
-3. **步驟 3 — 導出 `V(G)` 條線性獨立基本路徑：**
-   - 每一條新路徑都必須**至少走過一條先前未走過的新邊**。
-4. **步驟 4 — 設計測資並排查不可行路徑 (Infeasible Paths)：**
-   - 求解各路徑輸入條件；若路徑前後邏輯矛盾則併入其他可行路徑驗證。
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 13.8px; line-height: 1.33;">
-
-### 四大 CFG 基本構件與複合條件拆解法則
-| 結構類型 | CFG 節點與邊特徵 | 對 `V(G)` 貢獻 (`+P`) |
-| :--- | :--- | :---: |
-| **1. 循序 (Sequence)** | 連續無分支指令合併為 1 個基本區塊節點 | **`+ 0`** |
-| **2. 雙向選擇 (`if-else`)** | 1 個二元判定節點（分出 True / False 兩條邊） | **`+ 1`** |
-| **3. 迴圈 (`while / for`)** | 1 個迴圈條件判定節點 + 迴圈體回邊 | **`+ 1`** |
-| **4. 多向選擇 (`switch`)** | 含 `k` 個 `case`（不含 `default`）等同 `k` 次判斷 | **`+ k`** |
-
-- **為何 `if (A && B)` 必須拆成 2 個判定節點？**
-  - 在短路求值下，`A && B` 具備 **3 條不同出口路徑**（`A=F` 直接跳過、`A=T & B=F`、`A=T & B=T`）。含 `m` 個邏輯算子（`&&`, `||`）的判斷式須拆為 **`m + 1` 個判定節點**！
-
-</div>
-</div>
-</div>
-
-<!--
-Thomas McCabe 於 1976 年提出的基本路徑測試（Basis Path Testing）運用圖論解決了一個核心工程問題：「最少需要幾條線性獨立路徑，才能 100% 涵蓋程式中所有的敘述句與所有的條件分支？」只要在繪製控制流程圖（CFG）時將複合條件（`&&`、`||`）拆解為單一二元判定節點，並透過三種等價公式 `V(G) = R = E - N + 2 = P + 1` 算出圈複雜度，就能直接鎖定獨立路徑基底的精確上限！
+Thomas McCabe 於 1976 年提出的基本路徑測試（Basis Path Testing）運用圖論解決了一個核心工程問題：「最少需要幾條線性獨立路徑，才能 100% 涵蓋程式中所有的敘述句與所有的條件分支？」
 
 難字與專業術語解說：
 - Cyclomatic Complexity `V(G)`: 圈複雜度／循環複雜度（McCabe 提出的圖論度量指標，量化程式控制流圖中線性獨立路徑的數量上限）
 - linearly independent path: 線性獨立路徑（在控制流圖中，與先前已選路徑相比至少包含一條全新未走過之有向邊的控制流路徑）
+-->
+---
+## 控制流程圖 (CFG) 四大基本結構與複合條件拆解規則
+
+<div class="card-deck">
+
+> 繪製正確的控制流程圖（Control Flow Graph, CFG）是計算圈複雜度 `V(G)` 的第一步。所有結構化程式皆由四大基本圖塊組成：
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 結構化程式的四大 CFG 基本構件
+| 結構類型 | 節點與邊特徵 | 對 `V(G)` 的貢獻 (`+P`) |
+| :--- | :--- | :---: |
+| **1. 循序 (Sequence)** | 連續無分支的多行賦值指令，合併為**單一基本區塊節點 (Basic Block)** | **`+ 0`** |
+| **2. 雙向選擇 (`if-else`)** | 1 個二元判定節點（Predicate Node），分出 `True` 與 `False` 兩條有向邊 | **`+ 1`** |
+| **3. 迴圈 (`while / for`)** | 迴圈條件為 1 個判定節點，`True` 進入迴圈體並拉回邊，`False` 跳出迴圈 | **`+ 1`** |
+| **4. 多向選擇 (`switch`)** | 包含 `k` 個 `case`（不含 `default`）相當於 `k` 次串接二元判斷 | **`+ k`** |
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 關鍵法則：複合條件必須拆解為獨立節點！
+- **為什麼 `if (A && B)` 不能畫成 1 個節點？**
+  - 在短路求值下，`A && B` 實際上有 **3 條不同出口路徑**：
+    1. `A = False` → 直接跳至 `else`（未執行 `B`）
+    2. `A = True, B = False` → 跳至 `else`
+    3. `A = True, B = True` → 進入 `if` 主體
+- **拆解公式：**
+  - 包含 `m` 個邏輯連接詞（`&&` 或 `||`）的複合判斷式，必須拆解為 **`m + 1` 個獨立的二元判定節點**，貢獻 **`+ (m + 1)`** 的圈複雜度！
+
+</div>
+</div>
+</div>
+
+<!--
+在短路求值下，含 `m` 個邏輯算子（`&&` 或 `||`）的複合條件在繪製 CFG 時必須拆解為 `m + 1` 個獨立的二元判定節點。
+
+難字與專業術語解說：
+- Basic Block: 基本區塊（單一入口、單一出口且內部無任何分支跳躍的連續指令序列）
+- Predicate Node: 判定節點（控制流圖中發出兩條分支有向邊的二元條件判斷節點）
+-->
+---
+## 基本路徑實戰案例推演 1：學生成績平均計算 (`computeAverage`)
+
+<div class="card-deck">
+
+> 追蹤 `computeAverage(int[] grade)` 的複合條件拆解節點 `(1)`～`(12)`，得出圈複雜度 **`V(G) = P + 1 = 5 + 1 = 6`** 條獨立路徑！
+
+<div class="content-columns">
+<div class="content-text">
+
+```java
+public double computeAverage(int[] grade) {
+    int sum = 0, max = 100, min = 10, valid = 0, index = 0; // (1)
+    double average;
+    while (grade[index] != -999 && index < 50) {    // 判定節點 (2), (3)
+        if (grade[index] >= min && grade[index] <= max) { // 判定 (4), (5)
+            sum += grade[index]; valid++;           // 節點 (6)
+        } else {
+            System.out.println("成績範圍錯誤");      // 節點 (7)
+        }
+        index++;                                    // 節點 (8)
+    }
+    if (valid > 0) average = (double) sum / valid;  // 判定 (9) -> (10)
+    else average = -999;                            // 節點 (11)
+    return average;                                 // 節點 (12)
+}
+```
+
+</div>
+<div class="content-figure">
+
+![GradeAverage CFG](../../img/ch07/H1iSmLifyl.png)
+
+</div>
+</div>
+</div>
+
+<!--
+請注意程式中的兩個複合條件 `while (grade[index] != -999 && index < 50)` 與 `if (grade[index] >= min && grade[index] <= max)` 如何拆解為二元判定節點 `(2), (3)` 與 `(4), (5)`，加上 `(9)` 共計 `P = 5` 個判定節點，因此 `V(G) = 5 + 1 = 6`。
+-->
+---
+## `computeAverage`：Step 3 尋找基本路徑 & Step 4 設計測資
+
+<div class="card-deck">
+
+> 圈複雜度 **`V(G) = 6`** 代表我們最多只需要找出 **6 條線性獨立路徑**，即可完整覆蓋所有節點與邊！
+
+| 路徑編號 | 控制流節點序列 (Node Sequence) | 新增涵蓋之分支邊 | 測試輸入資料 `grade[]` 與語意可行性分析 | 預期輸出 `average` |
+| :---: | :--- | :--- | :--- | :---: |
+| **Path 1** | `1 → 2 → 9 → 10 → 12` | 基準路徑 | **不可行路徑 (Infeasible Path)！** 若首筆即 `-999` 跳出迴圈，`valid` 必為 `0`，不可能走 `9 → 10`（須併入 Path 6 驗證 `9 → 10`） | *(併入 Path 6)* |
+| **Path 2** | `1 → 2 → 9 → 11 → 12` | `(2)F`, `(9)F → 11` | `{-999}`（一開頭即結束符號，`valid = 0`） | **`-999.0`** |
+| **Path 3** | `1 → 2 → 3 → 9 → ...` | `(2)T → (3)F` | 陣列含 51 筆有效成績（如 50 個 `80` 後接 `90`），觸發 `index < 50` 為 False 跳出 | **`80.0`** |
+| **Path 4** | `1 → 2 → 3 → 4 → 7 → 8 → 2...` | `(3)T → (4)F → 7` | `{5, -999}`（成績 `5 < min(10)`，觸發低於下限錯誤分支） | **`-999.0`** |
+| **Path 5** | `1 → 2 → 3 → 4 → 5 → 7 → 8 → 2...` | `(4)T → (5)F → 7` | `{105, -999}`（成績 `105 > max(100)`，觸發高於上限錯誤分支） | **`-999.0`** |
+| **Path 6** | `1 → 2 → 3 → 4 → 5 → 6 → 8 → 2 → 9 → 10 → 12` | `(5)T → 6`, `(9)T → 10` | `{80, 90, -999}`（正常有效成績累加，最終 `valid = 2 > 0` 進入節點 10 算出平均） | **`85.0`** |
+
+</div>
+
+<!--
+Path 1 (`1 -> 2 -> 9 -> 10 -> 12`) 在圖論拓撲上雖存在，但因在節點 2 直接跳出迴圈時 `valid == 0`，在語意上不可能滿足節點 9 的 `valid > 0` 進入節點 10，因此屬於不可行路徑（Infeasible Path）。
 -->
 ---
 ## 互動式基本路徑與圈複雜度實驗室：`computeAverage(grade[])`
@@ -4383,55 +4550,243 @@ Thomas McCabe 於 1976 年提出的基本路徑測試（Basis Path Testing）運
 這座互動式基本路徑與圈複雜度實驗室將 SQA 第 6.3 節完整動態化！點擊上方第一排的 ① 區域法（`V(G) = R = 6`）、② 邊點法（`V(G) = E - N + 2 = 16 - 12 + 2 = 6`）或 ③ 判定點法（`V(G) = P + 1 = 5 + 1 = 6`），左側 CFG 會即時高亮顯示 6 個平面區域 `R1..R6`、16 條邊與 12 個節點、或是 5 個黃色二元判定節點 `(2), (3), (4), (5), (9)`。點擊第二排的 `Path 1` 至 `Path 6`（或直接點擊右方表格任一列），左側程式碼與 CFG 會動態描繪該路徑走過的軌跡，並以亮橘色標出該路徑「新引入的線性獨立邊」，同時清楚展示為何 `Path 1 (1 -> 2 -> 9 -> 10 -> 12)` 屬於前後矛盾的不可行路徑（未進入迴圈時 `valid == 0`，不可能走進 `valid > 0` 的節點 10）！
 -->
 ---
-## 結構化迴圈測試 (7 點法)、資料流測試 (`DU-Pairs`) 與認知複雜度 (`CogC`)
+## 基本路徑實戰案例推演 2：`NextDate(m, d)` 隔日計算與圈複雜度剖析
 
 <div class="card-deck">
 
-> 結合 **Beizer 7 點迴圈邊界測試**、**資料流 `def-use` 生命週期異常分析**與 SonarQube **認知複雜度 (`CogC`)**，全方位強化白箱結構品質！
+> 給定非閏年之月份 `m` 與日期 `d`，計算隔天日期 `NextDate(m, d)` 的圈複雜度 `V(G)` 與基本路徑！
 
-<div class="three-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
 
-### 1. 結構化迴圈測試 (Loop Testing)
-- **簡單迴圈 7 點測試法（上限 `n` 次）：**
-  1. **跳過迴圈（`0` 次）**
-  2. **執行 `1` 次** 與 **執行 `2` 次**
-  3. **典型中間次數 `m` 次**（`m < n`）
-  4. **`n - 1` 次 (In)**、**`n` 次 (On)**、**`n + 1` 次 (Off)**
-- **Beizer 巢狀迴圈由內而外降維法：**
-  - 避免 `7² = 49` / `7³ = 343` 指數爆炸！
-  - 先將外層固定為最小值 (`1` 次) 完整測試**最內層迴圈**；再將內層固定為典型值 `m` 次向外測試外層。
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
-
-### 2. 資料流測試 (`DU-Pairs`)
-- 追蹤變數從**定義點 (`def`)** 沿無重定義路徑到達**計算使用 (`c-use`)** 或**判定使用 (`p-use`)** 的配對。
-- **三大資料流生命週期異常：**
-  - **`k → u` (`ur`, 未定義先讀)：** 未初始化即讀取或 Use-After-Free（**嚴重錯誤！**）。
-  - **`d → d` (`dd`, 連續重複賦值)：** 連續賦值兩次卻未讀取（第一次為死碼或漏寫運算）。
-  - **`d → k` (`dk`, 無效賦值)：** 賦值後直到離開作用域皆未使用（Unused Variable）。
+### `nextDate(int m, int d)` 結構化程式碼
+```java
+public String nextDate(int m, int d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) // 判定 P1~P4 (4個)
+        return "Invalid";
+    int maxDays = 31;
+    if (m == 4 || m == 6 || m == 9 || m == 11) // P5~P8 (4個)
+        maxDays = 30;
+    else if (m == 2)                           // P9 (1個)
+        maxDays = 28;
+    if (d > maxDays) return "Invalid";         // P10 (1個)
+    if (d < maxDays) return m + "/" + (d + 1); // P11 (1個)
+    else if (m == 12) return "1/1";            // P12 (1個)
+    else return (m + 1) + "/1";
+}
+```
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
+<div class="card" data-marpit-fragment>
 
-### 3. 複雜度指標：`V(G)` vs. `CogC`
-| 度量指標 | 警戒門檻 | 架構問題與重構對策 |
-| :--- | :---: | :--- |
-| **`V(G)`** (圈複雜度) | **`<= 10`** | 分支過多難測試 → **提煉方法 (Extract Method)** |
-| **`CogC`** (認知複雜度) | **`<= 15`** | 深層波動拳巢狀（`for` → `for` → `if` 計 `+1+2+3 = 6` 分，而平坦 `switch` 僅 `+1` 分）→ **衛語句 (Guard Clauses)** 提早返回！ |
-| **`WMC`** (類別加權總和) | **`<= 30–40`** | **上帝類別 (God Class)** → **拆分類別 (Extract Class)** |
+### 兩種粒度計算圈複雜度 `V(G)`
+- **1. 決策區塊級（Decision-level，把每個 `if` 視為 1 個判定點）：**
+  - 共有 **6 個 `if / else if` 決策點** → **`V(G) = 6 + 1 = 7` 條主幹路徑**！
+- **2. 子條件拆解級（Condition-level，拆解所有 `||`）：**
+  - 輸入範圍檢查：4 個子條件 (`P1~P4`)
+  - 小月判斷 (`4, 6, 9, 11`)：4 個子條件 (`P5~P8`)
+  - 二月判斷 (`m == 2`)：1 個 (`P9`)
+  - 超過當月天數 (`d > maxDays`)：1 個 (`P10`)
+  - 月中加一 vs. 跨年 vs. 跨月：2 個 (`P11, P12`)
+  - 總計 `P = 12` → 細部 **`V(G) = 12 + 1 = 13` 條獨立路徑**！
 
 </div>
 </div>
 </div>
 
 <!--
-這一頁完整統整了 SQA 第 6.3 節後半部的三大進階白箱技術：（1）Boris Beizer 的 7 點簡單迴圈測試與由內而外巢狀迴圈降維策略；（2）資料流測試（`def`、`c-use`、`p-use` 與三大生命週期異常 `ur`、`dd`、`dk`）；以及（3）程式碼複雜度度量指標（`V(G) <= 10`、對深層巢狀加重計罰的 SonarQube 認知複雜度 `CogC <= 15`，以及類別加權方法複雜度 `WMC <= 30-40`）。
+`NextDate(m, d)` 展示了決策區塊級（`V(G) = 6 + 1 = 7` 條主幹路徑）與子條件拆解級（拆解所有 `||` 後 `V(G) = 12 + 1 = 13` 條獨立路徑）兩種粒度的圈複雜度計算方式。
+-->
+---
+## `NextDate(m, d)`：7 大主幹基本路徑與邊界測試案例設計表
 
-難字與專業術語解說：
-- Definition-Use Pair (DU-Pair): 定義-使用配對（變數在某節點被賦值定義 `def` 後，沿著無重定義路徑到達被讀取計算 `c-use` 或條件判斷 `p-use` 的配對關係）
-- Cognitive Complexity (`CogC`): 認知複雜度（SonarQube 提出之改良指標，對深層巢狀結構施加遞增權重懲罰，貼合人類大腦閱讀程式碼的心智負荷）
+<div class="card-deck">
+
+> 以決策級 `V(G) = 7` 導出 7 條核心業務獨立路徑（若再展開 `||` 子條件即可擴充至 13 筆完整測試集）：
+
+| 路徑編號 | 業務情境描述 | 決策節點走向序列 | 測試案例 `(m, d)` | 預期輸出結果 |
+| :---: | :--- | :--- | :---: | :---: |
+| **Path 1** | **基本範圍非法**（月份或日期越界） | `D1(T) → Return Invalid` | **`(0, 15)`** / `(13, 1)` / `(5, 32)` | **`"Invalid"`** |
+| **Path 2** | **小月日期越界**（4/6/9/11 月出現 31 日） | `D1(F) → D2(T: max=30) → D4(T: d>30)` | **`(4, 31)`**（4 月沒有 31 號!） | **`"Invalid"`** |
+| **Path 3** | **二月日期越界**（平年 2 月出現 29~31 日） | `D1(F) → D2(F) → D3(T: max=28) → D4(T)` | **`(2, 29)`**（平年 2 月越界!） | **`"Invalid"`** |
+| **Path 4** | **大月一般日推進**（`d < 31` 直接 `+1`） | `D1(F) → D2(F) → D3(F: max=31) → D4(F) → D5(T)` | **`(3, 15)`** | **`"3/16"`** |
+| **Path 5** | **小月月底跨月**（`d == 30` 推進至次月 1 日） | `D1(F) → D2(T: max=30) → D4(F) → D5(F) → D6(F)` | **`(6, 30)`** | **`"7/1"`** |
+| **Path 6** | **二月月底跨月**（`2/28` 推進至 `3/1`） | `D1(F) → D2(F) → D3(T: max=28) → D4(F) → D5(F) → D6(F)` | **`(2, 28)`** | **`"3/1"`** |
+| **Path 7** | **跨年除夕推進**（`12/31` 跨年至 `1/1`） | `D1(F) → D2(F) → D3(F) → D4(F) → D5(F) → D6(T: m=12)` | **`(12, 31)`** | **`"1/1"`** |
+
+</div>
+
+<!--
+這 7 條主幹基本路徑系統化涵蓋了 `NextDate(m, d)` 中所有的合法跨月／跨年推進與非法日曆邊界。
+-->
+---
+## 課堂思辨：基本路徑測試相當於哪一種白箱涵蓋度？（先問後答）
+
+<div class="bpt-qa-stage" id="bpt-cov-qa">
+  <div class="bpt-qa-prompt">
+    <strong>思考問題：</strong>依照 McCabe <strong>基本路徑測試 (Basis Path Testing)</strong>，拆解複合條件後找出 <code>V(G)</code> 條線性獨立路徑並完成可行測試案例設計，這<strong>相當於滿足哪一種白箱涵蓋度</strong>？（請先討論，再點擊下方選項作答！）
+  </div>
+
+  <div class="bpt-qa-options">
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">A) 僅滿足 100% 敘述涵蓋 (SC)</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="correct">B) 保證 100% 分支 (BC) ＋ 拆解後之條件 (B/CC)</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">C) 等同 100% 航太級 MC/DC</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">D) 等同 100% 全路徑涵蓋 (All-Path)</button>
+  </div>
+
+  <div class="bpt-qa-answer" id="bpt-qa-answer-box">
+    <div style="font-size: 16px; font-weight: 900; color: #065f46; margin-bottom: 6px;">[✓] 正確答案：B) 保證 100% 分支涵蓋 (BC)，且拆解複合條件後相當於 100% 分支／條件涵蓋 (B/CC)！</div>
+    <ul style="margin: 0; padding-left: 20px;">
+      <li><strong>為何必然滿足 100% SC ＋ 100% BC：</strong><code>V(G)</code> 條線性獨立路徑構成 CFG 邊空間的「基底」，每一條有向邊（所有 <code>True / False</code> 分支）與每個節點（所有敘述）至少會被走過一次。</li>
+      <li><strong>拆解 <code>&amp;&amp; / ||</code> 後升級為 100% B/CC：</strong>當複合條件依規定拆為獨立二元判定節點時，每個原子條件的 <code>T / F</code> 出口邊都會成為獨立邊被覆蓋（等同 <strong>JaCoCo 100% Bytecode Branch</strong>）。</li>
+      <li><strong>為何不等於 All-Path 或 MC/DC：</strong>雙菱形 <code>if(D1)... if(D2)...</code> 只需 <code>V(G) = 3</code> 條獨立路徑，但總路徑有 <code>2² = 4</code> 條（不窮舉跨決策組合），且未強制要求 MC/DC 的「固定其餘條件、單獨翻轉」配對！</li>
+    </ul>
+  </div>
+</div>
+
+<!--
+此先問後答頁面將基本路徑測試與白箱涵蓋度包含階層正式接軌：基本路徑測試透過圖論邊空間基底，在未拆解複合條件時保證 100% SC 與 100% BC；將複合條件拆解為單一二元判定節點後，進一步保證 100% B/CC（對應 JaCoCo Bytecode 分支涵蓋），但仍弱於全路徑涵蓋（All-Path）與航太級 MC/DC。
+-->
+---
+## 程式碼品質與複雜度度量指標 (`v(G)`, `CogC`, `WMC`)
+
+<div class="card-deck">
+
+> 搭配 IntelliJ `MetricsReloaded` 或 SonarQube，從單一方法到整個類別全面監控結構複雜度與可測試性：
+
+| 度量指標縮寫與名稱 | 核心計算定義 | 工業界警戒門檻 | 指標過高反映之架構問題與重構對策 |
+| :--- | :--- | :---: | :--- |
+| **`v(G)` 圈複雜度**<br>(Cyclomatic Complexity) | 單一方法內線性獨立路徑數 (`P + 1`) | **`<= 10`** | 單一方法條件分支過多、難以寫足單元測試 → **萃取方法 (Extract Method)** 或以多型取代條件式 |
+| **`CogC` 認知複雜度**<br>(Cognitive Complexity) | 考量**人類閱讀難度**：對深層巢狀 (`if` 內嵌 `loop`) 與流程中斷 (`break/continue`) 加重計罰 | **`<= 15`** | 巢狀過深（Arrow Anti-Pattern），人腦極易在除錯時迷航 → 改用**衛語句 (Guard Clauses)** 提早回傳扁平化 |
+| **`WMC` 類別加權方法數**<br>(Weighted Methods / Class) | 類別內所有方法的 `v(G)` 圈複雜度總和 (`sum(v(G))`) | **`<= 30 ~ 40`** | 類別承擔過多職責，形成**上帝類別 (God Class)**，違反單一職責原則 (SRP) → **拆分類別 (Extract Class)** |
+| **`OCavg` 平均方法複雜度** | `WMC / 類別方法總數` | **`<= 3 ~ 5`** | 若 `WMC` 高且 `OCavg` 高，代表類別內充滿龐大複雜的方法；若 `OCavg` 低則僅少數方法需重構 |
+| **`LOC` 實質程式碼行數** | 不含空行與註解之物理程式碼行數 | 方法 **`<= 30~50`** | 長方法難以一眼掌握全貌，常伴隨高 `v(G)` 與高重複率 |
+
+</div>
+
+<!--
+`v(G) <= 10` 限制了單元測試所需的基本路徑數，而 SonarQube 的認知複雜度 `CogC <= 15` 與類別加權方法數 `WMC <= 30-40` 則進一步衡量人類閱讀心智負荷與單一職責原則（SRP）。
+-->
+---
+## 為什麼光看 `v(G)` 不夠？圈複雜度 vs. 認知複雜度 (`CogC`) 重構對決
+
+<div class="card-deck">
+
+> **McCabe `v(G)` 的盲點**：只計算分支數量，卻忽略了「**巢狀深度（Nesting Depth）**」對人類大腦造成的閱讀災難！
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 片段 A：三層波動拳巢狀 (`v(G) = 4`, `CogC = 6`)
+```java
+int sumPrimes(int max) {
+    int total = 0;
+    for (int i = 1; i <= max; i++) {     // +1 (巢狀=0)
+        for (int j = 2; j < i; j++) {    // +2 (基礎1 + 巢狀1)
+            if (i % j == 0) {            // +3 (基礎1 + 巢狀2)
+                continue;
+            }
+        }
+        total += i;
+    }
+    return total;
+} // v(G) = 3 + 1 = 4 ｜ 認知複雜度 CogC = 1 + 2 + 3 = 6!
+```
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 片段 B：平坦多分支 / 衛語句 (`v(G) = 4`, `CogC = 1`)
+```java
+String getSymbol(int num) {
+    switch (num) {                       // 整個 switch 僅 +1!
+        case 1: return "One";            // McCabe +1
+        case 2: return "Two";            // McCabe +1
+        case 3: return "Three";          // McCabe +1
+        default: return "Many";
+    }
+} // v(G) = 3 + 1 = 4 ｜ 認知複雜度 CogC = 1!
+```
+- **重構啟示：**
+  - 兩段程式碼的 **`v(G)` 都是 4**（都需要 4 個測試案例）；
+  - 但片段 A 的理解難度是片段 B 的 **6 倍**！利用 **Guard Clauses（衛語句提早 return）** 與 **Extract Method** 可大幅降低 `CogC`。
+
+</div>
+</div>
+</div>
+
+<!--
+`sumPrimes` 與 `getSymbol` 的圈複雜度 `v(G)` 同為 4，但 `sumPrimes` 因三層巢狀導致認知複雜度 `CogC = 1 + 2 + 3 = 6`，而平坦 `switch` 的 `CogC` 僅為 1。
+-->
+---
+## 互動式程式碼複雜度探索器：比較 `v(G)`、`CogC`、巢狀深度與重構效益
+
+<div class="met-interactive-stage" id="metrics-explorer">
+<div class="wbc-nav-toolbar">
+  <button type="button" class="wbc-mode-btn is-active" data-met="primes">1. 波動拳巢狀 (v=4, CogC=6)</button>
+  <button type="button" class="wbc-mode-btn" data-met="switch">2. 平坦 Switch (v=4, CogC=1)</button>
+  <button type="button" class="wbc-mode-btn" data-met="arrow">3. 深層結帳邏輯 (重構前)</button>
+  <button type="button" class="wbc-mode-btn" data-met="guard">4. 衛語句扁平化 (重構後)</button>
+</div>
+
+<div class="met-grid">
+<div class="met-card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+    <span style="font-size: 12.5px; font-weight: 800; color: #0b3c5d;" id="met-code-title">片段 1：三層巢狀迴圈 sumPrimes(max)</span>
+    <span class="ep-badge-pill ep-badge-amber" id="met-code-badge" style="margin: 0;">巢狀加權計罰</span>
+  </div>
+  <div class="met-code-box" id="met-code-box"></div>
+</div>
+
+<div class="met-card">
+  <div>
+    <div style="font-size: 12px; font-weight: 800; color: #0b3c5d; margin-bottom: 4px;">即時複雜度指標儀表板（對照工業界警戒門檻）：</div>
+    <div class="met-kpi-grid">
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">圈複雜度 v(G)（門檻 ≤ 10）</div>
+        <div class="met-kpi-val" id="met-val-vg">4</div>
+        <div class="met-kpi-sub" id="met-sub-vg">需 4 條基本路徑</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">認知複雜度 CogC（門檻 ≤ 15）</div>
+        <div class="met-kpi-val" id="met-val-cogc">6</div>
+        <div class="met-kpi-sub" id="met-sub-cogc">人腦閱讀負荷</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">最大巢狀深度 (Nesting)</div>
+        <div class="met-kpi-val" id="met-val-nest">3 層</div>
+        <div class="met-kpi-sub" id="met-sub-nest">每多 1 層額外 +1</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">實質行數 (LOC)</div>
+        <div class="met-kpi-val" id="met-val-loc">11 行</div>
+        <div class="met-kpi-sub" id="met-sub-loc">門檻 ≤ 30 行</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wbc-meters-box" style="padding: 7px 10px; gap: 5px;">
+    <div class="wbc-meter-row">
+      <span>v(G) 測試難度</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="met-bar-vg"></div></div>
+      <span class="wbc-meter-val" id="met-pct-vg">4 / 10</span>
+    </div>
+    <div class="wbc-meter-row">
+      <span>CogC 閱讀難度</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="met-bar-cogc"></div></div>
+      <span class="wbc-meter-val" id="met-pct-cogc">6 / 15</span>
+    </div>
+  </div>
+
+  <div class="wbp-status-box" id="met-diag-box">
+    <strong>比較洞察：</strong>切換上方 1 vs. 2 可觀察「相同 v(G) 卻差 6 倍 CogC」；切換 3 vs. 4 可親眼見證「衛語句重構不改變 v(G)，卻將 CogC 大幅腰斬」！
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+此互動式程式碼複雜度探索器並列比較四組真實 Java 程式片段：前兩組示範為何相同圈複雜度 `v(G)=4` 的程式，其認知複雜度 `CogC` 可相差 6 倍（6 vs. 1）；後兩組則對比相同業務邏輯在「深層巢狀 if-else」與「衛語句 Guard Clauses 重構後」的指標差異——證明衛語句雖不減少基本路徑數 `v(G)`，卻能將巢狀深度由 4 層壓降至 1 層、使 `CogC` 從 14 驟降至 5，大幅提升可讀性與可維護性。
 -->
 ---
 <!-- id: ase-ch07-ccq4 -->
@@ -4505,79 +4860,335 @@ Thomas McCabe 於 1976 年提出的基本路徑測試（Basis Path Testing）運
 正確答案是 **B**。
 -->
 ---
-## 變異測試 (Mutation Testing，「誰來測試你的測試？」)：核心哲學與理論基石
+## 變異測試的核心哲學：測試你的測試 (Test the Tests)
 
-<div class="split73">
-<div class="left">
+<div class="card-deck">
 
-* **核心哲學——測試你的測試集 (`T`)：**
-  - 傳統測試使用測試集 `T` 來檢驗程式 `P`；<strong>變異測試 (Mutation Testing)</strong> 則故意在程式 `P` 中植入微小的語法錯誤（產生<strong>變異體 Mutants `P', P''`</strong>），藉以評估<strong>測試集 `T` 抓出缺陷的真實殺傷力</strong>！
-  - **已殺死變異體 (Killed Mutant)：** 測試集 `T` 中至少有一筆測試 `t ∈ T` 在 `P'` 上執行失敗（`P(t) != P'(t)`）→ 代表測試集成功揪出該植入缺陷！
-  - **存活變異體 (Survived / Alive Mutant)：** `T` 中所有測試在 `P'` 上依然全數通過綠燈（`P(t) == P'(t)`）→ **代表測試資料不夠敏銳或缺少斷言**，必須立即補寫更具殺傷力的測試案例！
-* **兩大理論基石 (DeMillo et al., 1978; Offutt, 1992)：**
-  1. **稱職程式設計師假設 (Competent Programmer Hypothesis, CPH)：** 有經驗的工程師寫出的程式已經非常接近正確版本；真實缺陷通常只是微小的語法筆誤（例如邊界 `<=` 誤寫成 `<`）。
-  2. **耦合效應 (The Coupling Effect)：** 複雜的多點複合錯誤與簡單的單點錯誤高度耦合——一個能殺死 **100% 一階（單點）變異體**的敏銳測試集，在實證上能同時殺死 **> 99.5% 的高階複雜錯誤**！
+> 傳統測試是用測試資料 `T` 去考驗程式 `P`；**變異測試（Mutation Testing）** 則是利用人造變異體 `P`<sub>`1`</sub>, `P`<sub>`2`</sub>, ... 來反向考驗**測試資料集 `T` 的抓錯能力**！
+
+<div class="content-columns">
+<div class="content-text">
+
+### 變異測試的運作機制
+- **1. 植入單點微小突變 (Mutants)：**
+  - 以**變異算子**微調 `P` 的單一語法（如 `a >= 2` ➔ `a > 2`），產生變異體 `P`<sub>`1`</sub>, `P`<sub>`2`</sub>, ...。
+- **2. 執行測試集 `T` 比對輸出：**
+  - 將 `T` 同時跑在原程式 `P` 與每個變異體 `P`<sub>`i`</sub> 上。
+- **3. 判定獵殺或存活：**
+  - **已刪除 (Killed)：** 存在 `t ∈ T` 使 **`P(t) != P`<sub>`i`</sub>`(t)`**（亮紅燈）➔ 成功抓出缺陷！
+  - **存活 (Survived)：** 全部 **`P(t) == P`<sub>`i`</sub>`(t)`**（全綠燈）➔ **測試太弱或斷言不足**，須補邊界測資（如 `a = 2`）！
 
 </div>
-<div class="right">
+<div class="content-figure">
 
-<img src="../../img/ch07/H1ft65b4a.png" alt="變異測試流程圖" />
+![Mutation Concept](../../img/ch07/mutation_testing_concept.svg)
 
+</div>
 </div>
 </div>
 
 <!--
 變異測試會在你的程式碼中自動植入人為的單點微小錯誤（變異體），藉此檢驗你的 JUnit 斷言是否真的會亮起紅燈並將其「殺死（Kill）」。
-
-難字與專業術語解說：
-- Competent Programmer Hypothesis (CPH): 稱職程式設計師假設（假設工程師寫出的程式與正確版本在語法樹上僅有些微差距，因此微小變異算子能有效模擬真實缺陷）
-- Coupling Effect Hypothesis: 耦合效應假設（能殺死所有一階單點微小變異體的敏銳測試集，亦能同時殺死 99% 以上複雜高階複合錯誤的實證定律）
 -->
 ---
-## 四大變異算子、RIPR 故障傳播模型與等價變異體 (Equivalent Mutants)
+## 互動概念實驗室：用變異體 `P`<sub>`1`</sub>..`P`<sub>`8`</sub> 檢驗測試集 `T` 夠不夠強？
+
+<div class="mut-concept-stage" id="mut-concept-lab">
+<div class="mut-nav-toolbar">
+  <button type="button" class="mut-mode-btn is-active" data-mc="weak">1. 薄弱測試集 T (只測 Happy Path)</button>
+  <button type="button" class="mut-mode-btn" data-mc="mid">2. 加入分支與邊界測資 (補強中)</button>
+  <button type="button" class="mut-mode-btn" data-mc="strong">3. 強健測試集 T (100% 全數刪除！)</button>
+  <button type="button" class="mut-mode-btn" data-mc="reset">4. 清空重來 (自由點選體驗)</button>
+</div>
+
+<div class="mc-grid">
+<div class="mc-card">
+  <div>
+    <div class="mc-origin-bar">
+      <span>原程式 P ➔ 自動植入 8 種微小缺陷，衍生 8 個變異體 (P₁ ~ P₈)</span>
+      <span id="mc-alive-summary" style="color: #be123c;">尚有 6 隻存活</span>
+    </div>
+    <div class="mc-mutants-grid">
+      <div class="mc-mutant-tile" data-mcard="P1"><div class="mc-mutant-id">P₁</div><div class="mc-mutant-kind">邊界偏移</div><span class="mc-mutant-badge" id="mc-st-P1">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P2"><div class="mc-mutant-id">P₂</div><div class="mc-mutant-kind">邏輯反轉</div><span class="mc-mutant-badge" id="mc-st-P2">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P3"><div class="mc-mutant-id">P₃</div><div class="mc-mutant-kind">算術符號錯</div><span class="mc-mutant-badge" id="mc-st-P3">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P4"><div class="mc-mutant-id">P₄</div><div class="mc-mutant-kind">空值防禦漏</div><span class="mc-mutant-badge" id="mc-st-P4">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P5"><div class="mc-mutant-id">P₅</div><div class="mc-mutant-kind">迴圈少一圈</div><span class="mc-mutant-badge" id="mc-st-P5">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P6"><div class="mc-mutant-id">P₆</div><div class="mc-mutant-kind">狀態未更新</div><span class="mc-mutant-badge" id="mc-st-P6">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P7"><div class="mc-mutant-id">P₇</div><div class="mc-mutant-kind">例外未拋出</div><span class="mc-mutant-badge" id="mc-st-P7">存活 Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P8"><div class="mc-mutant-id">P₈</div><div class="mc-mutant-kind">條件短路錯</div><span class="mc-mutant-badge" id="mc-st-P8">存活 Alive</span></div>
+    </div>
+  </div>
+
+  <div class="wbc-meters-box">
+    <div class="wbc-meter-row">
+      <span>變異刪除率 (MS)</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="mc-bar-ms" style="width: 25%; background: #f59e0b;"></div></div>
+      <span class="wbc-meter-val" id="mc-val-ms">2/8 (25%)</span>
+    </div>
+  </div>
+
+  <div class="wbp-status-box" id="mc-diag-box">
+    <strong>概念洞察：</strong>目前測試集 <code>T</code> 太弱，有 <strong>6 隻變異體安然逃過檢測</strong>！請在右側逐一加入更有效的測試案例，觀察如何將所有變異體刪除。
+  </div>
+</div>
+
+<div class="mc-card">
+  <div>
+    <span class="ep-badge-pill ep-badge-amber" id="mc-strength-badge">測試集強度：薄弱 (Weak T)</span>
+    <h3 class="ep-title-text" style="font-size: 16px;">測試套件 T（點擊加入／移除測試案例）</h3>
+  </div>
+
+  <div class="mc-test-list">
+    <button type="button" class="mc-test-btn is-active" data-mctest="t1">
+      <div><div class="mc-test-title">t₁：基礎正常路徑 (Happy Path)</div><div class="mc-test-desc">驗證核心算術與基本狀態更新（可殺 P₃, P₆）</div></div>
+      <span class="mc-test-pill">已加入</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t2">
+      <div><div class="mc-test-title">t₂：正反分支與複合條件測資</div><div class="mc-test-desc">檢驗 else 分支與邏輯短路（可殺 P₂, P₈）</div></div>
+      <span class="mc-test-pill">未加入</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t3">
+      <div><div class="mc-test-title">t₃：精準邊界值測資 (BVA)</div><div class="mc-test-desc">踩在臨界 On/Off 點與迴圈界線（可殺 P₁, P₅）</div></div>
+      <span class="mc-test-pill">未加入</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t4">
+      <div><div class="mc-test-title">t₄：異常與空值防禦測資</div><div class="mc-test-desc">驗證無效輸入拋出預期例外（可殺 P₄, P₇）</div></div>
+      <span class="mc-test-pill">未加入</span>
+    </button>
+    <button type="button" class="mc-test-btn is-weak" data-mctest="t5">
+      <div><div class="mc-test-title">t₅：重複情境／無斷言測試 (無效!)</div><div class="mc-test-desc">只執行程式卻沒檢查關鍵輸出（可殺 0 隻）</div></div>
+      <span class="mc-test-pill">未加入</span>
+    </button>
+  </div>
+
+  <div style="font-size: 11.2px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px 9px; line-height: 1.35;">
+    <strong>核心哲學：</strong>不是測試數量多就夠強（如 <code>t₅</code>），唯有能將所有變異體都殺死的測試集 <code>T</code>，才具備真正的防禦力！
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+此概念互動實驗室省略程式碼與語法細節，聚焦於變異測試最核心的「反向檢驗測試套件品質」思維：原程式 P 衍生出 8 個概念變異體 P1..P8，當測試集 T 僅包含基本 Happy Path (t1) 時，多數變異體仍安然存活；隨著加入分支條件 (t2)、邊界值 (t3) 與例外防禦 (t4) 等有效測資，變異體被逐一刪除至 100%；反之加入重複或無斷言的無效測資 (t5) 則完全無法提升變異分數。
+-->
+---
+## 實例剖析：`getMax(x, y)` 與常見變異算子 (Mutation Operators)
 
 <div class="card-deck">
 
-> 殺死一隻變異體必須完整走完 **RIPR 四階段傳播鏈**；而在計算<strong>變異分數（Mutation Score, `MS = K / (M - E)`）</strong>時，務必從分母扣除永遠殺不死的<strong>等價變異體 (`E`)</strong>！
+> 測資 `(1, 1)` 就算把 `>` 改反成 `<` 也能矇混過關——唯有像 **`(5, 2)` 這樣非對稱的測資才能暴露差異並殺死變異體**！
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 四大變異算子與 RIPR 獵殺四階段
-- **四大經典變異算子 (PITest)：**
-  - **ROR（關係算子替換）：** `>` ↔ `>=, <, ==` ｜ **COR（條件算子替換）：** `&&` ↔ `||`
-  - **AOR（算術算子替換）：** `+` ↔ `-, *, /` ｜ **回傳值篡改／Void 呼叫移除**
-- **殺死變異體必經的 RIPR 四階段鏈：**
-  1. **可達性 (Reachability)：** 執行流必須走到被變異的該行敘述。
-  2. **感染性 (Infection)：** 變異點必須改變內部變數狀態（需靠 BVA 邊界值觸發！）。
-  3. **傳播性 (Propagation)：** 內部狀態差異必須一路傳播至最終回傳輸出。
-  4. **揭露性 (Revealability)：** JUnit 的 `assertEquals` 斷言必須實際檢查該輸出！
+### `getMax(x, y)`：原程式 `P` vs. 變異體 `P`<sub>`1`</sub>
+```java
+// 原始程式 P                 // 變異體 P1 (> 突變為 <)
+int getMax(int x, int y) {    int getMax(int x, int y) {
+    int max;                      int max;
+    if (x > y) max = x;           if (x < y) max = x; // 突變點!
+    else max = y;                 else max = y;
+    return max;                   return max;
+}                             }
+```
+- **薄弱測資 `t1 = (1, 1)`：** `P(1,1) = 1` 且 `P1(1,1) = 1` → **變異體 `P1` 存活 (Survived)！**
+- **強健測資 `t2 = (5, 2)`：** `P(5,2) = 5` vs. `P1(5,2) = 2` → **`P(t2) != P1(t2)` 成功獵殺 `P1`！**
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### 變異分數公式與等價變異體 (`E`)
-- <strong>計算公式：</strong> <strong>`MS = K / (M - E)`</strong>（`K`：已殺死數，`M`：總變異體數，`E`：等價變異體數）。
-- <strong>等價變異體 (Equivalent Mutant, `E`)：</strong> 語法雖然被修改，但在<strong>所有可能輸入下的輸出行為皆與原程式 100% 相同</strong>（計算分數時必須從分母 `M` 扣除！）：
-```java
-// 原程式 P（整數 a, b）：
-if (a < b) c = a;
-// 等價變異體 P1（在整數域上與 a < b 永遠等價）：
-if (a <= b - 1) c = a;
-// 等價變異體 P2（迴圈 i=0; i++ 遞增至 10）：
-if (i == 10) break;  -->  if (i >= 10) break;
-```
+### 六大核心變異算子 (PITest 內建 Mutators)
+| 算子簡稱 | PITest 對應 Mutator | 典型單點突變範例 | 主要獵捕之測試盲區 |
+| :--- | :--- | :--- | :--- |
+| **ROR** | `ConditionalsBoundary` | `>` ↔ `>=`, `<` ↔ `<=` | 漏測 BVA 臨界邊界 (On/Off 點) |
+| **COR** | `NegateConditionals` | `==` ↔ `!=`, `&&` ↔ `\|\|` | 分支與複合條件短路盲點 |
+| **AOR** | `MathMutator` | `+` ↔ `-`, `*` ↔ `/` | 僅用對稱數值測試（如 `2 + 2`） |
+| **INC** | `IncrementsMutator` | `i++` ↔ `i--`, `+=1` ↔ `-=1` | 迴圈步進與計數器狀態更新漏測 |
+| **RV** | `Primitive / EmptyReturns` | `return true` → `false`, `0` | **無斷言測試 (Assertion-free)** |
+| **VMC** | `VoidMethodCallMutator` | 刪除 `save()`, `clear()` 呼叫 | 忽略方法副作用 (Side Effect) |
 
 </div>
 </div>
 </div>
 
 <!--
-RIPR 模型（可達 Reachability、感染 Infection、傳播 Propagation、揭露 Revealability）清楚解釋了為何 100% 敘述涵蓋度（僅滿足第一階段 Reachability）遠遠不足以殺死變異體；同時也說明了為何在計算 `MS = K / (M - E)` 時，必須將語意完全等價的等價變異體（`E`）從分母中扣除。
+`getMax(x, y)` 清楚說明為何僅用 `t1 = (1, 1)` 雖有高覆蓋率卻抓不出 `>` 被寫反成 `<` 的錯誤，並總結主流 PITest 框架內建的六大變異算子。
+-->
+---
+## 變異測試的兩大理論基石與 RIPR 四階段故障傳播模型
+
+<div class="card-deck">
+
+> 為什麼<strong>單點微小突變（First-Order Mutant）</strong>就夠了？又為什麼測試執行到了突變行，變異體卻依然存活？
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 兩大理論基石 (DeMillo 1978; Offutt 1992)
+1. **稱職程式設計師假設 (Competent Programmer Hypothesis, CPH)：**
+   - 訓練有素的工程師寫出的程式碼已經非常接近正確版本（在語法樹空間距離極近）；殘留缺陷多為微小疏忽（`<=` 寫成 `<`、`&&` 寫成 `||`），恰好對應單點變異算子！
+2. **耦合效應定律 (The Coupling Effect Hypothesis)：**
+   - 複雜的高階複合錯誤與簡單的一階單點錯誤在狀態空間高度耦合。
+   - **Offutt (1992) 實證：** 能 100% 殺死所有**一階單點變異體**的敏銳測試集，在實驗中同時能殺死 **99.5% 以上的二階與三階複合變異體**！
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 殺死變異體必經的 RIPR 四階段鏈
+1. **R — Reachability (可達性)：** 控制流必須**實際執行到**包含變異算子的那一行指令（未執行則為 `NO_COVERAGE`）。
+2. **I — Infection (感染性 / 弱變異)：** 執行突變指令後，**內部區域狀態必須與原程式產生差異**（如 `x >= 2` 改 `x > 2`，必須餵入邊界值 `x = 2`）。
+3. **P — Propagation (傳播性)：** 內部差異未被中途覆寫掩蓋，一路**傳播到方法的最終輸出**。
+4. **R — Revealability (可揭露性 / 強變異)：** 測試中的 **`assertEquals` 斷言**真正檢查到該輸出差異並報錯！
+
+</div>
+</div>
+</div>
+
+<!--
+稱職程式設計師假設（CPH）與耦合效應定律（Coupling Effect）奠定了「只做一階單點突變」的理論基礎，而 RIPR 四階段模型則精準解釋了變異體存活的三大根因（未抵達、未感染、未傳播或漏寫斷言）。
 
 難字與專業術語解說：
+- Competent Programmer Hypothesis (CPH): 稱職程式設計師假設（假設工程師寫出的程式與正確版本在語法樹上僅有些微差距，因此微小變異算子能有效模擬真實缺陷）
+- Coupling Effect Hypothesis: 耦合效應假設（能殺死所有一階單點微小變異體的敏銳測試集，亦能同時殺死 99.5% 以上複雜高階複合錯誤的實證定律）
 - RIPR Model: RIPR 故障傳播模型（測試案例殺死變異體必經的可達、狀態感染、結果傳播與斷言揭露四階段）
-- Equivalent Mutant: 等價變異體（語法雖然被修改，但在所有可能輸入下之執行結果皆與原程式完全一致、永遠無法被任何測試殺死的變異體）
+-->
+---
+## 變異刪除率 (`MS = K / (M - E)`)、等價變異體挑戰與工業防禦策略
+
+<div class="card-deck">
+
+> 並非所有突變都能被殺死！有些突變雖然改變了語法，但**在數學與邏輯語意上與原程式 100% 等價**。
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 變異刪除率公式與等價變異體挑戰
+- **計算公式：** **`MS = K / (M - E)`**（`K`：已殺死數，`M`：變異體總數，`E`：**等價變異體數**，必須從分母扣除！）。
+- **課堂挑戰——請試著寫出測資 Kill 這兩隻變異體：**
+  ```java
+  // 挑戰 1（找最大「值」：> 突變為 >=）
+  int max = arr[0];
+  for (int x : arr) {
+      if (x > max) max = x; // 變異體 P1: if (x >= max) max = x;
+  }
+  // 挑戰 2（由 0 遞增迴圈：== 突變為 >=）
+  for (int i=0; i<n; i++) { if (i == 10) break; } // P2: if (i >= 10)
+  ```
+<button type="button" class="eq-reveal-btn" id="eq-reveal-trigger">點擊揭曉：為什麼這兩隻都殺不死？</button>
+<div class="eq-reveal-box" id="eq-reveal-content">
+  <strong>等價變異體 (Equivalent Mutants, E)：</strong>語法（AST）雖與 <code>P</code> 不同，但在<strong>所有合法輸入下輸出永遠與 <code>P</code> 完全一致</strong>（<code>P₁</code> 相等時覆寫相同數值；<code>P₂</code> 由 0 遞增必先撞到 10），計算 <code>MS</code> 時必須從分母扣除 <code>E</code>！
+</div>
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 工業界解決「等價變異體」的五層防禦策略
+- 自動判定任意兩程式是否等價屬於**不可判定問題（Undecidable Problem）**，工業界採取五層防禦：
+  1. **精選低等價率算子集 (`PITest DEFAULTS`)：** 停用極易產生等價雜訊的算子。
+  2. **編譯器最佳化比對 (Trivial Compiler Equivalence, TCE)：** 比對最佳化後之 Bytecode / 機器碼，可 **100% 自動剔除約 30%～40%** 等價變異體！
+  3. **靜態規則過濾：** 自動略過 `logger`、Getter/Setter 與 `toString()`。
+  4. **設定務實門檻 (`75%–85% MS`)：** 不盲目強求 100% MS（約 5%～15% 存活者為等價變異）。
+  5. **AI / LLM 輔助語意鑑別：** 交由 LLM 證明等價或直接合成擊殺測資！
+
+</div>
+</div>
+</div>
+
+<!--
+等價變異體（`E`）在所有合法輸入下的輸出皆與原程式完全一致，必須從分母 `M - E` 中扣除。實務上透過精選算子、TCE 編譯器最佳化比對、75%~85% 務實門檻與 LLM 語意鑑別來克服不可判定性。
+-->
+---
+## 變異測試實戰推演 1：陣列最大值索引 `p(a)`
+
+<div class="card-deck">
+
+> 給定函式 `p(a)`（回傳 3 元素陣列中最大值的索引 `r`）與 4 隻變異體 `P1..P4`，評估測試集 `T = {t1, t2, t3}` 的變異分數並補刀獵殺存活變異體！
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 原程式 `p(a)` 與 4 隻變異體 (`P1..P4`)
+```python
+def p(a): # 回傳最大值所在的索引 r
+    r = 0
+    for i in [1, 2]:
+        if a[i] > a[r]: r = i
+    return r
+# P1: for i in [0, 1, 2]     (多檢查了 i=0)
+# P2: if i > a[r]: r = i     (將 a[i] 誤寫為索引 i)
+# P3: if a[i] >= a[r]: r = i (將 > 變異為 >=)
+# P4: if True: r = i         (永遠回傳最後索引 2)
+```
+- **`P1` 是等價變異體 (`E = 1`)：** 當 `i = 0` 時，`a[0] > a[0]` 恆為 `False`，永遠不改變 `r`。
+- <strong>`P3` 在 `t1..t3` 下存活：</strong> 補上含重複最大值的邊界測資 <strong>`t4 = [2, 2, 1]`</strong>，使原程式 `P` 回傳 `0`、變異體 `P3` 回傳 `1`（<strong>成功獵殺！`MS: 66.7% → 100%`</strong>）。
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 變異體執行與獵殺矩陣
+| 測試案例 | 原程式 `P` | `P1` (`[0,1,2]`) | `P2` (`i>a[r]`) | `P3` (`>=`) | `P4` (`True`) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **`t1=[1,2,3]`** | `2` | `2` | <strong><code>1</code> (殺死)</strong> | `2` | `2` |
+| **`t2=[1,2,1]`** | `1` | `1` | `1` | `1` | <strong><code>2</code> (殺死)</strong> |
+| **`t3=[3,1,2]`** | `0` | `0` | `0` | `0` | <strong><code>2</code> (殺死)</strong> |
+| **初始狀態** | 基準 | <strong>等價 (<code>E</code>)</strong> | **已殺死** | **存活！** | **已殺死** |
+| **補 `t4=[2,2,1]`** | `0` | `0` | `2` | <strong><code>1</code> (殺死！)</strong> | `2` |
+
+</div>
+</div>
+</div>
+
+<!--
+請注意前一頁與本頁的精彩對比：若函式回傳的是最大「值」（`max = x`），將 `>` 改為 `>=` 是等價變異體；但若函式回傳的是最大值所在的「第一個索引」（`r = i`），將 `>` 改為 `>=` 在遇到重複最大值 `[2, 2, 1]` 時就會從回傳索引 `0` 變成回傳索引 `1` 而被擊殺！
+-->
+---
+## 變異測試實戰推演 2：5 變異體獵殺矩陣 (`func(X, Y)`)
+
+<div class="card-deck">
+
+> 給定 `func(X, Y)`、5 隻非等價變異體 `P1..P5` 與初始測試集 `T = {(12,1), (6,5), (7,11)}`，計算初始變異分數 `MS` 並設計精準邊界測資將其全數殲滅！
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 原程式 `func(X, Y)` 與 5 隻變異體
+```java
+int func(int X, int Y) {
+    if ((X > 10) && (Y == 1))  // P1: X >= 10
+        X = 1;                 // P2: && -> ||
+    else if ((X - Y) < 2)      // P3: <= 2
+        X = 2;
+    if (Y > 10)                // P4: Y >= 10
+        X = 3;                 // P5: X = 4
+    return X;
+}
+```
+- **初始變異分數：** `t3=(7,11)` 殺死了 `P2` 與 `P5` → **`MS = 2 / 5 = 40%`**。
+- **補上 3 筆精準邊界測資 → 達成 `100% MS`：**
+  - 獵殺 `P1`：<strong>`t4 = (10, 1)`</strong>（`P=2, P1=1`）
+  - 獵殺 `P3`：<strong>`t5 = (8, 6)`</strong>（`P=8, P3=2`）
+  - 獵殺 `P4`：<strong>`t6 = (7, 10)`</strong>（`P=2, P4=3`）
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 變異體獵殺矩陣 (`MS: 40% → 100%`)
+| 程式／變異體 | `t1=(12,1)` | `t2=(6,5)` | `t3=(7,11)` | 狀態與補刀對策 |
+| :--- | :---: | :---: | :---: | :--- |
+| **原程式 `P`** | **`1`** | **`2`** | **`3`** | 正確基準輸出 |
+| <strong><code>P1</code> (<code>X>=10</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(10,1)`** |
+| <strong><code>P2</code> (<code>&&→\|\|</code>)</strong> | `1` | `2` | <strong><code>1</code> (殺死)</strong> | **已被 `t3` 殺死** |
+| <strong><code>P3</code> (<code><2→<=2</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(8,6)`** |
+| <strong><code>P4</code> (<code>Y>=10</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(7,10)`** |
+| <strong><code>P5</code> (<code>X=3→4</code>)</strong> | `1` | `2` | <strong><code>4</code> (殺死)</strong> | **已被 `t3` 殺死** |
+
+</div>
+</div>
+</div>
+
+<!--
+所有存活下來的關係運算子變異體（將 `>` 變異為 `>=` 的 `P1`、`P3` 與 `P4`），全部都是被精確邊界值（On-Point Boundary Values：`X == 10`、`X - Y == 2` 與 `Y == 10`）所擊殺！
 -->
 ---
 ## 互動式變異測試實驗室：動態模擬 RIPR 傳播與獵殺變異體 (`MS = K/(M-E)`)
@@ -4774,99 +5385,7 @@ RIPR 模型（可達 Reachability、感染 Infection、傳播 Propagation、揭�
 </div>
 
 <!--
-這座互動式變異測試實驗室動態詮釋了「獵殺變異體 (Kill Mutant)」與 RIPR 四階段模型：即便 `t1(12,1)` 與 `t2(7,11)` 已經達成 100% 敘述涵蓋度（SC = 100%），3 隻關係邊界變異體 `P1 (X>=10)`、`P3 (X-Y<=2)` 與 `P4 (Y>=10)` 依然全部存活（變異分數 MS 僅 40%），因為 RIPR 的第二階段「狀態感染 (Infection)」根本未被觸發！當學生依序點擊上方按鈕 2、3、4 注入精確的 BVA 邊界點測資 `t3(10,1)`、`t4(8,6)` 與 `t5(7,10)` 時，即可親眼看到 RIPR 四階段全數亮起綠燈並將變異體逐一擊殺（MS 推進至 100%）；點擊按鈕 5 則能清楚看到等價變異體 `P6` 為何永遠無法在整數域上被感染，因此必須在公式 `MS = K / (M - E)` 中從分母扣除。
--->
----
-## 變異測試實戰推演 1：陣列最大值索引 `p(a)` (`ex_mutation_test`)
-
-<div class="card-deck">
-
-> 給定函式 `p(a)`（回傳 3 元素陣列中最大值的索引 `r`）與 4 隻變異體 `P1..P4`，評估測試集 `T = {t1, t2, t3}` 的變異分數並補刀獵殺存活變異體！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 原程式 `p(a)` 與 4 隻變異體 (`P1..P4`)
-```python
-def p(a): # 回傳最大值所在的索引 r
-    r = 0
-    for i in [1, 2]:
-        if a[i] > a[r]: r = i
-    return r
-# P1: for i in [0, 1, 2]     (多檢查了 i=0)
-# P2: if i > a[r]: r = i     (將 a[i] 誤寫為索引 i)
-# P3: if a[i] >= a[r]: r = i (將 > 變異為 >=)
-# P4: if True: r = i         (永遠回傳最後索引 2)
-```
-- **`P1` 是等價變異體 (`E = 1`)：** 當 `i = 0` 時，`a[0] > a[0]` 恆為 `False`，永遠不改變 `r`。
-- <strong>`P3` 在 `t1..t3` 下存活：</strong> 補上含重複最大值的邊界測資 <strong>`t4 = [2, 2, 1]`</strong>，使原程式 `P` 回傳 `0`、變異體 `P3` 回傳 `1`（<strong>成功獵殺！`MS: 66.7% → 100%`</strong>）。
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 變異體執行與獵殺矩陣
-| 測試案例 | 原程式 `P` | `P1` (`[0,1,2]`) | `P2` (`i>a[r]`) | `P3` (`>=`) | `P4` (`True`) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **`t1=[1,2,3]`** | `2` | `2` | <strong><code>1</code> (殺死)</strong> | `2` | `2` |
-| **`t2=[1,2,1]`** | `1` | `1` | `1` | `1` | <strong><code>2</code> (殺死)</strong> |
-| **`t3=[3,1,2]`** | `0` | `0` | `0` | `0` | <strong><code>2</code> (殺死)</strong> |
-| **初始狀態** | 基準 | <strong>等價 (<code>E</code>)</strong> | **已殺死** | **存活！** | **已殺死** |
-| **補 `t4=[2,2,1]`** | `0` | `0` | `2` | <strong><code>1</code> (殺死！)</strong> | `2` |
-
-</div>
-</div>
-</div>
-
----
-## 變異測試實戰推演 2：5 變異體獵殺矩陣 (`func(X, Y)`)
-
-<div class="card-deck">
-
-> 給定 `func(X, Y)`、5 隻非等價變異體 `P1..P5` 與初始測試集 `T = {(12,1), (6,5), (7,11)}`，計算初始變異分數 `MS` 並設計精準邊界測資將其全數殲滅！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 原程式 `func(X, Y)` 與 5 隻變異體
-```java
-int func(int X, int Y) {
-    if ((X > 10) && (Y == 1))  // P1: X >= 10
-        X = 1;                 // P2: && -> ||
-    else if ((X - Y) < 2)      // P3: <= 2
-        X = 2;
-    if (Y > 10)                // P4: Y >= 10
-        X = 3;                 // P5: X = 4
-    return X;
-}
-```
-- **初始變異分數：** `t3=(7,11)` 殺死了 `P2` 與 `P5` → **`MS = 2 / 5 = 40%`**。
-- **補上 3 筆精準邊界測資 → 達成 `100% MS`：**
-  - 獵殺 `P1`：<strong>`t4 = (10, 1)`</strong>（`P=2, P1=1`）
-  - 獵殺 `P3`：<strong>`t5 = (8, 6)`</strong>（`P=8, P3=2`）
-  - 獵殺 `P4`：<strong>`t6 = (7, 10)`</strong>（`P=2, P4=3`）
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 變異體獵殺矩陣 (`MS: 40% → 100%`)
-| 程式／變異體 | `t1=(12,1)` | `t2=(6,5)` | `t3=(7,11)` | 狀態與補刀對策 |
-| :--- | :---: | :---: | :---: | :--- |
-| **原程式 `P`** | **`1`** | **`2`** | **`3`** | 正確基準輸出 |
-| <strong><code>P1</code> (<code>X>=10</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(10,1)`** |
-| <strong><code>P2</code> (<code>&&→\|\|</code>)</strong> | `1` | `2` | <strong><code>1</code> (殺死)</strong> | **已被 `t3` 殺死** |
-| <strong><code>P3</code> (<code><2→<=2</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(8,6)`** |
-| <strong><code>P4</code> (<code>Y>=10</code>)</strong> | `1` | `2` | `3` | **存活** → 補 **`(7,10)`** |
-| <strong><code>P5</code> (<code>X=3→4</code>)</strong> | `1` | `2` | <strong><code>4</code> (殺死)</strong> | **已被 `t3` 殺死** |
-
-</div>
-</div>
-</div>
-
-<!--
-請注意這兩個實戰推演的共通規律：所有存活下來的關係運算子變異體（例如將 `>` 變異為 `>=` 的 `P3`、`P1` 與 `P4`），全部都是被<strong>精確邊界值（On-Point Boundary Values）</strong>所殺死（包括 `[2, 2, 1]` 中的 `a[i] == a[r]`、`(10, 1)` 中的 `X == 10`、`(8, 6)` 中的 `X - Y == 2`，以及 `(7, 10)` 中的 `Y == 10`）！這從數學上完美證明了黑箱邊界值分析（BVA）與白箱變異測試之間的深刻內在連結。
-
-難字與專業術語解說：
-- mutation hunting matrix: 變異體獵殺矩陣（列出各測試案例在原程式與各變異體上之輸出，藉以識別存活變異體並設計補彈測資的分析表）
+這座互動式變異測試實驗室動態詮釋了「獵殺變異體 (Kill Mutant)」與 RIPR 四階段模型：即便 `t1(12,1)` 與 `t2(7,11)` 已經達成 100% 敘述涵蓋度（SC = 100%），3 隻關係邊界變異體 `P1 (X>=10)`、`P3 (X-Y<=2)` 與 `P4 (Y>=10)` 依然全部存活（變異分數 MS 僅 40%），因為 RIPR 的第二階段「狀態感染 (Infection)」根本未被觸發！
 -->
 ---
 ## 工業級變異測試實戰：`BinarySearch` 迴圈變異體與 PITest 報告
@@ -4878,15 +5397,15 @@ int func(int X, int Y) {
   ```java
   // 原程式: while (left <= right) | bs02: while (left < right) | bs03: while (left >= right)
   ```
-  - <strong>獵殺 `bs02`（`left < right` 漏掉 `==`）：</strong> 必須設計一筆需要收斂到最後單一元素視窗 <strong>`left == right`</strong> 才能找到目標的測資（例如 <strong>`search(2, [0, 1, 2])`</strong> 或單元素陣列 <strong>`search(1, [1])`</strong>）！
-  - **獵殺 `bs03`（`left >= right` 方向反轉）：** 單元素陣列 `[5]`（因 `0 >= 0` 為真仍會進入迴圈）無法殺死它；任何**長度 `>= 2`** 且目標存在的陣列（例如 **`search(1, [0, 1, 2])`**，初始 `0 >= 2` 為假直接跳過迴圈回傳 `-1`）即可一擊必殺 `bs03`！
+  - <strong>獵殺 `bs02`（`left < right` 漏掉 `==`）：</strong> 若只測 `search(1, [0, 1, 2])`，第 1 輪 `mid = 1` 直接命中而殺不死 `bs02`！必須提供收斂到最後單一元素視窗 <strong>`left == right`</strong> 的測資（如 <strong>`search(2, [0, 1, 2])`</strong> 或單元素 <strong>`search(1, [1])`</strong>）！
+  - **獵殺 `bs03`（`left >= right` 方向反轉）：** 單元素陣列 `[5]`（`0 >= 0` 與 `0 <= 0` 均成立）無法殺死它；任何**長度 `>= 2`** 的陣列（如 **`search(1, [0, 1, 2])`**，初始 `0 >= 2` 為 False 直接跳過迴圈回傳 `-1`）即可一擊必殺 `bs03`！
 * **使用 PITest (`pitest-maven`) 執行工業級位元組碼變異測試：**
-  - 執行 `mvn test-compile org.pitest:pitest-maven:mutationCoverage`，直接於記憶體中篡改 JVM 位元組碼並將每行標示為 <strong><code>KILLED</code>（深綠）</strong>、<strong><code>SURVIVED</code>（淺紅）</strong>、<strong><code>NO_COVERAGE</code>（深紅）</strong>或 **`TIMED_OUT`**。
+  - 執行 `mvn test-compile org.pitest:pitest-maven:mutationCoverage`，直接於記憶體中篡改 JVM 位元組碼並將每行標示為 <strong><code>KILLED</code>（淺綠）</strong>、<strong><code>SURVIVED</code>（淺紅）</strong>、<strong><code>NO_COVERAGE</code>（深紅）</strong>或 **`TIMED_OUT`**。
 
 </div>
 <div class="right">
 
-<img src="../../img/ch07/mutationCoverage.png" alt="PITest 位元組碼變異測試涵蓋率報告" />
+<img src="../../img/ch07/pitest_triangle_code.png" alt="PITest 位元組碼變異測試涵蓋率報告" />
 
 </div>
 </div>
@@ -4898,405 +5417,6 @@ int func(int X, int Y) {
 
 難字與專業術語解說：
 - PITest (PIT Mutation Testing): Java 工業級變異測試框架（直接在記憶體中篡改 JVM 位元組碼並平行執行 JUnit 測試，自動產出變異刪除率報告的工具）
--->
----
-<!-- _class: lead -->
-<!-- header: '7.6 整合測試、測試替身與 Mockito' -->
-
-# **7.6 整合測試、測試替身 (Test Doubles) 與 Mockito 實戰**
-
-> 「兩個門把各自單獨轉動時都無比順暢（單元測試 100% 通過），但裝在同一扇雙開門上時卻互相卡死——這就是為什麼我們需要整合測試與嚴謹的測試替身。」
-
-<!--
-我們現在進入第 7.6 節：整合測試、測試替身（Test Doubles）與 Mockito 實戰（整合 SQA 第 7 章第 7.1 至 7.6 節）。
-
-難字與專業術語解說：
-- contract mismatch: 介面契約失配（呼叫端模組與被呼叫端模組對於前置條件防呆責任、例外型別或資料格式之假設不一致，導致整合時崩潰的缺陷）
--->
----
-## V 模型中的整合測試定位與純 Java 介面契約失配案例
-
-<div class="split73">
-<div class="left">
-
-* **唯有在整合測試階段才會暴露的 6 大常見缺陷：**
-  1. <strong>介面版本漂移 (Interface Version Drift)</strong>（模組 A 升級了 API，模組 B 仍呼叫舊版簽章）。
-  2. <strong>防禦性檢查遺漏或衝突</strong>（呼叫端與被呼叫端都以為對方會檢查分母 `b != 0`！）。
-  3. <strong>資料結構或單位不一致</strong>（公尺 vs. 公分、0-based vs. 1-based 索引）。
-  4. **違反伺服器前置條件**、**5. 參數順序顛倒**、**6. 多執行緒死結與競態條件**。
-* **純 Java 介面契約失配實例（`Calculator` + `RealCalculatorService`）：**
-  ```java
-  // 工程師 A 的 Calculator.java（假設底層 Service 遇到除以 0 會拋出 IllegalArgumentException）
-  public int divide(int a, int b) { return service.divide(a, b); }
-  // 工程師 A 使用 Mock 的單元測試 --> 100% 綠燈通過！
-  when(mockService.divide(6, 0)).thenThrow(IllegalArgumentException.class);
-  assertThrows(IllegalArgumentException.class, () -> calc.divide(6, 0));
-
-  // 工程師 B 的 RealCalculatorService.java（假設呼叫端已經先檢查過 b != 0！）
-  public int divide(int a, int b) { return a / b; }
-  // 真實整合測試：new Calculator(new RealCalculatorService()).divide(6, 0)
-  // --> 直接拋出 ArithmeticException (/ by zero) 而非 IllegalArgumentException，當場崩潰！
-  ```
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/BknjbJHVT.png" alt="V 模型與測試層級" />
-
-</div>
-</div>
-
-<!--
-使用 Mock 替身進行的單元測試，只驗證了「你對外部依賴的主觀假設」；唯有真實的整合測試（Integration Testing），才能驗證兩個模組是否真正遵守同一份介面契約！
-
-難字與專業術語解說：
-- false green light from mocking: 模擬替身假綠燈（單元測試中因開發者對 Mock 設定了與真實底層實作不符的理想化回傳或例外，導致單元測試通過但真實整合崩潰的陷阱）
--->
----
-## 可測試性 (Testability) 的架構基石：建構子依賴注入 (Constructor DI)
-
-<div class="card-deck">
-
-> 絕不在業務類別內部寫死 `new ConcreteDependency()`；**依賴於抽象介面 (`interface`) 並透過建構子注入**，才能無縫切換由上而下、Mockito 與由下而上三種測試模式！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 反模式：在類別內部寫死 `new` 具體依賴
-```java
-public class Prime {
-    // 寫死具體依賴，將整個類別鎖死！
-    private final PrimeChecker checker = new RealPrimeChecker();
-    public int[] allPrime(int n) { ... }
-}
-```
-- **為何這會徹底摧毀可測試性：**
-  1. 若 `RealPrimeChecker` 尚未開發完成或需連線真實資料庫，`Prime` **將完全無法進行獨立單元測試**！
-  2. 無法替換注入由上而下的 `Stub` 測試樁或 `Mockito` 模擬物件。
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 最佳實踐：抽象介面 + 建構子依賴注入 (DI)
-```java
-public class Prime {
-    private final PrimeChecker checker; // 依賴抽象介面！
-
-    // 由外部呼叫端決定要注入哪一種實作
-    public Prime(PrimeChecker checker) {
-        this.checker = checker;
-    }
-    public int[] allPrime(int n) { ... }
-}
-```
-- **同一份類別完美支援 3 種測試模式：**
-  1. **由上而下測試樁 (Stub)：** `new Prime(new StubPrimeChecker())`
-  2. **Mockito 隔離單元測試：** `new Prime(mock(PrimeChecker.class))`
-  3. **由下而上真實整合測試：** `new Prime(new RealPrimeChecker())`
-
-</div>
-</div>
-</div>
-
-<!--
-當 `Prime` 透過建構子接收 `PrimeChecker` 抽象介面時，完全同一份正式生產程式碼，既能搭配手寫 Stub 進行由上而下測試、也能搭配動態 Mockito Mock 進行隔離單元測試，更能搭配真實 `RealPrimeChecker` 進行由下而上整合測試！
-
-難字與專業術語解說：
-- Constructor Dependency Injection (Constructor DI): 建構子依賴注入（不於類別內部自行 `new` 具體底層依賴，而是透過建構子參數由外部傳入抽象介面實作的解耦設計模式）
--->
----
-## 由下而上整合測試 (Bottom-Up)：5 步驟演進與純 Java `Prime` 組裝
-
-<div class="split73">
-<div class="left">
-
-* **由下而上整合測試 5 步驟演進（搭配測試驅動程式 Test Drivers）：**
-  1. **步驟 1（底層葉節點模組）：** 使用測試驅動程式 `b, c, a` 先行驗證最底層模組 **`E, F, G, D`**。
-  2. **步驟 2..4（子系統向上組裝）：** 將驅動程式 `b` 替換為真實模組 **`B`**，由上層驅動程式 `a` 驗證子系統 **`B-E-F`**，再依序組裝驗證 **`B-C`** 與 **`B-C-D`**。
-  3. **步驟 5（完整系統整合）：** 將 `a` 替換為頂層模組 **`A`**，完成全系統 **`A-B-C-D-E-F-G`** 驗證。
-* **純 Java 由下而上真實組裝（`RealPrimeChecker → Prime`，零 Mock！）：**
-  ```java
-  @Test // 步驟 1：JUnit 的 @Test 方法本身就是底層葉節點 RealPrimeChecker 的 Test Driver！
-  void testLeafRealPrimeCheckerDriver() {
-      RealPrimeChecker leaf = new RealPrimeChecker();
-      assertTrue(leaf.isPrime(2) && !leaf.isPrime(9));
-  }
-  @Test // 步驟 2：將已驗證完畢的真實葉節點向上組裝進上層 Prime 模組！
-  void testBottomUpPrimeIntegration() {
-      Prime prime = new Prime(new RealPrimeChecker()); // 真實 B + 真實 E！
-      assertArrayEquals(new int[]{2, 3, 5, 7}, prime.allPrime(10));
-  }
-  ```
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/HyQJGyS4T.png" alt="由下而上整合測試 5 步驟演進圖" />
-
-</div>
-</div>
-
-<!--
-在由下而上整合測試（Bottom-Up Integration）中，我們先以 JUnit 的 `@Test` 方法作為測試驅動程式（Test Driver）驗證最底層的葉節點模組，接著逐層向上組裝已驗證的真實元件，全程完全不需要撰寫任何 Stub 測試樁！
-
-難字與專業術語解說：
-- Bottom-Up Integration: 由下而上整合測試（從最底層無依賴之葉節點模組開始，藉由測試驅動程式 Driver 驗證後逐層往上真實組裝的策略）
--->
----
-## 由上而下整合測試 (Top-Down)：搭配測試樁 (Test Stubs) 向下推進
-
-<div class="split73">
-<div class="left">
-
-* **由上而下整合哲學（使用測試樁 Test Stubs）：**
-  - 當高階控制流程（`Displayer → Prime → PrimeChecker`）必須在底層演算法完成前先行驗證時，可插入回傳固定罐頭資料的輕量級**測試樁 (Test Stubs)**！
-* **質數列印系統之由上而下 3 階段推進：**
-  1. **階段 1（以 `Prime` Stub 測試頂層 `Displayer`）：** `int[] allPrime(int n) { return new int[]{2,3,5,7}; }`
-  2. **階段 2（真實 `Prime` + 底層葉節點 `StubPrimeChecker`）：**
-     ```java
-     public class StubPrimeChecker implements PrimeChecker {
-         public boolean isPrime(int n) { return (n == 2 || n == 3 || n == 5); }
-     }
-     @Test void testTopDownPrimeWithStub() {
-         Prime prime = new Prime(new StubPrimeChecker());
-         assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-     }
-     ```
-  3. **階段 3：** 將 `StubPrimeChecker` 替換為真實的 `RealPrimeChecker`！
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/Sye8GJrVT.png" alt="由上而下整合測試 5 步驟演進圖" />
-
-</div>
-</div>
-
-<!--
-在由上而下整合測試（Top-Down Integration）中，我們從最頂層的協調控制模組開始，針對尚未完成的下層模組先以輕量級測試樁（Test Stubs）頂替，再由上往下逐步將測試樁替換為真實實作。
-
-難字與專業術語解說：
-- Test Stub: 測試樁／存根（在由上而下整合測試中，用以模擬尚未完成之底層被呼叫模組、回傳固定硬編碼結果的極簡替身）
--->
----
-## 四大整合測試策略全方位對照矩陣
-
-> 撰寫**測試樁 (Stubs)** 往往比撰寫**驅動程式 (Drivers)** 更困難（例如只寫死到 `5` 的 `StubPrimeChecker`，一旦遇到 `allPrime(10)` 需要判斷 `7` 時就會失靈！）。**三明治整合 (Sandwich Integration)** 結合了由上而下與由下而上的雙重優勢。
-
-| 比較維度 | 大爆炸整合 (Big-Bang) | 由上而下整合 (Top-Down) | 由下而上整合 (Bottom-Up) | 三明治混合整合 (Sandwich) |
-| :--- | :--- | :--- | :--- | :--- |
-| **整合推進方向** | 所有模組一次全部接上 | 從頂層 UI／控制層向下推進 | 從底層葉節點／DAO 向上組裝 | 上下兩路並進，於**中間核心業務層**會師 |
-| **所需測試治具** | 無 *(除錯是一場災難)* | **測試樁 Test Stubs** *(較難寫)* | **測試驅動程式 Test Drivers** *(即 JUnit `@Test`！)* | 上層用 Stubs + 底層用 JUnit Drivers |
-| **核心優勢** | 零治具開發成本 | **提早驗證 UI 與高階控制流程** | **底層基礎穩固；錯誤隔離最容易** | 兼顧早期流程驗證與穩固底層基礎 |
-| **主要風險** | **無法隔離定位錯誤來源** | Stub 過度簡化複雜狀態導致失真 | **最頂層業務流程到最後一刻才驗證** | 需妥善協調上下雙軌開發時程 |
-| **`Prime` 案例** | 最後直接跑 `main()` | `new Prime(new StubPrimeChecker())` | `new Prime(new RealPrimeChecker())` | UI Stubs 與底層 JUnit 於 `Prime` 會師 |
-
-<!--
-三明治混合整合（Sandwich / Hybrid Integration）是業界最受青睞的折衷方案：底層工具與 DAO 資料存取層採用由下而上搭配 JUnit Drivers 穩固驗證，頂層 UI 與 Controller 採用由上而下搭配輕量 Stubs 提早驗證流程，最後在中間核心業務服務層（Service Layer）會師整合。
-
-難字與專業術語解說：
-- Sandwich Integration: 三明治整合測試法（結合由上而下與由下而上策略，以中間核心業務層為會師目標同時推進的混合式整合策略）
--->
----
-## 從 Stubs / Drivers 邁向 Gerard Meszaros 的 5 大測試替身 (Test Doubles)
-
-<div class="card-deck">
-
-> 在現代 JUnit 5 架構中，<strong>`@Test` 方法本身就是測試驅動程式 (Test Driver)</strong>；而用來隔離受測系統外部依賴的 5 種替身物件，則統稱為<strong>測試替身 (Test Doubles)</strong>（出自經典名著 *xUnit Test Patterns*）。
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 5 大測試替身精準解析
-1. **Dummy（啞元物件）：** 純粹為了湊齊方法參數列而傳入、從未被實際呼叫的填充物（如 `null`）。
-2. <strong>Stub（測試樁）：</strong> 向受測系統（SUT）餵入<strong>預先設定好的固定罐頭回傳值</strong>（`when().thenReturn()`）。
-3. **Spy（間諜物件）：** 包裝**真實物件實體**，除非特定方法被局部覆寫，否則執行真實程式碼並暗中記錄呼叫歷程。
-4. <strong>Mock（模擬物件）：</strong> 專注於驗證<strong>互動行為、呼叫次數與傳入參數</strong>（`verify(mock, times(1))`）。
-5. <strong>Fake（偽造實作）：</strong> 具備真實運作邏輯的<strong>輕量簡化版實作</strong>（例如以記憶體內 `HashMap` 模擬資料庫）。
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 5 大測試替身快速對照表
-| 測試替身類型 | 核心角色與記憶口訣 | 驗證焦點 |
-| :--- | :--- | :---: |
-| **1. Dummy** | 湊參數用的無動作填充物 | 無 |
-| **2. Stub** | 回傳預設罐頭答案控制流向 | **狀態驗證 (State)** |
-| **3. Spy** | 真實物件包裝 + 局部方法覆寫 | 狀態 + 行為驗證 |
-| **4. Mock** | 稽核外部協作者之互動呼叫次數 | **行為驗證 (Behavior)** |
-| **5. Fake** | 輕量級可運作之 `HashMap` 假資料庫 | **狀態驗證 (State)** |
-
-</div>
-</div>
-</div>
-
----
-## 為何必須隔離外部 API？股票投資組合估值案例 (`MarketTest.java`)
-
-<div class="card-deck">
-
-> 若 `Market.getMarketValue()` 直接連線證交所真實 API 查詢台積電（`2330`）股價，報價每秒都在跳動（<strong>非確定性 Non-deterministic</strong>）且斷網即測試失敗——應以 Stub 替換外部 `StockService`，同時保持 `Stock` 實體物件為<strong>真實物件</strong>！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 正式生產類別 (`Market.java`)
-```java
-public class Market {
-    private StockService stockService; // 外部 HTTP 報價 API
-    private List<Stock> stocks;        // 投資組合持股清單
-
-    public double getMarketValue() {
-        double total = 0.0;
-        for (Stock s : stocks) {
-            total += stockService.getPrice(s)
-                   * s.getQuantity();
-        }
-        return total;
-    }
-}
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 使用測試樁的單元測試 (`MarketTest.java`)
-```java
-@Test void testPortfolioMarketValue() {
-    StockService svc = mock(StockService.class); // 模擬外部 API
-    Market market = new Market(svc);
-    Stock tsmc = new Stock("2330", "TSMC", 10);  // 真實領域實體！
-    Stock etf  = new Stock("0050", "ETF50", 100);
-    market.setStocks(List.of(tsmc, etf));
-
-    when(svc.getPrice(tsmc)).thenReturn(1035.0); // 凍結股價報價
-    when(svc.getPrice(etf)).thenReturn(195.0);
-
-    // 1035*10 + 195*100 = 29,850.0（100% 確定性且毫秒級完成！）
-    assertEquals(29850.0, market.getMarketValue());
-}
-```
-
-</div>
-</div>
-</div>
-
-<!--
-在 `MarketTest` 中，我們僅對 `StockService`（股價每秒跳動的外部網路 API）進行 Mock 佈樁，而讓 `Stock` 價值物件（Value Object）與 `List.of(...)` 保持 100% 真實運作！
-
-難字與專業術語解說：
-- State Verification vs. Behavior Verification: 狀態驗證 vs. 行為驗證（狀態驗證透過 `assertEquals` 檢查方法回傳值或物件最終狀態；行為驗證透過 `verify` 檢查受測系統是否依預期次數與參數呼叫外部協作者）
--->
----
-## Mockito 實戰 (1)：動態 `mock()`、`@Mock / @InjectMocks` 與 `spy()` 局部模擬
-
-<div class="card-deck">
-
-> Mockito 透過動態位元組碼代理（Bytecode Proxy）、宣告式 `@InjectMocks` 自動注入與 `spy()` 局部模擬修補，徹底免除了手寫硬編碼測試樁類別（`StubPrimeChecker.java`）的負擔。
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 宣告式 `@Mock` + `@InjectMocks` (`PrimePlusTest`)
-```java
-@ExtendWith(MockitoExtension.class)
-class PrimePlusTest {
-    @Mock        PrimeChecker mockChecker; // 1. 自動建立 Mock 代理
-    @InjectMocks Prime prime;              // 2. 自動呼叫 new Prime(mockChecker)
-
-    @Test void testAllPrimeAndException() {
-        when(mockChecker.isPrime(2)).thenReturn(true);
-        when(mockChecker.isPrime(3)).thenReturn(true);
-        when(mockChecker.isPrime(4)).thenReturn(false);
-        when(mockChecker.isPrime(5)).thenReturn(true);
-
-        assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-
-        // 模擬超出範圍輸入時拋出防禦性例外：
-        when(mockChecker.isPrime(101))
-            .thenThrow(new IllegalArgumentException("Max 100"));
-        assertThrows(IllegalArgumentException.class,
-            () -> prime.allPrime(101));
-    }
-}
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### `mock()`（空殼代理）vs. `spy()`（包裝真實物件）
-- **`mock(Class)`：** 未設定（Unstubbed）的方法一律回傳預設空值 `0 / false / null`。
-- **`spy(realObj)`：** 未設定的方法會**直接執行真實物件的原始程式碼**；僅針對特別指定的輸入進行局部覆寫（`doReturn().when(spy)`）：
-```java
-@Test void testPatchingIncompleteStubWithSpy() {
-    // StubPrimeChecker 只寫死支援 2, 3, 5（漏寫了 7！）
-    PrimeChecker incomplete = new StubPrimeChecker();
-    PrimeChecker spyChecker = spy(incomplete); // 包裝真實物件
-
-    // 僅局部修補 isPrime(7)；2..6 依然執行 StubPrimeChecker 的真實程式碼！
-    doReturn(true).when(spyChecker).isPrime(7);
-
-    Prime prime = new Prime(spyChecker);
-    assertArrayEquals(new int[]{2, 3, 5, 7}, prime.allPrime(10));
-}
-```
-
-</div>
-</div>
-</div>
-
-<!--
-`mock()` 是一個空殼虛擬代理（任何未設定的方法呼叫皆回傳 `0`、`false` 或 `null`）；而 `spy()` 則包裹了一個真實物件實體，使所有未特別設定的呼叫皆執行真實程式碼，讓我們能精準地只對 `isPrime(7)` 進行局部打補丁（Patching）。
-
-難字與專業術語解說：
-- Partial Mocking (`spy`): 局部模擬／間諜包裝（以真實物件實體為基底，未特別佈樁的方法皆執行真實程式碼，僅針對特定方法或參數局部覆寫回傳值的機制）
--->
----
-## Mockito 實戰 (2)：`verify()` 互動次數稽核與避免脆化測試 (Brittle Tests)
-
-<div class="card-deck">
-
-> 善用 `verify()` 稽核關鍵外部互動行為，但務必警惕**過度模擬 (Over-Mocking)** 將測試案例死鎖在私有實作細節上，導致一重構就大面積壞掉的**脆化測試 (Brittle Tests)**！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### 使用 `verify()` 進行行為驗證 (`PrimeTest`)
-- 為何在 `allPrime(10)` 上 `assertArrayEquals` 狀態斷言通過，但 `verify(mockChecker, times(1)).isPrime(1)` 卻拋出 **`Wanted but not invoked`** 失敗？
-```java
-int[] res = prime.allPrime(10);
-assertArrayEquals(new int[]{2, 3, 5, 7}, res); // 狀態斷言綠燈通過！
-
-// 失敗！因為 Prime.allPrime(n) 迴圈從 i = 2..n 開始，根本不會呼叫 isPrime(1)！
-// verify(mockChecker, times(1)).isPrime(1);   // Wanted but not invoked!
-
-// 正確的互動行為驗證慣用法：
-verify(mockChecker, never()).isPrime(1);       // 確認 1 被正確略過！
-verify(mockChecker, times(1)).isPrime(2);      // 恰好呼叫 1 次
-verify(mockChecker, atLeastOnce()).isPrime(3); // 至少呼叫 >= 1 次
-verify(mockChecker, atMost(1)).isPrime(5);     // 至多呼叫 <= 1 次
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### 何時該 Mock vs. 脆化測試 (Over-Mocking) 反模式
-- **4 大正當 Mock 目標：** 外部第三方 API（`StockService`）、緩慢的 DB／檔案 I/O、尚未開發完成的模組、非確定性來源（`Clock/Random`）。
-- **絕不該 Mock 的對象：** 純領域邏輯、價值物件（Value Objects 如 `Stock`）或標準集合 `List/Map`。
-- **過度模擬 (Over-Mocking) 的 3 大反模式（脆化測試）：**
-  1. **萬物皆 Mock：** 將測試與內部行號耦合；僅將 `for` 迴圈重構為 `Stream` 就導致綠燈測試全數崩潰！
-  2. **過度驗證內部輔助呼叫 (Helper Calls)** 而非公開輸出結果。
-  3. **Mock 契約漂移：** 產生假綠燈（務必將 Mock 單元測試搭配真實的由下而上／三明治整合測試！）。
-
-</div>
-</div>
-</div>
-
-<!--
-切記：絕不要對價值物件（Value Objects）、標準集合或純領域演算法進行 Mock。測試應該驗證「可觀測的外部行為與邊界互動」，而非綁死內部私有實作細節。
-
-難字與專業術語解說：
-- Brittle Test (Over-Mocking): 脆化測試／過度模擬反模式（因測試案例過度綁定受測類別內部實作細節與呼叫順序，導致在外部功能完全正確的重構後測試卻大面積損壞的現象）
 -->
 ---
 ## 🧩 核心觀念統整：互動填空小測驗 (Part 1)
@@ -5323,23 +5443,23 @@ verify(mockChecker, atMost(1)).isPrime(5);     // 至多呼叫 <= 1 次
   <span class="word-tag">修改條件／決策涵蓋度 (MC/DC, n + 1)</span>
   <span class="word-tag">等價變異體 (Equivalent Mutants)</span>
   <span class="word-tag">成對組合測試 (Pairwise / All-Pairs)</span>
-  <span class="word-tag">間諜替身 (Spy / Partial Mock)</span>
+  <span class="word-tag">循環複雜度 V(G) (Cyclomatic Complexity)</span>
 </div>
 
 5. 基於 NIST 實證研究發現 67%–93% 的軟體缺陷皆源於單一參數或兩兩參數交互作用，<span class="quiz-blank" data-answer="成對組合測試 (Pairwise / All-Pairs)">[ _________ ]</span> 運用 IPO + 貪婪演算法，僅需笛卡兒積窮舉的一小部分測資即可 100% 涵蓋所有參數值對。
 6. 為航太 DO-178C Level A 標準所強制要求，<span class="quiz-blank" data-answer="修改條件／決策涵蓋度 (MC/DC, n + 1)">[ _________ ]</span> 透過獨立影響配對（Independence Pairs），在最少僅需 `n + 1` 筆線性測試案例下，證明每個原子條件皆能獨立翻轉整體決策結果。
-7. 在變異測試（`MS = K / (M - E)`）中，語法雖然被修改、但在所有可能輸入下的輸入輸出行為皆與原程式在數學上完全一致的變異程式，稱為 <span class="quiz-blank" data-answer="等價變異體 (Equivalent Mutants)">[ _________ ]</span>。
-8. 在 Mockito 的測試替身中，<span class="quiz-blank" data-answer="間諜替身 (Spy / Partial Mock)">[ _________ ]</span> 會包裹一個真實物件實體，使未特別佈樁的方法直接執行真實生產程式碼，同時允許透過 `doReturn().when()` 進行局部方法覆寫。
+7. 在 McCabe 基本路徑測試中，<span class="quiz-blank" data-answer="循環複雜度 V(G) (Cyclomatic Complexity)">[ _________ ]</span>（`E - N + 2` 或 `P + 1`）精確定義了能保證 100% 敘述覆蓋與 100% 分支覆蓋的線性獨立基礎路徑數量。
+8. 在變異測試（`MS = K / (M - E)`）中，語法雖然被修改、但在所有可能輸入下的輸入輸出行為皆與原程式在數學上完全一致的變異程式，稱為 <span class="quiz-blank" data-answer="等價變異體 (Equivalent Mutants)">[ _________ ]</span>。
 
 <!--
-接著是第 7 章互動填空小測驗 Part 2，涵蓋成對組合測試（Pairwise）、航太級 MC/DC、等價變異體與 Mockito Spy 間諜替身。
+接著是第 7 章互動填空小測驗 Part 2，涵蓋成對組合測試（Pairwise）、航太級 MC/DC、McCabe 循環複雜度 V(G) 與等價變異體。
 -->
 ---
-## 第 7 章總結：軟體品質與測試工程全景圖
+## 第 7 章總結：軟體測試 (一) — 黑箱與白箱測試全景圖
 
 <div class="card-deck">
 
-> 高可靠度軟體工程深度整合了**靜態正式檢視**、**黑箱規格與屬性測試**、**白箱結構涵蓋度與變異獵殺**，以及**基於依賴注入 (DI) 的整合測試**。
+> 高可靠度單元品質驗證深度整合了**靜態正式檢視**、**黑箱規格與屬性測試**，以及**白箱結構涵蓋度、基本路徑與變異獵殺**。
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
@@ -5355,20 +5475,20 @@ verify(mockChecker, atMost(1)).isPrime(5);     // 至多呼叫 <= 1 次
 </div>
 <div class="card" data-marpit-fragment>
 
-### 2. 白箱涵蓋度、變異測試與整合測試
+### 2. 白箱涵蓋度、基本路徑與變異測試
 - **白箱結構化涵蓋階層 (7.5)：**
   - 以黑箱測試建立基線，再用 **JaCoCo** 顯微鏡診斷未覆蓋分支（`SC → BC / CC → MC/DC`），並清除不可行死分支（`Triangle.java`）。
+- **基本路徑與複雜度度量：**
+  - 推導 **`V(G) = E - N + 2 = P + 1`** 條線性獨立基礎路徑，並結合**認知複雜度 (`CogC`)** 與**衛語句 (Guard Clauses)** 扁平化深層巢狀。
 - **變異測試 (`MS = K / (M - E)`)：**
-  - 透過 **RIPR 傳播鏈**與 **PITest** 位元組碼變異算子「測試你的測試集」，徹底消滅無斷言的假綠燈測試。
-- **整合測試與測試替身 (7.6)：**
-  - 以**建構子依賴注入 (Constructor DI)** 為架構基石；透過**三明治整合**結合<strong>由下而上（<code>@Test</code> Drivers）</strong>與<strong>由上而下（<code>Stubs</code>）</strong>；善用 <strong>Mockito (<code>mock, spy, verify</code>)</strong> 隔離外部 API，並嚴格避免**過度模擬脆化測試 (Brittle Over-Mocking)**！
+  - 透過 **RIPR 四階段傳播鏈**與 **PITest** 位元組碼變異算子「測試你的測試集」，徹底消滅無斷言的假綠燈測試！
 
 </div>
 </div>
 </div>
 
 <!--
-這張總結投影片將第 7 章的所有軟體品質與測試技術融會貫通：從靜態檢視、黑箱分割／組合／屬性測試，一路推進至白箱 MC/DC、變異測試，以及建構子依賴注入與 Mockito 整合測試。
+這張總結投影片將第 7 章（軟體測試一：黑箱與白箱測試）的所有品質與測試技術融會貫通：從靜態檢視、黑箱分割／組合／屬性測試，一路推進至白箱 MC/DC、McCabe 基本路徑測試、認知複雜度與變異測試。在下一章（第 8 章：軟體測試二），我們將進一步推進至整合測試、測試替身與系統／驗收測試！
 -->
 <script>
 (function() {
@@ -8648,6 +8768,558 @@ function initSmExplorer() {
     renderBptMode("vg-r");
   }
 
+  function initMcdcInteractiveExplorer() {
+    const stage = document.getElementById("mcdc-explorer");
+    if (!stage || stage.dataset.mcdcBound) return;
+    stage.dataset.mcdcBound = "true";
+
+    const btns = Array.from(stage.querySelectorAll(".mcdc-mode-btn"));
+    const rows = Array.from(stage.querySelectorAll(".mcdc-row"));
+    const pairCards = Array.from(stage.querySelectorAll(".mcdc-pair-card"));
+    const thA = stage.querySelector("#mcdc-th-A");
+    const thB = stage.querySelector("#mcdc-th-B");
+    const thC = stage.querySelector("#mcdc-th-C");
+    const badge = stage.querySelector("#mcdc-badge");
+    const title = stage.querySelector("#mcdc-title");
+    const descBox = stage.querySelector("#mcdc-desc-box");
+    const tipBanner = stage.querySelector("#mcdc-tip-banner");
+
+    const modeConfigs = {
+      all: {
+        activeRows: [2, 4, 5, 6],
+        dimOthers: false,
+        flipCol: null,
+        fixedCols: [],
+        badge: "MCC 2³ = 8 列 → MC/DC n + 1 = 4 列",
+        badgeClass: "ep-badge-blue",
+        title: "步驟 1：完整真值表與共用基準錨點挑選",
+        desc: "• <strong>為何僅需 4 列？</strong> 第 <strong>#2 列 (F, F, T ➔ F)</strong> 與第 <strong>#6 列 (T, F, T ➔ T)</strong> 同時扮演多組配對的共用基準錨點！<br/>• 第 <code>#1, #3, #7, #8</code> 列因 <code>C = F</code> 或 <code>A = B = T</code> 產生邏輯遮蔽而被捨棄。",
+        tip: "💡 請點擊上方按鈕 2–4（或右側 3 張配對卡片），逐一驗證 A、B、C 的獨立影響配對！"
+      },
+      pairA: {
+        activeRows: [2, 6],
+        dimOthers: true,
+        flipCol: "A",
+        fixedCols: ["B", "C"],
+        badge: "條件 A 獨立影響配對 • Row #2 ↔ Row #6",
+        badgeClass: "ep-badge-amber",
+        title: "證明條件 A：僅 A 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #2：</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6：</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>B = False</code>（使 <code>A || B</code> 完全取決於 <code>A</code>）且 <code>C = True</code> 不變，翻轉 <strong>A (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 A 已透過 (#2, #6) 驗證完畢！接著請點擊「3. 條件 B 配對 (#2 ↔ #4)」。"
+      },
+      pairB: {
+        activeRows: [2, 4],
+        dimOthers: true,
+        flipCol: "B",
+        fixedCols: ["A", "C"],
+        badge: "條件 B 獨立影響配對 • Row #2 ↔ Row #4",
+        badgeClass: "ep-badge-amber",
+        title: "證明條件 B：僅 B 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #2：</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #4：</strong> <code>(A=F, B=T, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>A = False</code>（避免 <code>A</code> 短路遮蔽 <code>A || B</code>）且 <code>C = True</code> 不變，翻轉 <strong>B (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 B 已透過 (#2, #4) 驗證完畢（重複利用錨點 #2）！接著請點擊「4. 條件 C 配對 (#5 ↔ #6)」。"
+      },
+      pairC: {
+        activeRows: [5, 6],
+        dimOthers: true,
+        flipCol: "C",
+        fixedCols: ["A", "B"],
+        badge: "條件 C 獨立影響配對 • Row #5 ↔ Row #6",
+        badgeClass: "ep-badge-amber",
+        title: "證明條件 C：僅 C 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #5：</strong> <code>(A=T, B=F, C=F) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6：</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>A = True, B = False</code>（使左式 <code>(A || B) = True</code>），翻轉 <strong>C (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 C 已透過 (#5, #6) 驗證完畢（重複利用錨點 #6）！現在請點擊「5. 最終 MC/DC 測試集」！"
+      },
+      suite: {
+        activeRows: [2, 4, 5, 6],
+        dimOthers: true,
+        flipCol: null,
+        fixedCols: [],
+        badge: "達成 100% DO-178C Level A / ISO 26262 ASIL D 之 MC/DC 要求！",
+        badgeClass: "ep-badge-green",
+        title: "最終最簡 MC/DC 測試集：{#2, #4, #5, #6}（n + 1 = 4 筆測資）",
+        desc: "• <strong>三組配對取聯集：</strong> <code>A(#2,#6) ∪ B(#2,#4) ∪ C(#5,#6) = {#2, #4, #5, #6}</code>（僅需 <strong>4 筆測資</strong>，無須 8 筆窮舉！）。<br/>• 每一個原子條件皆已嚴格證明能獨立翻轉最終決策結果。",
+        tip: "🏆 僅憑 n + 1 = 4 筆測資即達成 100% MC/DC！您也可以直接點擊左側真值表任一列 #1..#8 查看解析。"
+      }
+    };
+
+    const rowInspectInfo = {
+      1: {
+        badge: "第 #1 列：(A=F, B=F, C=F) ➔ Decision = False [捨棄]",
+        badgeClass: "ep-badge-purple",
+        title: "為何第 #1 列被排除於最簡 MC/DC 測試集之外？",
+        desc: "• 在第 #1 列中，<code>(A || B) = False</code> 且 <code>C = False</code>。<br/>• 單獨翻轉 <code>A</code> (#1↔#5) 或 <code>B</code> (#1↔#3) 會被 <strong><code>C = False</code> 遮蔽</strong>，單獨翻轉 <code>C</code> (#1↔#2) 也會被 <strong><code>(A || B) = False</code> 遮蔽</strong>，決策輸出恆為 <code>False</code>！"
+      },
+      2: {
+        badge: "第 #2 列：(A=F, B=F, C=T) ➔ Decision = False [★ 共用錨點 1/4]",
+        badgeClass: "ep-badge-green",
+        title: "第 #2 列：同時驗證條件 A 與條件 B 的關鍵 False 基準錨點",
+        desc: "• 因為 <code>C = True</code> 且 <code>A = F, B = F</code>，只要單獨翻轉 <strong>A (#2 ↔ #6)</strong> 或單獨翻轉 <strong>B (#2 ↔ #4)</strong>，都能立即將 <code>(A || B) && C</code> 從 <code>False</code> 翻轉為 <code>True</code>！<br/>• 讓 #2 同時跨兩組配對共用，正是壓縮至 <code>n + 1 = 4</code> 筆測資的關鍵。"
+      },
+      3: {
+        badge: "第 #3 列：(A=F, B=T, C=F) ➔ Decision = False [捨棄之替代列]",
+        badgeClass: "ep-badge-purple",
+        title: "為何第 #3 列被捨棄？（可由第 #5 列替代）",
+        desc: "• 第 #3 列雖可與第 #4 列配對驗證條件 <code>C</code>（<code>(F,T,F) ↔ (F,T,T)</code>）；<br/>• 但我們已選用 <strong>#5 ↔ #6</strong>（共用錨點 #6）來驗證條件 <code>C</code>（實務上選 <code>{#2,#4,#5,#6}</code> 或 <code>{#2,#3,#4,#6}</code> 皆為合法的 4 筆 MC/DC 測試集！）。"
+      },
+      4: {
+        badge: "第 #4 列：(A=F, B=T, C=T) ➔ Decision = True [★ 入選 2/4]",
+        badgeClass: "ep-badge-green",
+        title: "第 #4 列：與第 #2 列配對，證明條件 B 的獨立影響力",
+        desc: "• 對比 <strong>#2 (F, F, T ➔ F)</strong> 與 <strong>#4 (F, T, T ➔ T)</strong>：<code>A = False</code> 與 <code>C = True</code> 均固定不變，唯獨 <strong>B 翻轉 (F ➔ T)</strong> 且決策結果隨之翻轉 (F ➔ T)！"
+      },
+      5: {
+        badge: "第 #5 列：(A=T, B=F, C=F) ➔ Decision = False [★ 入選 3/4]",
+        badgeClass: "ep-badge-green",
+        title: "第 #5 列：與第 #6 列配對，證明條件 C 的獨立影響力",
+        desc: "• 對比 <strong>#5 (T, F, F ➔ F)</strong> 與 <strong>#6 (T, F, T ➔ T)</strong>：<code>A = True</code> 與 <code>B = False</code> 均固定不變，唯獨 <strong>C 翻轉 (F ➔ T)</strong> 且決策結果隨之翻轉 (F ➔ T)！"
+      },
+      6: {
+        badge: "第 #6 列：(A=T, B=F, C=T) ➔ Decision = True [★ 共用錨點 4/4]",
+        badgeClass: "ep-badge-green",
+        title: "第 #6 列：同時驗證條件 A 與條件 C 的關鍵 True 基準錨點",
+        desc: "• 第 #6 列與 <strong>第 #2 列</strong> 配對可證明條件 <code>A</code>（<code>F ↔ T</code>），與 <strong>第 #5 列</strong> 配對則可證明條件 <code>C</code>（<code>F ↔ T</code>）！"
+      },
+      7: {
+        badge: "第 #7 列：(A=T, B=T, C=F) ➔ Decision = False [捨棄 — 雙重遮蔽]",
+        badgeClass: "ep-badge-purple",
+        title: "為何第 #7 列被捨棄：(A || B) 雙真遮蔽與 C=F 遮蔽",
+        desc: "• 當 <code>A = True</code> 且 <code>B = True</code> 時，單獨翻轉其中一個無法改變 <code>(A || B)</code> 的值，且 <code>C = False</code> 又將整體 AND 運算遮蔽為 False。"
+      },
+      8: {
+        badge: "第 #8 列：(A=T, B=T, C=T) ➔ Decision = True [捨棄 — OR 遮蔽]",
+        badgeClass: "ep-badge-purple",
+        title: "為何第 #8 列被捨棄：A=T 與 B=T 在 OR 運算中互相遮蔽",
+        desc: "• 在 <code>(A || B)</code> 中，當 <code>A = True</code> 且 <code>B = True</code> 時，無論把 <code>A</code> 翻為 False (#8↔#4) 或把 <code>B</code> 翻為 False (#8↔#6)，<code>(A || B)</code> 依然維持 <code>True</code>！因此第 #8 列無法證明 A 或 B 的獨立性。"
+      }
+    };
+
+    function clearCellHighlights() {
+      [thA, thB, thC].forEach(th => { if (th) th.classList.remove("is-col-focus"); });
+      rows.forEach(r => {
+        r.classList.remove("is-dimmed", "is-pair-active", "is-suite-active", "is-row-inspected");
+        Array.from(r.querySelectorAll("td")).forEach(td => {
+          td.classList.remove("is-cell-flip", "is-cell-fixed", "is-out-flip-f", "is-out-flip-t");
+        });
+      });
+    }
+
+    function applyMcdcMode(key) {
+      const cfg = modeConfigs[key];
+      if (!cfg) return;
+
+      btns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-mcdc") === key));
+      pairCards.forEach(c => {
+        const cKey = c.getAttribute("data-mpair");
+        c.classList.toggle("is-card-active", cKey === key);
+        c.classList.toggle("is-card-verified", key === "all" || key === "suite" || cKey === key);
+      });
+
+      clearCellHighlights();
+
+      if (cfg.flipCol === "A" && thA) thA.classList.add("is-col-focus");
+      if (cfg.flipCol === "B" && thB) thB.classList.add("is-col-focus");
+      if (cfg.flipCol === "C" && thC) thC.classList.add("is-col-focus");
+
+      const activeSet = new Set(cfg.activeRows);
+      rows.forEach(r => {
+        const rNum = Number(r.getAttribute("data-mrow"));
+        const isAct = activeSet.has(rNum);
+        if (cfg.dimOthers && !isAct) {
+          r.classList.add("is-dimmed");
+        } else if (isAct && cfg.flipCol) {
+          r.classList.add("is-pair-active");
+          const flipTd = r.querySelector('[data-mcol="' + cfg.flipCol + '"]');
+          if (flipTd) flipTd.classList.add("is-cell-flip");
+          cfg.fixedCols.forEach(fc => {
+            const fixTd = r.querySelector('[data-mcol="' + fc + '"]');
+            if (fixTd) fixTd.classList.add("is-cell-fixed");
+          });
+          const outTd = r.querySelector('[data-mcol="D"]');
+          if (outTd) {
+            outTd.classList.add(outTd.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+          }
+        } else if (isAct && key === "suite") {
+          r.classList.add("is-suite-active");
+          const outTd = r.querySelector('[data-mcol="D"]');
+          if (outTd) {
+            outTd.classList.add(outTd.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+          }
+        }
+      });
+
+      if (badge) {
+        badge.textContent = cfg.badge;
+        badge.className = "ep-badge-pill " + cfg.badgeClass;
+      }
+      if (title) title.textContent = cfg.title;
+      if (descBox) descBox.innerHTML = cfg.desc;
+      if (tipBanner) tipBanner.innerHTML = cfg.tip;
+    }
+
+    btns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyMcdcMode(this.getAttribute("data-mcdc"));
+      });
+    });
+
+    pairCards.forEach(card => {
+      card.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyMcdcMode(this.getAttribute("data-mpair"));
+      });
+    });
+
+    rows.forEach(row => {
+      row.addEventListener("click", function(e) {
+        e.stopPropagation();
+        const rNum = Number(this.getAttribute("data-mrow"));
+        const info = rowInspectInfo[rNum];
+        if (!info) return;
+        clearCellHighlights();
+        this.classList.add("is-row-inspected");
+        if (badge) {
+          badge.textContent = info.badge;
+          badge.className = "ep-badge-pill " + info.badgeClass;
+        }
+        if (title) title.textContent = info.title;
+        if (descBox) descBox.innerHTML = info.desc;
+        if (tipBanner) tipBanner.innerHTML = "💡 正在檢視第 #" + rNum + " 列詳細診斷。點擊上方按鈕 1–5 可返回獨立配對模式！";
+      });
+    });
+
+    applyMcdcMode("all");
+  }
+
+  function initMutConceptLab() {
+    var stage = document.getElementById("mut-concept-lab");
+    if (!stage || stage.dataset.mcBound) return;
+    stage.dataset.mcBound = "true";
+
+    var modeBtns = Array.from(stage.querySelectorAll("[data-mc]"));
+    var testBtns = Array.from(stage.querySelectorAll("[data-mctest]"));
+    var tiles = Array.from(stage.querySelectorAll("[data-mcard]"));
+
+    var testKills = {
+      t1: ["P3", "P6"],
+      t2: ["P2", "P8"],
+      t3: ["P1", "P5"],
+      t4: ["P4", "P7"],
+      t5: []
+    };
+
+    var presets = {
+      weak: ["t1"],
+      mid: ["t1", "t2", "t3"],
+      strong: ["t1", "t2", "t3", "t4"],
+      reset: []
+    };
+
+    function updateView() {
+      var activeTests = testBtns
+        .filter(function(b) { return b.classList.contains("is-active"); })
+        .map(function(b) { return b.getAttribute("data-mctest"); });
+
+      testBtns.forEach(function(b) {
+        var pill = b.querySelector(".mc-test-pill");
+        if (pill) pill.textContent = b.classList.contains("is-active") ? "已加入" : "未加入";
+      });
+
+      var killedBy = {};
+      activeTests.forEach(function(tid) {
+        (testKills[tid] || []).forEach(function(mid) {
+          if (!killedBy[mid]) killedBy[mid] = tid;
+        });
+      });
+
+      var killedCount = 0;
+      tiles.forEach(function(tile) {
+        var mid = tile.getAttribute("data-mcard");
+        var killer = killedBy[mid];
+        var st = stage.querySelector("#mc-st-" + mid);
+        if (killer) {
+          killedCount++;
+          tile.classList.add("is-killed");
+          if (st) st.textContent = "已刪除 (" + killer + ")";
+        } else {
+          tile.classList.remove("is-killed");
+          if (st) st.textContent = "存活 Alive";
+        }
+      });
+
+      var aliveCount = 8 - killedCount;
+      var pct = Math.round((killedCount / 8) * 100);
+      var bar = stage.querySelector("#mc-bar-ms");
+      var val = stage.querySelector("#mc-val-ms");
+      var summary = stage.querySelector("#mc-alive-summary");
+      var badge = stage.querySelector("#mc-strength-badge");
+      var diag = stage.querySelector("#mc-diag-box");
+
+      if (bar) {
+        bar.style.width = pct + "%";
+        bar.style.background = pct === 100 ? "#16a34a" : (pct >= 50 ? "#0284c7" : "#f59e0b");
+      }
+      if (val) val.textContent = killedCount + "/8 (" + pct + "%)";
+      if (summary) {
+        summary.textContent = aliveCount === 0 ? "8 隻變異體全數刪除！" : ("尚有 " + aliveCount + " 隻存活");
+        summary.style.color = aliveCount === 0 ? "#15803d" : "#be123c";
+      }
+
+      if (badge) {
+        if (pct === 100) {
+          badge.textContent = "測試集強度：強健 (Strong T • 100%)";
+          badge.className = "ep-badge-pill ep-badge-green";
+        } else if (pct >= 50) {
+          badge.textContent = "測試集強度：中等 (需持續補強)";
+          badge.className = "ep-badge-pill ep-badge-blue";
+        } else {
+          badge.textContent = "測試集強度：薄弱 (Weak T)";
+          badge.className = "ep-badge-pill ep-badge-amber";
+        }
+      }
+
+      if (diag) {
+        var hasT5 = activeTests.includes("t5");
+        diag.classList.toggle("is-solved", pct === 100);
+        if (pct === 100) {
+          diag.innerHTML = "<strong>[✓] 測試集 T 夠強了！</strong>8 個變異體全數被刪除（MS = 100%），代表程式一旦出現這 8 類微小錯誤，你的測試套件都能立刻亮紅燈攔截！";
+        } else if (killedCount === 0) {
+          diag.innerHTML = hasT5
+            ? "<strong>[!] 無效測試警訊：</strong>加入了無斷言／重複的 <code>t₅</code>，8 隻變異體依然全數存活！請改加入有效測試 <code>t₁..t₄</code>。"
+            : "<strong>尚未加入有效測資：</strong>8 隻變異體全數存活！請點擊右側 <code>t₁..t₄</code> 觀察測試集如何逐步獵殺變異體。";
+        } else {
+          diag.innerHTML = (hasT5 ? "<strong>[!] 注意：</strong><code>t₅</code> 沒有殺死任何新變異體！ " : "<strong>概念洞察：</strong>") +
+            "目前測試集 <code>T</code> 仍讓 <strong>" + aliveCount + " 隻變異體存活</strong>，代表測試防線仍有缺口；請繼續點選右側有效測試案例補強 <code>T</code>！";
+        }
+      }
+    }
+
+    function applyPreset(key) {
+      var list = presets[key] || [];
+      modeBtns.forEach(function(b) { b.classList.toggle("is-active", b.getAttribute("data-mc") === key); });
+      testBtns.forEach(function(b) { b.classList.toggle("is-active", list.includes(b.getAttribute("data-mctest"))); });
+      updateView();
+    }
+
+    modeBtns.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyPreset(this.getAttribute("data-mc"));
+      });
+    });
+
+    testBtns.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        this.classList.toggle("is-active");
+        modeBtns.forEach(function(b) { b.classList.remove("is-active"); });
+        updateView();
+      });
+    });
+
+    applyPreset("weak");
+  }
+
+  function initBptCovQa() {
+    var stage = document.getElementById("bpt-cov-qa");
+    if (!stage || stage.dataset.qaBound) return;
+    stage.dataset.qaBound = "true";
+
+    var opts = Array.from(stage.querySelectorAll(".bpt-qa-opt"));
+    var ansBox = stage.querySelector("#bpt-qa-answer-box");
+
+    if (ansBox && !navigator.webdriver) {
+      ansBox.classList.add("is-hidden");
+    }
+
+    opts.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        opts.forEach(function(b) {
+          b.classList.remove("is-correct", "is-wrong");
+          if (b.getAttribute("data-bqa") === "correct") {
+            b.classList.add("is-correct");
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+          }
+        });
+        if (ansBox) ansBox.classList.remove("is-hidden");
+      });
+    });
+  }
+
+  function initMetricsExplorer() {
+    var stage = document.getElementById("metrics-explorer");
+    if (!stage || stage.dataset.metBound) return;
+    stage.dataset.metBound = "true";
+
+    var btns = Array.from(stage.querySelectorAll("[data-met]"));
+    var codeBox = stage.querySelector("#met-code-box");
+    var codeTitle = stage.querySelector("#met-code-title");
+    var codeBadge = stage.querySelector("#met-code-badge");
+
+    var scenarios = {
+      primes: {
+        title: "片段 1：三層巢狀迴圈 sumPrimes(max)",
+        badge: "巢狀加權計罰 • CogC 飆升",
+        badgeClass: "ep-badge-amber",
+        vg: 4, cogc: 6, nest: "3 層", loc: "11 行",
+        vgSub: "需 4 條基本路徑", cogSub: "巢狀累加 1+2+3=6",
+        diag: "<strong>關鍵對比：</strong><code>v(G) = 4</code> 看似不高，但 3 層巢狀讓 <code>CogC = 6</code>；請點「2. 平坦 Switch」看看同樣 <code>v(G) = 4</code> 的巨大落差！",
+        solved: false,
+        lines: [
+          { txt: "int sumPrimes(int max) {", cls: "", tag: "" },
+          { txt: "    int total = 0;", cls: "", tag: "" },
+          { txt: "    for (int i = 1; i <= max; i++) {", cls: "is-vg", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-blue" },
+          { txt: "        for (int j = 2; j < i; j++) {", cls: "is-nest", tag: "v+1 ｜ Cog+2 (巢=1)", tCls: "is-amber" },
+          { txt: "            if (i % j == 0) {", cls: "is-danger", tag: "v+1 ｜ Cog+3 (巢=2)", tCls: "is-red" },
+          { txt: "                continue;", cls: "", tag: "" },
+          { txt: "            }", cls: "", tag: "" },
+          { txt: "        }", cls: "", tag: "" },
+          { txt: "        total += i;", cls: "", tag: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "    return total;", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      switch: {
+        title: "片段 2：平坦多分支 getSymbol(num)",
+        badge: "平坦無巢狀 • CogC 僅 1！",
+        badgeClass: "ep-badge-green",
+        vg: 4, cogc: 1, nest: "1 層", loc: "8 行",
+        vgSub: "同樣需 4 條路徑", cogSub: "整個 switch 僅 +1",
+        diag: "<strong>[✓] 相同 v(G) 卻差 6 倍閱讀負荷：</strong><code>v(G)</code> 同樣是 4，但平坦 <code>switch</code> 沒有巢狀跳躍，人腦一眼就能讀懂（<code>CogC = 1</code>）！",
+        solved: true,
+        lines: [
+          { txt: "String getSymbol(int num) {", cls: "", tag: "" },
+          { txt: "    switch (num) {", cls: "is-guard", tag: "Cog+1 (整個結構)", tCls: "is-green" },
+          { txt: "        case 1: return \"One\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        case 2: return \"Two\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        case 3: return \"Three\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        default: return \"Many\";", cls: "", tag: "預設出口", tCls: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      arrow: {
+        title: "片段 3：深層巢狀結帳 calcFee(Order)（重構前）",
+        badge: "波動拳反模式 • CogC = 14",
+        badgeClass: "ep-badge-amber",
+        vg: 6, cogc: 14, nest: "4 層", loc: "15 行",
+        vgSub: "5 個判斷 + 1 = 6", cogSub: "逼近警戒門檻 15！",
+        diag: "<strong>[!] Arrow Anti-Pattern 警告：</strong>四層巢狀 <code>if-else</code> 使 <code>CogC</code> 暴衝至 <strong>14</strong>（幾乎觸及紅線 15），除錯時大腦需同時記住 4 層條件！請點「4. 衛語句扁平化」對比！",
+        solved: false,
+        lines: [
+          { txt: "int calcFee(Order o) {", cls: "", tag: "" },
+          { txt: "  if (o != null) {", cls: "is-vg", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-blue" },
+          { txt: "    if (o.isPaid()) {", cls: "is-nest", tag: "v+1 ｜ Cog+2 (巢=1)", tCls: "is-amber" },
+          { txt: "      if (o.isVip()) {", cls: "is-danger", tag: "v+1 ｜ Cog+3 (巢=2)", tCls: "is-red" },
+          { txt: "        if (o.total() > 1000) return 0;", cls: "is-danger", tag: "v+1 ｜ Cog+4 (巢=3)", tCls: "is-red" },
+          { txt: "        else return 30;", cls: "is-nest", tag: "Cog+1 (else)", tCls: "is-amber" },
+          { txt: "      } else {", cls: "is-nest", tag: "Cog+1 (else)", tCls: "is-amber" },
+          { txt: "        if (o.isCoupon()) return 50;", cls: "is-danger", tag: "v+1 ｜ Cog+2 (巢=1)", tCls: "is-red" },
+          { txt: "        return 80;", cls: "", tag: "" },
+          { txt: "      }", cls: "", tag: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "  }", cls: "", tag: "" },
+          { txt: "  return -1;", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      guard: {
+        title: "片段 4：衛語句重構後 calcFee(Order)（重構後）",
+        badge: "Guard Clauses • CogC 驟降 64%",
+        badgeClass: "ep-badge-green",
+        vg: 6, cogc: 5, nest: "1 層", loc: "9 行",
+        vgSub: "路徑數維持 6 不變", cogSub: "從 14 降至 5！",
+        diag: "<strong>[★] 重構黃金啟示：</strong>改用<strong>衛語句 (Guard Clauses)</strong> 提早 return 後，業務邏輯 100% 等價且 <code>v(G)</code> 同樣是 6，但最大巢狀由 4 層降為 1 層，<code>CogC</code> 從 <strong>14 暴跌至 5</strong>！",
+        solved: true,
+        lines: [
+          { txt: "int calcFee(Order o) {", cls: "", tag: "" },
+          { txt: "  if (o == null) return -1;", cls: "is-guard", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-green" },
+          { txt: "  if (!o.isPaid()) return -1;", cls: "is-guard", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-green" },
+          { txt: "  if (o.isVip()) {", cls: "is-vg", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-blue" },
+          { txt: "    return (o.total() > 1000) ? 0 : 30;", cls: "is-nest", tag: "v+1 ｜ Cog+1", tCls: "is-amber" },
+          { txt: "  }", cls: "", tag: "" },
+          { txt: "  if (o.isCoupon()) return 50;", cls: "is-guard", tag: "v+1 ｜ Cog+1 (巢=0)", tCls: "is-green" },
+          { txt: "  return 80;", cls: "", tag: "平坦主幹出口", tCls: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      }
+    };
+
+    function renderScenario(key) {
+      var s = scenarios[key];
+      if (!s) return;
+      btns.forEach(function(b) { b.classList.toggle("is-active", b.getAttribute("data-met") === key); });
+      if (codeTitle) codeTitle.textContent = s.title;
+      if (codeBadge) {
+        codeBadge.textContent = s.badge;
+        codeBadge.className = "ep-badge-pill " + s.badgeClass;
+      }
+      if (codeBox) {
+        codeBox.innerHTML = s.lines.map(function(l) {
+          var badgeHtml = l.tag ? ('<span class="met-tag ' + (l.tCls || "") + '">' + l.tag + '</span>') : "";
+          return '<div class="met-code-line ' + l.cls + '"><span>' + l.txt.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span>' + badgeHtml + '</div>';
+        }).join("");
+      }
+
+      var setTxt = function(id, v) { var el = stage.querySelector("#" + id); if (el) el.textContent = v; };
+      setTxt("met-val-vg", String(s.vg));
+      setTxt("met-sub-vg", s.vgSub);
+      setTxt("met-val-cogc", String(s.cogc));
+      setTxt("met-sub-cogc", s.cogSub);
+      setTxt("met-val-nest", s.nest);
+      setTxt("met-val-loc", s.loc);
+
+      var barVg = stage.querySelector("#met-bar-vg");
+      var pctVg = stage.querySelector("#met-pct-vg");
+      if (barVg) {
+        barVg.style.width = Math.min(100, Math.round((s.vg / 10) * 100)) + "%";
+        barVg.style.background = s.vg > 10 ? "#e11d48" : "#0284c7";
+      }
+      if (pctVg) pctVg.textContent = s.vg + " / 10";
+
+      var barCog = stage.querySelector("#met-bar-cogc");
+      var pctCog = stage.querySelector("#met-pct-cogc");
+      if (barCog) {
+        barCog.style.width = Math.min(100, Math.round((s.cogc / 15) * 100)) + "%";
+        barCog.style.background = s.cogc >= 12 ? "#e11d48" : (s.cogc >= 6 ? "#f59e0b" : "#16a34a");
+      }
+      if (pctCog) pctCog.textContent = s.cogc + " / 15";
+
+      var diag = stage.querySelector("#met-diag-box");
+      if (diag) {
+        diag.innerHTML = s.diag;
+        diag.classList.toggle("is-solved", !!s.solved);
+      }
+    }
+
+    btns.forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        renderScenario(this.getAttribute("data-met"));
+      });
+    });
+
+    renderScenario("primes");
+  }
+
+  function initEqReveal() {
+    var btn = document.getElementById("eq-reveal-trigger");
+    var box = document.getElementById("eq-reveal-content");
+    if (!btn || !box || btn.dataset.eqBound) return;
+    btn.dataset.eqBound = "true";
+    if (!navigator.webdriver) {
+      box.classList.add("is-hidden");
+    }
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var hidden = box.classList.toggle("is-hidden");
+      btn.textContent = hidden ? "點擊揭曉：為什麼這兩隻都殺不死？" : "收合等價變異體定義";
+    });
+  }
+
   function init() {
     initOutlineLinksAndQuizBlanks();
     initHeaderDropdown();
@@ -8667,7 +9339,12 @@ function initSmExplorer() {
     initStackInteractiveLab();
     initWbcInteractiveExplorer();
     initMutInteractiveExplorer();
+    initMutConceptLab();
+    initEqReveal();
     initBptInteractiveExplorer();
+    initBptCovQa();
+    initMetricsExplorer();
+    initMcdcInteractiveExplorer();
   }
 
   if (document.readyState === 'loading') {

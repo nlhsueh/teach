@@ -3,7 +3,7 @@ marp: true
 theme: ase-theme
 title: 'Software Engineering'
 paginate: true
-header: 'Software Engineering | Ch 07: Software Testing & Quality Verification'
+header: 'Software Engineering | Ch 07: Software Testing I - Black-Box and White-Box Testing'
 footer: 'Prof. Nien-Lin Hsueh'
 ---
 
@@ -12,21 +12,21 @@ footer: 'Prof. Nien-Lin Hsueh'
 
 # Software Engineering
 
-### Chapter 7: Software Testing & Quality Verification
+### Chapter 7: Software Testing I — Black-Box and White-Box Testing
 
 **Prof. Nien-Lin Hsueh**
 Department of Information Engineering and Computer Science
 Feng Chia University
 
 <!--
-Welcome to Chapter 7: Software Testing and Quality Verification.
+Welcome to Chapter 7: Software Testing I — Black-Box and White-Box Testing.
 
-In software engineering, writing code is only half the battle. Delivering a dependable, production-ready system requires rigorous, repeatable, and scientific verification techniques—spanning static code inspection, black-box specification testing, white-box structural and mutation analysis, and modular integration with test doubles.
+In software engineering, writing code is only half the battle. Delivering a dependable, production-ready system requires rigorous, repeatable, and scientific verification techniques—spanning static code inspection, black-box specification testing (BVA, EP, Pairwise, State Transition, and Property-Based Testing), and white-box structural and mutation analysis.
 
 💡 難字與專業術語解說：
 - quality verification: 品質驗證（透過系統化檢視與測試確認軟體符合規格與品質標準的工程活動）
 - static inspection: 靜態檢視（不執行程式碼，直接透過人工審查或語法樹分析找出潛在缺陷的技術）
-- test double: 測試替身（在單元與整合測試中用以替代真實外部依賴的模擬物件總稱）
+- white-box structural coverage: 白箱結構覆蓋率（透視原始碼控制流與分支結構，量化測試套件對內部邏輯執行程度的指標）
 -->
 ---
 <!-- _class: outline-slide -->
@@ -44,21 +44,20 @@ In software engineering, writing code is only half the battle. Delivering a depe
     </ul>
   </div>
   <div>
-    <h3>Part 2: Combinatorial, White-Box & Integration</h3>
+    <h3>Part 2: Combinatorial, White-Box & Mutation Testing</h3>
     <ul>
       <li><a href="#64"><b>7.4 Combinatorial, State & Property-Based Testing:</b></a> Pairwise (All-Pairs) & IPO greedy trace, AllPairs4J, State Transition testing, Property-Based Testing (jqwik & Shrinking), Metamorphic Relations (MR).</li>
-      <li><a href="#86"><b>7.5 White-Box Coverage, Basis Path &amp; Mutation Testing:</b></a> Spec-vs-Code 4 quadrants, SC/BC/CC, Short-Circuit &amp; JaCoCo yellow diamond, MCC, Path explosion, Avionics MC/DC, McCabe Cyclomatic Complexity V(G) &amp; Basis Path Testing, Loop/Data-Flow &amp; Cognitive Complexity (CogC), Mutation Testing (RIPR, Equivalent Mutants, PITest).</li>
-      <li><a href="#113"><b>7.6 Integration Testing, Test Doubles &amp; Mockito:</b></a> V-Model contract mismatch, Constructor DI, Bottom-Up (Drivers) vs. Top-Down (Stubs) vs. Sandwich, 5 Test Doubles, Mockito (mock, spy, verify), Brittle Tests.</li>
+      <li><a href="#87"><b>7.5 White-Box Coverage, Basis Path &amp; Mutation Testing:</b></a> Spec-vs-Code 4 quadrants, SC/BC/CC, Short-Circuit &amp; JaCoCo yellow diamond, MCC, Path explosion, Avionics MC/DC, McCabe Cyclomatic Complexity V(G) &amp; Basis Path Testing, Cognitive Complexity (CogC), Mutation Testing (RIPR, Equivalent Mutants, PITest).</li>
     </ul>
   </div>
 </div>
 
 <!--
-Here is our comprehensive roadmap for Chapter 7, integrating the complete software quality and testing lifecycle.
+Here is our comprehensive roadmap for Chapter 7: Software Testing I — Black-Box and White-Box Testing.
 
 In Part 1 (left column), we start with Section 7.1 on the ISTQB seven testing principles, multi-dimensional testing taxonomy, test case anatomy, and the Test Oracle problem in AI systems. In Section 7.2, we examine static software inspection, Fagan reviews, code smells, and OWASP security auditing. In Section 7.3, we master black-box Boundary Value Analysis and Equivalence Partitioning across classic case studies.
 
-In Part 2 (right column), Section 7.4 covers Pairwise combinatorial testing, State Transition testing, and Property-Based / Metamorphic testing with jqwik. Section 7.5 opens the glass box for structural coverage up to avionics-grade MC/DC and Mutation Testing. Finally, Section 7.6 tackles Integration Testing strategies, Gerard Meszaros's five Test Doubles, and hands-on behavior verification with Mockito.
+In Part 2 (right column), Section 7.4 covers Pairwise combinatorial testing, State Transition testing, and Property-Based / Metamorphic testing with jqwik. Section 7.5 opens the glass box for structural coverage up to avionics-grade MC/DC, McCabe Basis Path Testing, Cognitive Complexity, and Mutation Testing. (Integration Testing and System Testing are covered in Chapter 8: Software Testing II.)
 
 💡 難字與專業術語解說：
 - combinatorial explosion: 組合爆炸（當輸入參數與取值增加時，測試組合數呈指數級暴增的現象）
@@ -3655,7 +3654,7 @@ Black-box specification testing catches Missing Requirements (Quadrant 2), while
 - missing requirement blind spot: 遺漏需求盲區（規格書有要求但工程師忘記實作的功能，白箱測試即使達 100% 覆蓋率也完全無法察覺）
 -->
 ---
-## White-Box Coverage Subsumption Hierarchy & Classic Benchmark Program
+## White-Box Coverage Subsumption Hierarchy
 
 <div class="split73">
 <div class="left">
@@ -3670,9 +3669,9 @@ Black-box specification testing catches Missing Requirements (Quadrant 2), while
   6: print Y
   ```
   - Contains <strong>2 Decisions (`D1, D2`)</strong>, <strong>4 Atomic Conditions (`C1..C4`)</strong>, and <strong>4 Control-Flow Paths (`a-c-e`, `a-c-d`, `a-b-e`, `a-b-d`)</strong>.
-* **Coverage Subsumption Hierarchy (`A → B` means `100% A` guarantees `100% B`):**
-  - **Path Coverage** → <strong>Multiple Condition (MCC, `2`<sup>`n`</sup>)</strong> → <strong>MC/DC (`n + 1`)</strong> → <strong>Branch/Condition (B/CC)</strong> → <strong>Branch Coverage (BC)</strong> → <strong>Statement Coverage (SC)</strong>.
-  - *Critical Exception:* <strong>Condition Coverage (CC) does NOT subsume Branch Coverage (BC)</strong> (and vice versa under non-short-circuit evaluation)!
+* **Two Parallel Subsumption Axes (`A → B` means `100% A` guarantees `100% B`):**
+  - **Logic-Condition Axis:** <strong>Multiple Condition (MCC, `2`<sup>`n`</sup>)</strong> → <strong>MC/DC (`n + 1`)</strong> → <strong>Branch/Condition (B/CC)</strong> → <strong>BC &amp; CC</strong> → <strong>SC</strong>.
+  - **Control-Flow Path Axis:** <strong>All-Paths Coverage</strong> → <strong>Branch Coverage (BC)</strong> → <strong>Statement Coverage (SC)</strong> (⚠️ All-Paths does **NOT** subsume MCC; under non-short-circuit evaluation, CC and BC are also incomparable!).
 
 </div>
 <div class="right">
@@ -3800,7 +3799,7 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 - Control Flow Graph (CFG) edge activation: 控制流圖邊激活（當測試案例實際走過決策節點的 True 或 False 分支時，將對應控制流邊點亮標記為已涵蓋的動態追蹤機制）
 -->
 ---
-## 1. Statement Coverage (SC) & 2. Branch / Decision Coverage (BC)
+## Statement Coverage and Branch/Decision Coverage
 
 <div class="card-deck">
 
@@ -3809,7 +3808,7 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 1. Statement Coverage (`SC100` in Just 1 Test!)
+### Statement Coverage (`SC100` in Just 1 Test!)
 - **Goal:** Execute every executable statement (Lines `1..6`) at least once.
 - **Single Test Case:** **`t1 = (A=2, B=0, X=3)`**
   - Line 2: `(2 > 1) and (0 == 0)` is `True` → executes Line 3 (`Y = 2`).
@@ -3824,7 +3823,7 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 </div>
 <div class="card" data-marpit-fragment>
 
-### 2. Branch / Decision Coverage (`BC100` in 2 Tests)
+### Branch / Decision Coverage (`BC100` in 2 Tests)
 - **Goal:** Every decision (`D1` and `D2`) must take its **`True` branch** and its **`False` branch** at least once (covers all edges `a, b, c, d, e`).
 
 | Test Case `(A, B, X)` | `D1: (A>1) AND (B==0)` | `D2: (A==2) OR (X>1)` | CFG Path |
@@ -3846,11 +3845,11 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 - Statement Coverage vs. Branch Coverage: 敘述涵蓋度 vs. 分支涵蓋度（僅要求每行指令執行一次 vs. 要求每個決策判斷的真假分支走向皆被執行）
 -->
 ---
-## 3. Condition Coverage (CC), The Paradox & JaCoCo's "Yellow Diamond"
+## Condition Coverage (CC)
 
 <div class="card-deck">
 
-> <strong>Condition Coverage (CC)</strong> requires every atomic boolean condition (`C`<sub>`i`</sub>) to evaluate to both `True` and `False`—which leads to a famous paradox with Branch Coverage and **Short-Circuit Evaluation**!
+> <strong>Condition Coverage (CC)</strong> requires every atomic boolean condition (`C`<sub>`i`</sub>) to evaluate to both `True` and `False`.
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
@@ -3864,7 +3863,7 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 | **`t2`** | **`False`** | **`True`** | **`False`** |
 
 - Atomic condition `p` hits `{T, F}` (100%) and `q` hits `{F, T}` (100%) → **100% Condition Coverage**!
-- Yet the overall decision `p && q` is **always `False`** → **only 50% Branch Coverage** (the `if`-body never executes)!
+- Yet the overall decision `p && q` is **always `False`** → **only 50% Branch Coverage** (`if`-body never executes)!
 - **Branch/Condition Coverage (B/CC):** Combines both criteria (`100% CC + 100% BC`).
 
 </div>
@@ -3872,11 +3871,12 @@ This interactive White-Box Coverage Explorer lets students click through all 6 s
 
 ### Short-Circuit Evaluation & JaCoCo's 75% Yellow Diamond
 - **Short-Circuit Rule (`&&`, `||` in Java/C/Python):**
-  - In `if (p && q)`, when `p == False` (`t2`), the CPU **short-circuits and skips evaluating `q`** (`q` is unexecuted, not `True`)!
-  - To actually evaluate `q = True` and `q = False`, `p` must be `True`—which forces `p && q` to take both `True` and `False` (**requiring 3 tests: `(T,F), (F,x), (T,T)`**).
-- **Why JaCoCo Shows a Yellow Diamond (`3/4 = 75%`) on `if (A && B)`:**
-  - Java compilers compile `if (A && B)` into **2 bytecode jump instructions (`IFEQ A`, `IFEQ B`) = 4 bytecode branches**.
-  - Testing only `(A=T, B=T)` and `(A=F, short-circuit)` covers `3 / 4` bytecode branches (leaving `A=T, B=F` unexercised → **75% Yellow Diamond**)!
+  - In `if (p && q)`, `p == False` **skips evaluating `q`** (`q` is unexecuted, not `True`)!
+  - Testing `q ∈ {T, F}` requires `p = True`, forcing `p && q` to take both `T` and `F` (**3 tests: `(T,F), (F,x), (T,T)`**).
+- **Why JaCoCo Shows a Yellow Diamond (`3/4 = 75%`):**
+  - `if (A && B)` compiles into **2 bytecode jumps (`IFEQ A`, `IFEQ B`) = 4 branches**.
+  - Testing only `(T,T)` and `(F,x)` covers `3/4` branches (missing `(T,F)` → **75% Yellow Diamond**)!
+  - **Key Takeaway:** Under short-circuit `&&` / `||`, **JaCoCo Branch Coverage = Short-Circuit CC (B/CC)**—stronger than pure BC, weaker than MC/DC.
 
 </div>
 </div>
@@ -3889,16 +3889,16 @@ At the JVM bytecode level, `if (A && B)` compiles into two conditional jump inst
 - short-circuit evaluation: 短路求值（在 `A && B` 中若 `A` 為 False，或在 `A || B` 中若 `A` 為 True，程式直接略過不計算右式 `B` 的求值機制）
 -->
 ---
-## 4. Branch/Condition Walkthrough (`sample-code-01`: `CC100` vs. `BC100`)
+## Branch/Condition Walkthrough
 
 <div class="card-deck">
 
-> Trace how a 2-test suite can satisfy **100% Condition Coverage (`CC100`) while failing Branch Coverage**, and how a 3-test suite can satisfy **100% Branch Coverage (`BC100`) while failing Condition Coverage**!
+> Under **non-short-circuit** evaluation, `CC100` and `BC100` are incomparable; under **short-circuit (`&&`, JaCoCo)**, **`100% CC` strictly implies `100% BC` (`CC100 ⇒ BC100`)**!
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### Target Code (`sample-code-01`) & `SC100`
+### Target Code & `SC100`
 ```java
 1: read(X, Y)
 2: if ((X > 10) && (Y == 1))  // c1: X>10, c2: Y==1, b1: c1&&c2
@@ -3909,19 +3909,20 @@ At the JVM bytecode level, `if (A && B)` compiles into two conditional jump inst
 7:     X = 3;
 8: print X
 ```
-- **Achieving `100% Statement Coverage (SC100)` in 2 tests:**
-  - Must enter lines `3`, `5`, and `7`:
-  - **`(X=11, Y=1)`** enters Line 3; **`(X=12, Y=11)`** enters Lines 5 & 7!
+- **1. `SC100` (2 tests):** **`(11, 1)`** hits L3; **`(12, 11)`** hits L5 & L7.
+- **2. Why Short-Circuit `CC100 ⇒ BC100` (JaCoCo):**
+  - In Suite A `(9, 1)`, `c1 = F` **short-circuits `c2`** (`c2` is *not* evaluated as `T`), so Suite A is **not `CC100`** in JaCoCo!
+  - Evaluating `c2 = T` forces `c1 = T` (`b1 = T`), so **short-circuit `CC100` guarantees `BC100` (i.e., `B/CC`)**!
 
 </div>
 <div class="card" data-marpit-fragment>
 
 ### `CC100` (Not `BC100`) vs. `BC100` (Not `CC100`)
-- **Suite A (`CC100`, but `b1` always `False` → fails `BC100`):**
+- **Suite A (Non-short-circuit `CC100`, `b1` always `F` → fails `BC100`):**
 
 | `X` | `Y` | `c1` | `c2` | `b1 (c1&&c2)` | `c3/b2` | `c4/b3` |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **9** | **1** | F | T | **_F_** | F | F |
+| **9** | **1** | F | T *(skip in `&&`)* | **_F_** | F | F |
 | **12** | **11** | T | F | **_F_** | T | T |
 
 - **Suite B (`BC100`, but `c1` always `True` → fails `CC100`):**
@@ -3937,138 +3938,259 @@ At the JVM bytecode level, `if (A && B)` compiles into two conditional jump inst
 </div>
 
 <!--
-This concrete walkthrough on `sample-code-01` demonstrates why **Branch/Condition Coverage (B/CC)** requires satisfying both criteria simultaneously.
+This concrete walkthrough demonstrates why **Branch/Condition Coverage (B/CC)** requires satisfying both criteria simultaneously.
 
 💡 難字與專業術語解說：
 - Branch/Condition Coverage (B/CC): 分支與條件複合涵蓋度（同時要求每個原子條件皆經歷 T/F，且每個整體決策分支亦經歷 T/F 的覆蓋標準）
 -->
 ---
-## 5. Multiple Condition Coverage (MCC), 6. Path Coverage & 7. Avionics MC/DC
+## Case Study: Can We Achieve 100% Coverage on `Triangle.java`?
 
 <div class="card-deck">
 
-> When `2`<sup>`n`</sup> **MCC** and `4`<sup>`20`</sup> **Path Coverage** explode exponentially, <strong>MC/DC (Modified Condition / Decision Coverage)</strong> achieves rigorous condition independence in just **`n + 1` linear test cases**!
+> Bytecode coverage analysis (JaCoCo) reveals when **100% Condition/Branch Coverage is mathematically impossible** due to an **infeasible dead branch**!
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### MCC (`2`<sup>`n`</sup>) & Path Explosion (`4`<sup>`20`</sup>)
-- **Multiple Condition Coverage (MCC):**
-  - Requires testing all **`2`<sup>`n`</sup> truth-table combinations** of atomic conditions inside each decision.
-  - On our 2-decision benchmark (`n=2` each), MCC needs 4 tests: `(2,0,4), (2,1,1), (1,0,2), (1,1,1)`—which still misses control-flow path `a-c-d` (requires `(3,0,1)`)!
-  - For a decision with `n = 10` conditions, MCC requires **2<sup>10</sup> = 1,024** tests!
-- **Path Coverage & The Loop Explosion Trap:**
-  - A single loop iterating up to 20 times with a 4-way branch inside generates **4<sup>20</sup> = 2<sup>40</sup> ≈ 1.1 × 10<sup>12</sup> (1.1 trillion) paths**—making exhaustive All-Path testing impossible for loops!
+### Challenge: Achieve 100% Coverage on `Triangle.java`
+```java
+public String classify(int a, int b, int c) {
+    if (a <= 0 || b <= 0 || c <= 0 ||
+        a + b <= c || a + c <= b || b + c <= a) return "Invalid";
+    if (a == b && b == c && a == c) return "Equilateral"; // 100%?
+    if (a == b || b == c || a == c) return "Isosceles";
+    return "Scalene";
+}
+```
+- **Your Task:** Design test cases `(a, b, c)` so that **every atomic condition** in `if (a == b && b == c && a == c)` evaluates to both **`True`** and **`False`** (`6 / 6` JaCoCo branches)!
+- **Result in JaCoCo:** Even after testing `(3,3,3)`, `(3,3,4)`, `(3,4,3)`, `(4,3,3)`, and `(3,4,5)`, the Equilateral line stays **stuck at a Yellow Diamond (`5 / 6 = 83.3%`)**!
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### Avionics MC/DC (DO-178C Level A & ISO 26262 ASIL D)
-- **Why Boeing, Airbus & Automotive Mandate MC/DC:**
-  - Compresses **`2`<sup>`n`</sup>** combinations to **`n + 1` (max `2n`) linear tests**!
-- **Core Requirement — Independence Pairs:**
-  - Every condition **`C`<sub>`i`</sub>** must have a test pair `(Test X, Test Y)` where:
-    1. <strong>Only `C`<sub>`i`</sub> flips (`T ↔ F`)</strong> while other conditions stay fixed;
-    2. The overall <strong>Decision outcome also flips (`T ↔ F`)</strong>!
+### Why 100% Is Impossible: The Transitivity Trap
+- **Short-Circuit Evaluation of `a == b && b == c && a == c`:**
+
+| Sub-Condition | `True` Branch Tested By | `False` Branch Tested By |
+| :---: | :---: | :---: |
+| **`1. a == b`** | `(3, 3, 3)` | `(3, 4, 5)` |
+| **`2. b == c`** | `(3, 3, 3)` (`a==b` is T) | `(3, 3, 4)` (`a==b` is T, `b==c` is F) |
+| **`3. a == c`** | `(3, 3, 3)` (`a==b, b==c` T) | **IMPOSSIBLE! (`a==b && b==c` ⇒ `a==c`)** |
+
+- **Mathematical Contradiction (Transitivity of Equality):**
+  - Under short-circuit `&&`, the CPU only reaches the 3rd condition `a == c` when **`a == b` is `True` AND `b == c` is `True`**.
+  - By transitivity (`a = b` and `b = c` → `a = c`), **`a == c` can NEVER evaluate to `False`**!
+- **Engineering Fix:** Remove redundant `&& a == c` → **`if (a == b && b == c)`** immediately achieves **`100%` coverage**!
 
 </div>
 </div>
 </div>
 
 <!--
-MC/DC proves that each atomic condition can independently flip the final decision outcome while all other conditions are held constant, requiring only `n + 1` test cases.
+In `Triangle.java`, students are often asked to write JUnit tests to reach 100% JaCoCo branch coverage. However, on `if (a == b && b == c && a == c)`, JaCoCo reports only 5 of 6 bytecode branches covered (83.3% yellow diamond). Why? Because under short-circuit evaluation, the third condition `a == c` is only evaluated when both `a == b` and `b == c` are True—and by mathematical transitivity, `a == c` must also be True and can never be False! Removing the redundant `&& a == c` eliminates the dead branch and achieves 100% coverage.
+
+💡 難字與專業術語解說：
+- infeasible branch / dead branch: 不可行分支／死分支（因前後條件矛盾或數學遞移律限制，在任何輸入下皆不可能被觸發的邏輯分支）
+- transitivity of equality: 等號遞移律（當 `a == b` 且 `b == c` 成立時，數學上必然推導出 `a == c` 恆成立的性質）
+-->
+---
+## Multiple Condition Coverage (MCC) & MC/DC
+
+<div class="card-deck">
+
+> When `2`<sup>`n`</sup> **Multiple Condition Coverage** explodes exponentially, <strong>MC/DC (Modified Condition / Decision Coverage)</strong> proves every condition's independent effect in just **`n + 1` linear test cases**!
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Multiple Condition Coverage (`MCC`, `2`<sup>`n`</sup>)
+- **Definition (`2`<sup>`n`</sup> Truth-Table Combinations):**
+  - Requires testing **all `2`<sup>`n`</sup> truth-value combinations** of the `n` atomic conditions inside each decision.
+- **Benchmark Walkthrough (`n = 2` per decision):**
+  - `D1 (A>1 and B==0)` and `D2 (A==2 or X>1)` each have `2`<sup>`2`</sup> `= 4` truth combinations: **`(T,T), (T,F), (F,T), (F,F)`**.
+  - Achievable in 4 tests by overlapping `D1` and `D2`: **`(2,0,4), (2,1,1), (1,0,2), (1,1,1)`**.
+- **The Exponential Explosion Bottleneck:**
+  - An avionics/automotive decision with `n = 10` conditions requires **`2`<sup>`10`</sup> `= 1,024` tests** (`n = 20` → **1,048,576 tests**), making exhaustive MCC infeasible!
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### Modified Condition / Decision Coverage (`MC/DC`)
+- **Why DO-178C Level A & ISO 26262 ASIL D Mandate MC/DC:**
+  - Compresses **`2`<sup>`n`</sup>** exponential combinations down to **`n + 1` linear tests** (e.g., `n = 10`, `1,024 → 11` tests)!
+- **Core Requirement — Independence Pairs:**
+  - Every atomic condition **`C`<sub>`i`</sub>** must have a test pair `(Test X, Test Y)` where:
+    1. <strong>Only `C`<sub>`i`</sub> flips (`T ↔ F`)</strong> while all other conditions are held fixed;
+    2. The overall <strong>Decision outcome also flips (`T ↔ F`)</strong>!
+- **Masking vs. Unique-Cause MC/DC:**
+  - FAA certification accepts **Masking MC/DC**, allowing unselected sub-expressions to be logically masked (`F && ...` or `T || ...`).
+
+</div>
+</div>
+</div>
+
+<!--
+MC/DC proves that each atomic condition can independently flip the final decision outcome while all other conditions are held constant, compressing `2^n` MCC combinations into just `n + 1` linear test cases.
 
 💡 難字與專業術語解說：
 - Modified Condition / Decision Coverage (MC/DC): 修改條件／決策涵蓋度（要求證明每一個原子條件在固定其他條件不變下，皆能獨立翻轉整體決策結果的航太與車規最高白箱標準）
 -->
 ---
-## MC/DC Derivation (1/2): Truth Table for `Decision = (A || B) && C`
+## Interactive MC/DC Explorer: `Decision = (A || B) && C`
 
-> For `n = 3` conditions (full truth table = `2`<sup>`3`</sup> `= 8` rows), we select just **`n + 1 = 4` rows `{#2, #4, #5, #6}`**!
+<div class="mcdc-interactive-stage" id="mcdc-explorer">
+<div class="mcdc-toolbar">
+  <button type="button" class="mcdc-mode-btn is-active" data-mcdc="all">1. Full 2³=8 Truth Table</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairA">2. Cond A Pair (#2 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairB">3. Cond B Pair (#2 ↔ #4)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairC">4. Cond C Pair (#5 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="suite">5. Final MC/DC Suite {#2,#4,#5,#6}</button>
+</div>
 
-| Row | `A` | `B` | `C` | `(A \|\| B) && C` | MC/DC Selection Status & Pairing Role |
-| :---: | :---: | :---: | :---: | :---: | :--- |
-| #1 | F | F | F | F | Omitted (`C = F` short-circuits & masks `(A \|\| B)`) |
-| **#2** | **F** | **F** | **T** | **F** | **Selected (1/4):** Baseline anchor — pairs with **#6** for `A`, and with **#4** for `B` |
-| #3 | F | T | F | F | Omitted (can use #5 instead to test `C`) |
-| **#4** | **F** | **T** | **T** | **T** | **Selected (2/4):** Pairs with **#2** to prove `B` (`F → T`) independently flips Decision |
-| **#5** | **T** | **F** | **F** | **F** | **Selected (3/4):** Pairs with **#6** to prove `C` (`F → T`) independently flips Decision |
-| **#6** | **T** | **F** | **T** | **T** | **Selected (4/4):** Baseline anchor — pairs with **#2** for `A`, and with **#5** for `C` |
-| #7 | T | T | F | F | Omitted (`A = T` and `B = T` mask each other in `A \|\| B`) |
-| #8 | T | T | T | T | Omitted (`A = T` and `B = T` mask each other in `A \|\| B`) |
+<div class="mcdc-content-grid">
+<div class="mcdc-left-card">
+  <table class="mcdc-table">
+    <thead>
+      <tr>
+        <th style="width: 46px;">Row</th>
+        <th id="mcdc-th-A" style="width: 48px;">A</th>
+        <th id="mcdc-th-B" style="width: 48px;">B</th>
+        <th id="mcdc-th-C" style="width: 48px;">C</th>
+        <th style="width: 118px;">(A || B) &amp;&amp; C</th>
+        <th>MC/DC Selection &amp; Pairing Role (Click Row)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="mcdc-row" data-mrow="1">
+        <td>#1</td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-1">Omitted: <code>C=F</code> masks <code>(A || B)</code></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="2">
+        <td><strong>#2</strong></td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-2">★ <strong>Selected (1/4):</strong> Anchor for <strong>A (#6)</strong> &amp; <strong>B (#4)</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="3">
+        <td>#3</td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-3">Omitted: Use <code>#5 ↔ #6</code> for <code>C</code> instead</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="4">
+        <td><strong>#4</strong></td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-4">★ <strong>Selected (2/4):</strong> Pairs with <strong>#2</strong> to prove <strong>B</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="5">
+        <td><strong>#5</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-5">★ <strong>Selected (3/4):</strong> Pairs with <strong>#6</strong> to prove <strong>C</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="6">
+        <td><strong>#6</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-6">★ <strong>Selected (4/4):</strong> Anchor for <strong>A (#2)</strong> &amp; <strong>C (#5)</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="7">
+        <td>#7</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-7">Omitted: <code>A=T</code> &amp; <code>B=T</code> mask each other</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="8">
+        <td>#8</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-8">Omitted: <code>A=T</code> &amp; <code>B=T</code> mask each other</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="mcdc-legend-bar">
+    <span><span class="alt-legend-dot" style="background:#fef3c7;border:1.5px solid #f59e0b;"></span>Flipped Target (F ↔ T)</span>
+    <span><span class="alt-legend-dot" style="background:#e2e8f0;border:1.5px solid #94a3b8;"></span>Fixed Peers</span>
+    <span><span class="alt-legend-dot" style="background:#dcfce7;border:1.5px solid #16a34a;"></span>Decision Flips (F ↔ T)</span>
+  </div>
+</div>
 
+<div class="mcdc-right-card">
+  <div>
+    <span class="ep-badge-pill ep-badge-blue" id="mcdc-badge">MCC 2³ = 8 Rows → MC/DC n + 1 = 4 Rows</span>
+    <h3 class="ep-title-text" id="mcdc-title" style="font-size: 16.5px; margin-top: 3px;">Step 1: Full Truth Table &amp; Anchor Selection</h3>
+  </div>
+
+  <div class="mcdc-pair-cards">
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairA">
+      <div class="mcdc-pair-hdr">
+        <span>1. Condition A Independence Pair</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(<strong>A=F</strong>, B=F, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(<strong>A=T</strong>, B=F, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairB">
+      <div class="mcdc-pair-hdr">
+        <span>2. Condition B Independence Pair</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #4</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(A=F, <strong>B=F</strong>, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #4(A=F, <strong>B=T</strong>, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairC">
+      <div class="mcdc-pair-hdr">
+        <span>3. Condition C Independence Pair</span>
+        <span style="color:#0284c7;">Row #5 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#5(A=T, B=F, <strong>C=F</strong>) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(A=T, B=F, <strong>C=T</strong>) ➔ <strong>T</strong></div>
+    </div>
+  </div>
+
+  <div id="mcdc-desc-box" style="font-size: 12.2px; line-height: 1.42; color: #1e293b; background: #f8fafc; border: 1.3px solid #cbd5e1; border-radius: 8px; padding: 7px 10px;">
+    • <strong>Why only 4 rows?</strong> Rows <strong>#2</strong> and <strong>#6</strong> act as shared baseline anchors!<br/>
+    • Union of pairs: <code>{#2, #6} ∪ {#2, #4} ∪ {#5, #6} = {#2, #4, #5, #6}</code> (<strong><code>n + 1 = 4</code> tests</strong>).
+  </div>
+
+  <div id="mcdc-tip-banner" style="padding: 6px 10px; border-radius: 8px; background: #fffbeb; border: 1.4px solid #f59e0b; color: #92400e; font-size: 11.5px; font-weight: 700; line-height: 1.34;">
+    💡 Click Buttons 2–5 above, any Independence Pair card, or any Row #1..#8 in the table!
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+This interactive MC/DC Explorer demonstrates how `Decision = (A || B) && C` compresses `2^3 = 8` MCC truth-table rows down to `n + 1 = 4` MC/DC test cases `{#2, #4, #5, #6}` by sharing `#2` and `#6` as baseline anchor rows across the three independence pairs `A: (#2, #6)`, `B: (#2, #4)`, and `C: (#5, #6)`.
+
+💡 難字與專業術語解說：
+- Independence Pair: 獨立影響配對（一對測試案例中，僅目標條件真假值改變、其餘條件固定不變，且整體決策輸出隨之翻轉的配對證據）
+-->
 ---
-## MC/DC Derivation (2/2): Verifying the 3 Independence Pairs `{#2, #4, #5, #6}`
+## Path Coverage (All-Paths) & The Loop Explosion Trap
 
 <div class="card-deck">
 
-> By sharing **`#2`** and **`#6`** as anchor rows, **`n + 1 = 4` test cases** prove that `A`, `B`, and `C` each independently flip the decision!
+> Even after satisfying condition criteria inside each decision, **Path Coverage** tests end-to-end control-flow combinations across consecutive decisions—until **loops cause combinatorial explosion (`4`<sup>`20`</sup>)**!
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### Independence Pairs for `A` & `B`
-- **1. Condition `A` → Pair `(#2, #6)`:**
-  - `#2`: `(A=F, B=F, C=T) → Decision = F`
-  - `#6`: `(A=T, B=F, C=T) → Decision = T`
-  - *Proof:* `B=F, C=T` stay fixed; flipping <strong>`A` (`F↔T`)</strong> flips <strong>`Decision` (`F↔T`)</strong>!
-- **2. Condition `B` → Pair `(#2, #4)`:**
-  - `#2`: `(A=F, B=F, C=T) → Decision = F`
-  - `#4`: `(A=F, B=T, C=T) → Decision = T`
-  - *Proof:* `A=F, C=T` stay fixed; flipping <strong>`B` (`F↔T`)</strong> flips <strong>`Decision` (`F↔T`)</strong>!
+### Path Coverage (All-Paths) on Acyclic CFGs
+- **Definition:** Execute **every possible end-to-end execution path** from program entry to exit in the Control Flow Graph (CFG).
+- **Double-Decision Benchmark (`2 × 2 = 4` Paths):**
+  - Contains 4 distinct paths: **`a-c-e`**, **`a-c-d`**, **`a-b-e`**, and **`a-b-d`**.
+- **Why MCC (`2`<sup>`n`</sup>) & Path Coverage Do NOT Subsume Each Other:**
+  - The 4-test MCC suite `(2,0,4), (2,1,1), (1,0,2), (1,1,1)` tests all `2`<sup>`2`</sup> `= 4` truth combinations in `D1` and `D2`, yet **never executes path `a-c-d`** (requires **`(3, 0, 1)`**)!
+  - Without path `a-c-d`, Line 3 (`Y = A`) is always overwritten by Line 5 (`Y = X`), hiding any defect in Line 3!
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### Independence Pair for `C` & Takeaway
-- **3. Condition `C` → Pair `(#5, #6)`:**
-  - `#5`: `(A=T, B=F, C=F) → Decision = F`
-  - `#6`: `(A=T, B=F, C=T) → Decision = T`
-  - *Proof:* `A=T, B=F` stay fixed; flipping <strong>`C` (`F↔T`)</strong> flips <strong>`Decision` (`F↔T`)</strong>!
-- **Engineering Conclusion:**
-  - Instead of `2`<sup>`3`</sup> `= 8` MCC tests, <strong>`{#2, #4, #5, #6}` (`n + 1 = 4` tests)</strong> satisfies 100% DO-178C Level A MC/DC!
+### The Loop Explosion Trap (`4`<sup>`20`</sup>) → Why Basis Path?
+- **Combinatorial Explosion in Loops:**
+  - Suppose a function contains a **single loop iterating up to `20` times** with a 4-way `if-else` branch inside:
+  - Total end-to-end paths = **`4`<sup>`20`</sup> `= 2`<sup>`40`</sup> `≈ 1.1 × 10`<sup>`12`</sup> (1.1 trillion paths)**!
+  - Even running **1,000,000 tests/second**, exhaustive All-Path testing would take **12.7 days** for a single loop!
+- **Engineering Solution — McCabe's Basis Path Testing:**
+  - Instead of testing `4`<sup>`20`</sup> redundant loop unrollings, **Basis Path Testing** uses **Cyclomatic Complexity `V(G)`** to select a minimal **linearly independent path basis**!
 
 </div>
 </div>
 </div>
 
 <!--
-Because rows `#2` and `#6` serve as shared baseline anchors, the union `{#2, #4, #5, #6}` requires only `n + 1 = 4` test cases to prove independence for all three conditions.
+Path Coverage requires executing every end-to-end path through the Control Flow Graph. While feasible on acyclic code (4 paths on our double-decision benchmark), a single 20-iteration loop explodes to `4^20 ≈ 1.1 trillion` paths—which motivates Thomas McCabe's Cyclomatic Complexity `V(G)` and Basis Path Testing.
 
 💡 難字與專業術語解說：
-- Independence Pair: 獨立影響配對（一對測試案例中，僅目標條件真假值改變、其餘條件固定不變，且整體決策輸出隨之翻轉的配對證據）
+- Path Coverage (All-Paths): 路徑涵蓋度（要求控制流圖中從入口到出口的每一條可能路徑組合皆被執行過的白箱覆蓋標準）
+- loop path explosion: 迴圈路徑爆炸（當控制流圖包含迴圈時，路徑數量隨迭代次數呈指數級暴增而無法窮舉的現象）
 -->
----
-## Safety-Critical Standards: DO-178C (Avionics) & ISO 26262 (Automotive)
-
-<div class="card-deck">
-
-> In safety-critical avionics and automotive systems, structural coverage is legally mandated before an aircraft can fly or an EV can ship.
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Avionics DO-178C & Automotive ISO 26262
-| Failure Severity | DO-178C | ISO 26262 | Mandated White-Box Coverage |
-| :--- | :---: | :---: | :--- |
-| **Catastrophic** | **DAL A** | **ASIL D** | **100% SC + BC + MC/DC** |
-| **Hazardous** | **DAL B** | **ASIL C** | **100% SC + BC** *(MC/DC rec.)* |
-| **Major** | **DAL C** | **ASIL B/A** | **100% SC** *(ASIL B: BC)* |
-| **Minor** | **DAL D/E** | **QM** | Standard functional verification |
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Unique-Cause vs. Masking MC/DC
-- **1. Unique-Cause MC/DC:**
-  - Strictly requires only 1 condition `C_i` to flip while all other conditions stay literally fixed.
-  - *Limitation:* Fails when a variable appears twice in coupled expressions like `(A && B) || (!A && C)`.
-- **2. Masking MC/DC (FAA Certified Standard):**
-  - Allows coupled conditions to flip as long as unselected sub-expressions are logically masked from affecting the output!
-
-</div>
-</div>
-</div>
 
 ---
 ## Debunking the 3 Myths of 100% Code Coverage (Goodhart's Law)
@@ -4110,95 +4232,140 @@ Know how DO-178C DAL A and ISO 26262 ASIL D map to 100% MC/DC on the left, and r
 - Goodhart's Law: 古德哈特定律（當一個度量指標被當作硬性績效考核目標時，工程師便會透過無斷言測試等方式迎合數字，使其失去衡量品質的意義）
 -->
 ---
-## White-Box Case Studies: `Triangle.java` Dead Branch & `LoanCalculator` Progression
+## Basis Path Testing (McCabe, 1976): 4-Step SOP
 
 <div class="card-deck">
 
-> Bytecode coverage analysis exposes **mathematically infeasible dead branches** (`Triangle.java`) and quantifies how **Black-Box + White-Box supplementation** reaches `100% BC`.
+> Proposed by **Thomas J. McCabe (1976)**, Basis Path Testing derives a **linearly independent path basis** from the Control Flow Graph (CFG) to guarantee **100% Statement & Branch Coverage**.
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
+<div class="content-columns">
+<div class="content-text">
 
-### 1. `Triangle.java` & The 83.3% Dead Branch
-```java
-if (a <= 0 || b <= 0 || c <= 0 ||
-    a + b <= c || a + c <= b || b + c <= a) return "Invalid";
-if (a == b && b == c && a == c) return "Equilateral"; // 5/6 (83.3%)!
-if (a == b || b == c || a == c) return "Isosceles";
-return "Scalene";
-```
-- **Transitivity Trap:** When `a == b` and `b == c` are `True`, **`a == c` can NEVER be `False`** (infeasible dead branch)!
-- **Fix:** Remove redundant `&& a == c` → `100% (22/22)` branch coverage!
+- **Step 1 — Draw the Control Flow Graph (CFG):** Decompose every compound condition (such as `if (A && B)`) into **separate binary predicate nodes**.
+- **Step 2 — Compute Cyclomatic Complexity `V(G)`** (defines the exact upper bound of linearly independent paths):
+  1. **Planar Region Formula:** **`V(G) = R`** (enclosed planar regions + `1` outer infinite region).
+  2. **Euler Graph Formula:** **`V(G) = E - N + 2`** (`E`: directed edges, `N`: nodes).
+  3. **Predicate Node Formula:** **`V(G) = P + 1`** (`P`: binary predicate nodes; `V(G) = 1` when `P = 0`).
+- **Step 3 — Derive the Basis Path Set:** Find `V(G)` linearly independent paths where each new path traverses **at least one new unvisited edge**.
+- **Step 4 — Design Test Cases:** Solve input data for each path and prune mathematically infeasible paths.
 
 </div>
-<div class="card" data-marpit-fragment>
+<div class="content-figure">
 
-### 2. `BinarySearch` & `LoanCalculator` Progression
-- **`BinarySearch` (`100% BC` in 2 tests):** `search(1, [1,3,5]) → 0` and `search(6, [1,3]) → -1`.
-- **`LoanCalculator` 3-Stage Coverage Evolution:**
-
-| Testing Stage | Design Strategy | Branch Coverage |
-| :--- | :--- | :---: |
-| **1. WeakTest** | 2–3 Happy Path loans | **~65%** |
-| **2. PairwiseTest** | `AllPairs4J` 2-way table (8 cases) | **~90%** |
-| **3. StrongTest** | White-box supplement (`rate < 2.0`) | **100%** |
+![Linear vs Branch CFG](../../img/ch07/basis_path_cfg_intro.svg)
 
 </div>
 </div>
 </div>
 
 <!--
-Look at how Stage 1 (Weak Happy Path), Stage 2 (Black-Box Pairwise), and Stage 3 (White-Box JaCoCo Supplementation) work together on `LoanCalculator`: Pairwise gets us to ~90% branch coverage automatically, and inspecting the JaCoCo report tells us we only need one high-discount case to trigger the `if (rate < 2.0) rate = 2.0;` floor branch to reach 100%!
-
-💡 難字與專業術語解說：
-- infeasible branch / path: 不可行分支／死路徑（因前後條件矛盾或數學遞移律限制，在任何輸入下皆不可能被觸發的邏輯分支）
--->
----
-## Basis Path Testing (McCabe, 1976): 4-Step SOP & CFG Rules
-
-<div class="card-deck">
-
-> **Thomas J. McCabe (1976)** applied graph theory to testing: **Cyclomatic Complexity `V(G)`** defines the exact size of the **Linearly Independent Basis Path Set** for **100% Statement & Branch Coverage**!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 13.8px; line-height: 1.33;">
-
-### McCabe's 4-Step Basis Path Testing SOP
-1. **Step 1 — Draw the Control Flow Graph (CFG):**
-   - Decompose every compound boolean expression (`if (A && B)`) into **separate binary predicate nodes**!
-2. **Step 2 — Compute Cyclomatic Complexity `V(G)`:**
-   - **`V(G) = R`** (enclosed planar regions + `1` outer region)
-   - **`V(G) = E - N + 2`** (`E`: edges, `N`: nodes)
-   - **`V(G) = P + 1`** (`P`: binary predicate nodes; `V(G) = 1` if `P = 0`)
-3. **Step 3 — Derive `V(G)` Independent Basis Paths:**
-   - Each new path must traverse **at least one new unvisited edge**.
-4. **Step 4 — Design Test Cases & Prune Infeasible Paths:**
-   - Solve input constraints for each path; merge infeasible paths.
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 13.8px; line-height: 1.33;">
-
-### 4 CFG Primitives & Compound Condition Rule
-| Construct | CFG Structure | `V(G)` Delta (`+P`) |
-| :--- | :--- | :---: |
-| **1. Sequence** | Merge consecutive statements into 1 basic block | **`+ 0`** |
-| **2. `if-else`** | 1 binary predicate node (`True` / `False` edges) | **`+ 1`** |
-| **3. `while / for`** | 1 loop predicate node + back-edge from body | **`+ 1`** |
-| **4. `switch (k)`** | `k` cases (excluding `default`) = `k` predicates | **`+ k`** |
-
-- **Why `if (A && B)` MUST Split into 2 Predicate Nodes:**
-  - Under short-circuit evaluation, `A && B` has **3 distinct exits** (`A=F`, `A=T & B=F`, `A=T & B=T`). A condition with `m` logical operators (`&&`, `||`) splits into **`m + 1` predicate nodes**!
-
-</div>
-</div>
-</div>
-
-<!--
-Thomas McCabe's Basis Path Testing uses Graph Theory to answer a critical engineering question: "What is the minimum number of linearly independent paths needed to guarantee 100% statement and 100% branch coverage?" By decomposing compound conditions (`&&`, `||`) into single binary predicate nodes and computing Cyclomatic Complexity `V(G) = R = E - N + 2 = P + 1`, we obtain the exact upper bound of independent basis paths!
+Thomas McCabe's Basis Path Testing uses Graph Theory to determine the exact size of the linearly independent path basis needed to cover every statement and branch in a program.
 
 💡 難字與專業術語解說：
 - Cyclomatic Complexity `V(G)`: 圈複雜度／循環複雜度（McCabe 提出的圖論度量指標，量化程式控制流圖中線性獨立路徑的數量上限）
 - linearly independent path: 線性獨立路徑（在控制流圖中，與先前已選路徑相比至少包含一條全新未走過之有向邊的控制流路徑）
+-->
+---
+## Control Flow Graph (CFG): 4 Primitives & Compound Decomposition
+
+<div class="card-deck">
+
+> Drawing an accurate Control Flow Graph (CFG) is Step 1 of computing Cyclomatic Complexity `V(G)`. Every structured program is built from 4 CFG primitives:
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### 4 Structured CFG Primitives
+| Construct | Node & Edge Topology | `V(G)` Delta (`+P`) |
+| :--- | :--- | :---: |
+| **1. Sequence** | Consecutive branch-free statements merge into **1 Basic Block node** | **`+ 0`** |
+| **2. `if-else`** | 1 binary Predicate Node splitting into `True` and `False` directed edges | **`+ 1`** |
+| **3. `while / for`** | Loop condition is 1 Predicate Node (`True` enters body with back-edge; `False` exits) | **`+ 1`** |
+| **4. `switch (k)`** | `k` `case` branches (excluding `default`) equal `k` cascaded binary decisions | **`+ k`** |
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### Key Rule: Decompose Compound Conditions!
+- **Why can't `if (A && B)` be drawn as a single node?**
+  - Under short-circuit evaluation, `A && B` actually has **3 distinct outgoing paths**:
+    1. `A = False` → jumps directly to `else` (`B` skipped)
+    2. `A = True, B = False` → jumps to `else`
+    3. `A = True, B = True` → enters `if` body
+- **Decomposition Formula:**
+  - A compound condition with `m` logical operators (`&&` or `||`) MUST split into **`m + 1` separate binary predicate nodes**, contributing **`+ (m + 1)`** to `V(G)`!
+
+</div>
+</div>
+</div>
+
+<!--
+Under short-circuit evaluation, a compound condition with `m` logical operators (`&&` or `||`) must be decomposed into `m + 1` binary predicate nodes when drawing the CFG.
+
+💡 難字與專業術語解說：
+- Basic Block: 基本區塊（單一入口、單一出口且內部無任何分支跳躍的連續指令序列）
+- Predicate Node: 判定節點（控制流圖中發出兩條分支有向邊的二元條件判斷節點）
+-->
+---
+## Basis Path Walkthrough 1: `computeAverage(int[] grade)`
+
+<div class="card-deck">
+
+> Tracing `computeAverage(int[] grade)` with decomposed predicate nodes `(1)`–`(12)` yields **`V(G) = P + 1 = 5 + 1 = 6`** independent paths!
+
+<div class="content-columns">
+<div class="content-text">
+
+```java
+public double computeAverage(int[] grade) {
+    int sum = 0, max = 100, min = 10, valid = 0, index = 0; // (1)
+    double average;
+    while (grade[index] != -999 && index < 50) {    // Predicates (2), (3)
+        if (grade[index] >= min && grade[index] <= max) { // Pred (4), (5)
+            sum += grade[index]; valid++;           // Node (6)
+        } else {
+            System.out.println("Out of range");     // Node (7)
+        }
+        index++;                                    // Node (8)
+    }
+    if (valid > 0) average = (double) sum / valid;  // Pred (9) -> (10)
+    else average = -999;                            // Node (11)
+    return average;                                 // Node (12)
+}
+```
+
+</div>
+<div class="content-figure">
+
+![GradeAverage CFG](../../img/ch07/H1iSmLifyl.png)
+
+</div>
+</div>
+</div>
+
+<!--
+Notice how the two compound conditions `while (grade[index] != -999 && index < 50)` and `if (grade[index] >= min && grade[index] <= max)` are decomposed into binary predicate nodes `(2), (3)` and `(4), (5)`, giving `P = 5` predicate nodes and `V(G) = 5 + 1 = 6`.
+-->
+---
+## `computeAverage`: Step 3 Basis Paths & Step 4 Test Case Design
+
+<div class="card-deck">
+
+> Cyclomatic Complexity **`V(G) = 6`** means we need at most **6 linearly independent paths** to cover every node and edge in the CFG!
+
+| Path | CFG Node Sequence | New Covered Edge(s) | Test Input `grade[]` & Data-Flow Feasibility Analysis | Expected `average` |
+| :---: | :--- | :--- | :--- | :---: |
+| **Path 1** | `1 → 2 → 9 → 10 → 12` | Baseline path | **Infeasible Path!** Exiting immediately at `-999` leaves `valid = 0`, so `9 → 10 (valid > 0)` is impossible (merged into Path 6) | *(Merged into Path 6)* |
+| **Path 2** | `1 → 2 → 9 → 11 → 12` | `(2)F`, `(9)F → 11` | `{-999}` (immediate sentinel exit, `valid = 0`) | **`-999.0`** |
+| **Path 3** | `1 → 2 → 3 → 9 → ...` | `(2)T → (3)F` | Array with 51 valid scores (e.g., fifty `80`s then `90`), triggering `index < 50` False exit at Node 3 | **`80.0`** |
+| **Path 4** | `1 → 2 → 3 → 4 → 7 → 8 → 2...` | `(3)T → (4)F → 7` | `{5, -999}` (score `5 < min(10)` triggers below-minimum error branch) | **`-999.0`** |
+| **Path 5** | `1 → 2 → 3 → 4 → 5 → 7 → 8 → 2...` | `(4)T → (5)F → 7` | `{105, -999}` (score `105 > max(100)` triggers above-maximum error branch) | **`-999.0`** |
+| **Path 6** | `1 → 2 → 3 → 4 → 5 → 6 → 8 → 2 → 9 → 10 → 12` | `(5)T → 6`, `(9)T → 10` | `{80, 90, -999}` (valid scores accumulated; `valid = 2 > 0` enters Node 10 to compute average) | **`85.0`** |
+
+</div>
+
+<!--
+Path 1 (`1 -> 2 -> 9 -> 10 -> 12`) is topologically valid in the graph but semantically infeasible because exiting the loop immediately at Node 2 leaves `valid == 0`, which cannot satisfy `valid > 0` at Node 9.
 -->
 ---
 ## Interactive Basis Path & V(G) Lab: `computeAverage(grade[])`
@@ -4230,7 +4397,7 @@ Thomas McCabe's Basis Path Testing uses Graph Theory to answer a critical engine
       <div class="bpt-code-line" data-bnode="2"><span>while (grade[i] != -999</span><span class="bpt-node-badge is-pred">P1 (2)</span></div>
       <div class="bpt-code-line" data-bnode="3"><span>&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; i &lt; 50) {</span><span class="bpt-node-badge is-pred">P2 (3)</span></div>
       <div class="bpt-code-line" data-bnode="4"><span>&nbsp;&nbsp;if (grade[i] &gt;= min</span><span class="bpt-node-badge is-pred">P3 (4)</span></div>
-      <div class="bpt-code-line" data-bnode="5"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; grade[i] &lt;= max) {</span><span class="bpt-node-badge is-pred">P4 (5)</span></div>
+      <div class="bpt-code-line" data-bnode="5"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; grade[i] &lt;= max) {</span><span class="bpt-node-badge is-pred">P4 (5)</span></div>
       <div class="bpt-code-line" data-bnode="6"><span>&nbsp;&nbsp;&nbsp;&nbsp;sum += grade[i]; valid++;</span><span class="bpt-node-badge">(6)</span></div>
       <div class="bpt-code-line" data-bnode="7"><span>&nbsp;&nbsp;} else print("Out of range");</span><span class="bpt-node-badge">(7)</span></div>
       <div class="bpt-code-line" data-bnode="8"><span>&nbsp;&nbsp;i++; }</span><span class="bpt-node-badge">(8)</span></div>
@@ -4373,58 +4540,246 @@ Thomas McCabe's Basis Path Testing uses Graph Theory to answer a critical engine
 </div>
 
 <!--
-This interactive Basis Path & Cyclomatic Complexity Simulator brings SQA Section 6.3 to life! In the top row, clicking ① Regions (`V(G) = R = 6`), ② Euler's Formula (`V(G) = E - N + 2 = 16 - 12 + 2 = 6`), or ③ Predicate Nodes (`V(G) = P + 1 = 5 + 1 = 6`) dynamically highlights the 6 planar regions `R1..R6`, the 16 edges & 12 nodes, or the 5 yellow decomposed predicate nodes `(2), (3), (4), (5), (9)`. In the second row, clicking `Path 1` through `Path 6` dynamically traces the exact node-and-edge trajectory on the CFG, highlights the newly introduced independent edge in bright orange, and reveals why `Path 1 (1 -> 2 -> 9 -> 10 -> 12)` is mathematically infeasible (`valid == 0` cannot enter `valid > 0` at node 10)!
+This interactive Basis Path & Cyclomatic Complexity Simulator brings `computeAverage(grade[])` to life! In the top row, clicking ① Regions (`V(G) = R = 6`), ② Euler's Formula (`V(G) = E - N + 2 = 16 - 12 + 2 = 6`), or ③ Predicate Nodes (`V(G) = P + 1 = 5 + 1 = 6`) dynamically highlights the 6 planar regions `R1..R6`, the 16 edges & 12 nodes, or the 5 yellow decomposed predicate nodes `(2), (3), (4), (5), (9)`. In the second row, clicking `Path 1` through `Path 6` dynamically traces the exact node-and-edge trajectory on the CFG, highlights the newly introduced independent edge in bright orange, and reveals why `Path 1 (1 -> 2 -> 9 -> 10 -> 12)` is mathematically infeasible (`valid == 0` cannot enter `valid > 0` at node 10)!
 -->
 ---
-## Loop Testing (7-Point & Nested), Data-Flow (`DU-Pairs`) & Cognitive Complexity (`CogC`)
+## Basis Path Walkthrough 2: `NextDate(m, d)` & Two-Level `V(G)`
 
 <div class="card-deck">
 
-> Complement control-flow basis paths with **Beizer's 7-Point Loop Testing**, **Data-Flow `def-use` anomaly detection**, and SonarQube's **Cognitive Complexity (`CogC`)**!
+> Given month `m` and day `d` in a non-leap year, compute the Cyclomatic Complexity `V(G)` and basis paths of `nextDate(m, d)`!
 
-<div class="three-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
 
-### 1. Loop Testing (Simple & Nested)
-- **7-Point Simple Loop (`max = n`):**
-  1. **`0` iterations** (skip loop)
-  2. **`1` iteration** & **`2` iterations**
-  3. **`m` typical iterations** (`m < n`)
-  4. **`n - 1` (In)**, **`n` (On)**, **`n + 1` (Off)**
-- **Beizer's Nested Loop Strategy (Inside-Out):**
-  - Avoid `7² = 49` / `7³ = 343` explosion!
-  - Hold outer loops at minimum (`1`) while testing the **innermost loop**; then test outer loops holding inner loops at typical `m`.
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
-
-### 2. Data-Flow Testing (`DU-Pairs`)
-- Tracks variable lifecycle from **Definition (`def`)** to **Computational Use (`c-use`)** or **Predicate Use (`p-use`)** along **Def-Clear Paths**.
-- **3 Classic Lifecycle Anomalies:**
-  - **`k → u` (`ur`, Undefined Read):** Reading before initialization or Use-After-Free (**Critical Bug!**).
-  - **`d → d` (`dd`, Double Def):** Overwriting twice without reading (missing logic or dead assignment).
-  - **`d → k` (`dk`, Dead Store):** Assigned but never used before scope exit.
+### `nextDate(int m, int d)` Structured Code
+```java
+public String nextDate(int m, int d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) // Pred P1..P4 (4)
+        return "Invalid";
+    int maxDays = 31;
+    if (m == 4 || m == 6 || m == 9 || m == 11) // P5..P8 (4)
+        maxDays = 30;
+    else if (m == 2)                           // P9 (1)
+        maxDays = 28;
+    if (d > maxDays) return "Invalid";         // P10 (1)
+    if (d < maxDays) return m + "/" + (d + 1); // P11 (1)
+    else if (m == 12) return "1/1";            // P12 (1)
+    else return (m + 1) + "/1";
+}
+```
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 14px;">
+<div class="card" data-marpit-fragment>
 
-### 3. Complexity Metrics: `V(G)` vs. `CogC`
-| Metric | Threshold | Architectural Danger |
-| :--- | :---: | :--- |
-| **`V(G)`** (McCabe) | **`<= 10`** | Too many branches → **Extract Method** |
-| **`CogC`** (Cognitive) | **`<= 15`** | Deep nesting (`for` → `for` → `if` scores `+1+2+3 = 6` vs. `switch`'s `+1`) → **Guard Clauses**! |
-| **`WMC`** (Class Sum) | **`<= 30–40`** | **God Class** (violates SRP) → **Extract Class** |
+### Two Granularities for Computing `V(G)`
+- **1. Decision-Level (`if` block as 1 decision node):**
+  - Contains **6 `if / else if` decisions** → **`V(G) = 6 + 1 = 7` trunk paths**!
+- **2. Decomposed Condition-Level (splitting every `||`):**
+  - Input range check: 4 sub-conditions (`P1..P4`)
+  - 30-day months (`4, 6, 9, 11`): 4 sub-conditions (`P5..P8`)
+  - February check (`m == 2`): 1 (`P9`)
+  - Day exceeds month max (`d > maxDays`): 1 (`P10`)
+  - Mid-month increment vs. New Year vs. next month: 2 (`P11, P12`)
+  - Total `P = 12` → Detailed **`V(G) = 12 + 1 = 13` independent paths**!
 
 </div>
 </div>
 </div>
 
 <!--
-This slide synthesizes the three advanced white-box pillars from SQA Section 6.3: (1) Boris Beizer's 7-point simple loop and inside-out nested loop testing strategies; (2) Data-Flow Testing (`def`, `c-use`, `p-use`, and the 3 static data-flow anomalies `dd`, `ur`, `dk`); and (3) Code Complexity Metrics (`V(G) <= 10`, SonarQube Cognitive Complexity `CogC <= 15` which penalizes deep arrow nesting, and Class `WMC <= 30-40`).
+`NextDate(m, d)` illustrates the difference between decision-level complexity (`V(G) = 6 + 1 = 7` trunk paths) and condition-decomposed complexity (`V(G) = 12 + 1 = 13` independent paths after splitting every `||` operator).
+-->
+---
+## `NextDate(m, d)`: 7 Trunk Basis Paths & Boundary Test Cases
 
-💡 難字與專業術語解說：
-- Definition-Use Pair (DU-Pair): 定義-使用配對（變數在某節點被賦值定義 `def` 後，沿著無重定義路徑到達被讀取計算 `c-use` 或條件判斷 `p-use` 的配對關係）
-- Cognitive Complexity (`CogC`): 認知複雜度（SonarQube 提出之改良指標，對深層巢狀結構施加遞增權重懲罰，貼合人類大腦閱讀程式碼的心智負荷）
+<div class="card-deck">
+
+> Using Decision-Level `V(G) = 7` derives 7 core business basis paths (expanding `||` sub-conditions extends this to 13 full tests):
+
+| Path | Business Scenario | Decision Node Trajectory | Test Case `(m, d)` | Expected Output |
+| :---: | :--- | :--- | :---: | :---: |
+| **Path 1** | **Basic Out-of-Range** (invalid month or day) | `D1(T) → Return Invalid` | **`(0, 15)`** / `(13, 1)` / `(5, 32)` | **`"Invalid"`** |
+| **Path 2** | **30-Day Month Overflow** (Day 31 in Apr/Jun/Sep/Nov) | `D1(F) → D2(T: max=30) → D4(T: d>30)` | **`(4, 31)`** (April has no 31st!) | **`"Invalid"`** |
+| **Path 3** | **February Overflow** (Day 29–31 in non-leap Feb) | `D1(F) → D2(F) → D3(T: max=28) → D4(T)` | **`(2, 29)`** (Non-leap Feb overflow!) | **`"Invalid"`** |
+| **Path 4** | **31-Day Mid-Month Advance** (`d < 31` increments `d+1`) | `D1(F) → D2(F) → D3(F: max=31) → D4(F) → D5(T)` | **`(3, 15)`** | **`"3/16"`** |
+| **Path 5** | **30-Day Month Rollover** (`d == 30` rolls to `m+1/1`) | `D1(F) → D2(T: max=30) → D4(F) → D5(F) → D6(F)` | **`(6, 30)`** | **`"7/1"`** |
+| **Path 6** | **February End Rollover** (`2/28` rolls to `3/1`) | `D1(F) → D2(F) → D3(T: max=28) → D4(F) → D5(F) → D6(F)` | **`(2, 28)`** | **`"3/1"`** |
+| **Path 7** | **New Year's Eve Rollover** (`12/31` rolls to `1/1`) | `D1(F) → D2(F) → D3(F) → D4(F) → D5(F) → D6(T: m=12)` | **`(12, 31)`** | **`"1/1"`** |
+
+</div>
+
+<!--
+These 7 trunk basis paths systematically cover every valid date rollover and invalid calendar boundary in `NextDate(m, d)`.
+-->
+---
+## Think-First Discussion: Which Coverage Criterion Does Basis Path Guarantee?
+
+<div class="bpt-qa-stage" id="bpt-cov-qa">
+  <div class="bpt-qa-prompt">
+    <strong>Discussion Question:</strong> Under McCabe's <strong>Basis Path Testing</strong>—decomposing compound conditions into binary nodes and executing all <code>V(G)</code> feasible basis paths—<strong>which White-Box Coverage criterion is guaranteed?</strong> (Discuss first, then click an option below!)
+  </div>
+
+  <div class="bpt-qa-options">
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">A) Only 100% Statement Coverage (SC)</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="correct">B) 100% Branch (BC) + Decomposed Condition (B/CC)</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">C) Equals 100% Avionics MC/DC</button>
+    <button type="button" class="bpt-qa-opt" data-bqa="wrong">D) Equals 100% All-Path Coverage</button>
+  </div>
+
+  <div class="bpt-qa-answer" id="bpt-qa-answer-box">
+    <div style="font-size: 16px; font-weight: 900; color: #065f46; margin-bottom: 6px;">[✓] Correct Answer: B) Guarantees 100% Branch Coverage (BC), and with compound condition decomposition equals 100% Branch/Condition Coverage (B/CC)!</div>
+    <ul style="margin: 0; padding-left: 20px;">
+      <li><strong>Why 100% SC + 100% BC is guaranteed:</strong> The <code>V(G)</code> linearly independent paths form a basis of the CFG edge space, so every directed edge (every <code>True / False</code> branch) and every node (every statement) is traversed at least once.</li>
+      <li><strong>Decomposing <code>&amp;&amp; / ||</code> upgrades it to 100% B/CC:</strong> When compound conditions are split into binary predicate nodes, every atomic condition's <code>T / F</code> exit edge becomes an independent CFG edge (matching <strong>JaCoCo 100% Bytecode Branch Coverage</strong>).</li>
+      <li><strong>Why it does NOT equal All-Path or MC/DC:</strong> Sequential decisions <code>if(D1)... if(D2)...</code> require only <code>V(G) = 3</code> basis paths vs. <code>2² = 4</code> total paths, and Basis Path does not enforce MC/DC's strict independence pairs!</li>
+    </ul>
+  </div>
+</div>
+
+<!--
+This interactive Think-First Q&A connects Basis Path Testing back to the Coverage Subsumption Hierarchy: Basis Path Testing guarantees 100% SC and 100% BC (and 100% B/CC when compound conditions are decomposed), but is weaker than All-Paths and MC/DC.
+-->
+---
+## Code Quality & Complexity Metrics (`v(G)`, `CogC`, `WMC`)
+
+<div class="card-deck">
+
+> Combined with IntelliJ `MetricsReloaded` or SonarQube, structural complexity metrics monitor testability and maintainability from single methods up to entire classes:
+
+| Metric & Name | Core Calculation Definition | Industry Threshold | Architectural Smell & Refactoring Strategy |
+| :--- | :--- | :---: | :--- |
+| **`v(G)` Cyclomatic Complexity** | Number of linearly independent paths in a method (`P + 1`) | **`<= 10`** | Too many branches in one method; hard to unit-test → **Extract Method** or Replace Conditional with Polymorphism |
+| **`CogC` Cognitive Complexity** | Measures **human readability load**: adds incremental nesting penalties (`if` inside `loop`) and flow breaks (`break/continue`) | **`<= 15`** | Deep nesting (**Arrow Anti-Pattern**) causes mental overload during debugging → Flatten with **Guard Clauses** (early return) |
+| **`WMC` Weighted Methods / Class** | Sum of `v(G)` across all methods in a class (`sum(v(G))`) | **`<= 30 ~ 40`** | Class takes on too many responsibilities (**God Class**, violates SRP) → **Extract Class** |
+| **`OCavg` Average Operation Complexity** | `WMC / total methods in class` | **`<= 3 ~ 5`** | High `WMC` + high `OCavg` means many bloated methods; low `OCavg` means only a few hotspot methods need refactoring |
+| **`LOC` Lines of Code** | Physical lines of code excluding blanks and comments | Method **`<= 30~50`** | Long methods obscure intent and correlate with high `v(G)` and duplication |
+
+</div>
+
+<!--
+While McCabe's `v(G) <= 10` bounds unit testing effort, SonarQube's Cognitive Complexity `CogC <= 15` and Chidamber & Kemerer's `WMC <= 30-40` measure human comprehension load and class-level Single Responsibility compliance.
+-->
+---
+## Why `v(G)` Alone Is Not Enough: Cyclomatic vs. Cognitive Complexity (`CogC`)
+
+<div class="card-deck">
+
+> **The Blind Spot of McCabe's `v(G)`:** It counts branch points equally but ignores how **Nesting Depth** destroys human code comprehension!
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Snippet A: 3-Level Arrow Nesting (`v(G) = 4`, `CogC = 6`)
+```java
+int sumPrimes(int max) {
+    int total = 0;
+    for (int i = 1; i <= max; i++) {     // +1 (nesting=0)
+        for (int j = 2; j < i; j++) {    // +2 (base 1 + nest 1)
+            if (i % j == 0) {            // +3 (base 1 + nest 2)
+                continue;
+            }
+        }
+        total += i;
+    }
+    return total;
+} // v(G) = 3 + 1 = 4 | Cognitive Complexity CogC = 1 + 2 + 3 = 6!
+```
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### Snippet B: Flat Switch / Guard Clauses (`v(G) = 4`, `CogC = 1`)
+```java
+String getSymbol(int num) {
+    switch (num) {                       // Entire switch is just +1!
+        case 1: return "One";            // McCabe +1
+        case 2: return "Two";            // McCabe +1
+        case 3: return "Three";          // McCabe +1
+        default: return "Many";
+    }
+} // v(G) = 3 + 1 = 4 | Cognitive Complexity CogC = 1!
+```
+- **Refactoring Insight:**
+  - Both snippets have **`v(G) = 4`** (both require 4 unit test cases);
+  - Yet Snippet A imposes **6× higher mental load** than Snippet B! Flattening nested `if-else` trees with **Guard Clauses (early `return`)** and **Extract Method** slashes `CogC`.
+
+</div>
+</div>
+</div>
+
+<!--
+Both `sumPrimes` and `getSymbol` have a Cyclomatic Complexity `v(G) = 4`, yet `sumPrimes` has a Cognitive Complexity of `1 + 2 + 3 = 6` due to 3-level nesting whereas the flat `switch` in `getSymbol` scores `CogC = 1`.
+-->
+---
+## Interactive Code Complexity Explorer: `v(G)`, `CogC`, Nesting & Guard Clauses
+
+<div class="met-interactive-stage" id="metrics-explorer">
+<div class="wbc-nav-toolbar">
+  <button type="button" class="wbc-mode-btn is-active" data-met="primes">1. Nested Loops (v=4, CogC=6)</button>
+  <button type="button" class="wbc-mode-btn" data-met="switch">2. Flat Switch (v=4, CogC=1)</button>
+  <button type="button" class="wbc-mode-btn" data-met="arrow">3. Deep Checkout (Before Refactor)</button>
+  <button type="button" class="wbc-mode-btn" data-met="guard">4. Guard Clauses (After Refactor)</button>
+</div>
+
+<div class="met-grid">
+<div class="met-card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+    <span style="font-size: 12.5px; font-weight: 800; color: #0b3c5d;" id="met-code-title">Snippet 1: 3-Level Nested Loop sumPrimes(max)</span>
+    <span class="ep-badge-pill ep-badge-amber" id="met-code-badge" style="margin: 0;">Nesting Penalty</span>
+  </div>
+  <div class="met-code-box" id="met-code-box"></div>
+</div>
+
+<div class="met-card">
+  <div>
+    <div style="font-size: 12px; font-weight: 800; color: #0b3c5d; margin-bottom: 4px;">Live Complexity Dashboard (vs. Industry Thresholds):</div>
+    <div class="met-kpi-grid">
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">Cyclomatic v(G) (Limit ≤ 10)</div>
+        <div class="met-kpi-val" id="met-val-vg">4</div>
+        <div class="met-kpi-sub" id="met-sub-vg">Needs 4 basis paths</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">Cognitive CogC (Limit ≤ 15)</div>
+        <div class="met-kpi-val" id="met-val-cogc">6</div>
+        <div class="met-kpi-sub" id="met-sub-cogc">Human reading load</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">Max Nesting Depth</div>
+        <div class="met-kpi-val" id="met-val-nest">3 Levels</div>
+        <div class="met-kpi-sub" id="met-sub-nest">+1 penalty per level</div>
+      </div>
+      <div class="met-kpi-box">
+        <div class="met-kpi-label">Physical LOC</div>
+        <div class="met-kpi-val" id="met-val-loc">11 Lines</div>
+        <div class="met-kpi-sub" id="met-sub-loc">Limit ≤ 30 lines</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wbc-meters-box" style="padding: 7px 10px; gap: 5px;">
+    <div class="wbc-meter-row">
+      <span>v(G) Test Effort</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="met-bar-vg"></div></div>
+      <span class="wbc-meter-val" id="met-pct-vg">4 / 10</span>
+    </div>
+    <div class="wbc-meter-row">
+      <span>CogC Reading Load</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="met-bar-cogc"></div></div>
+      <span class="wbc-meter-val" id="met-pct-cogc">6 / 15</span>
+    </div>
+  </div>
+
+  <div class="wbp-status-box" id="met-diag-box">
+    <strong>Insight:</strong> Compare 1 vs. 2 to see "same v(G)=4 but 6× difference in CogC"; compare 3 vs. 4 to see how "Guard Clauses keep v(G)=6 unchanged while slashing CogC from 14 down to 5"!
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+This interactive Code Complexity Explorer compares four Java code snippets side by side: Snippets 1 and 2 contrast 3-level loop nesting (`v(G)=4, CogC=6`) with a flat `switch` (`v(G)=4, CogC=1`), while Snippets 3 and 4 show how refactoring a 4-level nested checkout method with Guard Clauses cuts `CogC` from 14 to 5 (-64%) without changing `v(G)=6`.
 -->
 ---
 <!-- id: ase-ch07-ccq4 -->
@@ -4498,82 +4853,338 @@ Now let's test your understanding of MC/DC versus Multiple Condition Coverage (M
 The correct answer is **B**.
 -->
 ---
-## Mutation Testing ("Who Tests the Tests?"): Core Philosophy & Foundations
+## Mutation Testing Core Philosophy: Test the Tests (`T`)
 
-<div class="split73">
-<div class="left">
+<div class="card-deck">
 
-* **Core Philosophy — Test the Test Suite (`T`):**
-  - Traditional testing uses test suite `T` to evaluate program `P`; **Mutation Testing** injects tiny syntactic faults (**Mutants `P', P''`**) into `P` to evaluate the **fault-detection power of test suite `T`**!
-  - **Killed Mutant:** At least one test `t ∈ T` fails on `P'` (`P(t) != P'(t)`) → test suite caught the fault!
-  - **Survived (Alive) Mutant:** All tests in `T` still pass on `P'` (`P(t) == P'(t)`) → **test data or assertions are too weak**; we must add a sharper test case!
-* **Two Theoretical Pillars (DeMillo et al., 1978; Offutt, 1992):**
-  1. **Competent Programmer Hypothesis (CPH):** Experienced engineers write code that is already very close to correct; real bugs are typically small syntactic slips (off-by-one `<=` vs. `<`).
-  2. **The Coupling Effect:** Complex multi-point faults are tightly coupled to simple single-point faults—a test suite that kills **100% of First-Order (single-point) Mutants** empirically kills **> 99.5% of higher-order complex bugs**!
+> Traditional testing uses test data `T` to evaluate program `P`; **Mutation Testing** uses artificial mutants `P`<sub>`1`</sub>, `P`<sub>`2`</sub>, ... to conversely evaluate the **fault-detection power of test suite `T`**!
+
+<div class="content-columns">
+<div class="content-text">
+
+### How Mutation Testing Works
+- **1. Inject Single-Point Syntactic Faults (Mutants):**
+  - Apply **Mutation Operators** to make a single syntactic tweak to program `P` (e.g., `a >= 2` → `a > 2`), spawning mutants `P`<sub>`1`</sub>, `P`<sub>`2`</sub>, `P`<sub>`3`</sub>, ...
+- **2. Run Test Suite `T` & Compare Outputs:**
+  - Execute `T` against both original `P` and each mutant `P`<sub>`i`</sub>.
+- **3. Judge Killed vs. Survived:**
+  - **Killed Mutant:** At least one test `t ∈ T` yields **`P(t) != P`<sub>`i`</sub>`(t)`** (fails red) → the test suite caught the fault!
+  - **Survived Mutant:** All tests finish with **`P(t) == P`<sub>`i`</sub>`(t)`** (passes green) → **test suite or assertions are too weak**, requiring a sharper boundary test (e.g., `a = 2`)!
 
 </div>
-<div class="right">
+<div class="content-figure">
 
-<img src="../../img/ch07/H1ft65b4a.png" alt="Mutation Testing Process Flow" />
+![Mutation Concept](../../img/ch07/mutation_testing_concept.svg)
 
+</div>
 </div>
 </div>
 
 <!--
-Mutation Testing injects artificial single-point faults (mutants) into your code to verify whether your JUnit assertions actually turn red and kill them.
-
-💡 難字與專業術語解說：
-- Competent Programmer Hypothesis (CPH): 稱職程式設計師假設（假設工程師寫出的程式與正確版本在語法樹上僅有些微差距，因此微小變異算子能有效模擬真實缺陷）
-- Coupling Effect Hypothesis: 耦合效應假設（能殺死所有一階單點微小變異體的敏銳測試集，亦能同時殺死 99% 以上複雜高階複合錯誤的實證定律）
+Mutation Testing reverses the roles of program and test suite: by injecting artificial single-point defects (mutants) into program `P`, it tests whether our test suite `T` and its JUnit assertions are sharp enough to fail and kill every mutant.
 -->
 ---
-## 4 Mutation Operators, The RIPR Fault Model & Equivalent Mutants
+## Interactive Concept Lab: Is Test Suite `T` Strong Enough to Kill `P`<sub>`1`</sub>..`P`<sub>`8`</sub>?
+
+<div class="mut-concept-stage" id="mut-concept-lab">
+<div class="mut-nav-toolbar">
+  <button type="button" class="mut-mode-btn is-active" data-mc="weak">1. Weak Suite T (Happy Path Only)</button>
+  <button type="button" class="mut-mode-btn" data-mc="mid">2. +Branch &amp; Boundary Tests (Improving)</button>
+  <button type="button" class="mut-mode-btn" data-mc="strong">3. Strong Suite T (100% Killed!)</button>
+  <button type="button" class="mut-mode-btn" data-mc="reset">4. Reset All (Free Toggle)</button>
+</div>
+
+<div class="mc-grid">
+<div class="mc-card">
+  <div>
+    <div class="mc-origin-bar">
+      <span>Original P ➔ Auto-injects 8 single-point faults to spawn 8 Mutants (P₁ ~ P₈)</span>
+      <span id="mc-alive-summary" style="color: #be123c;">6 Mutants Alive</span>
+    </div>
+    <div class="mc-mutants-grid">
+      <div class="mc-mutant-tile" data-mcard="P1"><div class="mc-mutant-id">P₁</div><div class="mc-mutant-kind">Boundary Shift</div><span class="mc-mutant-badge" id="mc-st-P1">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P2"><div class="mc-mutant-id">P₂</div><div class="mc-mutant-kind">Logic Negation</div><span class="mc-mutant-badge" id="mc-st-P2">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P3"><div class="mc-mutant-id">P₃</div><div class="mc-mutant-kind">Math Operator</div><span class="mc-mutant-badge" id="mc-st-P3">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P4"><div class="mc-mutant-id">P₄</div><div class="mc-mutant-kind">Null Guard Miss</div><span class="mc-mutant-badge" id="mc-st-P4">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P5"><div class="mc-mutant-id">P₅</div><div class="mc-mutant-kind">Off-by-One Loop</div><span class="mc-mutant-badge" id="mc-st-P5">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P6"><div class="mc-mutant-id">P₆</div><div class="mc-mutant-kind">Stale State</div><span class="mc-mutant-badge" id="mc-st-P6">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P7"><div class="mc-mutant-id">P₇</div><div class="mc-mutant-kind">Missing Throw</div><span class="mc-mutant-badge" id="mc-st-P7">Alive</span></div>
+      <div class="mc-mutant-tile" data-mcard="P8"><div class="mc-mutant-id">P₈</div><div class="mc-mutant-kind">Short-Circuit Bug</div><span class="mc-mutant-badge" id="mc-st-P8">Alive</span></div>
+    </div>
+  </div>
+
+  <div class="wbc-meters-box">
+    <div class="wbc-meter-row">
+      <span>Mutation Score (MS)</span>
+      <div class="wbc-bar-bg"><div class="wbc-bar-fill" id="mc-bar-ms" style="width: 25%; background: #f59e0b;"></div></div>
+      <span class="wbc-meter-val" id="mc-val-ms">2/8 (25%)</span>
+    </div>
+  </div>
+
+  <div class="wbp-status-box" id="mc-diag-box">
+    <strong>Conceptual Insight:</strong> Test suite <code>T</code> is currently too weak—<strong>6 mutants escaped detection</strong>! Click the test cases on the right to see how a strong test suite hunts them down.
+  </div>
+</div>
+
+<div class="mc-card">
+  <div>
+    <span class="ep-badge-pill ep-badge-amber" id="mc-strength-badge">Suite Strength: Weak T</span>
+    <h3 class="ep-title-text" style="font-size: 16px;">Test Suite T (Click to Add / Remove Test Cases)</h3>
+  </div>
+
+  <div class="mc-test-list">
+    <button type="button" class="mc-test-btn is-active" data-mctest="t1">
+      <div><div class="mc-test-title">t₁: Basic Happy Path</div><div class="mc-test-desc">Checks core math &amp; basic state updates (Kills P₃, P₆)</div></div>
+      <span class="mc-test-pill">Added</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t2">
+      <div><div class="mc-test-title">t₂: Branch &amp; Compound Condition Test</div><div class="mc-test-desc">Exercises else branches &amp; short-circuit logic (Kills P₂, P₈)</div></div>
+      <span class="mc-test-pill">Not Added</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t3">
+      <div><div class="mc-test-title">t₃: Exact Boundary Value Test (BVA)</div><div class="mc-test-desc">Hits exact On/Off seams &amp; loop bounds (Kills P₁, P₅)</div></div>
+      <span class="mc-test-pill">Not Added</span>
+    </button>
+    <button type="button" class="mc-test-btn" data-mctest="t4">
+      <div><div class="mc-test-title">t₄: Exception &amp; Null-Guard Test</div><div class="mc-test-desc">Asserts invalid inputs throw expected exceptions (Kills P₄, P₇)</div></div>
+      <span class="mc-test-pill">Not Added</span>
+    </button>
+    <button type="button" class="mc-test-btn is-weak" data-mctest="t5">
+      <div><div class="mc-test-title">t₅: Redundant / Assertion-Free Test (Useless!)</div><div class="mc-test-desc">Executes code without asserting outputs (Kills 0 mutants)</div></div>
+      <span class="mc-test-pill">Not Added</span>
+    </button>
+  </div>
+
+  <div style="font-size: 11.2px; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px 9px; line-height: 1.35;">
+    <strong>Core Takeaway:</strong> More tests ≠ better tests (see <code>t₅</code>); only a test suite <code>T</code> that kills every mutant provides real defect defense!
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+This conceptual sandbox illustrates how Mutation Testing evaluates a test suite: a happy-path test `t1` kills only 2 of 8 mutants (25%), an assertion-free test `t5` kills 0 new mutants, and combining branch (`t2`), boundary (`t3`), and exception (`t4`) tests drives the Mutation Score to 100%.
+-->
+---
+## Concrete Example: `getMax(x, y)` & Common Mutation Operators
 
 <div class="card-deck">
 
-> Killing a mutant requires traversing the **4-stage RIPR chain**; when computing the <strong>Mutation Score (`MS = K / (M - E)`)</strong>, we must subtract <strong>Equivalent Mutants (`E`)</strong> from the denominator!
+> Testing `getMax(1, 1)` passes even when `>` is mutated to `<`—only an asymmetric test like **`(5, 2)` exposes the divergence and kills the mutant**!
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
 
-### 4 Mutation Operators & The RIPR Chain
-- **4 Classic Mutation Operators (PITest):**
-  - **ROR:** `>` ↔ `>=, <, ==` ｜ **COR:** `&&` ↔ `||`
-  - **AOR:** `+` ↔ `-, *, /` ｜ **Return/Void Removal**
-- **The 4-Stage RIPR Chain to Kill a Mutant:**
-  1. **Reachability:** Execution reaches the mutated statement.
-  2. **Infection:** Mutant alters internal state (needs BVA boundary!).
-  3. **Propagation:** State difference reaches final return output.
-  4. **Revealability:** JUnit `assertEquals` inspects that output!
+### `getMax(x, y)`: Original `P` vs. Mutant `P`<sub>`1`</sub>
+```java
+// Original Program P          // Mutant P1 (> mutated to <)
+int getMax(int x, int y) {     int getMax(int x, int y) {
+    int max;                       int max;
+    if (x > y) max = x;            if (x < y) max = x; // Mutant!
+    else max = y;                  else max = y;
+    return max;                    return max;
+}                              }
+```
+- **Weak Test `t1 = (1, 1)`:** `P(1,1) = 1` and `P1(1,1) = 1` → **Mutant `P1` Survives!**
+- **Strong Test `t2 = (5, 2)`:** `P(5,2) = 5` vs. `P1(5,2) = 2` → **`P(t2) != P1(t2)` Kills `P1`!**
 
 </div>
 <div class="card" data-marpit-fragment>
 
-### Mutation Score & Equivalent Mutants (`E`)
-- **Formula:** **`MS = K / (M - E)`** (`K`: Killed, `M`: Total, `E`: Equivalent).
-- **Equivalent Mutant (`E`):** Syntax differs, but output is **100% identical for all inputs** (must be subtracted from `M`!):
-```java
-// Original P (integers a, b):
-if (a < b) c = a;
-// Equivalent Mutant P1 (always identical on ints):
-if (a <= b - 1) c = a;
-// Equivalent Mutant P2 (loop i=0; i++ hitting 10):
-if (i == 10) break;  -->  if (i >= 10) break;
-```
+### 6 Core Mutation Operators (PITest Mutators)
+| Operator | PITest Mutator | Typical Single-Point Mutation | Blind Spot Exposed |
+| :--- | :--- | :--- | :--- |
+| **ROR** | `ConditionalsBoundary` | `>` ↔ `>=`, `<` ↔ `<=` | Missing BVA On/Off points |
+| **COR** | `NegateConditionals` | `==` ↔ `!=`, `&&` ↔ `\|\|` | Weak branch/short-circuit tests |
+| **AOR** | `MathMutator` | `+` ↔ `-`, `*` ↔ `/` | Symmetric inputs (`2 + 2`) |
+| **INC** | `IncrementsMutator` | `i++` ↔ `i--`, `+=1` ↔ `-=1` | Loop step & counter updates |
+| **RV** | `Primitive / EmptyReturns` | `return true` → `false`, `0` | **Assertion-free tests** |
+| **VMC** | `VoidMethodCallMutator` | Remove `save()`, `clear()` | Unverified side effects |
 
 </div>
 </div>
 </div>
 
 <!--
-The RIPR Model (Reachability, Infection, Propagation, Revealability) explains why 100% statement coverage (Reachability alone) is never enough to kill a mutant—and why Equivalent Mutants (`E`) must be subtracted from `M` in `MS = K / (M - E)`.
-
-💡 難字與專業術語解說：
-- RIPR Model: RIPR 故障傳播模型（測試案例殺死變異體必經的可達、狀態感染、結果傳播與斷言揭露四階段）
-- Equivalent Mutant: 等價變異體（語法雖然被修改，但在所有可能輸入下之執行結果皆與原程式完全一致、永遠無法被任何測試殺死的變異體）
+`getMax(x, y)` shows immediately why `100%` line coverage with `t1 = (1, 1)` fails to catch `if (x < y)`, and how PITest's built-in mutation operators systematically probe for missing boundaries and assertions.
 -->
 ---
-## Interactive Mutation Testing Lab: Live RIPR & Killing Mutants
+## Two Theoretical Pillars & The 4-Stage RIPR Fault Model
+
+<div class="card-deck">
+
+> Why are **single-point First-Order Mutants** sufficient, and why do mutants still survive when the mutated line is executed?
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Two Theoretical Pillars (DeMillo 1978; Offutt 1992)
+1. **Competent Programmer Hypothesis (CPH):**
+   - Skilled engineers write code that is already very close to correct in AST space—real residual bugs are tiny slips (`<=` vs. `<`, `&&` vs. `||`) matching single-point mutation operators!
+2. **The Coupling Effect Hypothesis:**
+   - Complex **higher-order faults** are tightly coupled to simple **first-order faults** in execution state space.
+   - **Offutt (1992):** A test suite that kills **100% of First-Order Mutants** empirically kills **> 99.5% of 2nd- and 3rd-order complex mutants**!
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### The 4-Stage RIPR Chain to Kill a Mutant
+1. **R — Reachability:** Execution flow must **reach** the mutated statement (`NO_COVERAGE` if unreached).
+2. **I — Infection (Weak Mutation):** Executing the mutated line must **alter internal state** relative to `P` (requires BVA boundary inputs like `a = 2` for `a >= 2` → `a > 2`).
+3. **P — Propagation:** The infected internal state must **propagate to the final output** without being masked or overwritten.
+4. **R — Revealability (Strong Mutation):** The test's **`assertEquals` assertion** must check that output and fail!
+
+</div>
+</div>
+</div>
+
+<!--
+DeMillo's Competent Programmer Hypothesis and Offutt's Coupling Effect justify using first-order mutants, while the RIPR model (Reachability, Infection, Propagation, Revealability) diagnoses why a mutant survives.
+
+💡 難字與專業術語解說：
+- Competent Programmer Hypothesis (CPH): 稱職程式設計師假設（假設工程師寫出的程式與正確版本在語法樹上僅有些微差距，因此微小變異算子能有效模擬真實缺陷）
+- Coupling Effect Hypothesis: 耦合效應假設（能殺死所有一階單點微小變異體的敏銳測試集，亦能同時殺死 99.5% 以上複雜高階複合錯誤的實證定律）
+- RIPR Model: RIPR 故障傳播模型（測試案例殺死變異體必經的可達、狀態感染、結果傳播與斷言揭露四階段）
+-->
+---
+## Mutation Score (`MS = K / (M - E)`), Equivalent Mutants & Defense
+
+<div class="card-deck">
+
+> Not every mutant can be killed! Some mutations alter syntax while remaining **100% semantically identical to `P` on all possible inputs**.
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Mutation Score Formula & Challenge
+- **Formula:** **`MS = K / (M - E)`** (`K`: Killed, `M`: Total Mutants, `E`: **Equivalent Mutants** subtracted from denominator).
+- **Challenge — Try to Kill These 2 Mutants:**
+  ```java
+  // Challenge 1 (Finding max VALUE: > mutated to >=)
+  int max = arr[0];
+  for (int x : arr) {
+      if (x > max) max = x; // Mutant P1: if (x >= max) max = x;
+  }
+  // Challenge 2 (0-up loop: == mutated to >=)
+  for (int i=0; i<n; i++) { if (i == 10) break; } // P2: if (i >= 10)
+  ```
+<button type="button" class="eq-reveal-btn" id="eq-reveal-trigger">Click to Reveal: Why Can Neither Be Killed?</button>
+<div class="eq-reveal-box" id="eq-reveal-content">
+  <strong>Equivalent Mutants (E):</strong> Although AST syntax differs, output is <strong>100% identical for all inputs</strong> (<code>P₁</code> overwrites <code>max</code> with the same equal value; <code>P₂</code> counts up from 0 and always hits 10 first). Subtract <code>E</code> from <code>M - E</code>!
+</div>
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### 5 Industrial Defenses Against Equivalent Mutants
+- Detecting equivalence is theoretically **undecidable (Halting Problem)**, so industry uses a 5-layer defense:
+  1. **Selective Mutation (`PITest DEFAULTS`):** Disable operators prone to high equivalence noise.
+  2. **Trivial Compiler Equivalence (TCE):** Compare optimized bytecode of `P` and `P_i`; identical bytecode auto-prunes **30%–40%** of equivalent mutants!
+  3. **Static Filtering:** Skip logging, getters/setters, and `toString()`.
+  4. **Pragmatic Thresholds (`75%–85% MS`):** Never chase 100% MS blindly when ~5%–15% of survivors are equivalent.
+  5. **LLM / AI Semantic Triage:** Ask AI to prove equivalence or synthesize a boundary kill input!
+
+</div>
+</div>
+</div>
+
+<!--
+Equivalent mutants (`E`) are syntactically different but semantically identical across all inputs and must be subtracted from the denominator `M - E`. In practice, selective mutators, Trivial Compiler Equivalence (TCE), pragmatic 75%-85% thresholds, and LLM triage keep equivalent-mutant overhead manageable.
+-->
+---
+## Mutation Walkthrough 1: Array Max Index `p(a)`
+
+<div class="card-deck">
+
+> Given `p(a)` (returns the index `r` of the maximum element in a 3-element array) and 4 mutants `P1..P4`, evaluate `T = {t1, t2, t3}`!
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Original `p(a)` & 4 Mutants (`P1..P4`)
+```python
+def p(a): # Returns index r of max value
+    r = 0
+    for i in [1, 2]:
+        if a[i] > a[r]: r = i
+    return r
+# P1: for i in [0, 1, 2]     (checks i=0)
+# P2: if i > a[r]: r = i     (compares index i)
+# P3: if a[i] >= a[r]: r = i (> mutated to >=)
+# P4: if True: r = i         (always returns 2)
+```
+- **`P1` is an Equivalent Mutant (`E = 1`):** At `i = 0`, `a[0] > a[0]` is always `False`.
+- **`P3` Survives `t1..t3`:** Adding duplicate-max **`t4 = [2, 2, 1]`** makes `P` return `0` (first max index) while `P3` returns `1` (**Killed! `MS: 66.7% → 100%`**).
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### Mutant Execution & Hunting Matrix
+| Test Case | Orig `P` | `P1` (`[0,1,2]`) | `P2` (`i>a[r]`) | `P3` (`>=`) | `P4` (`True`) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **`t1=[1,2,3]`** | `2` | `2` | <strong>`1` (Kill)</strong> | `2` | `2` |
+| **`t2=[1,2,1]`** | `1` | `1` | `1` | `1` | <strong>`2` (Kill)</strong> |
+| **`t3=[3,1,2]`** | `0` | `0` | `0` | `0` | <strong>`2` (Kill)</strong> |
+| **Initial Status** | Base | <strong>Equiv (`E`)</strong> | **Killed** | **Alive!** | **Killed** |
+| **Add `t4=[2,2,1]`** | `0` | `0` | `2` | <strong>`1` (Kill!)</strong> | `2` |
+
+</div>
+</div>
+</div>
+
+<!--
+Notice the contrast: when returning the maximum VALUE (`max = x`), mutating `>` to `>=` is an Equivalent Mutant; but when returning the first maximum INDEX (`r = i`), mutating `>` to `>=` changes the output on duplicate maxima `[2, 2, 1]` from index `0` to index `1`!
+-->
+---
+## Mutation Walkthrough 2: 5-Mutant Hunting Matrix (`func(X, Y)`)
+
+<div class="card-deck">
+
+> Given `func(X, Y)`, 5 non-equivalent mutants `P1..P5`, and initial suite `T = {(12,1), (6,5), (7,11)}`, compute `MS` and design kill inputs!
+
+<div class="two-columns">
+<div class="card" data-marpit-fragment>
+
+### Original `func(X, Y)` & 5 Mutants
+```java
+int func(int X, int Y) {
+    if ((X > 10) && (Y == 1))  // P1: X >= 10
+        X = 1;                 // P2: && -> ||
+    else if ((X - Y) < 2)      // P3: <= 2
+        X = 2;
+    if (Y > 10)                // P4: Y >= 10
+        X = 3;                 // P5: X = 4
+    return X;
+}
+```
+- **Initial Score:** `t3=(7,11)` kills `P2` and `P5` → **`MS = 2 / 5 = 40%`**.
+- **3 Boundary Supplements → `100% MS`:**
+  - Kill `P1`: **`t4 = (10, 1)`** (`P=2, P1=1`)
+  - Kill `P3`: **`t5 = (8, 6)`** (`P=8, P3=2`)
+  - Kill `P4`: **`t6 = (7, 10)`** (`P=2, P4=3`)
+
+</div>
+<div class="card" data-marpit-fragment>
+
+### Hunting Matrix (`MS: 40% → 100%`)
+| Program / Mutant | `t1=(12,1)` | `t2=(6,5)` | `t3=(7,11)` | Status & Remedy |
+| :--- | :---: | :---: | :---: | :--- |
+| **Original `P`** | **`1`** | **`2`** | **`3`** | Baseline |
+| <strong>`P1` (`X>=10`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(10,1)`** |
+| <strong>`P2` (`&&→\|\|`)</strong> | `1` | `2` | <strong>`1` (Kill)</strong> | **Killed by `t3`** |
+| <strong>`P3` (`<2→<=2`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(8,6)`** |
+| <strong>`P4` (`Y>=10`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(7,10)`** |
+| <strong>`P5` (`X=3→4`)</strong> | `1` | `2` | <strong>`4` (Kill)</strong> | **Killed by `t3`** |
+
+</div>
+</div>
+</div>
+
+<!--
+Surviving relational mutants (`>` mutated to `>=` in `P1`, `P3`, and `P4`) are always killed by exact BVA boundary values (`X == 10` in `(10, 1)`, `X - Y == 2` in `(8, 6)`, and `Y == 10` in `(7, 10)`).
+-->
+---
+## Interactive Mutation Testing Lab: Live RIPR & Killing Mutants (`MS = K/(M-E)`)
 
 <div class="mut-interactive-stage" id="mut-explorer">
 <div class="mut-nav-toolbar">
@@ -4767,99 +5378,7 @@ The RIPR Model (Reachability, Infection, Propagation, Revealability) explains wh
 </div>
 
 <!--
-This interactive Mutation Testing Simulator lets students experience how "Killing a Mutant" works dynamically. Even when `t1(12,1)` and `t2(7,11)` achieve 100% Statement Coverage, 3 boundary mutants (`P1: X>=10`, `P3: X-Y<=2`, `P4: Y>=10`) survive (`MS = 40%`) because Stage 2 (Infection) in the RIPR chain is never triggered! Clicking Presets 2, 3, and 4 injects exact BVA on-point tests `t3(10,1)`, `t4(8,6)`, and `t5(7,10)`, lighting up the RIPR chain and driving Mutation Score to 100%, while Preset 5 demonstrates why Equivalent Mutant `P6` (`X-Y <= 1` on integers) can never be infected and must be subtracted from `M - E`.
--->
----
-## Mutation Walkthrough 1: Array Max Index `p(a)` (`ex_mutation_test`)
-
-<div class="card-deck">
-
-> Given `p(a)` (returns the index `r` of the maximum element in a 3-element array) and 4 mutants `P1..P4`, evaluate `T = {t1, t2, t3}`!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Original `p(a)` & 4 Mutants (`P1..P4`)
-```python
-def p(a): # Returns index r of max value
-    r = 0
-    for i in [1, 2]:
-        if a[i] > a[r]: r = i
-    return r
-# P1: for i in [0, 1, 2]     (checks i=0)
-# P2: if i > a[r]: r = i     (compares index i)
-# P3: if a[i] >= a[r]: r = i (> mutated to >=)
-# P4: if True: r = i         (always returns 2)
-```
-- **`P1` is an Equivalent Mutant (`E = 1`):** At `i = 0`, `a[0] > a[0]` is always `False`.
-- **`P3` Survives `t1..t3`:** Adding duplicate-max **`t4 = [2, 2, 1]`** makes `P` return `0` and `P3` return `1` (**Killed! `MS: 66.7% → 100%`**).
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Mutant Execution & Hunting Matrix
-| Test Case | Orig `P` | `P1` (`[0,1,2]`) | `P2` (`i>a[r]`) | `P3` (`>=`) | `P4` (`True`) |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| **`t1=[1,2,3]`** | `2` | `2` | <strong>`1` (Kill)</strong> | `2` | `2` |
-| **`t2=[1,2,1]`** | `1` | `1` | `1` | `1` | <strong>`2` (Kill)</strong> |
-| **`t3=[3,1,2]`** | `0` | `0` | `0` | `0` | <strong>`2` (Kill)</strong> |
-| **Initial Status** | Base | <strong>Equiv (`E`)</strong> | **Killed** | **Alive!** | **Killed** |
-| **Add `t4=[2,2,1]`** | `0` | `0` | `2` | <strong>`1` (Kill!)</strong> | `2` |
-
-</div>
-</div>
-</div>
-
----
-## Mutation Walkthrough 2: 5-Mutant Hunting Matrix (`func(X, Y)`)
-
-<div class="card-deck">
-
-> Given `func(X, Y)`, 5 non-equivalent mutants `P1..P5`, and initial suite `T = {(12,1), (6,5), (7,11)}`, compute `MS` and design kill inputs!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Original `func(X, Y)` & 5 Mutants
-```java
-int func(int X, int Y) {
-    if ((X > 10) && (Y == 1))  // P1: X >= 10
-        X = 1;                 // P2: && -> ||
-    else if ((X - Y) < 2)      // P3: <= 2
-        X = 2;
-    if (Y > 10)                // P4: Y >= 10
-        X = 3;                 // P5: X = 4
-    return X;
-}
-```
-- **Initial Score:** `t3=(7,11)` kills `P2` and `P5` → **`MS = 2 / 5 = 40%`**.
-- **3 Boundary Supplements → `100% MS`:**
-  - Kill `P1`: **`t4 = (10, 1)`** (`P=2, P1=1`)
-  - Kill `P3`: **`t5 = (8, 6)`** (`P=8, P3=2`)
-  - Kill `P4`: **`t6 = (7, 10)`** (`P=2, P4=3`)
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Hunting Matrix (`MS: 40% → 100%`)
-| Program / Mutant | `t1=(12,1)` | `t2=(6,5)` | `t3=(7,11)` | Status & Remedy |
-| :--- | :---: | :---: | :---: | :--- |
-| **Original `P`** | **`1`** | **`2`** | **`3`** | Baseline |
-| <strong>`P1` (`X>=10`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(10,1)`** |
-| <strong>`P2` (`&&→\|\|`)</strong> | `1` | `2` | <strong>`1` (Kill)</strong> | **Killed by `t3`** |
-| <strong>`P3` (`<2→<=2`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(8,6)`** |
-| <strong>`P4` (`Y>=10`)</strong> | `1` | `2` | `3` | **Alive** → Add **`(7,10)`** |
-| <strong>`P5` (`X=3→4`)</strong> | `1` | `2` | <strong>`4` (Kill)</strong> | **Killed by `t3`** |
-
-</div>
-</div>
-</div>
-
-<!--
-Notice the pattern across both walkthroughs: surviving relational mutants (`>` mutated to `>=` in `P3`, `P1`, and `P4`) are always killed by **exact boundary values** (`a[i] == a[r]` in `[2, 2, 1]`, `X == 10` in `(10, 1)`, `X - Y == 2` in `(8, 6)`, and `Y == 10` in `(7, 10)`)! That proves mathematically why Boundary Value Analysis (BVA) and Mutation Testing are deeply connected.
-
-💡 難字與專業術語解說：
-- mutation hunting matrix: 變異體獵殺矩陣（列出各測試案例在原程式與各變異體上之輸出，藉以識別存活變異體並設計補彈測資的分析表）
+This interactive Mutation Testing Simulator lets students experience how "Killing a Mutant" works dynamically. Even when `t1(12,1)` and `t2(7,11)` achieve 100% Statement Coverage, 3 boundary mutants (`P1: X>=10`, `P3: X-Y<=2`, `P4: Y>=10`) survive (`MS = 40%`) because Stage 2 (Infection) in the RIPR chain is never triggered!
 -->
 ---
 ## Industrial Mutation Testing: `BinarySearch` Loop Mutants & PITest Report
@@ -4871,15 +5390,15 @@ Notice the pattern across both walkthroughs: surviving relational mutants (`>` m
   ```java
   // Original: while (left <= right) | bs02: while (left < right) | bs03: while (left >= right)
   ```
-  - **Kill `bs02` (`left < right` dropped `==`):** Needs a search that converges to the final 1-element window **`left == right`** (e.g., **`search(2, [0, 1, 2])`** or **`search(1, [1])`**)!
-  - **Kill `bs03` (`left >= right` reversed):** Single-element `[5]` (`0 >= 0`) fails to kill it; any array with **`length >= 2`** (e.g., **`search(1, [0, 1, 2])`** where `0 >= 2` is `False`) kills `bs03` immediately!
+  - **Kill `bs02` (`left < right` dropped `==`):** `search(1, [0, 1, 2])` hits `mid = 1` on the first pass and fails to kill `bs02`! Must provide an input that narrows down to the final 1-element window **`left == right`** (e.g., **`search(2, [0, 1, 2])`** or **`search(1, [1])`**)!
+  - **Kill `bs03` (`left >= right` reversed):** A single-element array `[5]` (`left=0, right=0`) satisfies both `<=` and `>=`; any array with **`length >= 2`** (e.g., **`search(1, [0, 1, 2])`** where `0 >= 2` is `False`) skips the loop and kills `bs03` immediately!
 * **Industrial Bytecode Mutation with PITest (`pitest-maven`):**
   - Runs `mvn test-compile org.pitest:pitest-maven:mutationCoverage` to mutate JVM bytecode in memory and classify every line as <strong>`KILLED` (green)</strong>, <strong>`SURVIVED` (light red)</strong>, <strong>`NO_COVERAGE` (dark red)</strong>, or **`TIMED_OUT`**.
 
 </div>
 <div class="right">
 
-<img src="../../img/ch07/mutationCoverage.png" alt="PITest Bytecode Mutation Coverage Report" />
+<img src="../../img/ch07/pitest_triangle_code.png" alt="PITest Bytecode Mutation Coverage Report" />
 
 </div>
 </div>
@@ -4891,405 +5410,6 @@ Look at `bs02` (`while (left < right)`) and `bs03` (`while (left >= right)`):
 
 💡 難字與專業術語解說：
 - PITest (PIT Mutation Testing): Java 工業級變異測試框架（直接在記憶體中篡改 JVM 位元組碼並平行執行 JUnit 測試，自動產出變異刪除率報告的工具）
--->
----
-<!-- _class: lead -->
-<!-- header: '7.6 Integration Testing & Mockito' -->
-
-# **7.6 Integration Testing, Test Doubles & Mockito in Action**
-
-> "Two door handles each rotate smoothly in isolation (100% unit test pass), yet jam against each other when mounted on the same double door—that is why we need Integration Testing and disciplined Test Doubles."
-
-<!--
-We now arrive at Section 7.6: Integration Testing, Test Doubles, and Mockito in Action (integrating SQA Chapter 7: Sections 7.1 through 7.6).
-
-💡 難字與專業術語解說：
-- contract mismatch: 介面契約失配（呼叫端模組與被呼叫端模組對於前置條件防呆責任、例外型別或資料格式之假設不一致，導致整合時崩潰的缺陷）
--->
----
-## Integration Testing in the V-Model & Pure Java Contract Mismatch Case
-
-<div class="split73">
-<div class="left">
-
-* **6 Common Faults Exposed Only During Integration Testing:**
-  1. **Interface Version Drift** (Module A upgrades API; Module B calls old signature).
-  2. **Omitted / Conflicting Defensive Checks** (both sides assume the other validates `b != 0`!).
-  3. **Inconsistent Data Structures / Units** (meters vs. centimeters, 0-based vs. 1-based index).
-  4. **Violated Server Preconditions**, **5. Swapped Parameter Order**, **6. Multi-Thread Deadlocks**.
-* **Pure Java Contract Mismatch (`Calculator` + `RealCalculatorService`):**
-  ```java
-  // Engineer A's Calculator.java (assumes Service throws IllegalArgumentException on /0)
-  public int divide(int a, int b) { return service.divide(a, b); }
-  // Engineer A's Unit Test with Mock --> 100% GREEN!
-  when(mockService.divide(6, 0)).thenThrow(IllegalArgumentException.class);
-  assertThrows(IllegalArgumentException.class, () -> calc.divide(6, 0));
-
-  // Engineer B's RealCalculatorService.java (assumes Caller already checked b != 0!)
-  public int divide(int a, int b) { return a / b; }
-  // Real Integration: new Calculator(new RealCalculatorService()).divide(6, 0)
-  // --> CRASHES with ArithmeticException (/ by zero) instead of IllegalArgumentException!
-  ```
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/BknjbJHVT.png" alt="V-Model and Testing Levels" />
-
-</div>
-</div>
-
-<!--
-Unit testing with a Mock only verifies your own assumptions about a dependency; real Integration Testing verifies that both modules actually honor the same contract!
-
-💡 難字與專業術語解說：
-- false green light from mocking: 模擬替身假綠燈（單元測試中因開發者對 Mock 設定了與真實底層實作不符的理想化回傳或例外，導致單元測試通過但真實整合崩潰的陷阱）
--->
----
-## Architectural Foundation for Testability: Constructor Dependency Injection (DI)
-
-<div class="card-deck">
-
-> Never hardcode `new ConcreteDependency()` inside a business class; **depend on an abstraction (`interface`) and inject via the constructor** to enable seamless Top-Down, Mockito, and Bottom-Up testing!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Anti-Pattern: Hardcoded `new` Inside Class
-```java
-public class Prime {
-    // Hardcoded concrete dependency locks the class!
-    private final PrimeChecker checker = new RealPrimeChecker();
-    public int[] allPrime(int n) { ... }
-}
-```
-- **Why This Destroys Testability:**
-  1. If `RealPrimeChecker` is unfinished or hits a live DB, `Prime` **cannot be unit-tested in isolation**!
-  2. Cannot swap in a Top-Down `Stub` or `Mockito` mock.
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Best Practice: Interface + Constructor DI
-```java
-public class Prime {
-    private final PrimeChecker checker; // Interface!
-
-    // External caller decides which implementation to inject
-    public Prime(PrimeChecker checker) {
-        this.checker = checker;
-    }
-    public int[] allPrime(int n) { ... }
-}
-```
-- **One Class Supports All 3 Testing Modes:**
-  1. **Top-Down Stub:** `new Prime(new StubPrimeChecker())`
-  2. **Mockito Unit Test:** `new Prime(mock(PrimeChecker.class))`
-  3. **Bottom-Up Real Integration:** `new Prime(new RealPrimeChecker())`
-
-</div>
-</div>
-</div>
-
-<!--
-When `Prime` accepts a `PrimeChecker` interface through its constructor, the exact same production class can be tested top-down with a hand-written Stub, tested in isolation with a dynamic Mockito Mock, and tested bottom-up with the real `RealPrimeChecker`!
-
-💡 難字與專業術語解說：
-- Constructor Dependency Injection (Constructor DI): 建構子依賴注入（不於類別內部自行 `new` 具體底層依賴，而是透過建構子參數由外部傳入抽象介面實作的解耦設計模式）
--->
----
-## Bottom-Up Integration Testing: 5-Step Progression & Pure Java `Prime` Assembly
-
-<div class="split73">
-<div class="left">
-
-* **5-Step Bottom-Up Integration Progression (with Test Drivers):**
-  1. **Step 1 (Leaf Modules):** Use Test Drivers `b, c, a` to verify leaf modules **`E, F, G, D`**.
-  2. **Steps 2..4 (Subsystem Assembly):** Replace driver `b` with real **`B`**, using upper driver `a` to verify **`B-E-F`**, then **`B-C`** and **`B-C-D`**.
-  3. **Step 5 (Full System):** Replace `a` with top module **`A`** to verify **`A-B-C-D-E-F-G`**.
-* **Pure Java Bottom-Up Assembly (`RealPrimeChecker → Prime`, Zero Mocks!):**
-  ```java
-  @Test // Step 1: JUnit @Test is the Test Driver for leaf RealPrimeChecker!
-  void testLeafRealPrimeCheckerDriver() {
-      RealPrimeChecker leaf = new RealPrimeChecker();
-      assertTrue(leaf.isPrime(2) && !leaf.isPrime(9));
-  }
-  @Test // Step 2: Assemble verified real leaf into upper Prime module!
-  void testBottomUpPrimeIntegration() {
-      Prime prime = new Prime(new RealPrimeChecker()); // Real B + E!
-      assertArrayEquals(new int[]{2, 3, 5, 7}, prime.allPrime(10));
-  }
-  ```
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/HyQJGyS4T.png" alt="Bottom-Up Integration 5-Step Progression" />
-
-</div>
-</div>
-
-<!--
-In Bottom-Up Integration, we test the lowest-level leaf modules first using JUnit `@Test` methods as Test Drivers, and then assemble real verified components upward without needing any Stubs!
-
-💡 難字與專業術語解說：
-- Bottom-Up Integration: 由下而上整合測試（從最底層無依賴之葉節點模組開始，藉由測試驅動程式 Driver 驗證後逐層往上真實組裝的策略）
--->
----
-## Top-Down Integration Testing: Downward Progression with Test Stubs
-
-<div class="split73">
-<div class="left">
-
-* **Top-Down Integration Philosophy (Using Test Stubs):**
-  - When high-level workflow (`Displayer → Prime → PrimeChecker`) must be verified before lower algorithms exist, plug in lightweight **Test Stubs** returning canned data!
-* **3-Stage Top-Down Progression on Prime Printing:**
-  1. **Stage 1 (Test Top `Displayer` with `Prime` Stub):** `int[] allPrime(int n) { return new int[]{2,3,5,7}; }`
-  2. **Stage 2 (Real `Prime` + `StubPrimeChecker` for Leaf):**
-     ```java
-     public class StubPrimeChecker implements PrimeChecker {
-         public boolean isPrime(int n) { return (n == 2 || n == 3 || n == 5); }
-     }
-     @Test void testTopDownPrimeWithStub() {
-         Prime prime = new Prime(new StubPrimeChecker());
-         assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-     }
-     ```
-  3. **Stage 3:** Replace `StubPrimeChecker` with `RealPrimeChecker`!
-
-</div>
-<div class="right">
-
-<img src="../../img/ch07/Sye8GJrVT.png" alt="Top-Down Integration 5-Step Progression" />
-
-</div>
-</div>
-
-<!--
-In Top-Down Integration, we start from the top orchestrator module and substitute lightweight Test Stubs for unfinished lower layers, gradually replacing stubs downward with real implementations.
-
-💡 難字與專業術語解說：
-- Test Stub: 測試存根／假樁（在由上而下整合測試中，用以模擬尚未完成之底層被呼叫模組、回傳固定硬編碼結果的極簡替身）
--->
----
-## Comprehensive Comparison Matrix: 4 Integration Testing Strategies
-
-> Writing **Stubs** is harder than writing **Drivers** (`StubPrimeChecker` hardcoded up to `5` fails when `allPrime(10)` needs `7`!). **Sandwich Integration** combines the strengths of Top-Down and Bottom-Up.
-
-| Dimension | Big-Bang | Top-Down | Bottom-Up | Sandwich (Hybrid) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Direction** | Wire all modules at once | Top UI/control downward | Bottom leaf/DAO upward | Top & bottom meet at **middle layer** |
-| **Test Harness** | None *(disastrous debug)* | **Test Stubs** *(harder)* | **Test Drivers** *(JUnit `@Test`!)* | Top Stubs + Bottom JUnit Drivers |
-| **Key Strength** | Zero harness code | **Early UI & high-level flow check** | **Solid foundation; easy fault isolation** | Early flow check + solid core foundation |
-| **Main Risk** | **Impossible fault isolation** | Stubs oversimplify complex state | **Top business flow verified last** | Requires coordinated dual schedule |
-| **`Prime` Case** | Run `main()` at the end | `new Prime(new StubPrimeChecker())` | `new Prime(new RealPrimeChecker())` | UI Stubs + JUnit leaf meet at `Prime` |
-
-<!--
-Sandwich (Hybrid) Integration is industry's favorite compromise: test the bottom utility/DAO layer bottom-up with JUnit Drivers, test the top UI/controller layer top-down with lightweight Stubs, and meet in the middle business-service layer.
-
-💡 難字與專業術語解說：
-- Sandwich Integration: 三明治整合測試法（結合由上而下與由下而上策略，以中間核心業務層為會師目標同時推進的混合式整合策略）
--->
----
-## From Stubs/Drivers to Gerard Meszaros's 5 Test Doubles
-
-<div class="card-deck">
-
-> In modern JUnit 5, **`@Test` is the Test Driver**, while the 5 substitutes that isolate external dependencies are known as **Test Doubles** (*xUnit Test Patterns*).
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### The 5 Test Doubles Explained
-1. **Dummy:** Inert placeholder passed just to fill required parameter lists (`null`).
-2. **Stub:** Feeds **pre-programmed canned answers** (`when().thenReturn()`) to the SUT.
-3. **Spy:** Wraps a **real object**, running real code unless selectively stubbed while recording calls.
-4. **Mock:** Verifies **interactions, call counts & arguments** (`verify(mock, times(1))`).
-5. **Fake:** Working **simplified implementation** (e.g., in-memory `HashMap` DB).
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Quick Comparison Table
-| Test Double | Core Role & Mnemonic | Verification Focus |
-| :--- | :--- | :---: |
-| **1. Dummy** | Inert parameter filler | None |
-| **2. Stub** | Canned return values | **State** |
-| **3. Spy** | Real object + partial stub | State + Behavior |
-| **4. Mock** | Verifies call interactions | **Behavior** |
-| **5. Fake** | Lightweight `HashMap` DB | **State** |
-
-</div>
-</div>
-</div>
-
----
-## Why Isolate External APIs? Stock Portfolio Valuation (`MarketTest.java`)
-
-<div class="card-deck">
-
-> If `Market.getMarketValue()` calls a live stock-exchange API for TSMC (`2330`), prices fluctuate every second (**non-deterministic**) and fail offline—stub `StockService` while keeping `Stock` entities **real**!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Production Class (`Market.java`)
-```java
-public class Market {
-    private StockService stockService; // External HTTP API
-    private List<Stock> stocks;        // Portfolio holdings
-
-    public double getMarketValue() {
-        double total = 0.0;
-        for (Stock s : stocks) {
-            total += stockService.getPrice(s)
-                   * s.getQuantity();
-        }
-        return total;
-    }
-}
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### Unit Test with Stub (`MarketTest.java`)
-```java
-@Test void testPortfolioMarketValue() {
-    StockService svc = mock(StockService.class); // Stub API
-    Market market = new Market(svc);
-    Stock tsmc = new Stock("2330", "TSMC", 10);  // Real Entity!
-    Stock etf  = new Stock("0050", "ETF50", 100);
-    market.setStocks(List.of(tsmc, etf));
-
-    when(svc.getPrice(tsmc)).thenReturn(1035.0); // Freeze price
-    when(svc.getPrice(etf)).thenReturn(195.0);
-
-    // 1035*10 + 195*100 = 29,850.0 (Deterministic & fast!)
-    assertEquals(29850.0, market.getMarketValue());
-}
-```
-
-</div>
-</div>
-</div>
-
-<!--
-In `MarketTest`, we mock `StockService` (the external network API whose live TSMC price changes every second), while keeping `Stock` value objects and `List.of(...)` 100% real!
-
-💡 難字與專業術語解說：
-- State Verification vs. Behavior Verification: 狀態驗證 vs. 行為驗證（狀態驗證透過 `assertEquals` 檢查方法回傳值或物件最終狀態；行為驗證透過 `verify` 檢查受測系統是否依預期次數與參數呼叫外部協作者）
--->
----
-## Mockito in Action (1): Dynamic `mock()`, `@Mock / @InjectMocks` & `spy()`
-
-<div class="card-deck">
-
-> Mockito eliminates hand-written stub classes (`StubPrimeChecker.java`) via dynamic bytecode proxies, declarative `@InjectMocks`, and partial-mock `spy()` patching.
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Declarative `@Mock` + `@InjectMocks` (`PrimePlusTest`)
-```java
-@ExtendWith(MockitoExtension.class)
-class PrimePlusTest {
-    @Mock        PrimeChecker mockChecker; // 1. Auto-creates Mock
-    @InjectMocks Prime prime;              // 2. Calls new Prime(mockChecker)
-
-    @Test void testAllPrimeAndException() {
-        when(mockChecker.isPrime(2)).thenReturn(true);
-        when(mockChecker.isPrime(3)).thenReturn(true);
-        when(mockChecker.isPrime(4)).thenReturn(false);
-        when(mockChecker.isPrime(5)).thenReturn(true);
-
-        assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-
-        // Simulate defensive exception on out-of-range input:
-        when(mockChecker.isPrime(101))
-            .thenThrow(new IllegalArgumentException("Max 100"));
-        assertThrows(IllegalArgumentException.class,
-            () -> prime.allPrime(101));
-    }
-}
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### `mock()` (Empty Shell) vs. `spy()` (Partial Real Object)
-- **`mock(Class)`:** Unstubbed methods return default `0 / false / null`.
-- **`spy(realObj)`:** Unstubbed methods execute the **real object's code**; only stubbed inputs are overridden (`doReturn().when(spy)`):
-```java
-@Test void testPatchingIncompleteStubWithSpy() {
-    // StubPrimeChecker only hardcoded 2, 3, 5 (forgot 7!)
-    PrimeChecker incomplete = new StubPrimeChecker();
-    PrimeChecker spyChecker = spy(incomplete); // Wrap real object
-
-    // Patch ONLY isPrime(7); 2..6 still run StubPrimeChecker's real code!
-    doReturn(true).when(spyChecker).isPrime(7);
-
-    Prime prime = new Prime(spyChecker);
-    assertArrayEquals(new int[]{2, 3, 5, 7}, prime.allPrime(10));
-}
-```
-
-</div>
-</div>
-</div>
-
-<!--
-A `mock()` is an empty virtual shell (any unstubbed call returns `0`, `false`, or `null`), whereas a `spy()` wraps a real object instance so unstubbed calls execute the real code, letting us selectively patch `isPrime(7)`.
-
-💡 難字與專業術語解說：
-- Partial Mocking (`spy`): 局部模擬／間諜包裝（以真實物件實體為基底，未特別佈樁的方法皆執行真實程式碼，僅針對特定方法或參數局部覆寫回傳值的機制）
--->
----
-## Mockito in Action (2): `verify()` Interaction Counts & Avoiding Brittle Tests
-
-<div class="card-deck">
-
-> Use `verify()` to audit critical external interactions, but beware of **Over-Mocking** that couples tests to private implementation details (**Brittle Tests**)!
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment>
-
-### Behavior Verification with `verify()` (`PrimeTest`)
-- Why did `assertArrayEquals` pass on `allPrime(10)`, yet `verify(mockChecker, times(1)).isPrime(1)` failed with **`Wanted but not invoked`**?
-```java
-int[] res = prime.allPrime(10);
-assertArrayEquals(new int[]{2, 3, 5, 7}, res); // State assertion PASSES!
-
-// Fails! Prime.allPrime(n) loops from i = 2..n, so isPrime(1) is NEVER called!
-// verify(mockChecker, times(1)).isPrime(1);   // Wanted but not invoked!
-
-// Correct interaction verification idioms:
-verify(mockChecker, never()).isPrime(1);       // Confirm 1 is skipped!
-verify(mockChecker, times(1)).isPrime(2);      // Exactly once
-verify(mockChecker, atLeastOnce()).isPrime(3); // >= 1 time
-verify(mockChecker, atMost(1)).isPrime(5);     // <= 1 time
-```
-
-</div>
-<div class="card" data-marpit-fragment>
-
-### When to Mock vs. Brittle Tests (Over-Mocking)
-- **4 Valid Mock Targets:** External 3rd-party APIs (`StockService`), slow DB/file I/O, unfinished modules, non-deterministic `Clock/Random`.
-- **Never Mock:** Pure domain logic, Value Objects (`Stock`), or `List/Map`.
-- **3 Anti-Patterns of Over-Mocking (Brittle Tests):**
-  1. **Mocking Everything:** Couples tests to internal lines; refactoring a `for` loop to a `Stream` breaks green tests!
-  2. **Over-Verifying Internal Helper Calls** instead of public outputs.
-  3. **Mock Contract Drift:** False green lights (always pair mocks with real Bottom-Up / Sandwich integration tests!).
-
-</div>
-</div>
-</div>
-
-<!--
-Never mock value objects, collections, or pure domain algorithms. Test observable behavior and external boundaries, not internal implementation details.
-
-💡 難字與專業術語解說：
-- Brittle Test (Over-Mocking): 脆化測試／過度模擬反模式（因測試案例過度綁定受測類別內部實作細節與呼叫順序，導致在外部功能完全正確的重構後測試卻大面積損壞的現象）
 -->
 ---
 ## 🧩 Conceptual Recap: Fill-in-the-Blank Quiz (Part 1)
@@ -5316,23 +5436,23 @@ Let's review Part 1 of our Chapter 7 interactive fill-in-the-blank recap! Click 
   <span class="word-tag">MC/DC (n + 1)</span>
   <span class="word-tag">Equivalent Mutants</span>
   <span class="word-tag">Pairwise (All-Pairs)</span>
-  <span class="word-tag">Spy (Partial Mock)</span>
+  <span class="word-tag">Cyclomatic Complexity V(G)</span>
 </div>
 
 5. Based on NIST's finding that 67%–93% of bugs stem from 1-way or 2-way parameter interactions, <span class="quiz-blank" data-answer="Pairwise (All-Pairs)">[ _________ ]</span> testing uses IPO + Greedy heuristics to cover all value pairs in a fraction of the Cartesian product.
 6. Mandated by DO-178C Level A avionics standards, <span class="quiz-blank" data-answer="MC/DC (n + 1)">[ _________ ]</span> proves that each atomic condition independently flips the decision outcome (Independence Pairs) in a linear minimum of `n + 1` test cases.
-7. In Mutation Testing (`MS = K / (M - E)`), mutated programs whose input-output behavior is mathematically identical to the original program for all possible inputs are called <span class="quiz-blank" data-answer="Equivalent Mutants">[ _________ ]</span>.
-8. Among Mockito's Test Doubles, a <span class="quiz-blank" data-answer="Spy (Partial Mock)">[ _________ ]</span> wraps a real object instance so unstubbed methods execute real production code while allowing selective `doReturn().when()` overrides.
+7. In McCabe's Basis Path Testing, <span class="quiz-blank" data-answer="Cyclomatic Complexity V(G)">[ _________ ]</span> (`E - N + 2` or `P + 1`) defines the exact number of linearly independent basis paths that guarantee 100% Statement and Branch Coverage.
+8. In Mutation Testing (`MS = K / (M - E)`), mutated programs whose input-output behavior is mathematically identical to the original program for all possible inputs are called <span class="quiz-blank" data-answer="Equivalent Mutants">[ _________ ]</span>.
 
 <!--
-Here is Part 2 of our Chapter 7 interactive fill-in-the-blank recap, covering Pairwise testing, avionics MC/DC, Equivalent Mutants, and Mockito Spies.
+Here is Part 2 of our Chapter 7 interactive fill-in-the-blank recap, covering Pairwise testing, avionics MC/DC, McCabe's Cyclomatic Complexity V(G), and Equivalent Mutants.
 -->
 ---
-## Chapter 7 Summary: Complete Software Quality & Testing Panorama
+## Chapter 7 Summary: Software Testing I (Black-Box & White-Box Panorama)
 
 <div class="card-deck">
 
-> High-assurance software engineering integrates **Static Inspection**, **Black-Box Specification & Property Testing**, **White-Box Coverage & Mutation Hunting**, and **DI-Enabled Integration Testing**.
+> High-assurance unit verification integrates **Static Inspection**, **Black-Box Specification & Property Testing**, and **White-Box Structural Coverage, Basis Path & Mutation Hunting**.
 
 <div class="two-columns">
 <div class="card" data-marpit-fragment>
@@ -5348,20 +5468,20 @@ Here is Part 2 of our Chapter 7 interactive fill-in-the-blank recap, covering Pa
 </div>
 <div class="card" data-marpit-fragment>
 
-### 2. White-Box Coverage, Mutation & Integration
+### 2. White-Box Coverage, Basis Path & Mutation
 - **White-Box Structural Hierarchy (7.5):**
   - Start with Black-Box baselines, then diagnose uncovered bytecode branches with **JaCoCo** (`SC → BC / CC → MC/DC`), removing infeasible dead branches (`Triangle.java`).
+- **Basis Path & Complexity Metrics:**
+  - Derive **`V(G) = E - N + 2 = P + 1`** linearly independent basis paths, and pair `v(G)` with **Cognitive Complexity (`CogC`)** and **Guard Clauses** to flatten deep nesting.
 - **Mutation Testing (`MS = K / (M - E)`):**
-  - *Test the tests* via the **RIPR chain** and **PITest** bytecode mutators to eliminate assertion-free false green lights.
-- **Integration Testing & Test Doubles (7.6):**
-  - Design with **Constructor DI**; combine <strong>Bottom-Up (`@Test` Drivers)</strong> and <strong>Top-Down (`Stubs`)</strong> via **Sandwich Integration**; isolate external APIs with <strong>Mockito (`mock, spy, verify`)</strong> while avoiding **Brittle Over-Mocking**!
+  - *Test the tests* via the **RIPR 4-stage fault chain** and **PITest** bytecode mutators to eliminate assertion-free false green lights!
 
 </div>
 </div>
 </div>
 
 <!--
-This final summary ties together every discipline in Chapter 7: from static inspections and black-box partition/combinatorial/property testing, through white-box MC/DC and mutation analysis, to constructor dependency injection and Mockito integration testing.
+This final summary ties together every discipline in Chapter 7 (Software Testing I): from static inspections and black-box partition/combinatorial/property testing, through white-box MC/DC, McCabe Basis Path Testing, Cognitive Complexity, and Mutation Analysis. In Chapter 8 (Software Testing II), we scale up to Integration Testing, Test Doubles, and System & Acceptance Testing!
 -->
 
 <script>
@@ -8654,34 +8774,738 @@ function initSmExplorer() {
     renderBptMode("vg-r");
   }
 
-  function init() {
-    initOutlineLinksAndQuizBlanks();
-    initHeaderDropdown();
-    initNumberQuickJump();
-    initSplitImageHoverZoom();
-    init3W2HMindMap();
-    initBvaInteractiveExplorer();
-    initBvaLoanGame();
-    initFoodEpBvaGame();
-    initPbtMatchGame();
-    initEpInteractiveExplorer();
-    initBinarySearchInteractive();
-    initAltPairwiseExplorer();
-    initGreedyIpoExplorer();
-    initSmExplorer();
-    initSelfPracticeQuizzes();
-    initStackInteractiveLab();
-    initWbcInteractiveExplorer();
-    initMutInteractiveExplorer();
-    initBptInteractiveExplorer();
+  function initMcdcInteractiveExplorer() {
+    const stage = document.getElementById("mcdc-explorer");
+    if (!stage || stage.dataset.mcdcBound) return;
+    stage.dataset.mcdcBound = "true";
+
+    const btns = Array.from(stage.querySelectorAll(".mcdc-mode-btn"));
+    const rows = Array.from(stage.querySelectorAll(".mcdc-row"));
+    const pairCards = Array.from(stage.querySelectorAll(".mcdc-pair-card"));
+    const thA = stage.querySelector("#mcdc-th-A");
+    const thB = stage.querySelector("#mcdc-th-B");
+    const thC = stage.querySelector("#mcdc-th-C");
+    const badge = stage.querySelector("#mcdc-badge");
+    const title = stage.querySelector("#mcdc-title");
+    const descBox = stage.querySelector("#mcdc-desc-box");
+    const tipBanner = stage.querySelector("#mcdc-tip-banner");
+
+    const modeConfigs = {
+      all: {
+        activeRows: [2, 4, 5, 6],
+        dimOthers: false,
+        flipCol: null,
+        fixedCols: [],
+        badge: "MCC 2³ = 8 Rows → MC/DC n + 1 = 4 Rows",
+        badgeClass: "ep-badge-blue",
+        title: "Step 1: Full Truth Table & Baseline Anchor Selection",
+        desc: "• <strong>Why only 4 rows?</strong> Rows <strong>#2 (F, F, T ➔ F)</strong> and <strong>#6 (T, F, T ➔ T)</strong> act as shared baseline anchors!<br/>• Rows <code>#1, #3, #7, #8</code> are omitted because <code>C = F</code> or <code>A = B = T</code> masks individual condition flips.",
+        tip: "💡 Click Buttons 2–4 above (or the 3 Pair Cards) to verify each condition's Independence Pair!"
+      },
+      pairA: {
+        activeRows: [2, 6],
+        dimOthers: true,
+        flipCol: "A",
+        fixedCols: ["B", "C"],
+        badge: "Condition A Independence Pair • Row #2 ↔ Row #6",
+        badgeClass: "ep-badge-amber",
+        title: "Proving Condition A: Only A Flips (F ↔ T), Decision Flips (F ↔ T)",
+        desc: "• <strong>Row #2:</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6:</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>.<br/>• <strong>Proof:</strong> Holding <code>B = False</code> (so <code>A || B</code> depends solely on <code>A</code>) and <code>C = True</code> fixed, flipping <strong>A (F ↔ T)</strong> independently flips the overall Decision!",
+        tip: "✅ Condition A verified via (#2, #6)! Next click '3. Cond B Pair (#2 ↔ #4)'."
+      },
+      pairB: {
+        activeRows: [2, 4],
+        dimOthers: true,
+        flipCol: "B",
+        fixedCols: ["A", "C"],
+        badge: "Condition B Independence Pair • Row #2 ↔ Row #4",
+        badgeClass: "ep-badge-amber",
+        title: "Proving Condition B: Only B Flips (F ↔ T), Decision Flips (F ↔ T)",
+        desc: "• <strong>Row #2:</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #4:</strong> <code>(A=F, B=T, C=T) ➔ Decision = True</code>.<br/>• <strong>Proof:</strong> Holding <code>A = False</code> (so <code>A</code> does not short-circuit <code>A || B</code>) and <code>C = True</code> fixed, flipping <strong>B (F ↔ T)</strong> independently flips the overall Decision!",
+        tip: "✅ Condition B verified via (#2, #4), reusing anchor Row #2! Next click '4. Cond C Pair (#5 ↔ #6)'."
+      },
+      pairC: {
+        activeRows: [5, 6],
+        dimOthers: true,
+        flipCol: "C",
+        fixedCols: ["A", "B"],
+        badge: "Condition C Independence Pair • Row #5 ↔ Row #6",
+        badgeClass: "ep-badge-amber",
+        title: "Proving Condition C: Only C Flips (F ↔ T), Decision Flips (F ↔ T)",
+        desc: "• <strong>Row #5:</strong> <code>(A=T, B=F, C=F) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6:</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>.<br/>• <strong>Proof:</strong> Holding <code>A = True, B = False</code> fixed (so <code>(A || B) = True</code>), flipping <strong>C (F ↔ T)</strong> independently flips the overall Decision!",
+        tip: "✅ Condition C verified via (#5, #6), reusing anchor Row #6! Now click '5. Final MC/DC Suite'!"
+      },
+      suite: {
+        activeRows: [2, 4, 5, 6],
+        dimOthers: true,
+        flipCol: null,
+        fixedCols: [],
+        badge: "100% DO-178C Level A / ISO 26262 ASIL D MC/DC Achieved!",
+        badgeClass: "ep-badge-green",
+        title: "Final Minimal MC/DC Suite: {#2, #4, #5, #6} (n + 1 = 4 Tests)",
+        desc: "• <strong>Union of All 3 Pairs:</strong> <code>A(#2,#6) ∪ B(#2,#4) ∪ C(#5,#6) = {#2, #4, #5, #6}</code> (just <strong>4 tests</strong> instead of 8!).<br/>• Every atomic condition is proven to independently affect the decision outcome without redundant combinations.",
+        tip: "🏆 100% MC/DC verified in n + 1 = 4 tests! You can also click any individual row #1..#8 on the left."
+      }
+    };
+
+    const rowInspectInfo = {
+      1: {
+        badge: "Row #1: (A=F, B=F, C=F) ➔ Decision = False [Omitted]",
+        badgeClass: "ep-badge-purple",
+        title: "Why Row #1 Is Omitted from the Minimal MC/DC Suite",
+        desc: "• In Row #1, both <code>(A || B) = False</code> and <code>C = False</code>.<br/>• Flipping <code>A</code> (#1↔#5) or <code>B</code> (#1↔#3) is <strong>masked by <code>C = False</code></strong>, and flipping <code>C</code> (#1↔#2) is <strong>masked by <code>(A || B) = False</code></strong>—Decision stays <code>False</code>!"
+      },
+      2: {
+        badge: "Row #2: (A=F, B=F, C=T) ➔ Decision = False [★ Shared Anchor 1/4]",
+        badgeClass: "ep-badge-green",
+        title: "Row #2: Critical False-Outcome Anchor for Conditions A & B",
+        desc: "• Because <code>C = True</code> and both <code>A = F, B = F</code>, flipping <strong>either A (#2 ↔ #6)</strong> or <strong>B (#2 ↔ #4)</strong> immediately flips <code>(A || B) && C</code> from <code>False</code> to <code>True</code>!<br/>• Sharing Row #2 across two independence pairs is the key to achieving <code>n + 1 = 4</code> tests."
+      },
+      3: {
+        badge: "Row #3: (A=F, B=T, C=F) ➔ Decision = False [Omitted Alternative]",
+        badgeClass: "ep-badge-purple",
+        title: "Why Row #3 Is Omitted (Redundant Alternative to Row #5)",
+        desc: "• Row #3 could pair with Row #4 to test Condition <code>C</code> (<code>(F,T,F) ↔ (F,T,T)</code>).<br/>• However, using <strong>Row #5 ↔ Row #6</strong> tests Condition <code>C</code> equally well (or either `{#2,#3,#4,#6}` / `{#2,#4,#5,#6}` yields a valid 4-test MC/DC suite!)."
+      },
+      4: {
+        badge: "Row #4: (A=F, B=T, C=T) ➔ Decision = True [★ Selected 2/4]",
+        badgeClass: "ep-badge-green",
+        title: "Row #4: Proves Condition B's Independent Effect (Pairs with #2)",
+        desc: "• Comparing <strong>Row #2 (F, F, T ➔ F)</strong> with <strong>Row #4 (F, T, T ➔ T)</strong>: <code>A = False</code> and <code>C = True</code> stay fixed while <strong>B flips (F ➔ T)</strong> and Decision flips (F ➔ T)!"
+      },
+      5: {
+        badge: "Row #5: (A=T, B=F, C=F) ➔ Decision = False [★ Selected 3/4]",
+        badgeClass: "ep-badge-green",
+        title: "Row #5: Proves Condition C's Independent Effect (Pairs with #6)",
+        desc: "• Comparing <strong>Row #5 (T, F, F ➔ F)</strong> with <strong>Row #6 (T, F, T ➔ T)</strong>: <code>A = True</code> and <code>B = False</code> stay fixed while <strong>C flips (F ➔ T)</strong> and Decision flips (F ➔ T)!"
+      },
+      6: {
+        badge: "Row #6: (A=T, B=F, C=T) ➔ Decision = True [★ Shared Anchor 4/4]",
+        badgeClass: "ep-badge-green",
+        title: "Row #6: Critical True-Outcome Anchor for Conditions A & C",
+        desc: "• Row #6 pairs with <strong>Row #2</strong> to prove Condition <code>A</code> (<code>F ↔ T</code>), and pairs with <strong>Row #5</strong> to prove Condition <code>C</code> (<code>F ↔ T</code>)!"
+      },
+      7: {
+        badge: "Row #7: (A=T, B=T, C=F) ➔ Decision = False [Omitted — Masking]",
+        badgeClass: "ep-badge-purple",
+        title: "Why Row #7 Is Omitted: Double-True Masking in (A || B)",
+        desc: "• Because both <code>A = True</code> and <code>B = True</code>, flipping either <code>A</code> or <code>B</code> alone cannot change <code>(A || B)</code>, and <code>C = False</code> masks the whole expression."
+      },
+      8: {
+        badge: "Row #8: (A=T, B=T, C=T) ➔ Decision = True [Omitted — Masking]",
+        badgeClass: "ep-badge-purple",
+        title: "Why Row #8 Is Omitted: A=T and B=T Mask Each Other in OR",
+        desc: "• In <code>(A || B)</code>, when both <code>A = True</code> and <code>B = True</code>, flipping <code>A</code> to False (#8↔#4) or <code>B</code> to False (#8↔#6) leaves <code>(A || B) = True</code>! Thus Row #8 cannot prove independence for A or B."
+      }
+    };
+
+    function clearCellHighlights() {
+      [thA, thB, thC].forEach(th => { if (th) th.classList.remove("is-col-focus"); });
+      rows.forEach(r => {
+        r.classList.remove("is-dimmed", "is-pair-active", "is-suite-active", "is-row-inspected");
+        Array.from(r.querySelectorAll("td")).forEach(td => {
+          td.classList.remove("is-cell-flip", "is-cell-fixed", "is-out-flip-f", "is-out-flip-t");
+        });
+      });
+    }
+
+    function applyMcdcMode(key) {
+      const cfg = modeConfigs[key];
+      if (!cfg) return;
+
+      btns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-mcdc") === key));
+      pairCards.forEach(c => {
+        const cKey = c.getAttribute("data-mpair");
+        c.classList.toggle("is-card-active", cKey === key);
+        c.classList.toggle("is-card-verified", key === "all" || key === "suite" || cKey === key);
+      });
+
+      clearCellHighlights();
+
+      if (cfg.flipCol === "A" && thA) thA.classList.add("is-col-focus");
+      if (cfg.flipCol === "B" && thB) thB.classList.add("is-col-focus");
+      if (cfg.flipCol === "C" && thC) thC.classList.add("is-col-focus");
+
+      const activeSet = new Set(cfg.activeRows);
+      rows.forEach(r => {
+        const rNum = Number(r.getAttribute("data-mrow"));
+        const isAct = activeSet.has(rNum);
+        if (cfg.dimOthers && !isAct) {
+          r.classList.add("is-dimmed");
+        } else if (isAct && cfg.flipCol) {
+          r.classList.add("is-pair-active");
+          const flipTd = r.querySelector('[data-mcol="' + cfg.flipCol + '"]');
+          if (flipTd) flipTd.classList.add("is-cell-flip");
+          cfg.fixedCols.forEach(fc => {
+            const fixTd = r.querySelector('[data-mcol="' + fc + '"]');
+            if (fixTd) fixTd.classList.add("is-cell-fixed");
+          });
+          const outTd = r.querySelector('[data-mcol="D"]');
+          if (outTd) {
+            outTd.classList.add(outTd.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+          }
+        } else if (isAct && key === "suite") {
+          r.classList.add("is-suite-active");
+          const outTd = r.querySelector('[data-mcol="D"]');
+          if (outTd) {
+            outTd.classList.add(outTd.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+          }
+        }
+      });
+
+      if (badge) {
+        badge.textContent = cfg.badge;
+        badge.className = "ep-badge-pill " + cfg.badgeClass;
+      }
+      if (title) title.textContent = cfg.title;
+      if (descBox) descBox.innerHTML = cfg.desc;
+      if (tipBanner) tipBanner.innerHTML = cfg.tip;
+    }
+
+    btns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyMcdcMode(this.getAttribute("data-mcdc"));
+      });
+    });
+
+    pairCards.forEach(card => {
+      card.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyMcdcMode(this.getAttribute("data-mpair"));
+      });
+    });
+
+    rows.forEach(row => {
+      row.addEventListener("click", function(e) {
+        e.stopPropagation();
+        const rNum = Number(this.getAttribute("data-mrow"));
+        const info = rowInspectInfo[rNum];
+        if (!info) return;
+        clearCellHighlights();
+        this.classList.add("is-row-inspected");
+        if (badge) {
+          badge.textContent = info.badge;
+          badge.className = "ep-badge-pill " + info.badgeClass;
+        }
+        if (title) title.textContent = info.title;
+        if (descBox) descBox.innerHTML = info.desc;
+        if (tipBanner) tipBanner.innerHTML = "💡 Inspecting Row #" + rNum + ". Click Buttons 1–5 above to return to Independence Pair views!";
+      });
+    });
+
+    applyMcdcMode("all");
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-  setTimeout(init, 400);
-})();
+  function initMutConceptLab() {
+    const stage = document.getElementById("mut-concept-lab");
+    if (!stage || stage.dataset.mcBound) return;
+    stage.dataset.mcBound = "true";
 
-</script>
+    const modeBtns = Array.from(stage.querySelectorAll("[data-mc]"));
+    const testBtns = Array.from(stage.querySelectorAll("[data-mctest]"));
+    const tiles = Array.from(stage.querySelectorAll("[data-mcard]"));
+
+    const testKills = {
+      t1: ["P3", "P6"],
+      t2: ["P2", "P8"],
+      t3: ["P1", "P5"],
+      t4: ["P4", "P7"],
+      t5: []
+    };
+
+    const presets = {
+      weak: ["t1"],
+      mid: ["t1", "t2", "t3"],
+      strong: ["t1", "t2", "t3", "t4"],
+      reset: []
+    };
+
+    function updateView() {
+      const activeTests = testBtns
+        .filter(b => b.classList.contains("is-active"))
+        .map(b => b.getAttribute("data-mctest"));
+
+      testBtns.forEach(b => {
+        const pill = b.querySelector(".mc-test-pill");
+        if (pill) pill.textContent = b.classList.contains("is-active") ? "Added" : "Not Added";
+      });
+
+      const killedBy = {};
+      activeTests.forEach(tid => {
+        (testKills[tid] || []).forEach(mid => {
+          if (!killedBy[mid]) killedBy[mid] = tid;
+        });
+      });
+
+      let killedCount = 0;
+      tiles.forEach(tile => {
+        const mid = tile.getAttribute("data-mcard");
+        const killer = killedBy[mid];
+        const st = stage.querySelector("#mc-st-" + mid);
+        if (killer) {
+          killedCount++;
+          tile.classList.add("is-killed");
+          if (st) st.textContent = "Killed (" + killer + ")";
+        } else {
+          tile.classList.remove("is-killed");
+          if (st) st.textContent = "Alive";
+        }
+      });
+
+      const aliveCount = 8 - killedCount;
+      const pct = Math.round((killedCount / 8) * 100);
+      const bar = stage.querySelector("#mc-bar-ms");
+      const val = stage.querySelector("#mc-val-ms");
+      const summary = stage.querySelector("#mc-alive-summary");
+      const badge = stage.querySelector("#mc-strength-badge");
+      const diag = stage.querySelector("#mc-diag-box");
+
+      if (bar) {
+        bar.style.width = pct + "%";
+        bar.style.background = pct === 100 ? "#16a34a" : (pct >= 50 ? "#0284c7" : "#f59e0b");
+      }
+      if (val) val.textContent = killedCount + "/8 (" + pct + "%)";
+      if (summary) {
+        summary.textContent = aliveCount === 0 ? "All 8 Mutants Killed!" : (aliveCount + " Mutants Alive");
+        summary.style.color = aliveCount === 0 ? "#15803d" : "#be123c";
+      }
+
+      if (badge) {
+        if (pct === 100) {
+          badge.textContent = "Suite Strength: Strong T (100%)";
+          badge.className = "ep-badge-pill ep-badge-green";
+        } else if (pct >= 50) {
+          badge.textContent = "Suite Strength: Moderate (Improving)";
+          badge.className = "ep-badge-pill ep-badge-blue";
+        } else {
+          badge.textContent = "Suite Strength: Weak T";
+          badge.className = "ep-badge-pill ep-badge-amber";
+        }
+      }
+
+      if (diag) {
+        const hasT5 = activeTests.includes("t5");
+        diag.classList.toggle("is-solved", pct === 100);
+        if (pct === 100) {
+          diag.innerHTML = "<strong>Test Suite T Is Strong!</strong> All 8 mutants are killed (MS = 100%)—if any of these 8 single-point defects ever appear, your JUnit tests will immediately fail red and catch them!";
+        } else if (killedCount === 0) {
+          diag.innerHTML = hasT5
+            ? "<strong>Useless Test Alert:</strong> Adding assertion-free <code>t₅</code> leaves all 8 mutants alive! Add effective tests <code>t₁..t₄</code> instead."
+            : "<strong>No Active Tests:</strong> All 8 mutants are alive! Click <code>t₁..t₄</code> on the right to see how test suite T hunts down mutants.";
+        } else {
+          diag.innerHTML = (hasT5 ? "Note: <code>t₅</code> killed 0 new mutants! " : "<strong>Conceptual Insight:</strong> ") +
+            "Test suite <code>T</code> still leaves <strong>" + aliveCount + " mutants alive</strong>; click additional effective test cases on the right to close the gaps!";
+        }
+      }
+    }
+
+    function applyPreset(key) {
+      const list = presets[key] || [];
+      modeBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-mc") === key));
+      testBtns.forEach(b => b.classList.toggle("is-active", list.includes(b.getAttribute("data-mctest"))));
+      updateView();
+    }
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyPreset(this.getAttribute("data-mc"));
+      });
+    });
+
+    testBtns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        this.classList.toggle("is-active");
+        modeBtns.forEach(b => b.classList.remove("is-active"));
+        updateView();
+      });
+    });
+
+    applyPreset("weak");
+  }
+
+  function initBptCovQa() {
+    const stage = document.getElementById("bpt-cov-qa");
+    if (!stage || stage.dataset.qaBound) return;
+    stage.dataset.qaBound = "true";
+
+    const opts = Array.from(stage.querySelectorAll(".bpt-qa-opt"));
+    const ansBox = stage.querySelector("#bpt-qa-answer-box");
+
+    if (ansBox && !navigator.webdriver) {
+      ansBox.classList.add("is-hidden");
+    }
+
+    opts.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        opts.forEach(b => {
+          b.classList.remove("is-correct", "is-wrong");
+          if (b.getAttribute("data-bqa") === "correct") {
+            b.classList.add("is-correct");
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+          }
+        });
+        if (ansBox) ansBox.classList.remove("is-hidden");
+      });
+    });
+  }
+
+  function initMetricsExplorer() {
+    const stage = document.getElementById("metrics-explorer");
+    if (!stage || stage.dataset.metBound) return;
+    stage.dataset.metBound = "true";
+
+    const btns = Array.from(stage.querySelectorAll("[data-met]"));
+    const codeBox = stage.querySelector("#met-code-box");
+    const codeTitle = stage.querySelector("#met-code-title");
+    const codeBadge = stage.querySelector("#met-code-badge");
+
+    const scenarios = {
+      primes: {
+        title: "Snippet 1: 3-Level Nested Loop sumPrimes(max)",
+        badge: "Nesting Penalty • CogC Spikes",
+        badgeClass: "ep-badge-amber",
+        vg: 4, cogc: 6, nest: "3 Levels", loc: "11 Lines",
+        vgSub: "Needs 4 basis paths", cogSub: "Nesting sum 1+2+3=6",
+        diag: "<strong>Key Contrast:</strong> <code>v(G) = 4</code> looks low, yet 3-level nesting drives <code>CogC = 6</code>! Click '2. Flat Switch' to compare the exact same <code>v(G) = 4</code>!",
+        solved: false,
+        lines: [
+          { txt: "int sumPrimes(int max) {", cls: "", tag: "" },
+          { txt: "    int total = 0;", cls: "", tag: "" },
+          { txt: "    for (int i = 1; i <= max; i++) {", cls: "is-vg", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-blue" },
+          { txt: "        for (int j = 2; j < i; j++) {", cls: "is-nest", tag: "v+1 | Cog+2 (nest=1)", tCls: "is-amber" },
+          { txt: "            if (i % j == 0) {", cls: "is-danger", tag: "v+1 | Cog+3 (nest=2)", tCls: "is-red" },
+          { txt: "                continue;", cls: "", tag: "" },
+          { txt: "            }", cls: "", tag: "" },
+          { txt: "        }", cls: "", tag: "" },
+          { txt: "        total += i;", cls: "", tag: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "    return total;", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      switch: {
+        title: "Snippet 2: Flat Multi-Branch getSymbol(num)",
+        badge: "Flat Structure • CogC = 1!",
+        badgeClass: "ep-badge-green",
+        vg: 4, cogc: 1, nest: "1 Level", loc: "8 Lines",
+        vgSub: "Also needs 4 paths", cogSub: "Entire switch is +1",
+        diag: "<strong>[✓] Same v(G) but 6× Lower Reading Load:</strong> <code>v(G)</code> is still 4, but a flat <code>switch</code> has zero nested jumps and is effortless to read (<code>CogC = 1</code>)!",
+        solved: true,
+        lines: [
+          { txt: "String getSymbol(int num) {", cls: "", tag: "" },
+          { txt: "    switch (num) {", cls: "is-guard", tag: "Cog+1 (whole switch)", tCls: "is-green" },
+          { txt: "        case 1: return \"One\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        case 2: return \"Two\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        case 3: return \"Three\";", cls: "is-vg", tag: "v+1", tCls: "is-blue" },
+          { txt: "        default: return \"Many\";", cls: "", tag: "Default exit", tCls: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      arrow: {
+        title: "Snippet 3: Deeply Nested calcFee(Order) (Before Refactor)",
+        badge: "Arrow Anti-Pattern • CogC = 14",
+        badgeClass: "ep-badge-amber",
+        vg: 6, cogc: 14, nest: "4 Levels", loc: "15 Lines",
+        vgSub: "5 predicates + 1 = 6", cogSub: "Near threshold 15!",
+        diag: "<strong>[!] Arrow Anti-Pattern Alert:</strong> 4-level nested <code>if-else</code> pushes <code>CogC</code> to <strong>14</strong> (right at the red line 15)! Click '4. Guard Clauses' to see the refactored version!",
+        solved: false,
+        lines: [
+          { txt: "int calcFee(Order o) {", cls: "", tag: "" },
+          { txt: "  if (o != null) {", cls: "is-vg", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-blue" },
+          { txt: "    if (o.isPaid()) {", cls: "is-nest", tag: "v+1 | Cog+2 (nest=1)", tCls: "is-amber" },
+          { txt: "      if (o.isVip()) {", cls: "is-danger", tag: "v+1 | Cog+3 (nest=2)", tCls: "is-red" },
+          { txt: "        if (o.total() > 1000) return 0;", cls: "is-danger", tag: "v+1 | Cog+4 (nest=3)", tCls: "is-red" },
+          { txt: "        else return 30;", cls: "is-nest", tag: "Cog+1 (else)", tCls: "is-amber" },
+          { txt: "      } else {", cls: "is-nest", tag: "Cog+1 (else)", tCls: "is-amber" },
+          { txt: "        if (o.isCoupon()) return 50;", cls: "is-danger", tag: "v+1 | Cog+2 (nest=1)", tCls: "is-red" },
+          { txt: "        return 80;", cls: "", tag: "" },
+          { txt: "      }", cls: "", tag: "" },
+          { txt: "    }", cls: "", tag: "" },
+          { txt: "  }", cls: "", tag: "" },
+          { txt: "  return -1;", cls: "", tag: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      },
+      guard: {
+        title: "Snippet 4: Guard-Clause Refactored calcFee(Order) (After)",
+        badge: "Guard Clauses • CogC Drops 64%",
+        badgeClass: "ep-badge-green",
+        vg: 6, cogc: 5, nest: "1 Level", loc: "9 Lines",
+        vgSub: "Basis paths stay 6", cogSub: "Slashed from 14 to 5!",
+        diag: "<strong>[★] Refactoring Takeaway:</strong> Using <strong>Guard Clauses</strong> for early returns keeps business logic and <code>v(G) = 6</code> identical, while flattening nesting from 4 levels to 1 and cutting <code>CogC</code> from <strong>14 down to 5</strong>!",
+        solved: true,
+        lines: [
+          { txt: "int calcFee(Order o) {", cls: "", tag: "" },
+          { txt: "  if (o == null) return -1;", cls: "is-guard", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-green" },
+          { txt: "  if (!o.isPaid()) return -1;", cls: "is-guard", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-green" },
+          { txt: "  if (o.isVip()) {", cls: "is-vg", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-blue" },
+          { txt: "    return (o.total() > 1000) ? 0 : 30;", cls: "is-nest", tag: "v+1 | Cog+1", tCls: "is-amber" },
+          { txt: "  }", cls: "", tag: "" },
+          { txt: "  if (o.isCoupon()) return 50;", cls: "is-guard", tag: "v+1 | Cog+1 (nest=0)", tCls: "is-green" },
+          { txt: "  return 80;", cls: "", tag: "Flat main exit", tCls: "" },
+          { txt: "}", cls: "", tag: "" }
+        ]
+      }
+    };
+
+    function renderScenario(key) {
+      const s = scenarios[key];
+      if (!s) return;
+      btns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-met") === key));
+      if (codeTitle) codeTitle.textContent = s.title;
+      if (codeBadge) {
+        codeBadge.textContent = s.badge;
+        codeBadge.className = "ep-badge-pill " + s.badgeClass;
+      }
+      if (codeBox) {
+        codeBox.innerHTML = s.lines.map(l => {
+          const badgeHtml = l.tag ? ('<span class="met-tag ' + (l.tCls || "") + '">' + l.tag + '</span>') : "";
+          return '<div class="met-code-line ' + l.cls + '"><span>' + l.txt.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</span>' + badgeHtml + '</div>';
+        }).join("");
+      }
+
+      const setTxt = (id, v) => { const el = stage.querySelector("#" + id); if (el) el.textContent = v; };
+      setTxt("met-val-vg", String(s.vg));
+      setTxt("met-sub-vg", s.vgSub);
+      setTxt("met-val-cogc", String(s.cogc));
+      setTxt("met-sub-cogc", s.cogSub);
+      setTxt("met-val-nest", s.nest);
+      setTxt("met-val-loc", s.loc);
+
+      const barVg = stage.querySelector("#met-bar-vg");
+      const pctVg = stage.querySelector("#met-pct-vg");
+      if (barVg) {
+        barVg.style.width = Math.min(100, Math.round((s.vg / 10) * 100)) + "%";
+        barVg.style.background = s.vg > 10 ? "#e11d48" : "#0284c7";
+      }
+      if (pctVg) pctVg.textContent = s.vg + " / 10";
+
+      const barCog = stage.querySelector("#met-bar-cogc");
+      const pctCog = stage.querySelector("#met-pct-cogc");
+      if (barCog) {
+        barCog.style.width = Math.min(100, Math.round((s.cogc / 15) * 100)) + "%";
+        barCog.style.background = s.cogc >= 12 ? "#e11d48" : (s.cogc >= 6 ? "#f59e0b" : "#16a34a");
+      }
+      if (pctCog) pctCog.textContent = s.cogc + " / 15";
+
+      const diag = stage.querySelector("#met-diag-box");
+      if (diag) {
+        diag.innerHTML = s.diag;
+        diag.classList.toggle("is-solved", !!s.solved);
+      }
+    }
+
+    btns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        renderScenario(this.getAttribute("data-met"));
+      });
+    });
+
+    renderScenario("primes");
+  }
+
+  function initEqReveal() {
+    const btn = document.getElementById("eq-reveal-trigger");
+    const box = document.getElementById("eq-reveal-content");
+    if (!btn || !box || btn.dataset.eqBound) return;
+    btn.dataset.eqBound = "true";
+    if (!navigator.webdriver) {
+      box.classList.add("is-hidden");
+    }
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      const hidden = box.classList.toggle("is-hidden");
+      btn.textContent = hidden ? "Click to Reveal: Why Can Neither Be Killed?" : "Hide Equivalent Mutant Definition";
+    });
+  }
+
+  function initMutConceptLab() {
+    const stage = document.getElementById("mut-concept-lab");
+    if (!stage || stage.dataset.mcBound) return;
+    stage.dataset.mcBound = "true";
+
+    const modeBtns = Array.from(stage.querySelectorAll("[data-mc]"));
+    const testBtns = Array.from(stage.querySelectorAll("[data-mctest]"));
+    const tiles = Array.from(stage.querySelectorAll("[data-mcard]"));
+
+    const testKills = {
+      t1: ["P3", "P6"],
+      t2: ["P2", "P8"],
+      t3: ["P1", "P5"],
+      t4: ["P4", "P7"],
+      t5: []
+    };
+
+    const presets = {
+      weak: ["t1"],
+      mid: ["t1", "t2", "t3"],
+      strong: ["t1", "t2", "t3", "t4"],
+      reset: []
+    };
+
+    function updateView() {
+      const activeTests = testBtns
+        .filter(b => b.classList.contains("is-active"))
+        .map(b => b.getAttribute("data-mctest"));
+
+      testBtns.forEach(b => {
+        const pill = b.querySelector(".mc-test-pill");
+        if (pill) pill.textContent = b.classList.contains("is-active") ? "Added" : "Not Added";
+      });
+
+      const killedBy = {};
+      activeTests.forEach(tid => {
+        (testKills[tid] || []).forEach(mid => {
+          if (!killedBy[mid]) killedBy[mid] = tid;
+        });
+      });
+
+      let killedCount = 0;
+      tiles.forEach(tile => {
+        const mid = tile.getAttribute("data-mcard");
+        const killer = killedBy[mid];
+        const st = stage.querySelector("#mc-st-" + mid);
+        if (killer) {
+          killedCount++;
+          tile.classList.add("is-killed");
+          if (st) st.textContent = "Killed (" + killer + ")";
+        } else {
+          tile.classList.remove("is-killed");
+          if (st) st.textContent = "Alive";
+        }
+      });
+
+      const aliveCount = 8 - killedCount;
+      const pct = Math.round((killedCount / 8) * 100);
+      const bar = stage.querySelector("#mc-bar-ms");
+      const val = stage.querySelector("#mc-val-ms");
+      const summary = stage.querySelector("#mc-alive-summary");
+      const badge = stage.querySelector("#mc-strength-badge");
+      const diag = stage.querySelector("#mc-diag-box");
+
+      if (bar) {
+        bar.style.width = pct + "%";
+        bar.style.background = pct === 100 ? "#16a34a" : (pct >= 50 ? "#0284c7" : "#f59e0b");
+      }
+      if (val) val.textContent = killedCount + "/8 (" + pct + "%)";
+      if (summary) {
+        summary.textContent = aliveCount === 0 ? "All 8 Mutants Killed!" : (aliveCount + " Mutants Alive");
+        summary.style.color = aliveCount === 0 ? "#15803d" : "#be123c";
+      }
+
+      if (badge) {
+        if (pct === 100) {
+          badge.textContent = "Suite Strength: Strong T (100%)";
+          badge.className = "ep-badge-pill ep-badge-green";
+        } else if (pct >= 50) {
+          badge.textContent = "Suite Strength: Moderate (Improving)";
+          badge.className = "ep-badge-pill ep-badge-blue";
+        } else {
+          badge.textContent = "Suite Strength: Weak T";
+          badge.className = "ep-badge-pill ep-badge-amber";
+        }
+      }
+
+      if (diag) {
+        const hasT5 = activeTests.includes("t5");
+        diag.classList.toggle("is-solved", pct === 100);
+        if (pct === 100) {
+          diag.innerHTML = "<strong>Test Suite T Is Strong!</strong> All 8 mutants are killed (MS = 100%)—if any of these 8 single-point defects ever appear, your JUnit tests will immediately fail red and catch them!";
+        } else if (killedCount === 0) {
+          diag.innerHTML = hasT5
+            ? "<strong>Useless Test Alert:</strong> Adding assertion-free <code>t₅</code> leaves all 8 mutants alive! Add effective tests <code>t₁..t₄</code> instead."
+            : "<strong>No Active Tests:</strong> All 8 mutants are alive! Click <code>t₁..t₄</code> on the right to see how test suite T hunts down mutants.";
+        } else {
+          diag.innerHTML = (hasT5 ? "Note: <code>t₅</code> killed 0 new mutants! " : "<strong>Conceptual Insight:</strong> ") +
+            "Test suite <code>T</code> still leaves <strong>" + aliveCount + " mutants alive</strong>; click additional effective test cases on the right to close the gaps!";
+        }
+      }
+    }
+
+    function applyPreset(key) {
+      const list = presets[key] || [];
+      modeBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-mc") === key));
+      testBtns.forEach(b => b.classList.toggle("is-active", list.includes(b.getAttribute("data-mctest"))));
+      updateView();
+    }
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        applyPreset(this.getAttribute("data-mc"));
+      });
+    });
+
+    testBtns.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        this.classList.toggle("is-active");
+        modeBtns.forEach(b => b.classList.remove("is-active"));
+        updateView();
+      });
+    });
+
+    applyPreset("weak");
+    initMutConceptLab();
+    initBptCovQa();
+    initMetricsExplorer();
+    initEqReveal();
+  }
+
+  function initBptCovQa() {
+    const stage = document.getElementById("bpt-cov-qa");
+    if (!stage || stage.dataset.qaBound) return;
+    stage.dataset.qaBound = "true";
+
+    const opts = Array.from(stage.querySelectorAll(".bpt-qa-opt"));
+    const ansBox = stage.querySelector("#bpt-qa-answer-box");
+
+    if (ansBox && !navigator.webdriver) {
+      ansBox.classList.add("is-hidden");
+    }
+
+    opts.forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        opts.forEach(b => {
+          b.classList.remove("is-correct", "is-wrong");
+          if (b.getAttribute("data-bqa") === "correct") {
+            b.classList.add("is-correct");
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+          }
+        });
+        if (ansBox) ansBox.classList.remove("is-hidden");
+      });
+    });
+  }
+
+  function initMetricsExplorer() {
+    const stage = document.getElementById("metrics-explorer");
+    if (!stage || stage.dataset.metBound) return;
+    stage.dataset.metBound = "true";
+
+    const btns = Array.from(stage.querySelectorAll("[data-met]"));
+    const codeBox = stage.querySelector("#met-code-box");
+    const codeTitle = stage.querySelector("#met-code-title");
+    const codeBadge = stage.querySelector("#met-code-badge");
+
+    const scenarios = {
+      primes: {
+        title: "Snippet 1: 3-Level Nested Loop sumPrimes(max)",
+        badge: "Nesting Penalty • CogC Spikes",
+        badgeClass: "ep-badge-amber",
+        vg: 4, cogc: 6, nest: "3 Levels", loc: "11 Lines",
+        vgSub: "Needs 4 basis paths", cogSub: "Nesting sum 1+2+3=6",
+        diag: "<strong>Key Contrast:</strong> <code>v(G) = 4</code> looks low, yet 3-level nesting drives <code>CogC = 6</code>! Click '2. Flat Switch' to compare the exact same <code>v(G) = 4</code>!",
+        solved: false,
+        lines: [
+          { txt: "int sumPrimes(int max) {", cls: "", tag: "" },
+... [truncated for diff preview]

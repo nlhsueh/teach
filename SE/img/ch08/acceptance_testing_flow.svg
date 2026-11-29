@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="360" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="320" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#0b3c5d">驗收測試演進流程：從內部把關到正式商業交付</text>
+
+  <!-- Stage 1: Alpha -->
+  <g>
+    <rect x="20" y="54" width="136" height="178" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="2"/>
+    <rect x="20" y="54" width="136" height="32" rx="9" fill="#6366f1"/>
+    <rect x="20" y="74" width="136" height="12" fill="#6366f1"/>
+    <text x="88" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">1. Alpha 測試</text>
+    <text x="88" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4338ca">內部受控環境</text>
+    <text x="30" y="128" font-size="11" fill="#334155">• 開發 / QA 內部</text>
+    <text x="30" y="148" font-size="11" fill="#334155">• 模擬真實情境</text>
+    <text x="30" y="168" font-size="11" fill="#334155">• 揪出重大阻斷</text>
+    <rect x="30" y="188" width="116" height="32" rx="6" fill="#eef2ff"/>
+    <text x="88" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4338ca">開發商場域執行</text>
+  </g>
+
+  <line x1="156" y1="143" x2="174" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: Beta -->
+  <g>
+    <rect x="176" y="54" width="136" height="178" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="176" y="54" width="136" height="32" rx="9" fill="#0284c7"/>
+    <rect x="176" y="74" width="136" height="12" fill="#0284c7"/>
+    <text x="244" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">2. Beta 測試</text>
+    <text x="244" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">外部真實場域</text>
+    <text x="186" y="128" font-size="11" fill="#334155">• 真實早期用戶</text>
+    <text x="186" y="148" font-size="11" fill="#334155">• 真實裝置與網路</text>
+    <text x="186" y="168" font-size="11" fill="#334155">• 收集體驗回饋</text>
+    <rect x="186" y="188" width="116" height="32" rx="6" fill="#e0f2fe"/>
+    <text x="244" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">灰度 / Canary 發布</text>
+  </g>
+
+  <line x1="312" y1="143" x2="330" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: UAT / OAT -->
+  <g>
+    <rect x="332" y="54" width="144" height="178" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+    <rect x="332" y="54" width="144" height="32" rx="9" fill="#d97706"/>
+    <rect x="332" y="74" width="144" height="12" fill="#d97706"/>
+    <text x="404" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">3. UAT / OAT 簽核</text>
+    <text x="404" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">客戶與維運驗收</text>
+    <text x="342" y="128" font-size="11" fill="#334155">• UAT：商業流程核對</text>
+    <text x="342" y="148" font-size="11" fill="#334155">• OAT：備份監控稽核</text>
+    <text x="342" y="168" font-size="11" fill="#334155">• 合約 / 法規合規</text>
+    <rect x="342" y="188" width="124" height="32" rx="6" fill="#fef3c7"/>
+    <text x="404" y="208" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Go / No-Go 決策</text>
+  </g>
+
+  <line x1="476" y1="143" x2="494" y2="143" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Production -->
+  <g>
+    <rect x="496" y="54" width="124" height="178" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+    <rect x="496" y="54" width="124" height="32" rx="9" fill="#16a34a"/>
+    <rect x="496" y="74" width="124" height="12" fill="#16a34a"/>
+    <text x="558" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">4. 正式上線</text>
+    <text x="558" y="122" text-anchor="middle" font-size="28">🚀</text>
+    <text x="558" y="152" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">Production</text>
+    <text x="558" y="172" text-anchor="middle" font-size="10.5" fill="#166534">驗收準則全數通過</text>
+    <text x="558" y="192" text-anchor="middle" font-size="10.5" fill="#166534">正式簽署交付</text>
+  </g>
+
+  <!-- Bottom Comparison Box -->
+  <g>
+    <rect x="20" y="250" width="600" height="92" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="38" y="274" font-size="12.5" font-weight="800" fill="#0b3c5d">🔍 系統測試 (System Testing) vs. 驗收測試 (Acceptance Testing) 核心區別</text>
+    <text x="38" y="298" font-size="11.5" fill="#334155">• <tspan font-weight="700" fill="#0369a1">系統測試（驗證 Verification）</tspan>：由 QA / 工程團隊主導，檢查「系統是否正確實作規格」與各項非功能指標。</text>
+    <text x="38" y="320" font-size="11.5" fill="#334155">• <tspan font-weight="700" fill="#b45309">驗收測試（確認 Validation）</tspan>：由客戶 / 業務代表主導，確認「系統是否真正解決商業痛點，值得簽約上線」！</text>
+  </g>
+</svg>
