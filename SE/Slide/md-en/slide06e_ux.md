@@ -701,10 +701,15 @@ On the right ("Good Natural Mapping"), the four knobs are positioned in a 2×2 p
 ---
 ## NS02 in Practice (2/2): Speaking Everyday User Language
 
-- Exposing raw backend exceptions (`HTTP 502`, `ERR_SOCKET_TIMEOUT`) forces everyday shoppers to decipher engineering jargon and triggers panic over double-charging.
+> **Why It Matters:** Exposing raw backend exceptions (`HTTP 502`, `ERR_SOCKET_TIMEOUT`) forces everyday shoppers to decipher engineering jargon and triggers panic over double-charging.
 
-<div class="split73">
+<div class="split55">
 <div class="left">
+
+<img src="../../img/ch06/ns_ai_02_nobg.png" alt="Friendly Everyday Language in Mobile Checkout" style="max-height: 405px;" />
+
+</div>
+<div class="right">
 
 * **System-Oriented Jargon (Bad):**
   - ❌ *"Transaction Exception 403: Acquirer socket connection timed out."*
@@ -712,12 +717,7 @@ On the right ("Good Natural Mapping"), the four knobs are positioned in a 2×2 p
 * **Human-Centered Language (Good):**
   - ✅ **Reassuring Status:** Clearly confirms <strong>"we couldn't complete the charge"</strong> (no money lost!).
   - ✅ **Everyday Vocabulary:** Explains that the *"payment channel is currently busy."*
-  - ✅ **Actionable Next Steps:** Offers clear choices (**`Retry Payment`** or **`Use Different Card`**).
-
-
-</div>
-<div class="right">
-    <img src="../../img/ch06/ns_ai_02_nobg.png" alt="Friendly Everyday Language in Mobile Checkout" style="max-height: 430px;" />
+  - ✅ **Actionable Next Steps:** Offers clear choices (**`Retry Payment`** or **`Use a Different Card`**).
 
 </div>
 </div>
@@ -2058,103 +2058,142 @@ Beyond the eight patterns introduced on the previous slide, pay special attentio
 - action cue: 行動視覺線索（畫面中引導點擊或操作的按鈕、連結與高對比圖示）
 -->
 ---
-## Safe Exploration (`TW1.1`) & Instant Gratification (`TW1.2`)
+## `TW1.1` Safe Exploration: Non-Destructive Action & Instant Undo
 
-> **Lowering Initial Friction:** Remove the fear of making mistakes with a one-click **Undo Toast**, and fast-track returning users directly to their goal via **Buy Again**.
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 14.5px;">
-
-### 1. `TW1.1` Safe Exploration (Non-Destructive Undo)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_004_safe_undo.png" alt="TW1.1 Safe Exploration Undo Toast" />
-</div>
-
-- **Let Users Act Without Fear:** Instead of popping up an annoying *"Are you sure?"* confirmation dialog on every click, execute immediately and surface a transient **`Item archived. [Undo]`** toast bar.
-- **Heuristic Synergy:** Directly implements Nielsen's **NS01 (System Status)** and **NS03 (User Control & Freedom)**.
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 14.5px;">
-
-### 2. `TW1.2` Instant Gratification (Fast-Track Goal)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_004_buy_again.png" alt="TW1.2 Instant Gratification Buy Again" />
-</div>
-
-- **Bypass Multi-Step Funnels:** For recurring tasks (e.g., reordering consumables), surface a prominent **`Buy Again`** module with one-tap cart icons (`$619`, `$520`) right on the account home screen.
-- **Zero Blank-Slate Paralysis:** Reward the user within the first 3 seconds of opening the application.
-
-</div>
-</div>
-
-<!--
-This slide contrasts two foundational behavioral patterns in production mobile apps: Safe Exploration (TW1.1) and Instant Gratification (TW1.2).
-
-On the left, when a user archives or deletes an item, showing a non-blocking toast notification with an immediate "Undo" button lets users explore and organize rapidly without fear of irreversible data loss. On the right, an e-commerce app surfaces a "Buy Again" shelf with one-click cart buttons for previously purchased items, delivering Instant Gratification without forcing the user back through a five-step search-and-filter funnel.
-
-💡 難字與專業術語解說：
-- onboarding: 新手引導與初次上手體驗（使用者首次接觸產品直到成功完成核心價值的過程）
-- registration wall: 強制註冊牆（在體驗任何核心功能前強迫使用者先註冊登入的阻斷式設計）
-- activation rate: 產品啟用轉換率（新使用者成功完成首次核心價值體驗的指標比例）
--->
----
-## Changes in Midstream (`TW1.4`) & Deferred Choice (`TW1.5`)
-
-> **Fluid Decision Making:** Never trap users in rigid one-way tunnels—let them adjust parameters in-place without starting over, and defer non-critical form fields.
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 14.5px;">
-
-### 1. `TW1.4` Changes in Midstream (In-Place Tweaking)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_005_thsr_midstream.png" alt="TW1.4 Changes in Midstream THSR Timetable" />
-</div>
-
-- **No Forced Funnel Restarts:** In the THSR timetable (`Taipei → Taichung, 17:00`), if trains are full, the top-right **`← Earlier trains | Later trains →`** buttons shift the query window in-place!
-- **Preserves Context:** Eliminates clicking `Back`, re-selecting stations, and re-entering dates from scratch.
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 8px 14px; font-size: 14.5px;">
-
-### 2. `TW1.5` Deferred Choice (`Skip for now`)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_005_skip_deferred.png" alt="TW1.5 Deferred Choice Skip for Now" />
-</div>
-
-- **Minimize Upfront Friction:** During initial onboarding (*Profile Setup*), provide an explicit **`Skip for now`** button in the top-right corner so users can experience core product value first.
-- **Progressive Profiling:** Request optional profile details (`Full Name`, avatar) only when the user is ready to save or checkout.
-
-</div>
-</div>
-
-<!--
-Here we see Changes in Midstream (TW1.4) and Deferred Choice (TW1.5) in real-world user interfaces.
-
-On the left is the Taiwan High Speed Rail timetable search: once a user queries 17:00 trains from Taipei to Taichung, they can click "Earlier trains" or "Later trains" right inside the results header to adjust their time window without restarting the search form. On the right is Deferred Choice in mobile onboarding: providing a clear "Skip for now" button on the Profile Setup screen prevents registration-wall drop-off and lets users try the app immediately.
-
-💡 難字與專業術語解說：
-- hot-reloading: 熱重載／即時預覽更新（修改局部內容或代碼後無須重啟即刻呈現視覺結果）
-- muscle memory: 肌肉記憶（經長期重複訓練後不需大腦意識思考即可自動執行的程序性記憶）
-- basal ganglia: 基底核（大腦中負責習慣化動作與程序性運動記憶的深層神經結構）
--->
----
-## `TW1.6` Incremental Construction: Iterative Workspace & Live Feedback
-
-<div class="split64">
+<div class="split55">
 <div class="left">
 
-* **Core Cognitive Problem — Working Memory Overload:**
-  - Humans cannot hold a complex, finished artifact (a 10-page LaTeX paper, a multi-table SQL query, or a vector illustration) entirely in working memory before typing.
-  - Traditional batch workflows (*Write 500 lines → Compile → Debug obscure errors*) break creative flow.
-* **The `TW1.6` Closed-Loop Architecture (Overleaf / LaTeX IDE):**
-  1. **Left Pane — Authoring Workspace:** Construct one small modular block at a time (`\documentclass{IEEEtran}`, `\section{...}`) with syntax highlighting.
-  2. **Right Pane — Responsive Live Feedback:** Instant compilation renders the camera-ready PDF (`TCSE template`) side-by-side in real time.
-  3. **Psychological Payoff:** Tightens Norman's *Gulf of Execution & Evaluation* into a sub-second visual feedback loop!
+<img src="../../img/ch06/tidwell/tw01_safe_exploration.png" alt="TW1.1 Safe Exploration with Full Callout Explanation" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_006_overleaf.png" alt="TW1.6 Incremental Construction in Overleaf LaTeX Editor" />
+* **Core Behavioral Principle (`TW1.1`):**
+  - Users learn by poking around (*Satisficing & Trial-and-Error*).
+  - Blocking *"Are you sure?"* dialogs or irreversible clicks freeze users in fear.
+* **Execute + Undo Toast Pattern:**
+  - **Immediate Execution:** Archive or move items on click without modal interruption.
+  - **Transient Undo Bar:** Surface a floating **`Item archived. [Undo]`** toast for 5–8 seconds.
+  - **Heuristic Synergy:** Combines **NS01 (Status Visibility)** + **NS03 (User Freedom)**.
+
+</div>
+</div>
+
+<!--
+This slide examines TW1.1 Safe Exploration in production mobile interfaces.
+
+When a user archives an email or deletes an item, popping up a blocking confirmation dialog interrupts their flow, whereas offering no recovery causes anxiety. By executing the action immediately and surfacing a bottom toast notification ("Item archived. [Undo]"), we provide clear system status and instant user control—letting users explore without fear.
+
+💡 難字與專業術語解說：
+- safe exploration: 安全探索（確保使用者在介面中任意嘗試點擊或瀏覽時，皆能隨時無損退回上一步的設計模式）
+- non-blocking toast: 非阻斷式吐司通知（浮現於畫面邊緣數秒後自動消失、不強迫中斷主畫面操作的輕量狀態列）
+-->
+---
+## `TW1.2` Instant Gratification: Fast-Tracking Primary User Goals
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw02_instant_gratification.png" alt="TW1.2 Instant Gratification Buy Again with Full Callout" />
+
+</div>
+<div class="right">
+
+* **Core Behavioral Principle (`TW1.2`):**
+  - Users open an app to accomplish a goal in seconds—not to navigate 6 menu levels before seeing value.
+* **1-Tap Fast-Track (`Buy Again` Shelf):**
+  - **Predict High-Frequency Intent:** Surface a top **`Buy Again`** shelf with frequently reordered consumables (`$18`, `$24`).
+  - **1-Tap Cart Injection:** Direct **orange cart buttons** let returning users bypass the entire *"Search → Filter → Product Page"* funnel!
+
+</div>
+</div>
+
+<!--
+This slide illustrates TW1.2 Instant Gratification in e-commerce mobile design.
+
+For returning customers reordering everyday consumables (like skincare or groceries), forcing them through a five-step search-and-filter funnel creates unnecessary friction. Surfacing a prominent "Buy Again" shelf with one-tap shopping cart icons right on the account screen delivers immediate task completion within three seconds of launch.
+
+💡 難字與專業術語解說：
+- onboarding: 新手引導與初次上手體驗（使用者首次接觸產品直到成功完成核心價值的過程）
+- conversion funnel: 轉換漏斗（使用者從進入首頁、搜尋、檢視商品直到完成結帳的逐步篩選流程）
+- activation rate: 產品啟用轉換率（新使用者成功完成首次核心價值體驗的指標比例）
+-->
+---
+## `TW1.4` Changes in Midstream: In-Place Parameter Tweaking
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw03_changes_in_midstream.png" alt="TW1.4 Changes in Midstream THSR Timetable with Full Callout" />
+
+</div>
+<div class="right">
+
+* **Core Behavioral Principle (`TW1.4`):**
+  - Human goals evolve mid-task: once users see search results, they often want an earlier train or adjacent time window.
+* **In-Place Result Shifters:**
+  - **High-Speed Rail Timetable:** After querying `Taipei → Taichung (17:00)`, users hate clicking `Back` to re-fill the form from scratch.
+  - **1-Click Time Shift:** Top-right **`← Earlier Trains | Later Trains →`** pills tweak query parameters directly in-place!
+
+</div>
+</div>
+
+<!--
+Look at TW1.4 Changes in Midstream on the Taiwan High Speed Rail (THSR) timetable search screen.
+
+Once a traveler searches for 17:00 trains from Taipei to Taichung, they might see that their preferred train is sold out or slightly too late. Instead of forcing the user to click Back and start the search form over from scratch, the interface provides "Earlier trains" and "Later trains" buttons right in the results header to shift the time parameter in-place.
+
+💡 難字與專業術語解說：
+- changes in midstream: 中途變更（允許使用者在任務流程進行到一半時，直接修改目標或查詢條件而不必重頭來過）
+- parameter tweaking: 參數微調（在既有查詢結果頁面直接遞增、遞減或切換篩選條件的操作）
+-->
+---
+## `TW1.5` Deferred Choice: Minimizing Upfront Onboarding Friction
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw04_deferred_choice.png" alt="TW1.5 Deferred Choice Skip for Now with Full Callout" />
+
+</div>
+<div class="right">
+
+* **Core Behavioral Principle (`TW1.5`):**
+  - Forcing users to complete 10 mandatory setup fields before seeing the workspace erects a conversion-killing **Registration Wall**.
+* **`Skip for now` & Lazy Profiling:**
+  - **Explicit Escape Pill:** Place a clear **`Skip for now →`** button in the top-right bar of *Profile Setup*.
+  - **Sensible Defaults First:** Let users explore the app immediately and ask for profile details only when they click *Save* or *Checkout*.
+
+</div>
+</div>
+
+<!--
+This slide demonstrates TW1.5 Deferred Choice during mobile onboarding.
+
+When a user downloads an app for the first time, their patience is at its lowest. By placing a prominent "Skip for now" button at the top right of the Profile Setup screen, we minimize upfront friction, let users experience the core value of the product immediately, and defer account details until they are genuinely needed.
+
+💡 難字與專業術語解說：
+- deferred choice: 延遲抉擇（不強迫使用者在進入系統初期填寫所有非必要設定，允許先跳過並於後續真正需要時再補填）
+- registration wall: 強制註冊牆（在體驗任何核心功能前強迫使用者先完成註冊表單的阻斷式設計）
+- progressive profiling: 漸進式資料收集（隨使用者使用深度逐步分批收集個人化資料的策略）
+-->
+---
+## `TW1.6` Incremental Construction: Iterative Workspace & Live Feedback
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw05_incremental_construction.png" alt="TW1.6 Incremental Construction in Overleaf LaTeX Editor with Full Callouts" />
+
+</div>
+<div class="right">
+
+* **Working Memory Overload:**
+  - Humans cannot hold a finished 10-page LaTeX paper, SQL query, or UI layout in working memory before typing.
+* **Closed-Loop Authoring IDE (`TW1.6`):**
+  1. **Left — Workspace:** Construct one small modular block at a time (`\title{...}`, `\section{...}`).
+  2. **Right — Live Feedback:** Sub-second compilation (`40 ms`) renders the formatted preview side-by-side.
+  3. **Payoff:** Shrinks Norman's *Gulf of Execution & Evaluation* into an instant loop!
 
 </div>
 </div>
@@ -2162,12 +2201,11 @@ On the left is the Taiwan High Speed Rail timetable search: once a user queries 
 <!--
 This slide examines TW1.6 Incremental Construction using Overleaf's split-screen LaTeX environment (editing a Taiwan Conference on Software Engineering camera-ready template).
 
-On the left is the source code Workspace where the author constructs one small section or equation at a time; on the right is the Live Feedback pane that recompiles and renders the formatted two-column PDF immediately. By pairing an incremental workspace with instant visual feedback, complex creative tasks become low-stress, iterative refinement loops.
+Notice both callouts in the diagram: on the left is the authoring Workspace ("Construct one small part at a time"), and on the right is Live Feedback ("Keep the interface highly responsive to changes"). Pairing incremental edits with instant visual feedback reduces cognitive load during complex authoring tasks.
 
 💡 難字與專業術語解說：
-- retrospective memory: 回溯性記憶（對過去已發生事件、知識或經驗的記憶提取）
-- externalize: 認知外化（將原本需儲存在人腦內部的記憶或計算轉移至外部視覺工具中保存）
-- intended action: 預期計畫行動（使用者打算在未來某個時間點或條件下執行的待辦動作）
+- incremental construction: 增量式建構（支援使用者一小塊一小塊逐步建立作品，並透過即時視覺回饋持續微調的模式）
+- hot-reloading: 熱重載／即時預覽更新（修改局部內容或代碼後無須重啟即刻呈現視覺結果）
 -->
 ---
 ## Designing for Human Memory: Habituation (`TW1.7`), Spatial (`TW1.9`) & Prospective (`TW1.10`)
@@ -2175,20 +2213,17 @@ On the left is the source code Workspace where the author constructs one small s
 <div class="split55">
 <div class="left">
 
-* **1. `TW1.7` Habituation (Procedural Muscle Memory):**
-  - Anchoring standard navigation (`Dashboard`, `Projects`, `Analytics`, `Reports`) in a persistent left sidebar builds unconscious muscle memory.
-  - **Danger:** Changing standard gestures or shortcut meanings (`Cmd+S`) turns user habits into accidental errors!
-* **2. `TW1.9` Spatial Memory (Visuospatial Stability):**
-  - Users remember *where* tools live geometrically (e.g., the **Settings Gear `⚙️`** fixed in the top-right corner).
-  - **Golden Rule:** Never dynamically reorder or relocate core toolbar icons based on usage frequency!
-* **3. `TW1.10` Prospective Memory ("Remembering to Remember"):**
-  - Biological prospective memory evaporates the moment an interruption occurs.
-  - Externalize unfinished future tasks directly into the UI using visual counters like **`Saved Items (3)`**!
+<img src="../../img/ch06/tidwell/tw06_memory_patterns.png" alt="Habituation, Spatial Memory, and Prospective Memory in a SaaS Dashboard" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_007_memory_dashboard.png" alt="Habituation, Spatial Memory, and Prospective Memory in a SaaS Dashboard" />
+* **1. `TW1.7` Habituation (Muscle Memory):**
+  - Standardized left navigation (`Dashboard`, `Projects`, `Cmd+S`) builds automatic muscle reflexes.
+* **2. `TW1.9` Spatial Memory (Fixed Coordinates):**
+  - Keep tools anchored in stable locations (e.g., top-right **`⚙️ Settings`**)—never dynamically reshuffle icons!
+* **3. `TW1.10` Prospective Memory:**
+  - Externalize unfinished future work using persistent badges like **`Saved Items (3)`**.
 
 </div>
 </div>
@@ -2303,33 +2338,30 @@ When a user opens a new screen, their visual cortex performs pre-attentive proce
 ---
 ## `TW2.1` Content Discovery Deconstructed: Search, Feature & Browse
 
-<div class="split64">
+<div class="split55">
 <div class="left">
 
-* **Why Every Major Platform Combines All 3 Discovery Modes:**
-  - Users arrive at a home screen (Foodpanda, Netflix, Airbnb, App Store) with three distinct psychological states of intent:
-  1. **Search (Top Bar — Direct Intent-Driven Querying):**
-     - For **"Hunters"** who already know the exact shop or dish (`"Search for shops & restaurants"`).
-     - Demands high top-of-screen visibility and instant autocomplete.
-  2. **Feature / Center Stage (`TW4.2` — System-Curated Highlights):**
-     - For **"Undecided Users"** seeking immediate inspiration (`"Your Restaurants"` / `"Up to 25% off"` promotional hero cards).
-     - Uses large, high-appetizing imagery to trigger **Instant Gratification (`TW1.2`)**.
-  3. **Browse (Bottom Grid — Exploratory Category Navigation):**
-     - For **"Grazers"** exploring by domain taxonomy (`"Cuisines"`: *Snacks, Japanese, Taiwanese, Burgers*).
+<img src="../../img/ch06/tidwell/tw07_content_discovery.png" alt="TW2.1 Content Discovery Trifecta in Foodpanda Mobile App with Full Callouts" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_009_foodpanda.png" alt="TW2.1 Content Discovery Trifecta in Foodpanda Mobile App" />
+* **Why Major Platforms Combine All 3 Modes:**
+  1. **Search (Top Bar — Direct Intent):**
+     - For **"Hunters"** with an explicit target (`"Search shops & restaurants..."`).
+  2. **Feature / Center Stage (`TW4.2` — Curated):**
+     - For **"Undecided Users"** seeking inspiration (`"Featured Restaurants 25% Off"` hero cards).
+  3. **Browse (Bottom Grid — Categories):**
+     - For **"Grazers"** exploring by taxonomy (*Ramen, Sushi, Burgers, Cafe*).
 
 </div>
 </div>
 
 <!--
-Look at this live UI teardown of the Content Discovery Trifecta (TW2.1) on the Foodpanda delivery app, alongside its structural wireframe:
-1. At the top is **Search** (`Search for shops & restaurants`) for high-intent users with a specific target in mind.
-2. In the center is **Feature / Center Stage (TW4.2)** (`Your Restaurants` curated highlights with delivery time and photo cards) for users looking for personalized recommendations.
-3. At the bottom is **Browse** (`Cuisines`: Snacks, Japanese, Taiwanese, Burgers) for exploratory users navigating by category hierarchy.
+Look at this complete UI teardown of the Content Discovery Trifecta (TW2.1) on the Foodpanda delivery app, alongside its structural wireframe and all three callout boxes:
+1. At the top is **Search** ("Direct, intent-driven querying") for high-intent users with a specific target in mind.
+2. In the center is **Feature / Center Stage (TW4.2)** ("System-curated highlights") for users looking for personalized recommendations.
+3. At the bottom is **Browse** ("Exploratory, category-driven navigation") for users browsing by cuisine category.
 
 💡 難字與專業術語解說：
 - viewport: 視埠／可視視窗區域（螢幕上實際可用於渲染畫面內容的矩形顯示區域）
@@ -2337,129 +2369,184 @@ Look at this live UI teardown of the Content Discovery Trifecta (TW2.1) on the F
 - spatial hierarchy: 空間層級結構（透過區塊位置、面積大小與縮排距離傳達資訊主從關係）
 -->
 ---
-## The Dashboard (`TW2.5`) & Alternative Views (`TW2.9`)
+## `TW2.5` The Dashboard: High-Density At-a-Glance Telemetry
 
-> **Matching Representation to Task:** Aggregate multi-dimensional telemetry into a single glanceable **Dashboard**, and empower users to switch **Alternative Views** of the same dataset.
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW2.5` The Dashboard (At-a-Glance Telemetry)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_010_dashboard.png" alt="TW2.5 Executive KPI Dashboard" />
-</div>
-
-- **Single-Screen Situation Awareness:** Consolidates critical metrics (`50K`, `33%`, `16K`, trend lines, bar charts, treemaps) on one non-scrolling canvas.
-- **Design Rules:** Prioritize scannability, group related widgets via **Titled Sections (`TW4.4`)**, and avoid decorative chart junk.
+<img src="../../img/ch06/tidwell/tw08_dashboard.png" alt="TW2.5 The Dashboard with Full Explanation Bubble" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW2.9` Alternative Views (Map vs. List Toggle)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_010_altviews.png" alt="TW2.9 Alternative Views Map vs List" />
-</div>
-
-- **One Data Model, Multiple Mental Models:** In mobile restaurant discovery, a floating toggle button lets users flip between a **Spatial Map View** (proximity & geography) and a **Linear List View** (ratings, hours & photos).
-- **MVC Decoupling:** The underlying JSON payload stays identical; only the presentation view changes!
+* **Core Architectural Goal (`TW2.5`):**
+  - Present vital operational telemetry **at a single glance** on one non-scrolling screen.
+* **Engineering Design Principles:**
+  - **Left KPI Anchors:** Stack top-level metrics (`50K Active Users`, `33% Conversion`, `$1.2M Revenue`) for 1-second health checks.
+  - **Multi-Dimensional Charts:** Pair temporal trend lines (center) with categorical bars and treemaps (right).
+  - **Zero Chart Junk:** Prioritize scannability and **Titled Sections (`TW4.4`)**.
 
 </div>
 </div>
 
 <!--
-This slide contrasts two essential data-organization patterns: The Dashboard (TW2.5) and Alternative Views (TW2.9).
+This slide examines TW2.5 The Dashboard in enterprise analytics (Power BI).
 
-On the left, a Power BI executive dashboard presents high-level KPIs, trend lines, and category breakdowns at a single glance without forcing vertical scrolling. On the right, a mobile restaurant finder implements Alternative Views (TW2.9): clicking the floating toggle button in the bottom-right corner switches the exact same search results between a spatial Map View (for checking geographic proximity) and a linear List View (for comparing ratings, prices, and food photos).
+Notice how the dashboard consolidates key performance indicators (50K, 33%, 16K, 68, 4, 1M), time-series trend lines, bar charts, and treemaps onto a single non-scrolling viewport. A well-engineered dashboard prioritizes scannability and regular updates so decision-makers spot anomalies at a glance.
 
 💡 難字與專業術語解說：
-- module tabs: 模組化分頁籤（共用同一顯示區域、每次僅呈現單一作用中分頁內容的切換組件）
-- accordion: 手風琴摺疊面板（垂直堆疊且可支援單一或多個區塊同時展開收合的容器組件）
-- mutually exclusive: 互斥關係（同一時間僅允許一個狀態成立，即 1-of-N 選擇邏輯）
-- spatial footprint: 空間佔用面積（UI 組件在螢幕版面上所佔據的矩形像素範圍）
-- floating palette: 浮動工具面板（可自由拖曳位置、懸浮於主畫布之上的專業工具列）
+- telemetry: 遙測與維運指標數據（系統自動收集並即時回傳的效能、營收或使用者行為數據）
+- scannability: 視覺可掃描性（介面讓使用者能以極快速度一眼掃過並擷取重點的排版品質）
 -->
 ---
-## Temporal Complexity Control: Progressive Disclosure & Wizards (`TW2.7`)
+## `TW2.9` Alternative Views: User Agency Over Data Representation
 
-> **Guiding Users Through Time:** Never dump 100% of controls onto the initial screen—reveal advanced tools contextually via **Progressive Disclosure**, or sequence complex tasks into a **Wizard**.
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. Progressive Disclosure (On-Demand Toolbars)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_011_disclosure.png" alt="Progressive Disclosure Toolbar Expansion" />
-</div>
-
-- **The 80/20 Pareto UI Rule:** Keep the initial presentation toolbar clean (showing only core slide layout actions).
-- **Contextual Expansion:** Only when the user clicks into text editing (**`編輯`**) does the second-tier formatting toolbar (font family, size, `B / I / U`, alignment, lists) unfold!
+<img src="../../img/ch06/tidwell/tw09_alternative_views.png" alt="TW2.9 Alternative Views Map vs List with Full Explanation Bubble" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW2.7` The Wizard (Linear Step Decomposition)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_011_wizard.png" alt="TW2.7 Import Users Multi-Step Wizard" />
-</div>
-
-- **Divide and Conquer Intimidating Tasks:** Batch user provisioning (*Import Users*) is broken into 4 sequential checkpoints: **`1. Select File → 2. Entity Mapping → 3. Data Mapping → 4. Summary`**.
-- **Reduces Error Rates:** Validates each step (`Step 2 of 4`) before unlocking `Next >`.
+* **Core Architectural Goal (`TW2.9`):**
+  - Give users the **agency to consume identical underlying data** in the format that best matches their current task!
+* **Spatial Map vs. Linear List Toggle:**
+  - **Spatial Map View (Left):** Best when evaluating **geographic proximity** (`200m`, `450m` pins).
+  - **Linear List View (Right):** Best when comparing **ratings (`4.8 ★`), cuisine tags, and dish photos**.
+  - **1-Tap Pill Toggle:** Flips views in-place without re-fetching backend data!
 
 </div>
 </div>
 
 <!--
-How do we prevent complex features from overwhelming the user? By organizing complexity across time!
+This slide illustrates TW2.9 Alternative Views in mobile restaurant discovery.
 
-On the left is Progressive Disclosure: when viewing a slide deck, the toolbar displays only high-level slide actions (`Background`, `Layout`, `Theme`, `Transition`). The moment the user clicks inside a text box to edit (`編輯`), the toolbar dynamically expands to reveal granular typography controls (`Arial`, `14pt`, `B`, `I`, `U`, alignment). On the right is The Wizard (TW2.7): deconstructing a complex enterprise CSV user-import workflow into four calm, linear steps (`Select File -> Entity Mapping -> Data Mapping -> Summary`).
+Both smartphone screens display the exact same underlying restaurant search dataset, but through two complementary lenses: a spatial Map View on the left for evaluating geographic location, and a linear List View on the right for comparing star ratings, opening hours, and dish photos. The floating toggle button circled in blue lets users switch representations in a single tap.
 
 💡 難字與專業術語解說：
-- double-decked tabs: 雙層堆疊分頁籤（在分頁籤下方又嵌套另一排分頁籤的反模式，極易造成階層混淆）
-- navigation tree: 樹狀導覽結構（以垂直縮排展開多層級父子節點的側邊目錄）
-- workspace customization: 工作區自訂化（允許進階使用者依個人工作流自由停靠或分離面板）
+- alternative views: 替代檢視模式（針對同一份底層資料模型提供兩種以上不同的視覺化呈現方式供使用者自由切換）
+- user agency: 使用者自主掌控權（賦予使用者依據當下任務需求自主決定介面呈現與操作方式的權力）
 -->
 ---
-## Modular Content Grouping: `TW4.5` Module Tabs vs. `TW4.6` Accordion
+## Temporal Complexity Control (1/2): Progressive Disclosure Toolbars
 
-> **Architectural Decision Rule:** Use **Module Tabs** to swap mutually exclusive peer views (`1-of-N`), and use an **Accordion** to expand hierarchical details in-place (`M-of-N`).
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW4.5` Module Tabs (`1-of-N` Context Swap)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_012_tabs.png" alt="TW4.5 Module Tabs Browse Site" />
-</div>
-
-- **Best For — Peer Categories at the Same Level:** Switching between **`TOPICS | ARCHIVES | PAGES`** swaps the entire content pane within a fixed spatial footprint.
-- **Constraint:** Users can only view **1 tab at a time**; never use tabs if users must compare two panes side-by-side (and never stack *double-decked tabs*!).
+<img src="../../img/ch06/tidwell/tw10_progressive_disclosure.png" alt="Progressive Disclosure Toolbar Expansion with Full Explanation" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW4.6` Accordion (`M-of-N` In-Place Drilldown)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_012_accordion.png" alt="TW4.6 Accordion FAQ and Collapsible Sections" />
-</div>
-
-- **Best For — Drilling into Hierarchical Details:** Ideal for **`FAQ 常見問答`** (`最新產品`, `手機操作`) and multi-section inspector panels (`Section 1..4`).
-- **Preserves Page Context:** Expands answers vertically in-place without leaving the page, allowing multiple sections to stay open simultaneously.
+* **Core Architectural Goal (80/20 Pareto Rule):**
+  - Keep the initial workspace calm by displaying only the **20% of controls that handle 80% of daily tasks**.
+* **Contextual Toolbar Expansion:**
+  - **1. Initial Minimal Toolbar:** When browsing slides, show only macro slide actions (`Layout`, `Theme`, `Background`, `Transition`).
+  - **2. Expanded Contextual Toolbar:** Only when clicking a text box to edit does the UI reveal typography controls (`Font: Inter`, `16pt`, `B/I/U`, `Color`, `Align`)!
 
 </div>
 </div>
 
 <!--
-Frontend engineers frequently ask: "Should I use Module Tabs (TW4.5) or an Accordion (TW4.6) here?"
+Look at Progressive Disclosure in action inside a presentation editor toolbar.
 
-Look at the structural comparison:
-- **Module Tabs (TW4.5)** on the left (`TOPICS | ARCHIVES | PAGES`) are for distinct, mutually exclusive views of data at the exact same hierarchical level (`1-of-N` context swapping inside a fixed box).
-- **Accordion (TW4.6)** on the right (`FAQ 常見問答` and `Section 1..4`) is for drilling down into hierarchical details within the exact same view—expanding and collapsing vertical sections in-place without navigating away from the page.
+Initially, the toolbar remains clean and minimal, showing only slide-level actions (Background, Layout, Theme, Transition). The moment the user executes a specific action—clicking into a text element to edit (`編輯`)—the toolbar dynamically reveals the full suite of text formatting controls.
 
 💡 難字與專業術語解說：
-- eye fixation: 視覺凝視點（眼球在閱讀掃描過程中短暫停留聚焦以擷取資訊的座標點）
-- visual spine: 視覺中軸線（表單中標籤右緣與輸入框左緣緊密對齊所形成的垂直視覺導引線）
-- top-aligned labels: 頂部對齊標籤（將欄位名稱置於輸入框正上方，能大幅縮短視線移動距離）
-- responsive disclosure: 響應式動態揭露（依據使用者前一步驟的選擇結果，動態顯示後續相關表單區塊）
+- progressive disclosure: 漸進式揭露（預設僅顯示核心常用功能，隨使用者深入操作才分階段展開進階控制項的設計模式）
+- contextual toolbar: 情境感知工具列（依據當前選取物件之型別動態切換顯示對應操作按鈕的工具列）
+-->
+---
+## Temporal Complexity Control (2/2): `TW2.7` Step-by-Step Wizards
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw11_wizard.png" alt="TW2.7 The Wizard Import Users with Full Explanation" />
+
+</div>
+<div class="right">
+
+* **Core Architectural Goal (`TW2.7` The Wizard):**
+  - Deconstruct a complex, branching process into a **strict linear sequence of digestible steps**.
+* **Enterprise `Import Users` Wizard:**
+  - **4 Sequential Checkpoints:**
+    1. **`1. Select File`** (Completed `✓`)
+    2. **`2. Entity Mapping`** (*Active Step 2 of 4* — map `First Name`, `Email`, `Role`)
+    3. **`3. Data Validation`** & **`4. Summary`**
+  - **Cognitive Relief:** Users focus on one small decision set at a time via `< Prev` and `Next Step >`.
+
+</div>
+</div>
+
+<!--
+This slide demonstrates TW2.7 The Wizard for an enterprise batch user-import workflow ("Import Users").
+
+Instead of confronting the administrator with a terrifying single-page form containing file uploaders, schema mapping tables, validation rules, and commit logs all at once, the Wizard slices the task across time into four clear linear stages: Select File -> Entity Mapping -> Data Mapping -> Summary.
+
+💡 難字與專業術語解說：
+- wizard: 步驟精靈／精靈向導（將複雜多參數設定任務拆解為具有明確前後順序之步驟流程的互動模式）
+- linear decomposition: 線性拆解（將原本交錯複雜的任務轉換為Step 1 → Step 2 → Step 3 單向序列的結構化方法）
+-->
+---
+## Modular Content Grouping (1/2): `TW4.5` Module Tabs (`1-of-N` Swap)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw12_module_tabs.png" alt="TW4.5 Module Tabs with Full Explanation" />
+
+</div>
+<div class="right">
+
+* **When to Choose `TW4.5` Module Tabs:**
+  - Best for **distinct, mutually exclusive peer views at the exact same hierarchical level** (*Swapping contexts*).
+* **Engineering Mechanics (`1-of-N` Swap):**
+  - **Peer Categories:** `TOPICS`, `ARCHIVES`, and `PAGES` sit at the same information tier.
+  - **Fixed Spatial Footprint:** Clicking `TOPICS` swaps the entire pane to show category counts while hiding inactive tabs.
+  - **Guardrail:** Never use tabs if users must compare two panes simultaneously!
+
+</div>
+</div>
+
+<!--
+This slide examines TW4.5 Module Tabs.
+
+Module Tabs ("TOPICS | ARCHIVES | PAGES") are designed for distinct, mutually exclusive views of data at the same hierarchical level. Because only one tab pane is visible at any time (`1-of-N`), tabs save massive screen real estate when users want to swap contexts cleanly without leaving the page.
+
+💡 難字與專業術語解說：
+- module tabs: 模組化分頁籤（共用同一固定顯示容器、每次僅呈現單一作用中分頁內容的同層級切換組件）
+- mutually exclusive (`1-of-N`): 互斥顯示（同一時間僅允許一個分頁處於展開可見狀態的邏輯）
+-->
+---
+## Modular Content Grouping (2/2): `TW4.6` Accordion (`M-of-N` Drilldown)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw13_accordion.png" alt="TW4.6 Accordion with Full Explanation" />
+
+</div>
+<div class="right">
+
+* **When to Choose `TW4.6` Accordion:**
+  - Best for **drilling down into hierarchical details in-place** without leaving the current page.
+* **Engineering Mechanics (`M-of-N` Parallel Open):**
+  - **Vertical In-Place Expansion:** Clicking `▾ 2. API Keys` or `▾ 3. Webhook Notifications` unfolds settings downward while keeping sections `1` and `4` anchored in context.
+  - **Parallel Comparison:** Allows **multiple sections to stay open at once (`M-of-N`)** for side-by-side inspection!
+
+</div>
+</div>
+
+<!--
+This slide examines TW4.6 Accordion in contrast to Module Tabs.
+
+An Accordion stacks section headers vertically (`FAQ 常見問答` and `Section 1..4`) and lets users drill down into hierarchical details within the exact same view. Because headers stay anchored in their vertical sequence and multiple sections can remain open at once (`M-of-N`), users never lose their surrounding page context.
+
+💡 難字與專業術語解說：
+- accordion: 手風琴摺疊面板（垂直堆疊多個可獨立展開與收合之標題區塊的容器組件）
+- in-place drilldown: 原地下鑽展開（不跳轉至新頁面，直接在當前位置向下推開顯示深層細節的互動方式）
 -->
 ---
 ## Section 3: Wayfinding & Navigation Mechanisms (Wayfinding & Navigation)
@@ -2565,27 +2652,24 @@ Wayfinding—borrowed from urban planner Kevin Lynch—ensures users never suffe
 <div class="split55">
 <div class="left">
 
-* **1. `TW3.1` Clear Entry Points (Eliminating First-Launch Paralysis):**
-  - Never drop new or returning users into an intimidating cockpit of 50 tiny links.
-  - **Prezi Landing Page Anatomy:**
-    - **Top Global Actions:** High-contrast **`Log in`** and **`Get started`** buttons in the header bar.
-    - **Role-Based Task Gateways:** Two prominent cards below the hero headline (**`For Business`** vs. **`For Students / Educators`**) funnel different user personas down tailored paths immediately!
-* **2. `TW3.9` Sign-in Tools (Habitual Top-Right Identity Hub):**
-  - **GitHub Profile Menu:** Consolidates `Signed in as nlhsueh`, `Your profile`, `Your repositories`, `Your organizations`, `Settings`, and `Sign out` inside a single persistent **top-right avatar dropdown**.
-  - Exploits **Habituation (`TW1.7`)** and **Spatial Memory (`TW1.9`)** across all web apps.
+<img src="../../img/ch06/tidwell/tw14_entry_signin.png" alt="TW3.1 Clear Entry Points in Prezi and TW3.9 Sign-in Tools in GitHub with Full Callouts" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_014_entry_signin.png" alt="TW3.1 Clear Entry Points in Prezi and TW3.9 Sign-in Tools in GitHub" />
+* **1. `TW3.1` Clear Entry Points:**
+  - Never drop users into an intimidating cockpit of 50 tiny links.
+  - **Role-Based Task Gateways:** Prominent **`For Enterprise`** vs. **`For Education`** cards funnel personas down tailored starting lines immediately!
+* **2. `TW3.9` Sign-in Tools:**
+  - **Top-Right Identity Hub:** Anchors `Signed in as nlhsueh`, `Your Profile`, `Repositories`, `Settings`, and `Sign out` in the **habitual top-right corner**.
 
 </div>
 </div>
 
 <!--
-This slide examines TW3.1 Clear Entry Points and TW3.9 Sign-in Tools in production web applications.
+This slide examines TW3.1 Clear Entry Points and TW3.9 Sign-in Tools in production web applications, keeping both right-hand callouts intact.
 
-On the Prezi landing page, notice how Clear Entry Points (TW3.1) guide both returning users (`Log in` / `Get started` in the top-right header) and new visitors (distinct, high-contrast gateway cards for `For Business` and `For Students`). Overlaid on the bottom-right is GitHub's Sign-in Tools dropdown (TW3.9): anchoring identity, repositories, settings, and `Sign out` in the habitual top-right corner where every web user's muscle memory expects it.
+On the Prezi landing page, Clear Entry Points (TW3.1) guide both returning users (`Log in` / `Get started`) and new visitors (distinct gateway cards for `For Business` and `For Students`). Overlaid on the bottom-right is GitHub's Sign-in Tools dropdown (TW3.9): grouping profile, settings, and `Sign out` in the persistent, habitual top-right corner.
 
 💡 難字與專業術語解說：
 - welcome screen: 歡迎起始畫面（軟體啟動時提供最近檔案、範本與快速入門導引的任務入口頁）
@@ -2598,20 +2682,20 @@ On the Prezi landing page, notice how Clear Entry Points (TW3.1) guide both retu
 <div class="split55">
 <div class="left">
 
-* **Why Modal Panels (`TW3.4`) Are High-Risk UI Components:**
-  - A **Forced Response Panel (Modal)** dims the background canvas and locks out all other navigation to command 100% user focus (e.g., authentication popups, destructive delete confirmations).
-* **The Golden Engineering Rule (`TW3.4` + `TW3.6`):**
-  - Whenever you force a user into a **`TW3.4` Modal Panel**, you **MUST explicitly engineer a `TW3.6` Escape Hatch** to prevent them from feeling trapped!
-  - **The top-right `"✕"` close icon is just as important as the `"Submit / LOGIN"` button.**
-* **4 Mandatory Escape Hatch Mechanics (See Tree Diagram):**
-  1. Visible **top-right `"✕"`** button + explicit **`Cancel`** button.
-  2. Keyboard **`ESC` key** and **backdrop-click** dismissal.
-  3. **Safe Parent Return:** Clicking `"✕"` at any deep node in the hierarchy tree (dashed blue arrows) teleports the user cleanly back to their exact prior state without data loss!
+<img src="../../img/ch06/tidwell/tw15_modal_escape.png" alt="The Golden Rule of Modals: TW3.4 Forced Response Panel and TW3.6 Escape Hatch with Full Explanation" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_015_modal_escape.png" alt="The Golden Rule of Modals: TW3.4 Forced Response Panel and TW3.6 Escape Hatch" />
+* **Why Modal Panels (`TW3.4`) Are High-Risk:**
+  - A **Forced Response Panel** dims the backdrop and locks navigation to command 100% focus.
+* **The Golden Engineering Rule (`TW3.4` + `TW3.6`):**
+  - Whenever you trap focus in a **`TW3.4` Modal**, you **MUST engineer a `TW3.6` Escape Hatch**!
+  - **The top-right `"✕"` is as critical as `"Submit"`!**
+* **3 Mandatory Escape Mechanics:**
+  1. Prominent **top-right `"✕"`** + **`Cancel (ESC)`** button.
+  2. Keyboard **`ESC` key** & backdrop-click dismissal.
+  3. **Safe Parent Return:** Zero-penalty rollback to the prior node.
 
 </div>
 </div>
@@ -2633,20 +2717,19 @@ In the login modal on the left, the top-right "✕" button (circled in blue) is 
 <div class="split55">
 <div class="left">
 
-* **1. Top Tier — The Process (`TW3.10` Progress Indicators):**
-  - **Question Answered:** *"Which step am I on, and how much effort is left?"*
-  - **Mechanism:** Numbered stepper (`① ── ② ── 3 - - 4`) in linear checkout or onboarding wizards; completed steps are solid blue, remaining steps are muted gray.
-* **2. Middle Tier — The Hierarchy (`TW3.11` Breadcrumbs):**
-  - **Question Answered:** *"Where am I inside this deep, nested information tree?"*
-  - **Mechanism:** FCU Course System trail **`112-2 > 資電學院 > 資訊系 > 1122 Web程式設計(資訊二合)[1325] > H02`**—every ancestor node is a one-click shortcut upward!
-* **3. Bottom Tier — The Page (`TW3.12` Annotated Scrollbar):**
-  - **Question Answered:** *"Where am I inside this massive single-page dataset?"*
-  - **Mechanism:** Alphabetical **`A..Z` index gutter** (`M` highlighted) along a 10,000-contact list (or date/error ticks in IDEs) for instant spatial scrubbing.
+<img src="../../img/ch06/tidwell/tw16_three_tiers.png" alt="3-Tier Orientation: TW3.10 Progress Indicators, TW3.11 Breadcrumbs, and TW3.12 Annotated Scrollbar with Full Callouts" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_016_three_tiers.png" alt="3-Tier Orientation: TW3.10 Progress Indicators, TW3.11 Breadcrumbs, and TW3.12 Annotated Scrollbar" />
+* **1. Top Tier — The Process (`TW3.10` Progress):**
+  - *"Which step am I on, and how much is left?"*
+  - Numbered stepper (`① Cart ── ② Shipping [Active] ── ③ Payment ── ④ Review`).
+* **2. Middle Tier — The Hierarchy (`TW3.11` Breadcrumbs):**
+  - *"Where am I inside this deep information tree?"*
+  - Clickable trail: **`Home > College of IEE > CSIE > Software Engineering > Ch06`**.
+* **3. Bottom Tier — The Page (`TW3.12` Annotated Scrollbar):**
+  - Alphabetical **`A..Z` index gutter** (`M` highlighted) for instant list scrubbing.
 
 </div>
 </div>
@@ -2751,72 +2834,82 @@ In addition to Two-Panel Split View (TW7.1), One-Window Drilldown (TW7.2), Thumb
 - deep browsing: 深度探索瀏覽（使用者已有明確類別目標、需要大面積快速掃描大量項目的瀏覽模式）
 -->
 ---
-## Responsive List Architecture: Split View (`TW7.1`) vs. Drilldown (`TW7.2`)
+## Responsive List Architecture (1/2): `TW7.1` Desktop Two-Panel Split View
 
-> **Responsive Parity Across Viewports:** Persist the master list alongside details on wide desktop monitors (`TW7.1`), and degrade gracefully to full-screen drilldown with a mandatory **`Back`** button on mobile (`TW7.2`).
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. Desktop Context: `TW7.1` Two-Panel Split View
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_018_slack_split.png" alt="TW7.1 Desktop Two-Panel Split View in Slack" />
-</div>
-
-- **Master-Detail Persistence (Slack Desktop):** The left sidebar persists channels & DMs (`#marketing` highlighted) while the right pane renders the live conversation thread.
-- **Eliminates "Pogo-Sticking":** Users switch between 10 channels in 10 clicks without a single Back-button round trip!
+<img src="../../img/ch06/tidwell/tw17_desktop_split_view.png" alt="TW7.1 Desktop Two-Panel Split View in Slack with Full Callout" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. Mobile Context: `TW7.2` One-Window Drilldown
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_018_ios_drilldown.png" alt="TW7.2 Mobile One-Window Drilldown in iOS Mail" />
-</div>
-
-- **Full-Viewport Replacement (iOS Mail):** On narrow screens, tapping an email in `Ecommerce (3)` replaces the list entirely with the message detail view (`1 of 50`).
-- **Two Mandatory Controls:** A prominent top-left **`< Back`** button (blue arrow) plus top-right **`▲ / ▼`** prev/next steppers!
+* **When to Choose `TW7.1` Two-Panel Split View:**
+  - On wide desktop monitors (`> 1024px`) that comfortably fit a **Master List (Left)** alongside a **Live Detail Pane (Right)**.
+* **Engineering Mechanics (Desktop Messaging):**
+  - **Persistent Master Context:** Left sidebar keeps `Channels (23)` visible with `# marketing` highlighted.
+  - **Zero Round-Trip "Pogo-Sticking":** Clicking any channel swaps the right conversation thread in-place—inspect 10 channels in 10 clicks with zero `Back` button friction!
 
 </div>
 </div>
 
 <!--
-Look at how the exact same Master-Detail information architecture adapts across desktop and mobile viewports:
+This slide examines TW7.1 Two-Panel Split View (Master-Detail) on desktop screens using Slack as a live case study.
 
-On the left, **Slack on Desktop** uses **TW7.1 Two-Panel Split View**: wide screen real estate allows the channel list (`#marketing`) to stay pinned on the left while message details render on the right, completely eliminating back-and-forth "pogo-sticking." On the right, **iOS Mail on Mobile** uses **TW7.2 One-Window Drilldown**: because a smartphone screen is too narrow for two side-by-side columns, tapping a row replaces the entire viewport with the detail view—making the top-left `Back` button (and the `1 of 50` up/down arrows) strictly mandatory!
+On wide screens, persisting the channel and message list on the left while rendering the active conversation on the right eliminates back-and-forth "pogo-sticking" navigation completely.
 
 💡 難字與專業術語解說：
-- alternating row striping (zebra striping): 奇偶列斑馬紋底色（在寬表格中以極淡的深淺交錯背景色形成水平視覺軌道，防止跨欄看錯行）
-- pagination: 分頁導覽器（將大型資料集切割為固定大小頁面並提供頁碼跳轉的控制組件）
-- infinite scroll: 無限捲動載入（當捲動接近底部時自動非同步載入更多內容的無縫瀏覽模式）
-- footer trap: 頁尾陷阱（因無限捲動不斷在底部塞入新內容，導致使用者永遠無法觸及頁面底部的版權與聯絡資訊列）
+- two-panel split view (master-detail): 雙欄主從分割視圖（左側固定顯示主清單、右側同步渲染所選項目詳細內容的桌面端經典模式）
+- pogo-sticking: 跳跳虎式反覆進出（因缺乏雙欄連動而被迫在「清單頁 ↔ 詳情頁」之間不斷按返回鍵來回跳轉的低效操作）
 -->
 ---
-## Visual Collection Scanning: Thumbnail Grid (`TW7.5`) vs. Carousel (`TW7.6`)
+## Responsive List Architecture (2/2): `TW7.2` Mobile One-Window Drilldown
 
-> **2D Parallel Comparison vs. 1D Vertical Compression:** Use a **Thumbnail Grid** when users need rapid multi-item visual comparison, and a **Carousel** when showcasing curated highlights in tight vertical space.
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW7.5` Thumbnail Grid ("Small but Many" Matrix)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_019_thumbnail_grid.png" alt="TW7.5 Thumbnail Grid in Windows Pictures Explorer" />
-</div>
-
-- **High-Speed Visual Scanning:** Lays out dozens of visual assets (Windows `Pictures` gallery, e-commerce products, video cards) in an aligned 2D matrix.
-- **Parallel Evaluation:** Exploits human pre-attentive vision so users can compare 30+ items simultaneously on one screen.
+<img src="../../img/ch06/tidwell/tw18_mobile_drilldown.png" alt="TW7.2 Mobile One-Window Drilldown in iOS Mail with Full Callout" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW7.6` Carousel (Horizontal Space Compression)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_019_carousel.png" alt="TW7.6 Horizontal Carousel with Directional Affordances" />
+* **When to Choose `TW7.2` One-Window Drilldown:**
+  - On narrow smartphone viewports (`< 768px`) where two side-by-side columns would crush text into unreadable slivers.
+* **Engineering Mechanics (Mobile Inbox → Receipt):**
+  - **Full-Viewport Replacement:** Tapping `Order #1024` in the *Master List* transitions the entire screen to the *Detail View*.
+  - **Two Mandatory Wayfinding Controls:**
+    1. **Prominent Top-Left `< Back` Button** to return to the master list.
+    2. **Top-Right `1 of 50 ▲ ▼` Steppers** to traverse adjacent items directly!
+
+</div>
 </div>
 
-- **Single-Row Footprint:** Folds multiple large hero banners (`COMPUTER SYSTEM | INFORMATION SECURITY | CLOUD COMPUTING`) onto a single horizontal plane.
-- **Mandatory Affordances:** Must display unmistakable **`<` / `>` directional arrows** (circled in blue), pagination dots, or card-edge peeking—and avoid fast auto-rotation!
+<!--
+This slide examines TW7.2 One-Window Drilldown on narrow mobile viewports using iOS Mail.
+
+When a user taps an email row on a smartphone, the master list is replaced entirely by the detailed message view. Notice the two critical engineering requirements highlighted on the right phone: a mandatory top-left "Back" button (pointed to by the blue arrow) to return to the list, plus up/down arrows ("1 of 50") to step directly to the next email.
+
+💡 難字與專業術語解說：
+- one-window drilldown: 單視窗深入鑽取（在窄螢幕單一視埠內，點擊列表項目後整頁切換至下一層詳情畫面的行動端導覽模式）
+- responsive degradation: 響應式優雅降級（當螢幕由寬變窄時，將雙欄並排自動轉化為單欄分層推進的適應機制）
+-->
+---
+## Visual Collection Scanning: Thumbnail Grid (`TW7.5`) & Carousel (`TW7.6`)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw19_grid_carousel.png" alt="TW7.5 Thumbnail Grid and TW7.6 Carousel with Full Callouts" />
+
+</div>
+<div class="right">
+
+* **1. `TW7.5` Thumbnail Grid ("Small but Many"):**
+  - Arranges visual items (`Alps_01.jpg`, `Sunset_02.jpg`...) in a high-density **2D matrix**.
+  - Optimizes **parallel visual scanning** so human eyes compare dozens of thumbnails at once.
+* **2. `TW7.6` Carousel (1D Horizontal Strip):**
+  - Compresses featured hero cards into a single horizontal plane to save vertical height.
+  - **Mandatory Rule:** Requires explicit **`‹` / `›` directional arrows and progress dots**, and must never auto-advance too fast!
 
 </div>
 </div>

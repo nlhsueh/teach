@@ -717,8 +717,13 @@ UX 則掌管整趟旅程的心理感受：我花了多久才把帳單繳完？�
 
 > **為什麼重要？** 將後端例外代碼（`HTTP 502`、`ERR_SOCKET_TIMEOUT`）直接丟給消費者，不僅讓人一頭霧水，更會引發「到底有沒有被重複扣款？」的恐慌。
 
-<div class="split73">
+<div class="split55">
 <div class="left">
+
+<img src="../../img/ch06/ns_ai_02_nobg.png" alt="行動結帳白話提示範例" style="max-height: 405px;" />
+
+</div>
+<div class="right">
 
 * **系統導向的工程術語（不良設計）：**
   - ❌ *「Transaction Exception 403: Acquirer socket connection timed out.」*
@@ -726,12 +731,7 @@ UX 則掌管整趟旅程的心理感受：我花了多久才把帳單繳完？�
 * **以人為本的日常語言（優良設計）：**
   - ✅ **安心狀態確認：** 明確告知「<strong>尚未完成扣款 (couldn't complete the charge)</strong>」。
   - ✅ **生活化詞彙：** 以「目前付款通道繁忙」取代網路連線逾時術語。
-  - ✅ **清楚下一步：** 提供直覺按鈕（**`重試付款`** 或 **`改用其他信用卡`**）。
-
-
-</div>
-<div class="right">
-    <img src="../../img/ch06/ns_ai_02_nobg.png" alt="行動結帳白話提示範例" style="max-height: 430px;" />
+  - ✅ **清楚下一步：** 提供直覺按鈕（**`Retry Payment`** 或 **`Use a Different Card`**）。
 
 </div>
 </div>
@@ -2021,120 +2021,149 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 - action cue: 行動視覺線索（畫面中引導點擊或操作的按鈕、連結與高對比圖示）
 -->
 ---
-## 核心行為實戰：安全探索 (`TW1.1`) 與即時滿足 (`TW1.2`)
+## `TW1.1` 安全探索 (Safe Exploration)：零恐懼點擊與即時復原
 
-> **消除初次點擊阻力：** 以非阻斷式 **Undo 吐司通知**消除誤觸恐懼，並透過首頁 **Buy Again（再次購買）** 讓老顧客一秒直達目標！
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW1.1` 安全探索 (Safe Exploration)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_004_safe_undo.png" alt="TW1.1 安全探索 Undo 吐司通知" />
-</div>
-
-- **讓使用者無懼點擊：** 封存郵件或移除項目時，不彈出煩人的「您確定嗎？」確認框，而是立即執行並於底部浮現 **`Item archived. [Undo]`** 復原列。
-- **與尼爾森原則共鳴：** 完美結合 **NS01（系統狀態可見性）** 與 **NS03（使用者控制與自由）**。
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 2. `TW1.2` 即時滿足 (Instant Gratification)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_004_buy_again.png" alt="TW1.2 即時滿足 再次購買捷徑" />
-</div>
-
-- **跳過漫長轉換漏斗：** 針對使用者回購率高的日常消耗品，在個人首頁直接提供 **`Buy Again（再次購買）`** 專區與一鍵購物車按鈕（`$619`、`$520`）。
-- **三秒內創造成功體驗：** 省去「搜尋 → 篩選 → 選規格 → 加購物車」的繁瑣步驟。
-
-</div>
-</div>
-
-<!--
-請看這兩組生動的實戰案例：
-
-左側是 Safe Exploration（TW1.1 安全探索）：當使用者封存郵件或刪除項目時，畫面上彈出一個帶有「Undo」操作的吐司通知（Toast Notification）。這正是尼爾森原則中的系統狀態可見性（NS01）與使用者控制與自由（NS03）的極致體現！
-
-右側是 Instant Gratification（TW1.2 即時滿足）：在電商 App 中，針對顧客買過的日常消耗品，直接提供「Buy Again（再次購買）」捷徑與一鍵加購物車按鈕，省去搜尋、選規格、加購物車的漫長漏斗。
-
-💡 難字與專業術語解說：
-- onboarding: 新手引導與初次上手體驗（使用者首次接觸產品直到成功完成核心價值的過程）
-- registration wall: 強制註冊牆（在體驗任何核心功能前強迫使用者先註冊登入的阻斷式設計）
-- activation rate: 產品啟用轉換率（新使用者成功完成首次核心價值體驗的指標比例）
--->
----
-## 尊重使用者決策節奏：中途變更 (`TW1.4`) 與延遲抉擇 (`TW1.5`)
-
-> **彈性決策動線：** 絕不把使用者鎖死在單向隧道中——允許在結果頁原地微調條件而不必重頭來過，並將非核心表單欄位延後填寫。
-
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW1.4` 中途變更 (Changes in Midstream)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_005_thsr_midstream.png" alt="TW1.4 中途變更 台灣高鐵時刻表查詢" />
-</div>
-
-- **拒絕打掉重練：** 在高鐵時刻表查詢（`Taipei → Taichung, 17:00`）結果頁中，若班次客滿，右上角直接提供 **`← Earlier trains | Later trains →`** 即時微調時間窗！
-- **完整保留上下文：** 免除使用者按上一頁、重選起訖站與重填日期的挫折感。
-
-</div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 2. `TW1.5` 延遲抉擇 (Deferred Choice)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_005_skip_deferred.png" alt="TW1.5 延遲抉擇 Skip for now" />
-</div>
-
-- **極小化前期摩擦成本：** 在初次個人資料設定（*Profile Setup*）畫面右上角，明確提供 **`Skip for now（稍後再填）`**，先讓使用者進門體驗核心功能。
-- **漸進式資料收集：** 待使用者真正要結帳、儲存或發布時，再引導補齊次要欄位。
-
-</div>
-</div>
-
-<!--
-請看這兩個人性化設計案例：
-
-左欄是台灣高鐵時刻表查詢：當你查出 17:00 的班次後，如果發現客滿，右上角直接提供「更早車次 (Earlier trains)」與「更晚車次 (Later trains)」快捷鍵！使用者不需要重新按上一頁、重新選站名、重新填時間。這就是 Changes in Midstream（TW1.4）。
-
-右欄是 Deferred Choice（TW1.5）：在初次註冊流程中，除了輸入姓名密碼，右上角明確提供「Skip for now（稍後再填）」。先讓使用者進門體驗核心價值，而不是用十道個人資料問題把顧客嚇跑。
-
-💡 難字與專業術語解說：
-- hot-reloading: 熱重載／即時預覽更新（修改局部內容或代碼後無須重啟即刻呈現視覺結果）
-- muscle memory: 肌肉記憶（經長期重複訓練後不需大腦意識思考即可自動執行的程序性記憶）
-- basal ganglia: 基底核（大腦中負責習慣化動作與程序性運動記憶的深層神經結構）
--->
----
-## 增量式建構 (`TW1.6`)：雙欄即時預覽與低認知負荷創作
-
-<div class="split64">
+<div class="split55">
 <div class="left">
 
-* **核心認知痛點——人類工作記憶容量極限：**
-  - 人類無法在動手打字前，就在大腦工作記憶中完整構思出一篇 10 頁 LaTeX 論文、複雜 SQL 查詢或大型網頁排版。
-  - 傳統批次模式（*盲寫 500 行代碼 → 編譯 → 面對滿屏報錯*）會嚴重打斷心流。
-* **`TW1.6` 增量式建構閉迴路架構（以 Overleaf 為例）：**
-  1. **左側工作區 (Authoring Workspace)：** 每次只專注建構與微調一小段模組化語法（`\documentclass{IEEEtran}`、章節段落或表格）。
-  2. **右側即時回饋 (Live Feedback)：** 系統高頻率自動編譯並同步渲染出台灣軟體工程研討會（`TCSE template`）雙欄完稿 PDF。
-  3. **工程效益：** 將 Norman 的「執行與評估鴻溝」收斂為毫秒級的「建構 → 微調 → 視覺印證」正向迴路！
+<img src="../../img/ch06/tidwell/tw01_safe_exploration.png" alt="TW1.1 安全探索 Undo 吐司通知與完整圖說" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_006_overleaf.png" alt="TW1.6 增量式建構 Overleaf LaTeX 線上編輯器" />
+* **核心行為認知原則 (`TW1.1`)：**
+  - 真實使用者是透過「邊點邊試 (*Satisficing & Trial-and-Error*)」來探索新軟體的。
+  - 若每次點擊都彈出煩人的「您確定嗎？」或造成不可逆破壞，使用者便會產生點擊恐懼。
+* **即時執行 + Undo 吐司通知模式：**
+  - **免確認直覺執行：** 點擊封存或刪除時立即執行，不以模態視窗打斷心流。
+  - **底部浮動復原列：** 浮現高對比 **`Item archived. [Undo]`** 吐司列（5～8 秒），一鍵無損回滾。
+  - **原則共鳴：** 結合 **NS01（狀態可見）** 與 **NS03（控制自由）**！
+
+</div>
+</div>
+
+<!--
+請看 TW1.1 Safe Exploration（安全探索）的實戰案例：
+當使用者封存郵件或刪除項目時，畫面上不彈出阻斷式的確認視窗，而是直接於底部浮現帶有「Undo」按鈕的吐司通知（Toast Notification）。右方完整圖說清楚點出：讓使用者無懼行動，同時達成清晰的系統狀態回饋與使用者控制權！
+
+💡 難字與專業術語解說：
+- safe exploration: 安全探索（確保使用者在介面中任意嘗試點擊或瀏覽時，皆能隨時無損退回上一步的設計模式）
+- non-blocking toast: 非阻斷式吐司通知（浮現於畫面邊緣數秒後自動消失、不強迫中斷主畫面操作的輕量狀態列）
+-->
+---
+## `TW1.2` 即時滿足 (Instant Gratification)：老顧客一鍵直達核心目標
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw02_instant_gratification.png" alt="TW1.2 即時滿足 Buy Again 再次購買與完整圖說" />
+
+</div>
+<div class="right">
+
+* **核心行為認知原則 (`TW1.2`)：**
+  - 使用者打開 App 是為了在幾秒內完成任務，而非先闖過 6 層分類選單才看到核心價值。
+* **首頁一鍵高速捷徑 (`Buy Again` 專區)：**
+  - **預判高頻回購意圖：** 於商城首頁頂部直接開闢 **`Buy Again (1-Tap Reorder)`** 專區，呈現常購消耗品（`$18`、`$24`）。
+  - **一鍵注入購物車：** 商品卡直接配置**橘色購物車按鈕**，徹底跳過「搜尋 → 篩選 → 詳情頁」的漫長漏斗！
+
+</div>
+</div>
+
+<!--
+請看 TW1.2 Instant Gratification（即時滿足）在電商 App 中的實戰案例：
+針對顧客買過的日常消耗品（如保養品、日用品），直接在個人頁面提供「Buy Again（再次購買）」橫向專區與一鍵加購物車按鈕，讓使用者在打開 App 的 3 秒內直接完成主要目標，不必被迫重走漫長的搜尋漏斗。
+
+💡 難字與專業術語解說：
+- onboarding: 新手引導與初次上手體驗（使用者首次接觸產品直到成功完成核心價值的過程）
+- conversion funnel: 轉換漏斗（使用者從進入首頁、搜尋、檢視商品直到完成結帳的逐步篩選流程）
+- activation rate: 產品啟用轉換率（新使用者成功完成首次核心價值體驗的指標比例）
+-->
+---
+## `TW1.4` 中途變更 (Changes in Midstream)：結果頁原地微調參數
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw03_changes_in_midstream.png" alt="TW1.4 中途變更 台灣高鐵時刻表查詢與完整圖說" />
+
+</div>
+<div class="right">
+
+* **核心行為認知原則 (`TW1.4`)：**
+  - 人類的決策目標會在看到結果後動態調整——查出班次後常想看前一小時或下一班車。
+* **拒絕打掉重練的原地微調器：**
+  - **高鐵時刻表查詢案例：** 查出 `Taipei → Taichung (17:00)` 的班次（`17:11`、`17:21`、`17:31`）後，使用者最痛恨被迫按「上一頁」清空重填表單。
+  - **一鍵平移時間窗：** 表頭右上角直接提供 **`← Earlier Trains | Later Trains →`**，原地平滑調整查詢區間！
+
+</div>
+</div>
+
+<!--
+請看 TW1.4 Changes in Midstream（中途變更）在台灣高鐵時刻表查詢頁面的實踐：
+當你查出 17:00 台北往台中的班次後，如果發現時間太趕或客滿，右上角直接提供「更早車次 (Earlier trains)」與「更晚車次 (Later trains)」快捷鍵！使用者完全不需要按上一頁重新填表，直接在當前結果頁就能微調時間參數。
+
+💡 難字與專業術語解說：
+- changes in midstream: 中途變更（允許使用者在任務流程進行到一半時，直接修改目標或查詢條件而不必重頭來過）
+- parameter tweaking: 參數微調（在既有查詢結果頁面直接遞增、遞減或切換篩選條件的操作）
+-->
+---
+## `TW1.5` 延遲抉擇 (Deferred Choice)：極小化前期註冊與設定阻力
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw04_deferred_choice.png" alt="TW1.5 延遲抉擇 Skip for now 與完整圖說" />
+
+</div>
+<div class="right">
+
+* **核心行為認知原則 (`TW1.5`)：**
+  - 在使用者還沒看到產品價值前，就強迫填寫必填欄位的「**強制註冊牆 (Registration Wall)**」，是新用戶跳出的頭號殺手。
+* **`Skip for now` 與漸進式資料收集：**
+  - **明確提供「稍後再填」出口：** 在 *Profile Setup* 右上角醒目配置 **`Skip for now →`** 按鈕。
+  - **預設值先行、後置綁定：** 先讓用戶進門體驗核心功能，待真正要儲存、分享或結帳時再引導補填！
+
+</div>
+</div>
+
+<!--
+請看 TW1.5 Deferred Choice（延遲抉擇）在行動端新手引導流程的實踐：
+在 Profile Setup（個人資料設定）畫面右上角明確提供「Skip for now（稍後再填）」，將前期摩擦阻力降到最低，先讓使用者進門體驗核心功能，把非急迫的設定決策留到真正需要時再做。
+
+💡 難字與專業術語解說：
+- deferred choice: 延遲抉擇（不強迫使用者在進入系統初期填寫所有非必要設定，允許先跳過並於後續真正需要時再補填）
+- registration wall: 強制註冊牆（在體驗任何核心功能前強迫使用者先完成註冊表單的阻斷式設計）
+- progressive profiling: 漸進式資料收集（隨使用者使用深度逐步分批收集個人化資料的策略）
+-->
+---
+## 增量式建構 (`TW1.6`)：雙欄即時預覽與低認知負荷創作
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw05_incremental_construction.png" alt="TW1.6 增量式建構 Overleaf LaTeX 線上編輯器與完整左右圖說" />
+
+</div>
+<div class="right">
+
+* **人類工作記憶極限：**
+  - 人腦無法在打字前就憑空構思完 10 頁 LaTeX 論文、複雜 SQL 查詢或大型介面排版。
+* **`TW1.6` 閉迴路雙欄創作架構：**
+  1. **左欄 —— 創作工作區 (Workspace)：** 每次只建構與微調一小段模組化區塊（`\title{...}`、`\section{...}`）。
+  2. **右欄 —— 即時視覺回饋 (Live Feedback)：** 毫秒級自動編譯（`40 ms`）並同步渲染完稿預覽。
+  3. **工程效益：** 將「執行與評估鴻溝」收斂為零延遲的視覺印證迴路！
 
 </div>
 </div>
 
 <!--
 請看這張 Incremental Construction（TW1.6 增量式建構）的代表作：Overleaf / LaTeX 論文線上編輯器。
-
-左側是原始碼工作區（Workspace），右側是即時編譯預覽（Live Feedback）。使用者每修改一段文字或一個公式，右側便以響應式回饋即時印證。這大幅降低了人類工作記憶的負擔，讓複雜的創造性任務變得可控且愉悅。
+右側大圖完整保留了左右兩端的核心圖說：左端是原始碼工作區（Workspace: Construct one small part at a time），右端是即時編譯預覽（Live Feedback: Keep the interface highly responsive to changes），大幅降低複雜創作時的認知負荷。
 
 💡 難字與專業術語解說：
-- retrospective memory: 回溯性記憶（對過去已發生事件、知識或經驗的記憶提取）
-- externalize: 認知外化（將原本需儲存在人腦內部的記憶或計算轉移至外部視覺工具中保存）
-- intended action: 預期計畫行動（使用者打算在未來某個時間點或條件下執行的待辦動作）
+- incremental construction: 增量式建構（支援使用者一小塊一小塊逐步建立作品，並透過即時視覺回饋持續微調的模式）
+- hot-reloading: 熱重載／即時預覽更新（修改局部內容或代碼後無須重啟即刻呈現視覺結果）
 -->
 ---
 ## 順應人類記憶機制：習慣化 (`TW1.7`)、空間記憶 (`TW1.9`) 與前瞻記憶 (`TW1.10`)
@@ -2142,20 +2171,17 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 <div class="split55">
 <div class="left">
 
-* **1. `TW1.7` 習慣化 (Habituation —— 程序性肌肉記憶)：**
-  - 將核心導覽列（`Dashboard`、`Projects`、`Analytics`、`Reports`）固定於符合業界慣例的左側邊欄，培養無意識的反射操作。
-  - **設計禁忌：** 切勿擅自篡改標準快捷鍵（如 `Cmd+S`）或通用手勢，否則使用者的肌肉記憶會變成誤觸陷阱！
-* **2. `TW1.9` 空間記憶 (Spatial Memory —— 幾何位置恆定)：**
-  - 人腦極擅長記住功能的「相對空間座標」（例如右上角恆定放置**設定齒輪 `⚙️`**）。
-  - **黃金準則：** 嚴禁根據使用頻率動態洗牌或隨機搬移工具列圖示的位置！
-* **3. `TW1.10` 前瞻記憶 (Prospective Memory —— 外部視覺提醒)：**
-  - 「記得未來要回來處理某事」的前瞻記憶極易被訊息打斷而遺忘。
-  - 透過側邊欄紅底數字徽章 **`Saved Items (3)`** 將待辦狀態外化至畫面上，替使用者的大腦記住未完成任務！
+<img src="../../img/ch06/tidwell/tw06_memory_patterns.png" alt="融合習慣化、空間記憶與前瞻記憶的企業儀表板" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_007_memory_dashboard.png" alt="融合習慣化、空間記憶與前瞻記憶的企業儀表板" />
+* **1. `TW1.7` 習慣化 (Habituation —— 肌肉記憶)：**
+  - 將核心導覽（`Dashboard`、`Projects`）固定於左側並支援標準快捷鍵（`Cmd+S`），培養無意識反射操作。
+* **2. `TW1.9` 空間記憶 (Spatial Memory —— 座標恆定)：**
+  - 工具永遠固定在預期座標（如右上角 **`⚙️ Settings`**），嚴禁動態洗牌或隨機搬移圖示！
+* **3. `TW1.10` 前瞻記憶 (Prospective Memory)：**
+  - 以醒目徽章 **`Saved Items (3)`** 將未完成任務外化於畫面上！
 
 </div>
 </div>
@@ -2274,36 +2300,30 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 ---
 ## 內容發現三要素解構 (`TW2.1`)：搜尋、焦點精選與分類瀏覽
 
-<div class="split64">
+<div class="split55">
 <div class="left">
 
-* **為何所有頂尖數位平台首頁皆由這三塊拼圖組成？**
-  - 使用者打開外送（Foodpanda）、影音（Netflix）或電商首頁時，腦中存在三種截然不同的探索意圖：
-  1. **Search（頂部搜尋框 —— 高意圖精準狩獵）：**
-     - 服務**目標明確的狩獵型用戶**（如直接輸入「`Search for shops & restaurants`」找特定店家）。
-     - 必須置於頂部視覺黃金區並支援即時自動補全。
-  2. **Feature / Center Stage（`TW4.2` 中央焦點舞台 —— 系統主動策展）：**
-     - 服務**需要靈感推薦的猶豫型用戶**（如「`Your Restaurants`」精選熱門餐廳與限時折扣大卡）。
-     - 以高誘惑力視覺大圖觸發**即時滿足 (`TW1.2`)**。
-  3. **Browse（底部類別網格 —— 結構化分類漫遊）：**
-     - 服務**隨意逛逛的探索型用戶**（如「`Cuisines`」依*小吃、日式、台式、漢堡*分類導覽）。
+<img src="../../img/ch06/tidwell/tw07_content_discovery.png" alt="TW2.1 Foodpanda 外送 App 的內容發現三要素與完整右側圖說" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_009_foodpanda.png" alt="TW2.1 Foodpanda 外送 App 的內容發現三要素解構" />
+* **為何頂尖平台首頁皆由這三塊拼圖組成？**
+  1. **1. Search（頂部搜尋框 —— 高意圖狩獵）：**
+     - 服務**目標明確的用戶**（直接輸入 `"Search shops & restaurants..."` 查找特定店家）。
+  2. **2. Feature / Center Stage（`TW4.2` 焦點策展）：**
+     - 服務**尋求靈感推薦的用戶**（居中呈現 `"Featured Restaurants (25% Off)"` 強檔視覺大卡）。
+  3. **3. Browse（底部類別網格 —— 分類漫遊）：**
+     - 服務**探索型用戶**（依 *Ramen, Sushi, Burgers, Cafe* 分類瀏覽）。
 
 </div>
 </div>
 
 <!--
-請看這張在 Foodpanda 外送 App 上的內容發現三要素（TW2.1）解構實例與左側結構線框圖：
-
-頂部是 Search（意圖驅動的直接查詢框）；
-中間是 Feature（系統主動精選推薦的焦點餐廳，結合 TW4.2 Center Stage）；
-底部是 Browse（依料理類別如小吃、日式、台式、漢堡進行探索分類導航）。
-
-無論是淘寶、Netflix、Spotify 還是外送平台，全世界最成功的數位產品首頁，骨子裡全都在運用這套「搜尋 + 精選 + 瀏覽」的黃金三要素！
+請看這張在 Foodpanda 外送 App 上的內容發現三要素（TW2.1）完整解構圖（包含左側線框圖、中間實機截圖與右側三大藍色圖說框）：
+1. 頂部是 Search（Direct, intent-driven querying 意圖驅動的直接查詢框）；
+2. 中間是 Feature（System-curated highlights / Center Stage 系統主動策展推薦的焦點餐廳）；
+3. 底部是 Browse（Exploratory, category-driven navigation 依料理類別如小吃、日式、台式、漢堡進行探索分類導航）。
 
 💡 難字與專業術語解說：
 - viewport: 視埠／可視視窗區域（螢幕上實際可用於渲染畫面內容的矩形顯示區域）
@@ -2311,130 +2331,178 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 - spatial hierarchy: 空間層級結構（透過區塊位置、面積大小與縮排距離傳達資訊主從關係）
 -->
 ---
-## 資訊密度與檢視自主權：儀表板 (`TW2.5`) 與替代檢視 (`TW2.9`)
+## `TW2.5` 儀表板 (The Dashboard)：高密度全局態勢感知
 
-> **讓資料呈現適配任務情境：** 以高密度**儀表板**提供一覽無遺的全局態勢感知，並透過**替代檢視**賦予使用者自由切換資料視角的自主權。
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW2.5` 儀表板 (The Dashboard)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_010_dashboard.png" alt="TW2.5 Power BI 高密度營運儀表板" />
-</div>
-
-- **單一畫面全局掌握 (At-a-Glance)：** 將核心 KPI（`50K`、`33%`、`16K`、趨勢折線圖、長條圖與矩形樹圖）濃縮於不需捲動的單一視窗內。
-- **設計要領：** 極致強化視覺掃描性（Scannability）、善用對比色塊區隔異常值，並剔除無意義的裝飾噪音。
+<img src="../../img/ch06/tidwell/tw08_dashboard.png" alt="TW2.5 Power BI 高密度營運儀表板與完整圖說" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW2.9` 替代檢視 (Alternative Views)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_010_altviews.png" alt="TW2.9 餐廳搜尋之地圖與清單替代檢視切換" />
-</div>
-
-- **同一份資料、多元心智視角：** 在行動端餐廳探索頁右下角提供浮動切換鈕，讓使用者在**空間地圖視圖 (Spatial Map)** 與**線性清單視圖 (Linear List)** 間一鍵切換。
-- **前後端解耦典範：** 後端回傳的 JSON 資料完全相同，由前端視使用者偏好動態轉換渲染視圖！
+* **核心架構目標 (`TW2.5`)：**
+  - 將關鍵高階營運指標濃縮於**不需捲動的單一畫面 (At a Glance)**，賦予決策者一秒掌握全局的態勢感知力。
+* **工程設計要領（高密度營運儀表板）：**
+  - **左側關鍵 KPI 錨點：** 垂直排列核心指標大字（`50K Active Users`、`33% Conversion`、`$1.2M Revenue`），支援 1 秒掃描。
+  - **多維度圖表聯動：** 中間配置時間趨勢折線圖，右側搭配長條圖與矩形樹圖（Treemap）。
+  - **極致掃描性：** 善用**標題分段 (`TW4.4`)** 與高對比色彩編碼。
 
 </div>
 </div>
 
 <!--
-請看這兩大經典版面模式：
-
-左側是 The Dashboard（TW2.5 儀表板）：將龐大的營收、成長率、市場佔有率以高密度、高對比的圖表集中展示於單一畫面，提供最高效率的視覺掃描；
-右側是 Alternative Views（TW2.9 替代檢視）：在餐廳探索頁中，右下角提供一個藍色圈選的切換鈕，讓使用者可以在「空間地圖視圖（看距離方位）」與「線性清單視圖（看評分、營業時間與菜色照片）」之間無痛切換，滿足不同情境下的檢視偏好。
+請看 TW2.5 The Dashboard（儀表板）的完整案例圖：
+將龐大的營收、市佔率、趨勢折線圖與結構樹圖以高密度、高對比的卡片集中展示於單一不捲動畫面，並優先確保資料的定期即時更新與視覺可掃描性（Scannability）。
 
 💡 難字與專業術語解說：
-- module tabs: 模組化分頁籤（共用同一顯示區域、每次僅呈現單一作用中分頁內容的切換組件）
-- accordion: 手風琴摺疊面板（垂直堆疊且可支援單一或多個區塊同時展開收合的容器組件）
-- mutually exclusive: 互斥關係（同一時間僅允許一個狀態成立，即 1-of-N 選擇邏輯）
-- spatial footprint: 空間佔用面積（UI 組件在螢幕版面上所佔據的矩形像素範圍）
-- floating palette: 浮動工具面板（可自由拖曳位置、懸浮於主畫布之上的專業工具列）
+- telemetry: 遙測與維運指標數據（系統自動收集並即時回傳的效能、營收或使用者行為數據）
+- scannability: 視覺可掃描性（介面讓使用者能以極快速度一眼掃過並擷取重點的排版品質）
 -->
 ---
-## 時間維度的複雜度控制：漸進式揭露與步驟精靈 (`TW2.7`)
+## `TW2.9` 替代檢視 (Alternative Views)：賦予使用者資料視角自主權
 
-> **沿著時間軸釋放複雜度：** 絕不在第一眼把所有進階控制項全部倒在畫面上——依操作情境**漸進式揭露**工具列，或將繁複流程拆解為**步驟精靈**。
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. 漸進式揭露 (Progressive Disclosure)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_011_disclosure.png" alt="漸進式揭露：點擊編輯後展開進階字型工具列" />
-</div>
-
-- **80/20 柏拉圖介面法則：** 初始工具列保持極簡清爽（僅呈現「背景、版面配置、主題、轉場效果」等投影片級別按鈕）。
-- **情境觸發展開：** 唯有當使用者點選文字框進入<strong>「編輯」</strong>動作時，才動態展開完整的字型、字級、`B / I / U` 與段落對齊工具列！
+<img src="../../img/ch06/tidwell/tw09_alternative_views.png" alt="TW2.9 餐廳搜尋之地圖與清單替代檢視切換與完整圖說" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW2.7` 步驟精靈 (The Wizard)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_011_wizard.png" alt="TW2.7 Import Users 四步驟匯入精靈" />
-</div>
-
-- **化繁為簡的線性引導：** 將令人生畏的「批次匯入使用者 (*Import Users*)」拆解為 4 個明確關卡：**`1. Select File → 2. Entity Mapping → 3. Data Mapping → 4. Summary`**。
-- **降低填表錯誤率：** 每一步驟（如 `Step 2 of 4` 欄位對應）獨立驗證通過後才進入 `Next >`，大幅減輕心理壓迫感。
+* **核心架構目標 (`TW2.9`)：**
+  - 賦予使用者**以自己偏好的視覺格式來消費同一份底層資料**的自主掌控權（User Agency）！
+* **空間地圖 vs. 線性清單一鍵切換：**
+  - **空間地圖視圖 (Spatial Map View，左機)：** 當使用者最在意**地理距離遠近**（`200m`、`450m` 圖釘）時最直覺。
+  - **線性清單視圖 (Linear List View，右機)：** 當使用者想平行比對**星級評分（`4.8 ★` vs. `4.6 ★`）與菜色縮圖**時最高效。
+  - **前後端解耦：** 點擊底部按鈕即可原地切換視圖，無須重撈後端資料！
 
 </div>
 </div>
 
 <!--
-請看時間維度的兩大資訊組織模式：
-
-左側是 Progressive Disclosure（漸進式揭露）：平常工具列只顯示投影片層級的「背景、版面配置、主題、轉場效果」；當使用者點擊文字進入「編輯」狀態時，才展開第二層完整的字型、粗體、斜體與段落對齊面板，防止初始介面過度雜亂；
-右側是 The Wizard（TW2.7 步驟精靈）：在進行大量使用者匯入（Import Users）時，將「選取檔案 → 實體欄位對應 → 資料型別檢驗 → 匯入總結」拆解為嚴格的線性向導，步步為營。
+請看 TW2.9 Alternative Views（替代檢視）的完整案例圖：
+在行動端餐廳探索頁中，右下角提供一個藍圈標示的浮動切換鈕，讓使用者可以在「空間地圖視圖 (Spatial Map)」與「線性清單視圖 (Linear List)」之間無痛切換，以最契合當下決策需求的形式檢視同一份餐廳資料。
 
 💡 難字與專業術語解說：
-- double-decked tabs: 雙層堆疊分頁籤（在分頁籤下方又嵌套另一排分頁籤的反模式，極易造成階層混淆）
-- navigation tree: 樹狀導覽結構（以垂直縮排展開多層級父子節點的側邊目錄）
-- workspace customization: 工作區自訂化（允許進階使用者依個人工作流自由停靠或分離面板）
+- alternative views: 替代檢視模式（針對同一份底層資料模型提供兩種以上不同的視覺化呈現方式供使用者自由切換）
+- user agency: 使用者自主掌控權（賦予使用者依據當下任務需求自主決定介面呈現與操作方式的權力）
 -->
 ---
-## 模組化容器對決：模組分頁 (`TW4.5`) vs. 手風琴摺疊 (`TW4.6`)
+## 時間維度的複雜度控制 (1/2)：漸進式揭露 (Progressive Disclosure)
 
-> **前端架構選型鐵律：** 同層級互斥視圖的切換用 **Module Tabs (`1-of-N`)**；同一視圖內原地向下展開階層細節用 **Accordion (`M-of-N`)**。
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW4.5` 模組分頁 (Module Tabs)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_012_tabs.png" alt="TW4.5 Module Tabs 模組分頁切換" />
-</div>
-
-- **適用情境 —— 同層級且互斥的平輩分類 (`1-of-N`)：** 如網站導覽區塊中的 **`TOPICS | ARCHIVES | PAGES`**，切換分頁會替換整個固定容器的內容上下文。
-- **工程限制：** 同一時間僅能看一個分頁；若使用者需要「上下同時比對兩個區塊」，或層級超過一層（禁堆疊雙層 Tabs！），應改用手風琴。
+<img src="../../img/ch06/tidwell/tw10_progressive_disclosure.png" alt="漸進式揭露：點擊編輯後展開進階字型工具列與完整圖說" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW4.6` 手風琴摺疊 (Accordion)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_012_accordion.png" alt="TW4.6 Accordion FAQ 常見問答與手風琴面板" />
-</div>
-
-- **適用情境 —— 原地深入展開階層細節 (`M-of-N`)：** 最常用於 **`FAQ 常見問答`**（`最新產品`、`手機操作`）與多區塊屬性設定面板（`Section 1..4`）。
-- **保持頁面脈絡不中斷：** 點擊標題即在原地垂直推開詳細說明，不跳離當前頁面，且可允許同時展開多個小節進行對照。
+* **核心架構目標（80/20 柏拉圖介面法則）：**
+  - 初始畫面保持極簡乾淨，僅展示處理 **80% 日常任務所需的 20% 核心工具**；進階控制項一律按需揭露。
+* **情境感知二階工具列展開：**
+  - **1. 初始極簡工具列：** 瀏覽投影片時，僅呈現頁面級宏觀操作（`Layout`、`Theme`、`Background`、`Transition`）。
+  - **2. 情境展開工具列：** 唯有當使用者點選文字框執行編輯動作時，才動態展開字型（`Font: Inter`、`16pt`、`B/I/U`、`Color`、`Align`）進階工具列！
 
 </div>
 </div>
 
 <!--
-這是前端工程師最常面臨的容器選型抉擇：到底該用分頁 (Module Tabs, TW4.5) 還是手風琴 (Accordion, TW4.6)？
-
-請看左欄的 Module Tabs（TW4.5 模組分頁）：最適合在「同一個階層下，存在互斥檢視（1-of-N）」的情境（如 Browse Site 中的「TOPICS / ARCHIVES / PAGES」），切換時會替換掉整個內容面板的上下文；
-請看右欄的 Accordion（TW4.6 手風琴摺疊）：最適合在「完全相同的視圖中，原地展開階層細節（M-of-N）」（如 FAQ 常見問答與 Section 1..4），讓使用者在不跳離當前頁面的前提下原地展開深度資訊。
+請看時間維度複雜度控制的第一種模式：Progressive Disclosure（漸進式揭露）。
+右側大圖完整展示了工具列的兩階段變化與圖說：初始狀態保持乾淨極簡，唯有當使用者執行特定「編輯」動作時，才揭露進階字型與段落工具列，徹底避免初始畫面的視覺雜訊過載。
 
 💡 難字與專業術語解說：
-- eye fixation: 視覺凝視點（眼球在閱讀掃描過程中短暫停留聚焦以擷取資訊的座標點）
-- visual spine: 視覺中軸線（表單中標籤右緣與輸入框左緣緊密對齊所形成的垂直視覺導引線）
-- top-aligned labels: 頂部對齊標籤（將欄位名稱置於輸入框正上方，能大幅縮短視線移動距離）
-- responsive disclosure: 響應式動態揭露（依據使用者前一步驟的選擇結果，動態顯示後續相關表單區塊）
+- progressive disclosure: 漸進式揭露（預設僅顯示核心常用功能，隨使用者深入操作才分階段展開進階控制項的設計模式）
+- contextual toolbar: 情境感知工具列（依據當前選取物件之型別動態切換顯示對應操作按鈕的工具列）
+-->
+---
+## 時間維度的複雜度控制 (2/2)：`TW2.7` 步驟精靈 (The Wizard)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw11_wizard.png" alt="TW2.7 Import Users 四步驟匯入精靈與完整圖說" />
+
+</div>
+<div class="right">
+
+* **核心架構目標 (`TW2.7` The Wizard)：**
+  - 將龐大且具前後相依性的複雜任務，拆解為**嚴格定義的線性步驟序列（Step 1 → 2 → 3 → 4）**。
+* **企業級批次匯入精靈 (`Import Users Wizard`)：**
+  - **4 大線性關卡：**
+    1. **`1. Select File`**（已完成綠勾 `✓`）
+    2. **`2. Entity Mapping`**（*當前步驟 Step 2 of 4* —— 對應 `First Name`、`Email`、`Role` 欄位）
+    3. **`3. Data Validation`** 與 **`4. Summary`**
+  - **降低認知負荷：** 透過 `< Prev` 與 `Next Step >` 每次只專注處理一小組決策！
+
+</div>
+</div>
+
+<!--
+請看時間維度複雜度控制的第二種模式：TW2.7 The Wizard（步驟精靈）。
+在進行企業系統大量使用者匯入（Import Users）時，將「選取檔案 → 實體欄位對應 → 資料檢驗 → 總結」拆解為嚴格的四步驟線性向導，步步為營，消除巨型表單帶來的壓迫感。
+
+💡 難字與專業術語解說：
+- wizard: 步驟精靈／精靈向導（將複雜多參數設定任務拆解為具有明確前後順序之步驟流程的互動模式）
+- linear decomposition: 線性拆解（將原本交錯複雜的任務轉換為 Step 1 → Step 2 → Step 3 單向序列的結構化方法）
+-->
+---
+## 模組化容器對決 (1/2)：`TW4.5` 模組分頁 (`1-of-N` 上下文切換)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw12_module_tabs.png" alt="TW4.5 Module Tabs 模組分頁切換與完整圖說" />
+
+</div>
+<div class="right">
+
+* **何時該選用 `TW4.5` 模組分頁 (Module Tabs)？**
+  - 最適合呈現**位於同一階層、且彼此互斥的平輩資料視圖**（*Swapping contexts*）。
+* **工程實作機制（`1-of-N` 上下文切換）：**
+  - **平輩分類切換：** `TOPICS`、`ARCHIVES`、`PAGES` 屬於同一層級的三種瀏覽維度。
+  - **固定空間面積 (`1-of-N`)：** 點擊 `TOPICS` 時，在固定高度面板內替換顯示 4 大主題文章數，並隱藏其餘分頁。
+  - **設計禁忌：** 若使用者需要「同時對照兩個分頁」，切勿使用分頁籤！
+
+</div>
+</div>
+
+<!--
+請看模組化容器對決的第一主角：TW4.5 Module Tabs（模組分頁）。
+如右圖「Browse Site（TOPICS | ARCHIVES | PAGES）」所示，模組分頁最適合在「同一個階層下，存在彼此互斥的檢視維度（1-of-N）」時使用，切換分頁即在固定大小的面板內替換整個上下文。
+
+💡 難字與專業術語解說：
+- module tabs: 模組化分頁籤（共用同一固定顯示容器、每次僅呈現單一作用中分頁內容的同層級切換組件）
+- mutually exclusive (`1-of-N`): 互斥顯示（同一時間僅允許一個分頁處於展開可見狀態的邏輯）
+-->
+---
+## 模組化容器對決 (2/2)：`TW4.6` 手風琴摺疊 (`M-of-N` 原地展開)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw13_accordion.png" alt="TW4.6 Accordion FAQ 常見問答與手風琴面板完整圖說" />
+
+</div>
+<div class="right">
+
+* **何時該選用 `TW4.6` 手風琴摺疊 (Accordion)？**
+  - 最適合**在不離開當前頁面的前提下，原地向下深入展開階層細節**。
+* **工程實作機制（`M-of-N` 原地並行展開）：**
+  - **原地垂直推開：** 點擊 `▾ 2. API Keys` 或 `▾ 3. Webhook Notifications` 時，直接在標題下方展開設定明細，同時保留第 `1`、`4` 節標題脈絡。
+  - **支援多區塊並存 (`M-of-N`)：** 允許同時展開多個小節進行上下比對，是設定面板與 FAQ 的首選！
+
+</div>
+</div>
+
+<!--
+請看模組化容器對決的第二主角：TW4.6 Accordion（手風琴摺疊面板）。
+如右圖「FAQ 常見問答」與「Section 1..4」所示，手風琴面板最適合在不離開當前頁面的前提下，原地向下展開階層細節（M-of-N），讓使用者始終保有完整的頁面上下文脈絡。
+
+💡 難字與專業術語解說：
+- accordion: 手風琴摺疊面板（垂直堆疊多個可獨立展開與收合之標題區塊的容器組件）
+- in-place drilldown: 原地下鑽展開（不跳轉至新頁面，直接在當前位置向下推開顯示深層細節的互動方式）
 -->
 ---
 ## Section 3：尋路機制與導航設計模式 (Wayfinding & Navigation)
@@ -2540,25 +2608,22 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 <div class="split55">
 <div class="left">
 
-* **1. `TW3.1` 明確進入點 (Clear Entry Points —— 消除首頁觀望癱瘓)：**
-  - 切忌讓新用戶一打開系統就面對 50 個密密麻麻的小連結而不知所措。
-  - **Prezi 首頁導航解構：**
-    - **頂部全局入口：** 右上角高對比標示 **`Log in`** 與藍底 **`Get started`** 主行動號召（CTA）。
-    - **角色導向分流閘門：** 主視覺下方提供清晰的大型入口卡片（左：**`For Business`** 企業團隊；右：**`For Students`** 師生教育），讓不同身分的訪客在 2 秒內找到專屬起點！
-* **2. `TW3.9` 登入與身分管理工具 (Sign-in Tools —— 右上角習慣化樞紐)：**
-  - **GitHub 右上角頭像下拉選單：** 將 `Signed in as nlhsueh`、個人檔案、儲存庫、組織、設定（`Settings`）與登出（`Sign out`）集中收納於**右上角固定位置**。
-  - 完美結合**習慣化 (`TW1.7`)** 與**空間記憶 (`TW1.9`)**！
+<img src="../../img/ch06/tidwell/tw14_entry_signin.png" alt="TW3.1 Prezi 明確進入點與 TW3.9 GitHub 登入身分管理工具完整圖說" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_014_entry_signin.png" alt="TW3.1 Prezi 明確進入點與 TW3.9 GitHub 登入身分管理工具" />
+* **1. `TW3.1` 明確進入點 (Clear Entry Points)：**
+  - 消除首頁觀望猶豫，提供清晰的第一道起跑線。
+  - **角色導向分流閘門：** 主畫面提供 **`For Enterprise`** 與 **`For Education`** 大型入口卡片，搭配頂部 **`Get Started`** 按鈕，2 秒內精準導流！
+* **2. `TW3.9` 登入與身分管理工具 (Sign-in Tools)：**
+  - **右上角恆定身分樞紐：** 將 `Signed in as nlhsueh`、個人檔案、儲存庫、設定與 `Sign out` 固定收納於**右上角習慣化位置**！
 
 </div>
 </div>
 
 <!--
-請看這兩個人性化導航案例：
+請看這兩個人性化導航案例（右側大圖完整保留了 TW3.1 與 TW3.9 的雙圖說）：
 
 上方背景是 Prezi 首頁：頂部有極為醒目的「Log in」與「Get started」按鈕，主視覺下方更有依角色分流的大型入口按鈕（「For Business」與「For Students」），提供毫不猶豫的明確入口（TW3.1 Clear Entry Points）；
 右下方是 GitHub 的帳號選單：點擊右上角頭像，展開的下拉選單將個人檔案、儲存庫、組織、設定與 Sign out 集中管理（TW3.9 Sign-in Tools），完全吻合使用者的習慣化肌肉記憶。
@@ -2574,20 +2639,20 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 <div class="split55">
 <div class="left">
 
-* **為何模態面板 (`TW3.4` Modal Panels) 是高風險雙面刃？**
-  - **強制回應面板 (`TW3.4`)** 會以半透明黑幕鎖死背景畫面、強制打斷使用者心流，僅適用於高關注度的獨立短任務（如登入驗證、不可逆刪除確認）。
-* **模態視窗的黃金工程鐵律 (`TW3.4` + `TW3.6`)：**
-  - 只要你使用 **`TW3.4` 強制回應面板** 鎖住使用者注意力，就**必須無條件在架構上顯式設計 `TW3.6` 逃生出口 (Escape Hatch)**！
-  - **右上角的「`✕` 關閉鈕」與底部的「`LOGIN / 送出`」按鈕同等重要！**
-* **逃生出口 4 大必備實作規格（見右側樹狀回溯圖）：**
-  1. 視覺極度清晰的**右上角「`✕`」按鈕**與明確的「**取消 (Cancel)**」按鈕。
-  2. 同步綁定鍵盤 **`ESC` 鍵**與**點擊灰色背景遮罩 (Backdrop)** 關閉。
-  3. **無損返回父節點：** 從樹狀結構任一深層節點觸發逃生出口（藍色虛線箭頭），必須安全退回觸發前的原始狀態，嚴禁遺失已填資料！
+<img src="../../img/ch06/tidwell/tw15_modal_escape.png" alt="模態視窗黃金法則：TW3.4 強制回應面板與 TW3.6 逃生出口完整圖說" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_015_modal_escape.png" alt="模態視窗黃金法則：TW3.4 強制回應面板與 TW3.6 逃生出口樹狀回溯圖" />
+* **為何模態面板 (`TW3.4`) 是高風險雙面刃？**
+  - **強制回應面板 (`TW3.4`)** 以深色遮罩鎖死背景互動以強制聚焦，若無退路將造成嚴重幽閉恐慌。
+* **模態視窗黃金工程鐵律 (`TW3.4` + `TW3.6`)：**
+  - 只要彈出 **`TW3.4` 模態面板**，就**必須無條件顯式設計 `TW3.6` 逃生出口 (Escape Hatch)**！
+  - **右上角的「`✕` 關閉鈕」與「`Submit`」同等重要！**
+* **逃生出口 3 大必備規格：**
+  1. 醒目的<strong>右上角「`✕`」</strong>與明確的 **`Cancel (ESC)`** 按鈕。
+  2. 綁定鍵盤 **`ESC` 鍵**與背景遮罩點擊關閉。
+  3. **無損返回父節點：** 沿藍色虛線箭頭安全回退原工作區！
 
 </div>
 </div>
@@ -2611,20 +2676,19 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 <div class="split55">
 <div class="left">
 
-* **1. 頂層 (Top Tier —— 流程進度 `TW3.10` Progress Indicators)：**
-  - **解答核心問題：** *「我現在走到第幾步？距離完成還剩多少步驟？」*
-  - **實作機制：** 線性多步驟流程中的編號節點（`① ── ② ── 3 - - 4`），已完成與當前步驟以亮藍實心標示，未達步驟以淺灰虛線預告。
-* **2. 中層 (Middle Tier —— 階層樹定位 `TW3.11` Breadcrumbs)：**
-  - **解答核心問題：** *「我身處整座深層資訊架構樹的哪一個分支？」*
-  - **實作機制：** 逢甲大學課程系統麵包屑 **`112-2 > 資電學院 > 資訊系 > 1122 Web程式設計(資訊二合)[1325] > H02`**，每一層父節點皆可一鍵點擊向上跳轉！
-* **3. 底層 (Bottom Tier —— 單頁長清單定位 `TW3.12` Annotated Scrollbar)：**
-  - **解答核心問題：** *「我在這份萬人通訊錄或萬行日誌的哪個區段？」*
-  - **實作機制：** 通訊錄右側邊緣的 **`A..Z` 字母標註捲軸**（藍底高亮 `M`），支援按住快速滑動檢索（Scrubbing）。
+<img src="../../img/ch06/tidwell/tw16_three_tiers.png" alt="三層次定位體系：TW3.10 進度指示器、TW3.11 麵包屑導覽、TW3.12 標註型捲軸完整圖說" />
 
 </div>
 <div class="right">
 
-<img src="../../img/ch06/tidwell/crop_016_three_tiers.png" alt="三層次定位體系：TW3.10 進度指示器、TW3.11 麵包屑導覽、TW3.12 標註型捲軸" />
+* **1. 頂層 (Top Tier —— 流程進度 `TW3.10`)：**
+  - *「我走到第幾步？還剩多少步？」*
+  - 線性多步驟流程節點（`① Cart ── ② Shipping [Active] ── ③ Payment ── ④ Review`）。
+* **2. 中層 (Middle Tier —— 階層樹定位 `TW3.11`)：**
+  - *「我身處整座深層資訊架構樹的哪一分支？」*
+  - 可點擊回溯麵包屑：**`Home > College of IEE > CSIE > Software Engineering > Ch06`**。
+* **3. 底層 (Bottom Tier —— 單頁長清單定位 `TW3.12`)：**
+  - 通訊錄右側 **`A..Z` 字母標註捲軸**（高亮 `M`），支援高速滑動定位。
 
 </div>
 </div>
@@ -2729,73 +2793,80 @@ Tidwell 將龐大的介面模式歸納為環環相扣的四大維度：
 - deep browsing: 深度探索瀏覽（使用者已有明確類別目標、需要大面積快速掃描大量項目的瀏覽模式）
 -->
 ---
-## 跨裝置清單架構：桌面雙欄分割 (`TW7.1`) vs. 行動單視窗鑽取 (`TW7.2`)
+## 跨裝置清單架構 (1/2)：`TW7.1` 桌面端雙欄主從分割檢視 (Split View)
 
-> **跨螢幕響應式對等原則：** 在桌面寬螢幕維持「左清單常駐、右細節連動 (`TW7.1`)」，在行動窄螢幕則自動轉換為「整頁深入鑽取 + 強制返回鍵 (`TW7.2`)」。
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. 桌面寬螢幕：`TW7.1` 雙欄分割檢視 (Split View)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_018_slack_split.png" alt="TW7.1 Slack 桌面端雙欄主從分割檢視" />
-</div>
-
-- **主從清單同步常駐（以 Slack 桌面版為例）：** 左側頻道與私訊清單（`#marketing`）恆定保留，右側同步渲染完整對話內容與檔案預覽。
-- **徹底根除「跳跳虎式往返 (Pogo-Sticking)」：** 連續檢視 10 個頻道只需左側點擊 10 次，零返回鍵等待成本！
+<img src="../../img/ch06/tidwell/tw17_desktop_split_view.png" alt="TW7.1 Slack 桌面端雙欄主從分割檢視與完整圖說" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. 行動窄螢幕：`TW7.2` 單視窗深入鑽取 (Drilldown)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_018_ios_drilldown.png" alt="TW7.2 iOS Mail 行動端單視窗深入鑽取與返回鍵" />
-</div>
-
-- **整頁視埠覆蓋切換（以 iOS Mail 為例）：** 手機螢幕寬度不足以並排雙欄，點擊 `Ecommerce (3)` 清單中的信件後，整頁推進替換為信件內文（`1 of 50`）。
-- **兩大強制導航組件：** 左上角必須配置醒目的 **`< Back` 返回鍵**（藍色箭頭所指），右上角搭配 **`▲ / ▼`** 上一封／下一封快捷鍵！
+* **何時該選用 `TW7.1` 雙欄分割檢視？**
+  - 在水平空間充裕的**桌面端寬螢幕**（`> 1024px`）上，可同時並排容納**左側主清單 (Master List)** 與**右側詳細內容 (Detail Pane)**。
+* **工程實作機制（企業通訊雙欄架構）：**
+  - **主清單恆定常駐：** 左欄長駐顯示 `Channels (23)`（當前選中的 `# marketing` 以藍底高亮）。
+  - **根除「跳跳虎式往返 (Pogo-Sticking)」：** 點擊左側任一頻道，右側立即原地切換對話與附件預覽——連續檢視 10 個頻道零返回鍵成本！
 
 </div>
 </div>
 
 <!--
-請看這張極具啟發性的跨裝置響應式清單對照實例：
-
-左欄是桌面端 Slack：採用 Two-Panel Split View（TW7.1 雙欄主從分割檢視），左側頻道與私訊清單恆定存在，右側為對話內容。使用者在快速切換頻道時完全不需要按返回鍵或重新載入頁面；
-右欄是行動端 iOS Mail：採用 One-Window Drilldown（TW7.2 單視窗深入鑽取），點擊郵件後整頁推進顯示信件細節，左上角強制提供明確的「Back」返回按鈕（藍色箭頭處），同時頂部右側還提供上下箭頭（1 of 50）讓使用者在詳情頁內直接換信。
+請看跨裝置響應式清單架構的第一種模式：桌面端 Slack 的 TW7.1 Two-Panel Split View（雙欄主從分割檢視）。
+在寬螢幕上，讓左側頻道與私訊清單恆定常駐，右側同步呈現詳細對話內容，徹底消除了在「列表頁 ↔ 詳情頁」之間來回往返跳轉（Pogo-sticking）的摩擦成本。
 
 💡 難字與專業術語解說：
-- alternating row striping (zebra striping): 奇偶列斑馬紋底色（在寬表格中以極淡的深淺交錯背景色形成水平視覺軌道，防止跨欄看錯行）
-- pagination: 分頁導覽器（將大型資料集切割為固定大小頁面並提供頁碼跳轉的控制組件）
-- infinite scroll: 無限捲動載入（當捲動接近底部時自動非同步載入更多內容的無縫瀏覽模式）
-- footer trap: 頁尾陷阱（因無限捲動不斷在底部塞入新內容，導致使用者永遠無法觸及頁面底部的版權與聯絡資訊列）
+- two-panel split view (master-detail): 雙欄主從分割視圖（左側固定顯示主清單、右側同步渲染所選項目詳細內容的桌面端經典模式）
+- pogo-sticking: 跳跳虎式反覆進出（因缺乏雙欄連動而被迫在「清單頁 ↔ 詳情頁」之間不斷按返回鍵來回跳轉的低效操作）
 -->
 ---
-## 視覺集合與空間壓縮：縮圖網格 (`TW7.5`) vs. 輪播切換 (`TW7.6`)
+## 跨裝置清單架構 (2/2)：`TW7.2` 行動端單視窗深入鑽取 (Drilldown)
 
-> **二維平行掃描 vs. 一維空間折疊：** 需要快速比對大量視覺物件時採用**縮圖網格 (`TW7.5`)**；在有限垂直高度內展示少數焦點大圖時採用**輪播切換 (`TW7.6`)**。
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
-
-### 1. `TW7.5` 縮圖網格 (Thumbnail Grid —— 小而多矩陣)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_019_thumbnail_grid.png" alt="TW7.5 Windows 相簿縮圖網格佈局" />
-</div>
-
-- **極大化人眼平行掃描速率：** 將數十張圖片或商品卡（如 Windows `Pictures` 檔案總管）以整齊的二維矩陣排列。
-- **平行視覺比對：** 善用人類前注意力視覺皮層，讓使用者在 1 秒內同時掃描與比較 40 張照片的構圖與色調。
+<img src="../../img/ch06/tidwell/tw18_mobile_drilldown.png" alt="TW7.2 iOS Mail 行動端單視窗深入鑽取與強制返回鍵完整圖說" />
 
 </div>
-<div class="card" data-marpit-fragment style="padding: 10px 16px;">
+<div class="right">
 
-### 2. `TW7.6` 輪播切換 (Carousel —— 水平空間壓縮)
-<div class="tw-fig-box is-short">
-  <img src="../../img/ch06/tidwell/crop_019_carousel.png" alt="TW7.6 網站首頁橫向輪播與方向箭頭指意" />
+* **何時該選用 `TW7.2` 單視窗深入鑽取？**
+  - 在水平寬度受限的**行動端手機窄螢幕**（`< 768px`）上，若硬塞左右雙欄會導致文字被擠壓成無法閱讀的細條。
+* **工程實作機制（Master List → Detail View）：**
+  - **整頁視埠推進替換：** 點擊左機 `Inbox` 清單中的 `Order #1024` 後，詳情畫面（右機收據明細）會整頁推進覆蓋。
+  - **兩大強制導航組件：**
+    1. **左上角醒目的 `< Back` 返回鍵**，確保隨時能退回清單。
+    2. **右上角 `1 of 50 ▲ ▼` 切換鈕**，支援在詳情頁內直接換筆！
+
+</div>
 </div>
 
-- **單一水平帶空間折疊：** 在極為有限的垂直高度內，將三大主題橫幅（`COMPUTER SYSTEM | INFORMATION SECURITY | CLOUD COMPUTING`）壓縮於同一水平軌道。
-- **必備方向性指意 (Signifiers)：** 必須提供清晰醒目的**左右箭頭 `<` / `>`**（右側藍圈標示處）、頁碼圓點或邊緣露頭提示，並避免過快自動輪播干擾閱讀！
+<!--
+請看跨裝置響應式清單架構的第二種模式：行動端 iOS Mail 的 TW7.2 One-Window Drilldown（單視窗深入鑽取）。
+在手機窄螢幕上，點擊郵件列表後由詳情畫面整頁替換視埠；請特別注意藍色箭頭所指的強制規範——左上角必須提供明確的「Back」返回按鈕，並於右上角搭配「1 of 50」上下切換箭頭。
+
+💡 難字與專業術語解說：
+- one-window drilldown: 單視窗深入鑽取（在窄螢幕單一視埠內，點擊列表項目後整頁切換至下一層詳情畫面的行動端導覽模式）
+- responsive degradation: 響應式優雅降級（當螢幕由寬變窄時，將雙欄並排自動轉化為單欄分層推進的適應機制）
+-->
+---
+## 視覺集合與空間壓縮：縮圖網格 (`TW7.5`) 與輪播切換 (`TW7.6`)
+
+<div class="split55">
+<div class="left">
+
+<img src="../../img/ch06/tidwell/tw19_grid_carousel.png" alt="TW7.5 縮圖網格與 TW7.6 橫向輪播完整圖說" />
+
+</div>
+<div class="right">
+
+* **1. `TW7.5` 縮圖網格 (Thumbnail Grid —— 二維矩陣)：**
+  - 將多張視覺圖片（`Alps_01.jpg`、`Sunset_02.jpg`...）以「小而多」的高密度 **2D 網格**排列。
+  - 極大化人眼**平行視覺掃描速率**，一眼同時比對多個視覺項目。
+* **2. `TW7.6` 輪播切換 (Carousel —— 一維水平壓縮)：**
+  - 在有限垂直高度內，將多張精選主題大卡折疊於單一水平軌道。
+  - **強制規範：** 必須具備醒目的 **`‹` / `›` 左右方向箭頭與進度圓點**，且嚴禁過快自動輪播！
 
 </div>
 </div>

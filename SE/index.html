@@ -272,7 +272,7 @@
     }
 
     /* ==========================================================================
-       Container & Layout
+       Container, Toolbar & Grid / List View Layout
        ========================================================================== */
     .container {
       max-width: 1160px;
@@ -282,12 +282,205 @@
       z-index: 10;
     }
 
-    /* Modules Grid */
+    .view-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .toolbar-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--primary-light);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      color: #475569;
+      border: none;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .view-btn:hover {
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(11, 60, 93, 0.14);
+    }
+
+    .view-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    /* Modules Grid (Default: Grid View) */
     .modules-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 24px;
       justify-content: center;
+    }
+
+    /* Uniform text heights in Grid View so cards align row-by-row */
+    .modules-grid:not(.list-view) .module-card h2 {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modules-grid:not(.list-view) .module-card .en-subtitle {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modules-grid:not(.list-view) .module-card p.desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: calc(14px * 1.55 * 3);
+      max-height: calc(14px * 1.55 * 3);
+    }
+
+    /* List View Mode (TW2.9 Alternative View) */
+    .modules-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .modules-grid.list-view .module-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 18px 24px;
+      gap: 28px;
+    }
+
+    .modules-grid.list-view .card-top {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .modules-grid.list-view .card-header-bar {
+      justify-content: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .modules-grid.list-view .module-card h2 {
+      font-size: 18.5px;
+      margin-bottom: 2px;
+    }
+
+    .modules-grid.list-view .module-card .en-subtitle {
+      margin-bottom: 6px;
+    }
+
+    .modules-grid.list-view .module-card p.desc {
+      font-size: 13.5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .modules-grid.list-view .card-actions {
+      width: 390px;
+      flex-shrink: 0;
+      margin-top: 0;
+      padding-top: 0;
+      padding-left: 24px;
+      border-top: none;
+      border-left: 1px solid #e2e8f0;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modules-grid.list-view .card-actions > div:first-child {
+      flex: 1.05;
+      min-width: 0;
+    }
+
+    .modules-grid.list-view .card-actions > div:last-child {
+      flex: 1.25;
+      min-width: 0;
+    }
+
+    .modules-grid.list-view .action-group-label {
+      display: none;
+    }
+
+    .modules-grid.list-view .btn {
+      padding: 8px 10px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 860px) {
+      .modules-grid.list-view .module-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .modules-grid.list-view .card-actions {
+        width: 100%;
+        padding-left: 0;
+        padding-top: 14px;
+        border-left: none;
+        border-top: 1px solid #f1f5f9;
+        flex-direction: column;
+        align-items: stretch;
+      }
     }
 
     .module-card {
@@ -812,72 +1005,29 @@
   </header>
 
   <main class="container">
-    <div class="modules-grid">
-
-      <!-- ==========================================================================
-           Unit 00: 課程綱要與學習地圖 (Course Syllabus & Roadmap)
-           ========================================================================== -->
-      <div class="module-card" style="border-color: #fde68a; background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);">
-        <!-- ZH-TW Card Top -->
-        <div class="card-top" data-lang="zh-tw">
-          <div class="card-header-bar">
-            <span class="card-tag syllabus-tag">Unit 00 · 課程綱要</span>
-            <span class="lang-indicator">🇹🇼 大學部課程綱要</span>
-          </div>
-          <h2>課程綱要與學習地圖</h2>
-          <div class="en-subtitle">Course Syllabus & Learning Roadmap</div>
-          <p class="desc">115學年度課程總覽、評分標準（期中、期末、課堂互動與期末專題）、五大核心模組進度規劃，以及 AI 輔助軟體工程實務專案指引。</p>
-        </div>
-
-        <!-- EN Card Top -->
-        <div class="card-top" data-lang="en">
-          <div class="card-header-bar">
-            <span class="card-tag syllabus-tag">Unit 00 · Syllabus</span>
-            <span class="lang-indicator">🇬🇧 Graduate Seminar</span>
-          </div>
-          <h2>Course Syllabus & Roadmap</h2>
-          <div class="en-subtitle">Curriculum Overview & Pedagogical Policy</div>
-          <p class="desc">Course philosophy, CLOs, five core modules, grading scheme, three capstone tracks (Panel Discussion, System Prototype, Empirical Experiment), and academic integrity policy.</p>
-        </div>
-
-        <!-- ZH-TW Actions -->
-        <div class="card-actions" data-lang="zh-tw">
-          <div>
-            <div class="action-group-label">🖥️ 線上互動簡報 (HTML Slides)</div>
-            <a href="Slide/html/slide00t_syllabus.html" class="btn btn-primary-syllabus btn-full" target="_blank">
-              📋 開啟中文大綱簡報 (HTML)
-            </a>
-          </div>
-
-          <div>
-            <div class="action-group-label">📄 投影片下載 (PDF)</div>
-            <div class="btn-row">
-              <a href="Slide/pdf-tw/slide00t_syllabus.pdf" class="btn btn-secondary btn-full" target="_blank" style="grid-column: span 2;">
-                📄 課程綱要 PDF 下載
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- EN Actions -->
-        <div class="card-actions" data-lang="en">
-          <div>
-            <div class="action-group-label">🖥️ Interactive HTML Slides</div>
-            <a href="Slide/html/slide00e_syllabus.html" class="btn btn-primary-syllabus btn-full" target="_blank">
-              📋 Open English Syllabus (HTML)
-            </a>
-          </div>
-
-          <div>
-            <div class="action-group-label">📄 Downloads (PDF)</div>
-            <div class="btn-row">
-              <a href="Slide/pdf-en/slide00e_syllabus.pdf" class="btn btn-secondary btn-full" target="_blank" style="grid-column: span 2;">
-                📄 Syllabus PDF Download
-              </a>
-            </div>
-          </div>
-        </div>
+    <!-- View Switcher Toolbar (Grid View / List View) -->
+    <div class="view-toolbar">
+      <div class="toolbar-info">
+        <span data-lang="zh-tw">📚 課程單元與實戰題庫</span>
+        <span data-lang="en">📚 Course Modules & Practice Hub</span>
+        <span class="toolbar-count" data-lang="zh-tw">10 個單元</span>
+        <span class="toolbar-count" data-lang="en">10 Modules</span>
       </div>
+      <div class="view-switcher" role="tablist" aria-label="View Mode Selector">
+        <button class="view-btn active" id="btn-view-grid" onclick="setViewMode('grid')" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-lang="zh-tw">網格檢視 (Grid)</span>
+          <span data-lang="en">Grid View</span>
+        </button>
+        <button class="view-btn" id="btn-view-list" onclick="setViewMode('list')" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>
+          <span data-lang="zh-tw">清單檢視 (List)</span>
+          <span data-lang="en">List View</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="modules-grid" id="modules-container">
 
       <!-- ==========================================================================
            Unit 01: 課程導論
@@ -891,7 +1041,7 @@
           </div>
           <h2>軟體工程導論</h2>
           <div class="en-subtitle">Introduction to Software Engineering</div>
-          <p class="desc">從 1968 年軟體危機到現代 AI 典範轉移、新軟體危機（Slopsquatting、Vibe Coding）、高品質軟體四大核心屬性、專業倫理規範與 Sommerville 經典軟工原則。</p>
+          <p class="desc">從 1968 年軟體危機到現代 AI 典範轉移，剖析新軟體危機（Vibe Coding）、高品質軟體四大核心屬性、專業倫理規範與經典軟工原則。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -901,8 +1051,8 @@
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
           <h2>Introduction to Software Engineering</h2>
-          <div class="en-subtitle">Foundations & Principles</div>
-          <p class="desc">From the 1968 Software Crisis to modern AI paradigm shifts, the New Software Crisis (Slopsquatting, Vibe Coding), four essential software attributes, ACM/IEEE ethics, and Sommerville's core principles.</p>
+          <div class="en-subtitle">Foundations & Core Principles</div>
+          <p class="desc">From the 1968 Software Crisis to AI paradigm shifts, covering the New Software Crisis (Vibe Coding), four essential quality attributes, and ethics.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -961,8 +1111,8 @@
             <span class="lang-indicator">🇹🇼 中文簡報</span>
           </div>
           <h2>軟體開發流程與模型</h2>
-          <div class="en-subtitle">Software Development Processes & Methodologies</div>
-          <p class="desc">軟體流程活動與生命週期、瀑布與 V 模型、敏捷宣言心法、Scrum 與 Kanban 專案管理、技術債務治理、XP 極限編程實務、DevOps 管線與現代 AI 規格驅動流程。</p>
+          <div class="en-subtitle">Software Development Processes & Models</div>
+          <p class="desc">涵蓋軟體生命週期、瀑布與 V 模型、敏捷宣言心法、Scrum 與 Kanban 專案管理、技術債務治理、XP 極限編程、DevOps 與 AI 規格驅動流程。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -972,8 +1122,8 @@
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
           <h2>Software Development Processes & Models</h2>
-          <div class="en-subtitle">Processes & Methodologies</div>
-          <p class="desc">Software lifecycle activities, Waterfall vs. V-Model, Agile Manifesto philosophy, Scrum and Kanban workflows, technical debt management, XP engineering practices, DevOps pipelines, and Spec-Driven AI workflows.</p>
+          <div class="en-subtitle">SDLC Models & Agile Methodologies</div>
+          <p class="desc">Software lifecycle models, Waterfall vs. V-Model, Agile Manifesto, Scrum & Kanban workflows, technical debt governance, XP, DevOps, and AI workflows.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1032,8 +1182,8 @@
             <span class="lang-indicator">🇹🇼 中文簡報</span>
           </div>
           <h2>需求工程與規格分析</h2>
-          <div class="en-subtitle">Requirements Engineering (RE)</div>
-          <p class="desc">使用者需求 vs. 系統需求、功能性／非功能性規格 (NFR) 與可驗證量測指標、需求探索循環 (Elicitation Loop)、UML 使用案例塑模、五大驗證支柱與 LLM 需求副駕駛。</p>
+          <div class="en-subtitle">Requirements Engineering & Specification</div>
+          <p class="desc">深入探討使用者與系統需求、功能性與非功能性規格 (NFR) 量化指標、需求探索循環、UML 使用案例塑模、五大驗證支柱與 LLM 需求副駕駛。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1043,8 +1193,8 @@
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
           <h2>Requirements Engineering & Specification</h2>
-          <div class="en-subtitle">Requirements Engineering (RE)</div>
-          <p class="desc">User vs. system requirements, functional vs. non-functional requirements (NFRs) with verifiable metrics, elicitation discovery loops, UML use cases, 5 validation pillars, and LLM requirements copilot.</p>
+          <div class="en-subtitle">Elicitation, NFR Metrics & Validation</div>
+          <p class="desc">User vs. system requirements, functional & non-functional specs (NFRs) with verifiable metrics, discovery loops, UML use cases, and LLM copilots.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1104,7 +1254,7 @@
           </div>
           <h2>物件導向系統塑模與 UML</h2>
           <div class="en-subtitle">Object-Oriented System Modeling & UML</div>
-          <p class="desc">四大塑模視圖、系統邊界與情境圖、活動圖工作流程。深度整合使用案例 (Use Cases)、循序圖 (Sequence Diagrams)、類別圖 (Class Diagrams)、狀態機 (State Machines) 與 AI 輔助塑模。</p>
+          <p class="desc">涵蓋四大塑模視圖、系統邊界與活動圖，深度整合使用案例圖、循序圖 (Sequence)、類別圖 (Class)、狀態機 (State Machine) 與 AI 輔助塑模。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1114,8 +1264,8 @@
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
           <h2>Object-Oriented System Modeling & UML</h2>
-          <div class="en-subtitle">System Modeling & Visual Design</div>
-          <p class="desc">Four modeling perspectives, system boundaries and context models, activity diagrams, Use Case diagrams, Sequence Diagrams, Class Diagrams, State Machine models, and AI-assisted diagram generation.</p>
+          <div class="en-subtitle">System Modeling & Visual Architecture</div>
+          <p class="desc">Four modeling perspectives, context & activity models, integrating Use Case, Sequence, Class, and State Machine diagrams with AI-assisted modeling.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1173,7 +1323,7 @@
           </div>
           <h2>軟體設計、架構與物件導向原則</h2>
           <div class="en-subtitle">Software Design, Architecture & OO Principles</div>
-          <p class="desc">四階段設計流程與規格文件 (SDD/ADR)、通用設計原則（高凝聚 7 階層、低耦合 6 階層）、六大架構模式與巨觀 UML（套件圖、部屬圖）、契約式設計 (DbC, Javadoc/JML) 與組件圖、SOLID 五大原則與類別圖、ERD 多模態資料設計與 AI 輔助設計。</p>
+          <p class="desc">涵蓋四階段設計流程 (SDD/ADR)、高凝聚與低耦合分級、六大架構模式與巨觀 UML、契約式設計 (DbC)、SOLID 五大原則與 ERD 多模態資料設計。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1183,8 +1333,8 @@
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
           <h2>Software Design, Architecture & OO Principles</h2>
-          <div class="en-subtitle">4-Stage Design Process: Architecture, Contracts (DbC), SOLID & Data Design</div>
-          <p class="desc">4-stage design process (SDD/ADRs), cohesion (7 levels) & coupling (6 levels), 6 architectural patterns & macro UML (Package & Deployment), Design by Contract (DbC, Javadoc/JML) & Component UML, 5 SOLID principles & Class UML, 3-level ERD polyglot persistence, and AI design copilots.</p>
+          <div class="en-subtitle">Architecture, DbC Contracts & SOLID</div>
+          <p class="desc">4-stage design process (SDD/ADRs), cohesion & coupling levels, 6 architectural patterns, Design by Contract (DbC), SOLID principles, and ERD design.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1244,7 +1394,7 @@
           </div>
           <h2>使用者體驗設計與人機互動</h2>
           <div class="en-subtitle">User Experience (UX) Design & Human-Centered AI</div>
-          <p class="desc">認知人因工程、Norman 門與示能指標、尼爾森 10 大可用性原則 (Nielsen Heuristics)。深入探討 AI for UX (設計流程賦能、RTCF 提示詞工程) 與 UX for AI (AI 產品體驗設計、透明度、人類主導權)。</p>
+          <p class="desc">從諾曼門示能意符、尼爾森 10 大易用性原則與 Tidwell 介面設計模式，深入探討 AI for UX 設計賦能、UX for AI 透明可控機制與易用性評估。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1253,9 +1403,9 @@
             <span class="card-tag">Unit 06</span>
             <span class="lang-indicator">🇬🇧 English Deck</span>
           </div>
-          <h2>User Experience (UX) Design & Human-Centered AI</h2>
-          <div class="en-subtitle">Human-Computer Interaction & AI UX</div>
-          <p class="desc">Cognitive ergonomics, Norman Doors & affordances, Nielsen's 10 Usability Heuristics. Exploring AI for UX (design workflow acceleration, RTCF prompt framing) and UX for AI (explainability, user autonomy, feedback loops).</p>
+          <h2>User Experience (UX) Design & HCI</h2>
+          <div class="en-subtitle">Heuristics, UI Patterns & Human-Centered AI</div>
+          <p class="desc">Norman Doors & signifiers, Nielsen's 10 Usability Heuristics, Tidwell's UI patterns, AI for UX workflows, UX for AI guardrails, and usability testing.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1311,7 +1461,7 @@
           </div>
           <h2>軟體測試理論與品質保證</h2>
           <div class="en-subtitle">Software Testing & Quality Assurance</div>
-          <p class="desc">V 模型雙向追溯、測試金字塔、靜態檢視 (Fagan Inspection)、黑箱邊界值分析 (BVA) 與等價分割 (EP)、Pairwise 組合測試、狀態轉換與屬性基礎測試 (PBT/MT)、白箱覆蓋率 (MC/DC) 與變異測試、測試替身與 Mockito 整合測試。</p>
+          <p class="desc">涵蓋 V 模型與測試金字塔、靜態檢視、黑箱邊界值 (BVA) 與等價分割 (EP)、Pairwise 組合測試、白箱覆蓋率 (MC/DC)、變異測試與 Mockito 替身。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1322,7 +1472,7 @@
           </div>
           <h2>Software Testing & Quality Assurance</h2>
           <div class="en-subtitle">Testing Principles & Verification</div>
-          <p class="desc">V-Model verification & validation, Test Pyramid, Fagan Static Inspection, Boundary Value Analysis (BVA) & Equivalence Partitioning (EP), Pairwise combinatorial testing, State Transition & Property-Based Testing (PBT/MT), MC/DC & Mutation Testing, Test Doubles and Mockito integration.</p>
+          <p class="desc">V-Model & Test Pyramid, Fagan Inspection, Boundary Value Analysis (BVA) & Equivalence Partitioning, Pairwise, MC/DC coverage, Mutation, and Mockito.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1378,7 +1528,7 @@
           </div>
           <h2>美食外送系統實戰案例</h2>
           <div class="en-subtitle">Food Delivery System Case Study</div>
-          <p class="desc">貫穿全學期的真實軟體工程實戰案例：從需求規格說明書 (SRS) 到系統架構與物件導向設計說明書 (SDD)，展示業界標準工程文件與規格驅動開發方法。</p>
+          <p class="desc">貫穿全學期的真實軟體工程實戰案例：從需求規格說明書 (SRS) 到系統架構與物件導向設計說明書 (SDD)，完整展示業界規格驅動開發方法。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1389,7 +1539,7 @@
           </div>
           <h2>Food Delivery System Case Study</h2>
           <div class="en-subtitle">Full-Lifecycle Spec-Driven Example</div>
-          <p class="desc">A semester-long running case study demonstrating professional SE documentation: Software Requirements Specification (SRS) and Software Design Document (SDD) with domain models.</p>
+          <p class="desc">A semester-long running case study demonstrating industry-grade SE documentation: Software Requirements Specification (SRS) and Design Document (SDD).</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1449,7 +1599,7 @@
           </div>
           <h2>軟體工程觀念測驗題庫</h2>
           <div class="en-subtitle">Concept Check Questions (CCQ) Deck</div>
-          <p class="desc">涵蓋第 1 至第 3 章所有精選 Concept Check Questions (CCQ) 互動題，提供即時作答回饋、鍵盤快捷鍵、解析提示與重複演練，助你精準掌握核心概念。</p>
+          <p class="desc">彙整各章節精選 Concept Check Questions (CCQ) 互動題，提供即時作答回饋、鍵盤快捷導覽、解析提示與重複演練，助你精準掌握核心觀念。</p>
         </div>
 
         <!-- EN Card Top -->
@@ -1460,7 +1610,7 @@
           </div>
           <h2>Concept Check Questions (CCQ) Deck</h2>
           <div class="en-subtitle">Interactive Practice & Rationales</div>
-          <p class="desc">Comprehensive quiz deck covering Chapters 1–3 Concept Check Questions (CCQs) with immediate answer verification, keyboard navigation, hints, and detailed explanations.</p>
+          <p class="desc">Comprehensive interactive quiz deck of Concept Check Questions (CCQs) with instant answer verification, keyboard shortcuts, hints, and full rationales.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1510,22 +1660,22 @@
         <div class="card-top" data-lang="zh-tw">
           <div class="card-header-bar">
             <span class="card-tag exam-tag">Exam Sample ★ 期中範本</span>
-            <span class="lang-indicator">🇬🇧 英文出題 (附完整詳解)</span>
+            <span class="lang-indicator">🇬🇧 英文出題 (附詳解)</span>
           </div>
           <h2>軟體工程期中考題型範本</h2>
           <div class="en-subtitle">Midterm Sample Exam & Solution Deck</div>
-          <p class="desc">A4 標準考卷格式，涵蓋第 1 至第 4 章：70% 選擇題（深入觀念辨析）、20% 基礎名詞填空題（核心大項目名詞）、10% 情境申論題（一題架構取捨，100–150 字），附帶完整解答與評分規準。</p>
+          <p class="desc">A4 標準考卷格式，涵蓋第 1 至第 4 章：70% 觀念辨析選擇題、20% 核心名詞填空題與 10% 架構取捨情境申論題，附帶完整標準解答與評分規準。</p>
         </div>
 
         <!-- EN Card Top -->
         <div class="card-top" data-lang="en">
           <div class="card-header-bar">
             <span class="card-tag exam-tag">Exam Sample ★ A4 Blueprint</span>
-            <span class="lang-indicator">🇬🇧 English Paper (Full Solutions)</span>
+            <span class="lang-indicator">🇬🇧 Full Solutions</span>
           </div>
           <h2>Midterm Sample Exam & Solutions</h2>
           <div class="en-subtitle">Chapters 1–4 A4 Examination Paper</div>
-          <p class="desc">A4 standard examination paper covering Chapters 1–4: 70% Multiple Choice (deep concepts), 20% Foundational Fill-in-the-Blank (key concepts), and 10% Scenario Essay (1 trade-off question, 100–150 words) with complete scoring rubrics.</p>
+          <p class="desc">A4 standard exam blueprint covering Chapters 1–4: 70% Multiple Choice, 20% Foundational Fill-in-the-Blank, and 10% Scenario Essay with scoring rubrics.</p>
         </div>
 
         <!-- ZH-TW Actions -->
@@ -1696,6 +1846,25 @@
       } catch (e) {}
     }
 
+    function setViewMode(mode) {
+      if (mode !== 'grid' && mode !== 'list') mode = 'grid';
+      const container = document.getElementById('modules-container');
+      const btnGrid = document.getElementById('btn-view-grid');
+      const btnList = document.getElementById('btn-view-list');
+      if (container) {
+        container.classList.toggle('list-view', mode === 'list');
+      }
+      if (btnGrid && btnList) {
+        btnGrid.classList.toggle('active', mode === 'grid');
+        btnGrid.setAttribute('aria-selected', mode === 'grid');
+        btnList.classList.toggle('active', mode === 'list');
+        btnList.setAttribute('aria-selected', mode === 'list');
+      }
+      try {
+        localStorage.setItem('ase_course_view', mode);
+      } catch (e) {}
+    }
+
     // Auto-detect on load
     (function () {
       const hash = (window.location.hash || '').toLowerCase();
@@ -1714,6 +1883,15 @@
         } catch (e) {}
       }
       setLanguage(preferred);
+
+      let preferredView = 'grid';
+      try {
+        const storedView = localStorage.getItem('ase_course_view');
+        if (storedView === 'grid' || storedView === 'list') {
+          preferredView = storedView;
+        }
+      } catch (e) {}
+      setViewMode(preferredView);
     })();
   </script>
 
