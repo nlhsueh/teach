@@ -1818,7 +1818,7 @@ These answers reveal two foundational software engineering principles. First, St
 
 <div class="two-columns">
 <div class="left">
-
+好
 - **Year (`Y`):** Input range `1812..2030`
   * **`Y₁` (Leap Year):** Divisible by 4 (not 100 unless 400; Feb has 29 days)
   * **`Y₂` (Common Year):** All other valid years (Feb has 28 days)
@@ -9326,186 +9326,39 @@ function initSmExplorer() {
     });
   }
 
-  function initMutConceptLab() {
-    const stage = document.getElementById("mut-concept-lab");
-    if (!stage || stage.dataset.mcBound) return;
-    stage.dataset.mcBound = "true";
-
-    const modeBtns = Array.from(stage.querySelectorAll("[data-mc]"));
-    const testBtns = Array.from(stage.querySelectorAll("[data-mctest]"));
-    const tiles = Array.from(stage.querySelectorAll("[data-mcard]"));
-
-    const testKills = {
-      t1: ["P3", "P6"],
-      t2: ["P2", "P8"],
-      t3: ["P1", "P5"],
-      t4: ["P4", "P7"],
-      t5: []
-    };
-
-    const presets = {
-      weak: ["t1"],
-      mid: ["t1", "t2", "t3"],
-      strong: ["t1", "t2", "t3", "t4"],
-      reset: []
-    };
-
-    function updateView() {
-      const activeTests = testBtns
-        .filter(b => b.classList.contains("is-active"))
-        .map(b => b.getAttribute("data-mctest"));
-
-      testBtns.forEach(b => {
-        const pill = b.querySelector(".mc-test-pill");
-        if (pill) pill.textContent = b.classList.contains("is-active") ? "Added" : "Not Added";
-      });
-
-      const killedBy = {};
-      activeTests.forEach(tid => {
-        (testKills[tid] || []).forEach(mid => {
-          if (!killedBy[mid]) killedBy[mid] = tid;
-        });
-      });
-
-      let killedCount = 0;
-      tiles.forEach(tile => {
-        const mid = tile.getAttribute("data-mcard");
-        const killer = killedBy[mid];
-        const st = stage.querySelector("#mc-st-" + mid);
-        if (killer) {
-          killedCount++;
-          tile.classList.add("is-killed");
-          if (st) st.textContent = "Killed (" + killer + ")";
-        } else {
-          tile.classList.remove("is-killed");
-          if (st) st.textContent = "Alive";
-        }
-      });
-
-      const aliveCount = 8 - killedCount;
-      const pct = Math.round((killedCount / 8) * 100);
-      const bar = stage.querySelector("#mc-bar-ms");
-      const val = stage.querySelector("#mc-val-ms");
-      const summary = stage.querySelector("#mc-alive-summary");
-      const badge = stage.querySelector("#mc-strength-badge");
-      const diag = stage.querySelector("#mc-diag-box");
-
-      if (bar) {
-        bar.style.width = pct + "%";
-        bar.style.background = pct === 100 ? "#16a34a" : (pct >= 50 ? "#0284c7" : "#f59e0b");
-      }
-      if (val) val.textContent = killedCount + "/8 (" + pct + "%)";
-      if (summary) {
-        summary.textContent = aliveCount === 0 ? "All 8 Mutants Killed!" : (aliveCount + " Mutants Alive");
-        summary.style.color = aliveCount === 0 ? "#15803d" : "#be123c";
-      }
-
-      if (badge) {
-        if (pct === 100) {
-          badge.textContent = "Suite Strength: Strong T (100%)";
-          badge.className = "ep-badge-pill ep-badge-green";
-        } else if (pct >= 50) {
-          badge.textContent = "Suite Strength: Moderate (Improving)";
-          badge.className = "ep-badge-pill ep-badge-blue";
-        } else {
-          badge.textContent = "Suite Strength: Weak T";
-          badge.className = "ep-badge-pill ep-badge-amber";
-        }
-      }
-
-      if (diag) {
-        const hasT5 = activeTests.includes("t5");
-        diag.classList.toggle("is-solved", pct === 100);
-        if (pct === 100) {
-          diag.innerHTML = "<strong>Test Suite T Is Strong!</strong> All 8 mutants are killed (MS = 100%)—if any of these 8 single-point defects ever appear, your JUnit tests will immediately fail red and catch them!";
-        } else if (killedCount === 0) {
-          diag.innerHTML = hasT5
-            ? "<strong>Useless Test Alert:</strong> Adding assertion-free <code>t₅</code> leaves all 8 mutants alive! Add effective tests <code>t₁..t₄</code> instead."
-            : "<strong>No Active Tests:</strong> All 8 mutants are alive! Click <code>t₁..t₄</code> on the right to see how test suite T hunts down mutants.";
-        } else {
-          diag.innerHTML = (hasT5 ? "Note: <code>t₅</code> killed 0 new mutants! " : "<strong>Conceptual Insight:</strong> ") +
-            "Test suite <code>T</code> still leaves <strong>" + aliveCount + " mutants alive</strong>; click additional effective test cases on the right to close the gaps!";
-        }
-      }
-    }
-
-    function applyPreset(key) {
-      const list = presets[key] || [];
-      modeBtns.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-mc") === key));
-      testBtns.forEach(b => b.classList.toggle("is-active", list.includes(b.getAttribute("data-mctest"))));
-      updateView();
-    }
-
-    modeBtns.forEach(btn => {
-      btn.addEventListener("click", function(e) {
-        e.stopPropagation();
-        applyPreset(this.getAttribute("data-mc"));
-      });
-    });
-
-    testBtns.forEach(btn => {
-      btn.addEventListener("click", function(e) {
-        e.stopPropagation();
-        this.classList.toggle("is-active");
-        modeBtns.forEach(b => b.classList.remove("is-active"));
-        updateView();
-      });
-    });
-
-    applyPreset("weak");
+  function init() {
+    initOutlineLinksAndQuizBlanks();
+    initHeaderDropdown();
+    initNumberQuickJump();
+    initSplitImageHoverZoom();
+    init3W2HMindMap();
+    initBvaInteractiveExplorer();
+    initBvaLoanGame();
+    initFoodEpBvaGame();
+    initPbtMatchGame();
+    initEpInteractiveExplorer();
+    initBinarySearchInteractive();
+    initAltPairwiseExplorer();
+    initGreedyIpoExplorer();
+    initSmExplorer();
+    initSelfPracticeQuizzes();
+    initStackInteractiveLab();
+    initWbcInteractiveExplorer();
+    initMutInteractiveExplorer();
     initMutConceptLab();
+    initEqReveal();
+    initBptInteractiveExplorer();
     initBptCovQa();
     initMetricsExplorer();
-    initEqReveal();
+    initMcdcInteractiveExplorer();
   }
 
-  function initBptCovQa() {
-    const stage = document.getElementById("bpt-cov-qa");
-    if (!stage || stage.dataset.qaBound) return;
-    stage.dataset.qaBound = "true";
-
-    const opts = Array.from(stage.querySelectorAll(".bpt-qa-opt"));
-    const ansBox = stage.querySelector("#bpt-qa-answer-box");
-
-    if (ansBox && !navigator.webdriver) {
-      ansBox.classList.add("is-hidden");
-    }
-
-    opts.forEach(btn => {
-      btn.addEventListener("click", function(e) {
-        e.stopPropagation();
-        opts.forEach(b => {
-          b.classList.remove("is-correct", "is-wrong");
-          if (b.getAttribute("data-bqa") === "correct") {
-            b.classList.add("is-correct");
-          } else if (b === btn) {
-            b.classList.add("is-wrong");
-          }
-        });
-        if (ansBox) ansBox.classList.remove("is-hidden");
-      });
-    });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
+  setTimeout(init, 400);
+})();
 
-  function initMetricsExplorer() {
-    const stage = document.getElementById("metrics-explorer");
-    if (!stage || stage.dataset.metBound) return;
-    stage.dataset.metBound = "true";
-
-    const btns = Array.from(stage.querySelectorAll("[data-met]"));
-    const codeBox = stage.querySelector("#met-code-box");
-    const codeTitle = stage.querySelector("#met-code-title");
-    const codeBadge = stage.querySelector("#met-code-badge");
-
-    const scenarios = {
-      primes: {
-        title: "Snippet 1: 3-Level Nested Loop sumPrimes(max)",
-        badge: "Nesting Penalty • CogC Spikes",
-        badgeClass: "ep-badge-amber",
-        vg: 4, cogc: 6, nest: "3 Levels", loc: "11 Lines",
-        vgSub: "Needs 4 basis paths", cogSub: "Nesting sum 1+2+3=6",
-        diag: "<strong>Key Contrast:</strong> <code>v(G) = 4</code> looks low, yet 3-level nesting drives <code>CogC = 6</code>! Click '2. Flat Switch' to compare the exact same <code>v(G) = 4</code>!",
-        solved: false,
-        lines: [
-          { txt: "int sumPrimes(int max) {", cls: "", tag: "" },
-... [truncated for diff preview]
+</script>

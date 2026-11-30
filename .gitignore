@@ -43,6 +43,8 @@ venv/
 
 # Large media or private materials
 **/*.mp4
+**/Slide/video-*/
+Slide/video-*/
 **/*.zip
 /-hidden/
 /exam/
