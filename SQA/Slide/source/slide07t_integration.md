@@ -16,7 +16,7 @@ footer: 'Ch07 整合測試與測試替身'
 授課教師：薛念林 教授
 
 > 「單元測試證明了零件的完好，整合測試則驗證了齒輪的嚙合。」  
-> 從純 Java 建構子依賴注入 (`Constructor DI`) 出發，親手實作 Top-Down (Stub)、Bottom-Up (Driver)、Mockito 測試替身與 **Testcontainers 容器化資料庫實戰**！
+> 從純 Java 建構子依賴注入 (`Constructor DI`) 出發，親手實作 Top-Down (Stub)、Bottom-Up (Driver) 與 **Mockito 測試替身與行為驗證**！
 
 ---
 
@@ -46,19 +46,17 @@ footer: 'Ch07 整合測試與測試替身'
 </div>
 <div>
 
-### 🎭 測試替身、Mockito 與容器化實戰
+### 🎭 測試替身、Mockito 與最佳實務
 - [**7.5 隔離架構與測試替身原則 (Test Doubles)**](#16)：
   - 從 Driver/Stub 到 **5 大替身**（Dummy, Stub, Spy, Mock, Fake）
   - 何時用 Mock vs. 真實物件（`Market` 台積電股價）、脆化測試反模式
   - 🎯 *互動練習：五大測試替身情境判別挑戰* (CCQ 2)
-- [**7.6 Lab: Mockito 測試驅動與模擬 (`u07_mockito`)**](#22)：
+- [**7.6 Lab: Mockito 測試驅動與模擬**](#22)：
   - `mock()`、`@Mock` + `@InjectMocks`、`spy()` 局部修補、`verify()` 抓漏
-- [**7.7 Testcontainers 容器化資料庫實戰 (`u07_testcontainers`)**](#26)：
-  - H2 記憶體資料庫的「假綠燈幻覺」（JSONB、Upsert、約束碼）
-  - 純 Java JDBC + `@Testcontainers` 動態啟動真實 PostgreSQL 16
-  - 🎮 *互動模擬：H2 陷阱對照 ＆ Docker 容器 5 步生命週期*
-- [**7.8 課堂實習與綜合練習 (`LabDemo`)**](#30)：
-  - `u07_mockito` 三大模組 + `u07_testcontainers` 實戰與必考快篩
+- [**7.7 整合測試原則與最佳實務 (Best Practices)**](#29)：
+  - 窄整合 vs. 寬整合、五大設計原則、常見反模式避坑與 CI/CD 分層
+- [**7.8 課堂實習與綜合練習 (`LabDemo`)**](#34)：
+  - `u07_mockito` 三大模組實戰與綜合練習
 
 </div>
 </div>
@@ -88,8 +86,8 @@ footer: 'Ch07 整合測試與測試替身'
 
 - **三大測試層級定位**：
   1. **單元測試**：檢視個別類別或單一方法之內部邏輯（對應詳細設計）。
-  2. **整合測試 (Integration Testing)**：檢驗多個模組之間的**介面組合與參數契約**。
-  3. **系統測試 (System Testing)**：檢驗完整軟硬體系統整體行為與非功能品質（對應系統需求）。
+  2. **整合測試**：檢驗多個模組之間的**介面組合與參數契約**。
+  3. **系統測試**：檢驗完整軟硬體系統整體行為與非功能品質（對應系統需求）。
 - **⚠️ 整合階段常見的六大錯誤**：
   1. **版本管理問題**（A 模組升級了介面，B 模組仍用舊版）
   2. **遺漏、重複或互相衝突的功能**（雙方都沒做防呆，或重複扣款）
@@ -101,7 +99,7 @@ footer: 'Ch07 整合測試與測試替身'
 </div>
 <div class="content-figure">
 
-![V-Model](../../img/ch07/BknjbJHVT.png)
+![系統整合測試概念圖](../../img/ch07/system_integration_concept.svg)
 
 </div>
 </div>
@@ -115,13 +113,11 @@ footer: 'Ch07 整合測試與測試替身'
 
 <div class="card-deck">
 
-> 💡 See [Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java) 與 [RealCalculatorService.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/RealCalculatorService.java): 「**介面契約推諉 (Contract Mismatch)**」！
-
 <div class="two-columns">
 <div class="card">
 
 ##### 💻 兩個各自獨立開發的純 Java 類別
-- **上層呼叫者 (`Calculator.java`，由工程師 A 開發)**：
+- **上層呼叫者 ([Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java)，工程師 A)**：
   ```java
   public class Calculator {
       private final CalculatorService service;
@@ -135,7 +131,7 @@ footer: 'Ch07 整合測試與測試替身'
           return service.divide(a, b);
       ...
   ```
-- **底層實作 (`RealCalculatorService.java`，by 工程師 B)**：
+- **底層實作 ([RealCalculatorService.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/RealCalculatorService.java)，工程師 B)**：
   ```java
   public class RealCalculatorService implements CalculatorService {
       @Override
@@ -232,30 +228,60 @@ public class Prime {
 
 <!-- header: '7.2 由下而上整合 (Bottom-Up)' -->
 
-## 由下而上整合測試原理與五步漸進推演
+## 什麼是由下而上整合測試 (Bottom-Up Integration)？
 
 <div class="card-deck">
-<div class="content-columns">
-<div class="content-text">
 
-#### 🧱 五步漸進式由下而上整合流程
-1. **步驟 1（測試最底層葉節點）**：
-   - 分別撰寫 `b`, `c`, `a` 等 **Test Driver**，測試模組 **E, F, G, D** 是否正常。
-2. **步驟 2（組裝第一層子系統）**：
-   - 用真實模組 **B** 替換掉假驅動 `b`，改由上一層 Driver `a` 驅動測試 **B-E-F** 三者的真實互動！
-3. **步驟 3**：用真實 **C** 替換 `c`，利用 Driver `a` 測試 **B-C** 溝通。
-4. **步驟 4**：用真實 **D** 替換 `d`，利用 Driver `a` 測試 **B-C-D** 溝通。
-5. **步驟 5（全系統合龍）**：
-   - 用最頂層真實模組 **A** 替換 `a`，利用測試驅動 `x` 測試 **A-B, A-C, A-D** 整體協作！
+> 💡 從系統相依樹的**最底層葉節點模組**開始測試與組裝，確認地基穩定後再**逐層向上整合**高階模組，直到頂層主控模組完成全系統合龍的漸進式整合策略。
 
-> 🎯 **現代關鍵觀念**：在 JUnit 時代，我們不需要另外寫 `main()` 當 Driver——**每一個 `@Test` 測試方法本身就是一個標準的 Test Driver！**
+<div class="two-columns">
+<div class="card">
+
+### 🧱 核心運作機制：測試驅動程式 (Test Driver)
+- **為什麼需要 Driver？**
+  - 當我們先測底層模組（如 `E, F, G`）時，呼叫它們的上層模組（如 `B, C, A`）尚未整合進來。
+  - 因此必須撰寫輕量的 **Test Driver（測試驅動程式）**，主動傳入測試參數並驗證底層回傳值。
+- **現代 JUnit 實務對應**：
+  - 不需要另外寫 `main()` 當 Driver——**每一個 `@Test` 單元測試方法本身就是標準的 Test Driver！**
 
 </div>
-<div class="content-figure">
+<div class="card">
+
+### ⚖️ 策略特性與適用情境
+- **核心優勢**：
+  - ✅ **無須手寫複雜 Stub**：底層模組不依賴其他下層，Driver 撰寫門檻遠低於 Stub。
+  - ✅ **錯誤極易定位**：每往上組裝一層，若出現異常即可立即鎖定新加入的介面。
+- **主要限制**：
+  - ⚠️ **高階流程與 UI 最晚成型**：使用者介面與頂層主控流程必須等到最後階段才能整合驗證。
+
+</div>
+</div>
+</div>
+
+---
+
+<!-- header: '7.2 由下而上整合 (Bottom-Up)' -->
+
+## 由下而上整合：五步漸進推演圖解
+
+<div class="split46">
+<div class="left">
+
+#### 🧱 五步推進流程
+1. **步驟 1（測底層葉節點）**：
+   - 以 `b, c, a` **Test Driver** 測試底層 **E, F, G, D**。
+2. **步驟 2（組裝第一層）**：
+   - 以真實 **B** 替換 `b`，改由上層 Driver `a` 驗證 **B-E-F** 互動。
+3. **步驟 3**：以真實 **C** 替換 `c`，驗證 **C-G** 與 **B-C** 溝通。
+4. **步驟 4**：整合真實 **D**，驗證中層模組群協作。
+5. **步驟 5（全系統合龍）**：
+   - 以最頂層真實 **A** 替換 `a`，由 Driver `x` 測試全系統！
+
+</div>
+<div class="right">
 
 ![Bottom-Up Integration](../../img/ch07/HyQJGyS4T.png)
 
-</div>
 </div>
 </div>
 
@@ -266,29 +292,25 @@ public class Prime {
 ## 純 Java 由下而上實戰：`RealPrimeChecker` ➔ `Prime` 漸進組裝
 
 <div class="card-deck">
-
-> 💡 對照 [RealPrimeChecker.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/RealPrimeChecker.java)、[Prime.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/Prime.java) 與 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java#L85)，體驗零 Mock 的由下而上真實整合！
-
 <div class="two-columns">
 <div class="card">
 
-##### 1️⃣ 以 JUnit Driver 測試最底層 `RealPrimeChecker`
-- **底層葉節點**：不依賴任何其他類別。
+##### 1️⃣ 以 JUnit Driver 先把底層 `RealPrimeChecker` 測穩
+- 原始碼：[RealPrimeChecker.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/RealPrimeChecker.java)（葉節點，零外部依賴）
   ```java
   public class RealPrimeChecker implements PrimeChecker {
       public boolean isPrime(int num) {
           if (num < 2) return false;
-          for (int i = 2; i * i <= num; i++) {
+          for (int i = 2; i * i <= num; i++)
               if (num % i == 0) return false;
-          }
           return true;
       }
   }
   ```
-- **撰寫 Test Driver (`@Test`) 先把地基測穩**：
+- **Test Driver (`@Test`)**：主動餵入參數驗證底層：
   ```java
-  @Test // JUnit 測試方法即 Test Driver，主動丟參數給底層模組
-  public void testRealIsPrimeDriver() {
+  @Test
+  void testRealIsPrimeDriver() {
       RealPrimeChecker checker = new RealPrimeChecker();
       assertTrue(checker.isPrime(2));
       assertFalse(checker.isPrime(10));
@@ -298,29 +320,25 @@ public class Prime {
 </div>
 <div class="card">
 
-##### 2️⃣ 底層通過後，向上與真實 `Prime` 組裝整合！
-- **中層業務模組**：呼叫 `isPrime(i)` 篩出所有質數。
+##### 2️⃣ 底層通過後，向上與真實 `Prime` 組裝整合
+- 原始碼：[Prime.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/Prime.java) ＆ [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java#L85)
   ```java
   public class Prime {
-      private final PrimeChecker primeChecker;
-      public Prime(PrimeChecker primeChecker) {
-          this.primeChecker = primeChecker;
-      }
+      private final PrimeChecker checker;
+      public Prime(PrimeChecker checker) { this.checker = checker; }
       public int[] allPrime(int n) {
-          ArrayList<Integer> primes = new ArrayList<>();
-          for (int i = 2; i <= n; i++) {
-              if (primeChecker.isPrime(i)) primes.add(i);
-          }
-          return primes.stream().mapToInt(i -> i).toArray();
+          List<Integer> list = new ArrayList<>();
+          for (int i = 2; i <= n; i++)
+              if (checker.isPrime(i)) list.add(i);
+          return list.stream().mapToInt(i -> i).toArray();
       }
   }
   ```
-- **由下而上整合測試**：
+- **由下而上真實整合（零 Stub / 零 Mock）**：
   ```java
-  @Test // 完全不用 Stub/Mock！直接把已驗證的真實底層裝進 Prime
-  public void testAllPrimeWithRealPrimeChecker() {
-      PrimeChecker realCheck = new RealPrimeChecker();
-      Prime prime = new Prime(realCheck); // 真實組裝 B + E
+  @Test
+  void testAllPrimeWithRealPrimeChecker() {
+      Prime prime = new Prime(new RealPrimeChecker()); // 真實組裝
       assertArrayEquals(new int[]{2, 3, 5, 7}, prime.allPrime(10));
   }
   ```
@@ -343,44 +361,68 @@ public class Prime {
 
 <!-- header: '7.3 由上而下整合 (Top-Down)' -->
 
-## 由上而下整合測試原理與「質數列印」三模組推演
+## 什麼是由上而下整合測試 (Top-Down Integration)？
+
+> 💡 從系統相依樹的**最頂層主控模組（如 UI／Controller）**出發，在底層模組尚未開發完成前，先以極簡的**測試存根 (Test Stub)** 模擬下層介面與固定回傳值，再**逐層向下替換為真實模組**直到全系統整合完成。
+
+<div class="split46">
+<div class="left">
+
+#### 🧩 核心運作與五步推進
+- **Test Stub（測試存根／假程式）**：
+  - 只求**介面簽章吻合**並回傳固定假資料，不實作真實演算法，讓上層流程提早驗證與展示。
+- **五步推進流程**：
+  1. 先以 `b, c, d` **Stubs** 測頂層 **A**；
+  2. 換上真實 **B, C, D** 並為底層寫 `e, f, g` Stubs；
+  3. 採深度優先或廣度優先逐層替換，直到全真模組合龍！
+
+</div>
+<div class="right">
+
+![Top-Down Integration](../../img/ch07/Sye8GJrVT.png)
+
+</div>
+</div>
+
+---
+
+<!-- header: '7.3 由上而下整合 (Top-Down)' -->
+
+## 由上而下實戰推演：平行開發「質數列印」三模組
 
 <div class="card-deck">
-
-> 💡 **Stubs (測試存根 / 假程式)**：著重介面吻合、回傳固定假資料，不寫真實演算法！
-
-<div class="two-columns-64">
+<div class="two-columns">
 <div class="card">
 
-### 平行開發「質數列印 (`Displayer` ➔ `allPrime` ➔ `isPrime`)」
-1. **階段一：先測最頂層 `display()`（此時 `allPrime` 還沒寫好）**：
-   - 撰寫 `allPrime` 的 **Stub**，固定回傳 `{2,3,5,7}` 讓 `display()` 先行測試版面：
-   ```java
-   int[] allPrime(int n) { return new int[]{2, 3, 5, 7}; } // <-- Stub 假程式
-   ```
-2. **階段二：換上真實 `allPrime()`，搭配底層 `isPrime` 的手寫 Stub**：
-   ```java
-   public class MockPrimeChecker implements PrimeChecker { // 手寫 Stub 類別
-       public boolean isPrime(int n) {
-           return (n == 2 || n == 3 || n == 5); // 僅硬編碼 2, 3, 5 為質數！
-       }
-   }
-   @Test void testAllPrimeWithMyMock() {
-       Prime prime = new Prime(new MockPrimeChecker()); // 注入手寫 Stub
-       assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5)); // ✅ 通過！
-   }
-   ```
-3. **階段三：最後才換成真實的 `RealPrimeChecker` 完成全系統整合！**
+### 1️⃣ 階段一：先測頂層 `display()`
+- 此時 `allPrime()` 尚未實作，撰寫極簡 **Stub** 固定回傳 `{2, 3, 5, 7}`，讓上層先驗證輸出格式：
+```java
+// Stub 假程式：不寫演算法，只回傳固定假陣列
+int[] allPrime(int n) {
+    return new int[]{2, 3, 5, 7};
+}
+```
+- **階段三（最終合龍）**：
+  - 待底層實作完畢，最後將 Stub 替換為真實的 `RealPrimeChecker`，完成全系統真實整合！
 
 </div>
 <div class="card">
 
-### 🏛️ 由上而下五步整合流程
-- 先為底層撰寫 `b, c, d` **Stubs** 測試頂層 **A**；
-- 再用真實 **B, C, D** 替換 `b, c, d`，並為更底層撰寫 `e, f, g` Stubs；
-- 逐層往下替換，直到全部換成真模組！
+### 2️⃣ 階段二：換上真實 `allPrime()` + 底層手寫 Stub
+- 針對最底層 `PrimeChecker` 手寫極簡 Stub `MockPrimeChecker`，注入 `Prime` 進行隔離測試：
+```java
+public class MockPrimeChecker implements PrimeChecker {
+    public boolean isPrime(int n) {
+        return (n == 2 || n == 3 || n == 5); // 硬編碼假資料
+    }
+}
 
-![Top-Down Integration](../../img/ch07/Sye8GJrVT.png)
+@Test
+void testAllPrimeWithMyMock() {
+    Prime prime = new Prime(new MockPrimeChecker());
+    assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
+}
+```
 
 </div>
 </div>
@@ -582,65 +624,40 @@ public class Prime {
 
 ## 為什麼需要測試替身？以 `LabDemo` 股票市值計算 (`MarketTest`) 為例
 
-<div class="card-deck">
+> 💡 [Market.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/stock/Market.java) 與 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java)：若直接連線證交所 API，早上測台積電 `1035` 元通過，下午漲到 `1050` 元就會失準——因此須用 **Stub 隔離外部 `StockService`**！
 
-> 💡 [Market.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/stock/Market.java) 與 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java)：如果 `Market.getMarketValue()` 直接連線證交所 API 抓台積電 (`2330`) 即時股價?
+<div class="split55">
+<div class="left">
 
-<div class="two-columns">
-<div class="card">
-
-### 📈 為什麼真實股價 API 不能直接拿來跑單元測試？
-- **1. 股價每秒跳動（不確定性 Non-deterministic）**：
-  - 早上測台積電 `1035` 元通過，下午漲到 `1050` 元，`assertEquals(29850, marketValue)` 當場紅燈失敗！
-- **2. 外部網路緩慢、收盤或斷線（環境脆弱）**。
-- **💻 `Market.java` 待測業務邏輯**：
-  ```java
-  public class Market {
-      private StockService stockService; // 外部股價查詢介面
-      private List<Stock> stocks;        // 持股清單 (股票代號, 股數)
-
-      public double getMarketValue() {
-          double marketValue = 0.0;
-          for (Stock stock : stocks) {
-              // 呼叫外部服務取得單價 × 持有股數
-              marketValue += stockService.getPrice(stock)
-                           * stock.getQuantity();
-          }
-          return marketValue;
-      }
-  }
-  ```
+![Market UML 類別圖](../../img/ch07/market_uml.svg)
 
 </div>
-<div class="card">
+<div class="right">
 
-### 🧪 `MarketTest.java`：用 Stub 凍結外部股價！
+<div class="card" style="padding: 12px 16px;">
+
+### 🧪 關鍵隔離程式碼（`MarketTest.java`）
 ```java
-public class MarketTest {
-    @Test
-    public void testMarketValue() {
-        Market market = new Market();
-        // 1. 建立外部 StockService 的替身物件
-        StockService stockService = mock(StockService.class);
-        market.setStockService(stockService);
+// 1. 隔離外部股價 API：建立 StockService 替身
+StockService stockService = mock(StockService.class);
+market.setStockService(stockService);
 
-        // 2. 準備持股：10 股台積電 (2330) + 100 股元大台灣50 (0050)
-        Stock tsmc = new Stock("2330", "TSMC", 10);
-        Stock etf0050 = new Stock("0050", "0050", 100);
-        market.setStocks(List.of(tsmc, etf0050));
+// 2. 純資料實體直接 new 真實物件（不 Mock！）
+Stock tsmc = new Stock("2330", "TSMC", 10);
+Stock etf  = new Stock("0050", "0050", 100);
+market.setStocks(List.of(tsmc, etf));
 
-        // 3. 佈樁 (Stubbing)：固定回傳假設股價，徹底隔離證交所網路！
-        when(stockService.getPrice(tsmc)).thenReturn(1035.0);
-        when(stockService.getPrice(etf0050)).thenReturn(195.0);
+// 3. 佈樁凍結股價：徹底消除不確定性與網路依賴
+when(stockService.getPrice(tsmc)).thenReturn(1035.0);
+when(stockService.getPrice(etf)).thenReturn(195.0);
 
-        // 4. 斷言總市值：1035*10 + 195*100 = 10350 + 19500 = 29850
-        assertEquals(29850.0, market.getMarketValue());
-    }
-}
+// 4. 斷言總市值：1035*10 + 195*100 = 29850.0
+assertEquals(29850.0, market.getMarketValue());
 ```
-> 🎯 **注意到嗎？** 這裡我們對 `StockService`（外部網路依賴）用了 **Mock/Stub**，但對 `Stock`（純資料實體）與 `ArrayList` 則是直接 `new` **真實物件**！
+- **重點對比**：外部網路依賴（`StockService`）用 **Mock/Stub**；純資料實體（`Stock`、`List`）用**真實物件**！
 
 </div>
+
 </div>
 </div>
 
@@ -652,7 +669,7 @@ public class MarketTest {
 
 <div class="card-deck">
 
-> 💡 **測試應專注於外顯行為 (Behavior-centric)，而非內部實作細節 (Implementation-centric)**！濫用 Mock 將使測試淪為重構的絆腳石。
+> 💡 **測試應專注於外顯行為 (Behavior-centric)，而非內部實作細節**！濫用 Mock 將使測試淪為重構的絆腳石。
 
 <div class="two-columns">
 <div class="card">
@@ -692,7 +709,7 @@ public class MarketTest {
 <div class="td-quiz-stage" id="td-quiz-lab">
 <div class="shrink-toolbar">
   <div class="shrink-toolbar-group">
-    <span style="font-size:12.5px;font-weight:800;color:#0b3c5d;">🎯 請為以下 5 個 Java 測試情境，點選最精確的 Test Double 類型：</span>
+    <span style="font-size:15px;font-weight:800;color:#0b3c5d;">🎯 請為以下 5 個 Java 測試情境，點選最精確的 Test Double 類型：</span>
   </div>
   <div class="shrink-toolbar-group">
     <button type="button" class="shrink-btn is-primary" id="td-check-btn">✅ 送出核對</button>
@@ -767,7 +784,7 @@ public class MarketTest {
 <!-- _class: lead -->
 <!-- header: '7.6 Mockito 實戰與行為驗證' -->
 
-# **7.6 Lab: Mockito 測試驅動與模擬 (`u07_mockito`)**
+# **7.6 Lab: Mockito 測試驅動與模擬**
 
 > 「打開 `LabDemo/src/test/java/u07_mockito`，直接點擊綠色三角形 ▶️：  
 > 體驗從手寫 `MockPrimeChecker` 進化至動態 `mock()`、`@InjectMocks`、`spy()` 與 `verify()`！」
@@ -776,80 +793,67 @@ public class MarketTest {
 
 <!-- header: '7.6 Mockito 實戰與行為驗證' -->
 
-## Mockito 核心實戰 (1)：動態 `mock()` 與 `@Mock / @InjectMocks` 註解
+## Mockito 框架簡介：核心類別、註解與常用方法
 
 <div class="card-deck">
 
-> 💡 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java) 與 [PrimePlusTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimePlusTest.java)：無須再手寫 `MockPrimeChecker.java` 類別，一行 `mock(PrimeChecker.class)` 搞定！
+> 💡 **Mockito** 是 Java 生態系最主流的動態測試替身框架：於執行期自動生成介面／類別的代理物件，免去手寫大量 `MockXxx.java` 的負擔，並無縫整合 JUnit 5。
 
-<div class="two-columns">
-<div class="card">
-
-### 💻 寫法 A：建構子注入
-```java
-public class PrimeTest {
-    @Test
-    public void testAllPrime() {
-        // 1. 動態建立 PrimeChecker 介面的 Mock 替身
-        PrimeChecker mockChecker = mock(PrimeChecker.class);
-
-        // 2. 佈樁 (Stubbing)：指定 2~5 的回傳值
-        when(mockChecker.isPrime(2)).thenReturn(true);
-        when(mockChecker.isPrime(3)).thenReturn(true);
-        when(mockChecker.isPrime(4)).thenReturn(false);
-        when(mockChecker.isPrime(5)).thenReturn(true);
-
-        // 3. 透過建構子注入替身並驗證結果
-        Prime prime = new Prime(mockChecker);
-        assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-    }
-
-    @Test // 模擬當輸入超過 100 時拋出防禦性例外 (thenThrow)
-    public void testMockException() {
-        PrimeChecker mockChecker = mock(PrimeChecker.class);
-        when(mockChecker.isPrime(101)).thenThrow(
-            new IllegalArgumentException("Should <= 100"));
-        Prime prime = new Prime(mockChecker);
-        assertThrows(IllegalArgumentException.class,
-            () -> prime.allPrime(101));
-    }
-}
-```
+| 類別 / 註解 / 方法 | 所屬階段 | 核心用途與實務說明 |
+| :--- | :---: | :--- |
+| **`@ExtendWith(MockitoExtension.class)`** | JUnit 5 引擎 | 掛載於測試類別上方，自動初始化所有 `@Mock`、`@Spy` 與 `@InjectMocks` 欄位 |
+| **`Mockito.mock(Class)`** / **`@Mock`** | 建立替身 | 產生全虛擬空殼替身（未打樁的方法預設回傳 `0`、`false`、`null`） |
+| **`Mockito.spy(obj)`** / **`@Spy`** | 建立替身 | 包裹真實物件，未打樁時執行原程式碼，僅針對特定方法局部覆寫（Partial Mock） |
+| **`@InjectMocks`** | 依賴注入 | 自動建立受測物件（SUT），並將同類別內的 `@Mock` / `@Spy` 注入建構子或欄位 |
+| **`when(call).thenReturn(val)`** | 佈樁 Stubbing | 指定當替身收到特定參數呼叫時，回傳預設值（亦可改用 `thenThrow(ex)` 模擬例外） |
+| **`doReturn(val).when(spy).call()`** | 佈樁 Stubbing | 專用於 `spy()` 局部打樁，避免在設定階段誤觸發真實方法 |
+| **`verify(mock, times(n)).call()`** | 行為驗證 | 稽核 SUT 是否依預期次數（`times(1)`、`never()`、`atLeastOnce()`）呼叫依賴項 |
 
 </div>
-<div class="card">
 
-### ✨ 寫法 B：註解自動注入 (`PrimePlusTest.java`)
+---
+
+<!-- header: '7.6 Mockito 實戰與行為驗證' -->
+
+## Mockito 核心實戰 (1)：`Prime` × `PrimeChecker`（UML ＋ 關鍵程式碼）
+
+> 💡 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java) 與 [PrimePlusTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimePlusTest.java)：以 `@Mock` 與 `@InjectMocks` 取代手寫 `MockPrimeChecker`，並用 `verify()` 驗證呼叫次數！
+
+<div class="split55">
+<div class="left">
+
+![Prime Mockito UML 類別圖](../../img/ch07/prime_mockito_uml.svg)
+
+</div>
+<div class="right">
+
+<div class="card" style="padding: 12px 16px;">
+
+### ✨ 註解自動注入與行為驗證（`PrimePlusTest.java`）
 ```java
-// 啟用 JUnit 5 Mockito 擴充引擎，自動初始化註解欄位
 @ExtendWith(MockitoExtension.class)
 public class PrimePlusTest {
-
-    @Mock // 1. 自動建立 PrimeChecker 的模擬替身
-    PrimeChecker mockChecker;
-
-    @InjectMocks // 2. 自動呼叫 new Prime(mockChecker) 完成注入！
-    Prime prime;
+    @Mock        PrimeChecker mockChecker; // 1. 動態建立替身
+    @InjectMocks Prime prime;              // 2. 自動注入建構子
 
     @Test
-    public void testAllPrime() {
+    void testAllPrimeAndVerify() {
+        // 3. 佈樁 (Stubbing)：指定 2~5 回傳值（或 thenThrow 例外）
         when(mockChecker.isPrime(2)).thenReturn(true);
         when(mockChecker.isPrime(3)).thenReturn(true);
         when(mockChecker.isPrime(4)).thenReturn(false);
         when(mockChecker.isPrime(5)).thenReturn(true);
 
+        // 4. 狀態斷言 + 行為驗證 (verify)
         assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
-
-        // 3. 行為驗證：確認 2, 3, 4, 5 各被呼叫恰好 1 次！
         verify(mockChecker, times(1)).isPrime(2);
-        verify(mockChecker, times(1)).isPrime(3);
-        verify(mockChecker, times(1)).isPrime(4);
         verify(mockChecker, times(1)).isPrime(5);
     }
 }
 ```
 
 </div>
+
 </div>
 </div>
 
@@ -968,103 +972,42 @@ verify(mockedList, atMost(5)).add("3");
 ---
 
 <!-- _class: lead -->
-<!-- header: '7.7 Testcontainers 容器化資料庫實戰' -->
+<!-- header: '7.7 整合測試原則與最佳實務' -->
 
-# **7.7 Testcontainers 容器化資料庫實戰 (`u07_testcontainers`)**
+# **7.7 整合測試原則與最佳實務**
 
-> 「Mock 與 H2 記憶體資料庫常製造『本機全綠、上線爆炸』的假綠燈幻覺——  
-> 用純 Java JDBC + Docker **Testcontainers**，在 JUnit 5 中一鍵拉起 100% 真實 PostgreSQL！」
-
----
-
-<!-- header: '7.7 Testcontainers 容器化資料庫實戰' -->
-
-## 為什麼要淘汰 H2 記憶體資料庫？Testcontainers 架構原理
-
-<div class="card-deck">
-
-> 💡 **環境一致性 (Environment Parity)**：整合測試若連的是簡化版 H2 記憶體庫，永遠無法保證真實 PostgreSQL / MySQL 上線時不會炸裂！
-
-<div class="content-columns">
-<div class="content-text">
-
-- **💣 H2 記憶體資料庫的三大「假綠燈幻覺」**：
-  1. **SQL 方言與原生型別失配**：PostgreSQL 的 `JSONB`、`RETURNING id`、`ON CONFLICT DO UPDATE` 在 H2 中不支援或行為不同。
-  2. **約束與錯誤碼落差**：真實 PostgreSQL 唯一鍵衝突回傳 `SQLState = 23505`，H2 與 MySQL 錯誤細節各異。
-  3. **併發鎖定與交易隔離**：記憶體單線程假資料庫無法重現真實死結 (`Deadlock`) 與行級鎖 (`FOR UPDATE`)。
-- **🐳 Testcontainers 三大核心優勢（免裝任何框架！）**：
-  1. **純 Java + JUnit 5 直接驅動**：不需 Spring Boot，只要建構子注入 `postgres.getJdbcUrl()` 即可。
-  2. **動態隨機 Port 防衝突**：自動映射主機隨機埠，CI/CD 平行跑測試零碰撞。
-  3. **Ryuk 守護容器自動銷毀**：測完自動清除容器與資料，不留任何髒環境！
-
-</div>
-<div class="content-figure">
-
-![Testcontainers Architecture](../../img/ch07/testcontainers_architecture_flow.jpg)
-
-</div>
-</div>
-</div>
+> 「好的整合測試不是把所有東西綁在一起跑一遍，  
+> 而是在<strong>速度、真實度與錯誤定位力</strong>之間找到最佳平衡點。」
 
 ---
 
-<!-- header: '7.7 Testcontainers 容器化資料庫實戰' -->
+<!-- header: '7.7 整合測試原則與最佳實務' -->
 
-## 純 Java JDBC + Testcontainers 實戰 (`u07_testcontainers`)
+## 整合測試的定位：測試金字塔與窄／寬整合
 
 <div class="card-deck">
 
-> 💡 對應 [UserRepository.java](../../lab.html?file=LabDemo/src/main/java/u07_testcontainers/UserRepository.java) 與 [UserRepositoryTestcontainersTest.java](../../lab.html?file=LabDemo/src/test/java/u07_testcontainers/UserRepositoryTestcontainersTest.java)（零 Spring Boot，直接 `mvn test -Dtest=UserRepositoryTestcontainersTest`！）
+> 💡 **Martin Fowler 經典分類**：整合測試並非鐵板一塊，依隔離範圍可分為<strong>窄整合 (Narrow)</strong>與<strong>寬整合 (Broad)</strong>，各自承擔不同任務。
 
 <div class="two-columns">
 <div class="card">
 
-##### 1️⃣ 待測程式：`UserRepository.java` (Constructor DI)
-```java
-public class UserRepository {
-    private final String jdbcUrl, username, password;
-    // ✅ 透過建構子注入容器動態連線資訊（免 Spring）
-    public UserRepository(String url, String user, String pass) {
-        this.jdbcUrl = url; this.username = user; this.password = pass;
-    }
-    // 使用 PostgreSQL 原生 JSONB 與 RETURNING id
-    public long save(String name, String email, String json)
-            throws SQLException {
-        String sql = "INSERT INTO users (name, email, metadata) "
-                   + "VALUES (?, ?, CAST(? AS jsonb)) RETURNING id";
-        ...
-    }
-    // PostgreSQL 原生 Upsert (ON CONFLICT DO UPDATE)
-    public void upsertNameByEmail(...) throws SQLException { ... }
-}
-```
+### 🔺 在測試金字塔中的黃金位置
+- **單元測試（底層，約 70%）**：驗證單一類別演算法，毫秒級執行，但**無法發現介面契約失配**。
+- **整合測試（中層，約 20%）**：驗證模組協作、資料轉換與例外邊界，是**投資報酬率 (ROI) 最高**的防線。
+- **端對端系統測試（頂層，約 10%）**：驗證完整使用者流程，執行慢、維護成本高，不宜承擔所有細節檢查。
+- 🎯 **核心策略**：把「邏輯組合」留在單元測試，把「模組接縫與外部邊界」交給整合測試！
 
 </div>
 <div class="card">
 
-##### 2️⃣ 容器化測試：`@Testcontainers` + `PostgreSQLContainer`
-```java
-@Testcontainers(disabledWithoutDocker = true)
-public class UserRepositoryTestcontainersTest {
-    @Container
-    static PostgreSQLContainer<?> postgres =
-        new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("sqa_test_db");
-
-    @BeforeAll static void setUp() throws SQLException {
-        repo = new UserRepository(postgres.getJdbcUrl(),
-            postgres.getUsername(), postgres.getPassword());
-        repo.initSchema();
-    }
-
-    @Test void testUniqueEmailConstraintViolation() throws Exception {
-        repo.save("Bob", "bob@fcu.edu.tw", "{}");
-        SQLException ex = assertThrows(SQLException.class,
-            () -> repo.save("Bob2", "bob@fcu.edu.tw", "{}"));
-        assertEquals("23505", ex.getSQLState()); // 真實 PG 錯誤碼！
-    }
-}
-```
+### 🔍 窄整合 vs. 寬整合對照
+- **⚡ 窄整合測試 (Narrow Integration)**：
+  - 每次只驗證**一組相鄰模組或單一外部邊界**，其餘非關聯依賴以 Test Double 隔離。
+  - **特色**：速度極快（秒級）、穩定不閃爍、失敗時立刻指向單一介面錯誤，適合**每次 Commit / PR 必跑**。
+- **🌐 寬整合測試 (Broad Integration)**：
+  - 串接多個真實子系統與真實基礎設施，驗證跨層資料流。
+  - **特色**：真實度最高，但建置與排錯成本高，適合**關鍵業務主路徑與發佈前驗證**。
 
 </div>
 </div>
@@ -1072,59 +1015,87 @@ public class UserRepositoryTestcontainersTest {
 
 ---
 
-<!-- header: '7.7 Testcontainers 容器化資料庫實戰' -->
+<!-- header: '7.7 整合測試原則與最佳實務' -->
 
-## 互動視覺化實驗室：H2 假綠燈對照 ＆ Testcontainers 5 步生命週期
+## 整合測試五大核心設計原則
 
-<div class="tc-interactive-stage" id="tc-flow-lab">
-<div class="shrink-toolbar">
-  <div class="shrink-toolbar-group">
-    <button type="button" class="shrink-btn is-active" data-tc-tab="lifecycle">🐳 1. Testcontainers 5 步生命週期追蹤</button>
-    <button type="button" class="shrink-btn" data-tc-tab="h2trap">💣 2. H2 假綠燈 vs. 真實 PostgreSQL 陷阱對照</button>
-  </div>
-  <div class="shrink-toolbar-group">
-    <button type="button" class="shrink-btn is-primary" id="tc-next-btn">⏭️ 下一步 / 下一陷阱</button>
-    <button type="button" class="shrink-btn" id="tc-reset-btn">↺ 重設</button>
-  </div>
+<div class="card-deck">
+
+> 💡 寫出「高信賴、不脆化、好維護」整合測試的五條黃金準則。
+
+<div class="two-columns">
+<div class="card">
+
+### 🏗️ 架構與邊界隔離原則
+1. **可測試架構優先 (Design for Testability)**
+   - 依賴**介面**而非具體實作，全面採用 `Constructor DI`，杜絕類別內部硬寫 `new` 或隱性全域靜態狀態。
+2. **只隔離「無法控制的邊界」**
+   - 自己團隊撰寫的領域物件優先**真實組裝**；僅對外部網路 API、系統時鐘 (`Clock`)、亂數與第三方金流使用 Stub / Mock。
+3. **驗證契約與狀態，而非內部實作**
+   - 優先斷言回傳結果、物件狀態與例外契約；節制 `verify()`，避免重構內部私有步驟就紅燈的脆化測試。
+
+</div>
+<div class="card">
+
+### ⚙️ 執行品質與演進原則
+4. **獨立性與可重現性 (FIRST / Clean Slate)**
+   - 每支整合測試自備輸入與狀態初始化（`@BeforeEach`），**不依賴執行順序**、不殘留髒資料，確保任何時間與機器皆 100% 可重現。
+5. **風險驅動之漸進式整合 (Risk-Driven Order)**
+   - 遠離一次全接的 Big Bang；優先針對**高扇入 (High Fan-in)** 核心共用模組、高變動率介面與關鍵金流／權限路徑建立整合測試。
+- 💡 **口訣**：**介面注入、邊界隔離、驗證契約、獨立乾淨、風險優先**。
+
+</div>
+</div>
 </div>
 
-<div id="tc-view-lifecycle" class="shrink-panel">
-  <div class="tc-steps-bar">
-    <div class="tc-step-chip is-active" data-tc-step="0">① @Testcontainers<br/>偵測 Docker</div>
-    <div class="tc-step-chip" data-tc-step="1">② 拉起容器<br/>隨機 Port 綁定</div>
-    <div class="tc-step-chip" data-tc-step="2">③ Constructor DI<br/>注入 JDBC URL</div>
-    <div class="tc-step-chip" data-tc-step="3">④ 真實 SQL 測試<br/>JSONB / 23505</div>
-    <div class="tc-step-chip" data-tc-step="4">⑤ Ryuk 守護容器<br/>自動銷毀零殘留</div>
-  </div>
-  <div class="tc-compare-grid" style="margin-top:4px;">
-    <div class="shrink-code-box" id="tc-console-log">[Step 1/5] JUnit 5 啟動 @Testcontainers(disabledWithoutDocker = true)
-> 偵測本機 Docker Daemon (OrbStack / Docker Desktop)...
-> ✅ Docker API v1.45 連線成功！準備啟動測試容器。</div>
-    <div class="alt-mnemonic-box" id="tc-step-explain" style="font-size:13px;line-height:1.52;">
-      <strong>🔍 為什麼加上 <code>disabledWithoutDocker = true</code>？</strong><br/>
-      若同學或 CI 機器尚未啟動 Docker，JUnit 5 會自動「略過 (Skipped)」而非整個建置失敗，兼顧日常離線開發體驗與真實整合品質！
-    </div>
-  </div>
-  <div class="shrink-banner" id="tc-life-banner">👆 點擊上方任一步驟卡片或「⏭️ 下一步」，追蹤容器從誕生到自動銷毀的完整流程！</div>
+---
+
+<!-- header: '7.7 整合測試原則與最佳實務' -->
+
+## 整合測試五大常見反模式與避坑指南
+
+<div class="card-deck">
+
+| 常見反模式 (Anti-Pattern) | 典型症狀與風險 | 最佳實務解法 (Best Practice) |
+| :--- | :--- | :--- |
+| **1. 萬物皆 Mock**<br/>*(Over-Mocking)* | 內部協作全被替身取代，測試全綠但上線卻因契約不合崩潰（假綠燈）。 | 內部領域物件**真實整合**；僅在 I/O、外部 API 或非決定性邊界使用替身。 |
+| **2. 共享可變狀態**<br/>*(Shared Mutable State)* | 單獨跑會過、全套一起跑卻隨機失敗（Flaky Test），難以重現。 | 每個測試方法建立獨立物件與資料夾具，杜絕 `static` 共享變數。 |
+| **3. 只測快樂路徑**<br/>*(Happy Path Only)* | 只驗證正常回傳值，忽略 `null`、除以零、網路逾時與錯誤碼。 | 用 `when(...).thenThrow(...)` 主動模擬故障，驗證例外處理與降級機制。 |
+| **4. 硬編碼時間與等待**<br/>*(Hardcoded `sleep` / Time)* | 跨日、跨時區或 CI 機器負載高時，測試無預警失敗。 | 注入可控制的 `Clock` 介面；非同步流程改用條件輪詢取代 `Thread.sleep()`。 |
+| **5. 冰淇淋筒反模式**<br/>*(Ice-Cream Cone)* | 把所有整合與細節都塞進慢速端對端測試，CI 跑 30 分鐘導致團隊棄測。 | 落實**窄整合測試**分流，將 PR 階段整合套件壓縮在數分鐘內完成。 |
+
 </div>
 
-<div id="tc-view-h2trap" class="shrink-panel" style="display:none;">
-  <div class="shrink-toolbar-group" style="justify-content:center;">
-    <button type="button" class="shrink-btn is-active" data-tc-trap="0">陷阱 1：JSONB ＆ RETURNING id</button>
-    <button type="button" class="shrink-btn" data-tc-trap="1">陷阱 2：ON CONFLICT DO UPDATE</button>
-    <button type="button" class="shrink-btn" data-tc-trap="2">陷阱 3：UNIQUE 鎖定與錯誤碼 23505</button>
-  </div>
-  <div class="tc-compare-grid">
-    <div class="tc-card-bad">
-      <div style="font-size:13px;font-weight:800;color:#b91c1c;margin-bottom:5px;" id="tc-h2-title">❌ 傳統 H2 記憶體庫：假象相容 / 語法落差</div>
-      <div style="font-size:12.5px;color:#7f1d1d;line-height:1.48;" id="tc-h2-desc">為了讓測試在 H2 跑過，工程師被迫把 <code>JSONB</code> 改成 <code>VARCHAR</code>、拿掉 <code>RETURNING id</code>，結果測試碼與正式生產 SQL 完全脫節！</div>
-    </div>
-    <div class="tc-card-good">
-      <div style="font-size:13px;font-weight:800;color:#15803d;margin-bottom:5px;" id="tc-pg-title">✅ Testcontainers (postgres:16-alpine)：100% 真實執行</div>
-      <div style="font-size:12.5px;color:#14532d;line-height:1.48;" id="tc-pg-desc">直接執行真實 <code>CAST(? AS jsonb) RETURNING id</code> 與 <code>metadata-&gt;&gt;'role'</code> 查詢；本機過了，上線 PostgreSQL 16 就 100% 能跑！</div>
-    </div>
-  </div>
-  <div class="shrink-banner is-done" id="tc-trap-banner">🎯 黃金原則：邏輯演算法用純單元測試/Mockito，牽涉真實 SQL 方言與交易約束一律上 Testcontainers！</div>
+---
+
+<!-- header: '7.7 整合測試原則與最佳實務' -->
+
+## CI/CD 分層執行策略與實務檢核清單
+
+<div class="card-deck">
+
+<div class="two-columns">
+<div class="card">
+
+### 🔄 CI/CD 分層執行節奏
+- **💻 本機開發 / Pre-commit（數秒內）**
+  - 執行單元測試 + **窄整合測試**（Mockito 隔離外部邊界），提供即時回饋。
+- **🔀 Pull Request / CI 建置（1～5 分鐘）**
+  - 執行跨模組真實組裝整合測試，驗證介面契約、邊界值與例外路徑。
+- **🌙 夜間排程 / 發佈前（Nightly / Release）**
+  - 執行**寬整合測試**、跨服務契約與完整系統驗收測試（銜接第 8 章！）。
+
+</div>
+<div class="card">
+
+### ✅ 整合測試實務檢核清單 (Checklist)
+- **介面契約**：參數型別、單位、回傳值與 `null` / 例外約定皆已覆蓋？
+- **相依注入**：所有外部相依皆透過介面 + `Constructor DI` 注入？
+- **錯誤路徑**：是否用 Stub / `thenThrow()` 驗證了外部失敗時的容錯行為？
+- **零閃爍性**：隨機打亂測試執行順序，是否仍能 100% 穩定通過？
+- **快速定位**：當測試紅燈時，能否在 1 分鐘內定位出哪一對模組失配？
+
+</div>
 </div>
 </div>
 
@@ -1132,38 +1103,35 @@ public class UserRepositoryTestcontainersTest {
 
 <!-- header: '7.8 課堂實習與綜合練習' -->
 
-## 🧪 7.8 課堂實習指引 (`u07_mockito` + `u07_testcontainers`) 與必考快篩
+## 🧪 7.8 課堂實習與綜合練習
 
 <div class="card-deck">
 
-> 💡 請打開 `LabDemo` 專案，搭配手冊 [mokito.md](../../lab.html?file=LabDemo/docs/u08_integration/mokito.md) 與 [testcontainers.md](../../lab.html?file=LabDemo/docs/u08_integration/testcontainers.md) 動手演練！
+> 💡 請打開 `LabDemo` 專案，搭配手冊 [mokito.md](../../lab.html?file=LabDemo/docs/u08_integration/mokito.md) 動手演練！
 
 <div class="two-columns">
 <div class="card">
 
-### 💻 課堂動手實習四部曲 (`LabDemo`)
+### 💻 課堂動手實習三部曲 (`LabDemo`)
 1. **實驗 1：質數系統四種測法 (`u07_mockito/prime/`)**
    - 修正 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java) 第 41 行的 `verify(mockChecker).isPrime(1)`，並比較手寫 Stub、`mock()`、`spy()` 與 `RealPrimeChecker`。
 2. **實驗 2：計算機契約失配排查 (`u07_mockito/calculator/`)**
    - 實作 `new Calculator(new RealCalculatorService()).divide(6, 0)` 整合測試，修復 [Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java) 除以零防呆。
 3. **實驗 3：股票市值外部依賴隔離 (`u07_mockito/stock/`)**
    - 在 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java) 新增第 3 檔股票練習 `when().thenReturn()`。
-4. **實驗 4：Testcontainers 真實資料庫 (`u07_testcontainers/`)**
-   - 啟動 Docker 執行 [UserRepositoryTestcontainersTest.java](../../lab.html?file=LabDemo/src/test/java/u07_testcontainers/UserRepositoryTestcontainersTest.java)，並完成 [UserRepositoryExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_testcontainers/UserRepositoryExerciseTest.java) 交易回滾練習！
 
 </div>
-<div class="card">
+<div class="card" style="font-size:0.86em; line-height:1.38;">
 
-### 🎯 必考觀念題快篩與解析
-- **Q1：關於整合測試，下列何者正確？（複選題）**
-  - ❌ (A) 整合測試測試所有模組，又稱為系統測試 *(錯，層級不同)*
-  - ❌ (B) 若一開始律定好介面規格，就可省略整合測試 *(錯，實作仍會發生契約誤解)*
-  - ✅ **(C) 由下而上的整合測試，需要設計 Test Driver** *(正確！)*
-  - ✅ **(D) 一般而言，Stub 的設計比 Driver 較為困難** *(正確！)*
-- **Q2：關於 Mockito 與 Testcontainers，下列何者正確？（複選題）**
-  - ✅ **(A) Mockito 利用 `when(...).thenReturn(...)` 設定假回傳資料** *(正確！)*
-  - ❌ (B) `mock(A.class)` 的 `A` 不可為 interface *(錯，最常 mock interface)*
-  - ✅ **(C) Testcontainers 透過 Docker 啟動真實資料庫，消除 H2 方言落差** *(正確！)*
+- **Q1：關於整合測試，下列何者正確？（複選）**
+  - ❌ (A) 整合測試即系統測試 *(錯，測試層級不同)*
+  - ❌ (B) 訂好介面規格即可省略整合測試 *(錯，仍有契約誤解)*
+  - ✅ **(C) 由下而上整合需設計 Test Driver** *(正確)*
+  - ✅ **(D) Stub 的設計通常比 Driver 困難** *(正確)*
+- **Q2：關於 Mockito 測試替身，下列何者正確？（複選）**
+  - ✅ **(A) `when(...).thenReturn(...)` 設定假回傳值** *(正確)*
+  - ❌ (B) `mock(A.class)` 的 `A` 不可為介面 *(錯，最常 mock 介面)*
+  - ✅ **(C) `spy()` 包裹真實物件，未打樁則跑原碼** *(正確)*
 
 </div>
 </div>
@@ -1570,83 +1538,6 @@ public class UserRepositoryTestcontainersTest {
         });
         if (tdFb) { tdFb.classList.remove("is-done"); tdFb.textContent = "👆 請依序點選 5 題的替身類型，再按「✅ 送出核對」！"; }
       });
-    }
-
-    // 7. Interactive Testcontainers Lifecycle & H2 Trap Lab (Section 7.7)
-    var tcLab = document.getElementById("tc-flow-lab");
-    if (tcLab && !tcLab.dataset.bound) {
-      tcLab.dataset.bound = "1";
-      var tcTabBtns = Array.from(tcLab.querySelectorAll("[data-tc-tab]"));
-      var tcViewLife = document.getElementById("tc-view-lifecycle");
-      var tcViewTrap = document.getElementById("tc-view-h2trap");
-      var tcStepChips = Array.from(tcLab.querySelectorAll("[data-tc-step]"));
-      var tcTrapBtns = Array.from(tcLab.querySelectorAll("[data-tc-trap]"));
-      var tcConsole = document.getElementById("tc-console-log");
-      var tcExplain = document.getElementById("tc-step-explain");
-      var tcLifeBanner = document.getElementById("tc-life-banner");
-      var tcH2Title = document.getElementById("tc-h2-title");
-      var tcH2Desc = document.getElementById("tc-h2-desc");
-      var tcPgTitle = document.getElementById("tc-pg-title");
-      var tcPgDesc = document.getElementById("tc-pg-desc");
-      var tcNext = document.getElementById("tc-next-btn");
-      var tcReset = document.getElementById("tc-reset-btn");
-
-      var TC_STEPS = [
-        { log: "[Step 1/5] JUnit 5 啟動 @Testcontainers(disabledWithoutDocker = true)\n> 偵測本機 Docker Daemon (OrbStack / Docker Desktop)...\n> ✅ Docker API v1.45 連線成功！準備啟動測試容器。",
-          exp: "<strong>🔍 為什麼加上 <code>disabledWithoutDocker = true</code>？</strong><br/>若本機尚未啟動 Docker，JUnit 5 會優雅地略過而非讓整個專案建置失敗，兼顧日常離線開發與真實整合！",
-          ban: "👆 步驟 1 完成：已連上本機 Docker Daemon。" },
-        { log: "[Step 2/5] Creating container for image: postgres:16-alpine\n> Pulling image postgres:16-alpine ... OK (cached)\n> Container started in 1.42s!\n> Mapped Port: container 5432 -> host localhost:55482",
-          exp: "<strong>🔌 為什麼一定要映射「隨機 Port (55482)」？</strong><br/>避免與本機已安裝的 PostgreSQL (5432) 衝突，並讓多個測試或 CI Pipeline 能同時平行執行互不干擾！",
-          ban: "🐳 步驟 2 完成：100% 真實的 PostgreSQL 16 容器已就緒！" },
-        { log: "[Step 3/5] @BeforeAll setUpDatabase()\n> jdbcUrl = postgres.getJdbcUrl()\n  -> jdbc:postgresql://localhost:55482/sqa_test_db\n> repo = new UserRepository(jdbcUrl, user, pass);\n> repo.initSchema(); // CREATE TABLE users (... JSONB)",
-          exp: "<strong>🧩 Constructor DI 的威力（免 Spring Boot！）</strong><br/>只需透過建構子把 <code>postgres.getJdbcUrl()</code> 傳進純 Java <code>UserRepository</code>，即可無痛對接真實資料庫！",
-          ban: "🔗 步驟 3 完成：待測程式已透過標準 JDBC 連上容器資料庫。" },
-        { log: "[Step 4/5] Running JUnit 5 Integration Tests...\n> ✅ testSaveAndFindWithNativeJsonb() -> id=1, JSONB OK\n> ✅ testUniqueEmailConstraintViolation() -> SQLState 23505\n> ✅ testPostgresUpsertOnConflict() -> ON CONFLICT OK",
-          exp: "<strong>🎯 真刀真槍驗證生產 SQL！</strong><br/>每筆測試前執行 <code>TRUNCATE TABLE users</code> 確保獨立性 (FIRST 原則)，完整驗證 JSONB、Upsert 與真實 <code>23505</code> 錯誤碼！",
-          ban: "✅ 步驟 4 完成：3 項真實 PostgreSQL 整合測試全數綠燈通過！" },
-        { log: "[Step 5/5] Testcontainers Ryuk Reaper Cleanup\n> Stopping container postgres:16-alpine ...\n> Removing container & anonymous volume ...\n> ✅ Cleanup complete! 0 orphan containers left.",
-          exp: "<strong>🧹 Ryuk 守護容器 (Reaper) 自動善後</strong><br/>即使測試中途當掉或被強制中斷，Testcontainers 附帶的 Ryuk 容器也會在數秒內自動回收殘留容器，環境永遠乾淨如新！",
-          ban: "🎉 5 步生命週期完整結束！零殘留、零環境漂移、100% 生產一致性。" }
-      ];
-      var TC_TRAPS = [
-        { h2t: "❌ H2 陷阱 1：不支援真實 JSONB 與 RETURNING id", h2d: "為了在 H2 跑過測試，開發者常被迫把 <code>JSONB</code> 降級為 <code>VARCHAR</code> 或改寫 SQL，導致測試與生產環境完全脫節！",
-          pgt: "✅ Testcontainers (postgres:16-alpine)：原生語法直上", pgd: "完整執行 <code>CAST(? AS jsonb) RETURNING id</code> 與 <code>metadata-&gt;&gt;'role'</code>，本機過了上線就 100% 相容！" },
-        { h2t: "❌ H2 陷阱 2：ON CONFLICT DO UPDATE 語法差異", h2d: "PostgreSQL 特有的 <code>INSERT ... ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name</code> 在 H2 預設模式會直接拋出語法錯誤或行為偏差。",
-          pgt: "✅ Testcontainers：真實 Upsert 行為驗證", pgd: "在真實 PostgreSQL 16 容器執行 <code>upsertNameByEmail()</code>，確保重複鍵更新邏輯與正式機完全一致！" },
-        { h2t: "❌ H2 陷阱 3：UNIQUE 錯誤碼與併發鎖失真", h2d: "H2 單機記憶體引擎難以重現真實資料庫的 <code>SQLState 23505</code>、行級鎖 (`FOR UPDATE`) 與高併發死結 (`Deadlock`)。",
-          pgt: "✅ Testcontainers：精準攔截 23505 與交易回滾", pgd: "直接斷言 <code>assertEquals(\"23505\", ex.getSQLState())</code> 並實測 <code>conn.rollback()</code>，確保交易邊界牢不可破！" }
-      ];
-      var tcTab = "lifecycle", tcStep = 0, tcTrap = 0;
-      function renderTc() {
-        tcTabBtns.forEach(function(b) { b.classList.toggle("is-active", b.getAttribute("data-tc-tab") === tcTab); });
-        if (tcViewLife) tcViewLife.style.display = (tcTab === "lifecycle") ? "" : "none";
-        if (tcViewTrap) tcViewTrap.style.display = (tcTab === "h2trap") ? "" : "none";
-        tcStepChips.forEach(function(c, i) {
-          c.classList.toggle("is-active", i === tcStep);
-          c.classList.toggle("is-done", i < tcStep);
-        });
-        var s = TC_STEPS[tcStep];
-        if (tcConsole) tcConsole.textContent = s.log;
-        if (tcExplain) tcExplain.innerHTML = s.exp;
-        if (tcLifeBanner) { tcLifeBanner.textContent = s.ban; tcLifeBanner.classList.toggle("is-done", tcStep === TC_STEPS.length - 1); }
-        tcTrapBtns.forEach(function(b, i) { b.classList.toggle("is-active", i === tcTrap); });
-        var tr = TC_TRAPS[tcTrap];
-        if (tcH2Title) tcH2Title.textContent = tr.h2t;
-        if (tcH2Desc) tcH2Desc.innerHTML = tr.h2d;
-        if (tcPgTitle) tcPgTitle.textContent = tr.pgt;
-        if (tcPgDesc) tcPgDesc.innerHTML = tr.pgd;
-      }
-      tcTabBtns.forEach(function(b) { b.addEventListener("click", function(e) { e.stopPropagation(); tcTab = b.getAttribute("data-tc-tab"); renderTc(); }); });
-      tcStepChips.forEach(function(c, i) { c.addEventListener("click", function(e) { e.stopPropagation(); tcStep = i; renderTc(); }); });
-      tcTrapBtns.forEach(function(b, i) { b.addEventListener("click", function(e) { e.stopPropagation(); tcTrap = i; renderTc(); }); });
-      if (tcNext) tcNext.addEventListener("click", function(e) {
-        e.stopPropagation();
-        if (tcTab === "lifecycle") tcStep = (tcStep + 1) % TC_STEPS.length;
-        else tcTrap = (tcTrap + 1) % TC_TRAPS.length;
-        renderTc();
-      });
-      if (tcReset) tcReset.addEventListener("click", function(e) { e.stopPropagation(); tcStep = 0; tcTrap = 0; renderTc(); });
-      renderTc();
     }
   }
 

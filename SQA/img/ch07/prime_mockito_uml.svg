@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 365" width="560" height="365">
+  <defs>
+    <marker id="p-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#0284c7" stroke-width="1.8"/>
+    </marker>
+    <marker id="p-arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#d97706" stroke-width="1.8"/>
+    </marker>
+    <marker id="p-tri-amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11 z" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+    </marker>
+    <marker id="p-tri-slate" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 1 1 L 10 6 L 1 11 z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="560" height="365" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Top: PrimePlusTest -->
+  <rect x="145" y="14" width="270" height="62" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="145" y="14" width="270" height="24" rx="8" fill="#7c3aed"/>
+  <rect x="145" y="28" width="270" height="10" fill="#7c3aed"/>
+  <text x="280" y="30" text-anchor="middle" font-family="'Fira Code',monospace" font-size="11.5" font-weight="800" fill="#ffffff">@ExtendWith(MockitoExtension.class)</text>
+  <text x="280" y="53" text-anchor="middle" font-family="'Fira Code',sans-serif" font-size="12" font-weight="800" fill="#4c1d95">PrimeTest / PrimePlusTest</text>
+  <text x="280" y="68" text-anchor="middle" font-family="'Fira Code',monospace" font-size="10.2" font-weight="700" fill="#6d28d9">when(...).thenReturn(...)  |  verify(..., times(1))</text>
+
+  <!-- Left: Prime (SUT @InjectMocks) -->
+  <rect x="18" y="124" width="220" height="114" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2.6"/>
+  <rect x="18" y="124" width="220" height="32" rx="8" fill="#0284c7"/>
+  <rect x="18" y="146" width="220" height="10" fill="#0284c7"/>
+  <text x="128" y="145" text-anchor="middle" font-family="'Fira Code',sans-serif" font-size="12.5" font-weight="800" fill="#ffffff">Prime  [@InjectMocks]</text>
+  <text x="28" y="174" font-family="'Fira Code',monospace" font-size="11" font-weight="700" fill="#0c4a6e">- checker : PrimeChecker</text>
+  <line x1="18" y1="184" x2="238" y2="184" stroke="#bae6fd" stroke-width="1.3"/>
+  <text x="28" y="203" font-family="'Fira Code',monospace" font-size="10.8" font-weight="700" fill="#0369a1">+ Prime(PrimeChecker)</text>
+  <text x="28" y="222" font-family="'Fira Code',monospace" font-size="11.2" font-weight="800" fill="#0369a1">+ allPrime(n : int) : int[]</text>
+
+  <!-- Right: PrimeChecker Interface -->
+  <rect x="315" y="124" width="227" height="86" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.6" stroke-dasharray="6,3"/>
+  <rect x="315" y="124" width="227" height="34" rx="8" fill="#d97706"/>
+  <rect x="315" y="148" width="227" height="10" fill="#d97706"/>
+  <text x="428" y="139" text-anchor="middle" font-family="'Fira Code',monospace" font-size="10" font-weight="700" fill="#fef3c7">&lt;&lt;interface&gt;&gt;</text>
+  <text x="428" y="153" text-anchor="middle" font-family="'Fira Code',sans-serif" font-size="12.5" font-weight="800" fill="#ffffff">PrimeChecker  [@Mock]</text>
+  <text x="428" y="181" text-anchor="middle" font-family="'Fira Code',monospace" font-size="11.5" font-weight="800" fill="#92400e">+ isPrime(num : int) : boolean</text>
+  <text x="428" y="200" text-anchor="middle" font-family="'PingFang TC',sans-serif" font-size="10.5" font-weight="700" fill="#b45309">由建構子自動注入至 Prime</text>
+
+  <!-- Bottom-Left: RealPrimeChecker (Bypassed) -->
+  <rect x="200" y="274" width="150" height="74" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="275" y="297" text-anchor="middle" font-family="'Fira Code',sans-serif" font-size="11.5" font-weight="700" fill="#64748b">RealPrimeChecker</text>
+  <text x="275" y="317" text-anchor="middle" font-family="'PingFang TC',sans-serif" font-size="10.8" font-weight="700" fill="#94a3b8">（單元測試時不啟用）</text>
+  <text x="275" y="335" text-anchor="middle" font-family="'PingFang TC',sans-serif" font-size="10.2" fill="#94a3b8">留待整合測試組裝</text>
+
+  <!-- Bottom-Right: Dynamic Mockito Proxy -->
+  <rect x="372" y="268" width="170" height="82" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+  <rect x="372" y="268" width="170" height="24" rx="8" fill="#dcfce7"/>
+  <rect x="372" y="282" width="170" height="10" fill="#dcfce7"/>
+  <text x="457" y="284" text-anchor="middle" font-family="'Fira Code',sans-serif" font-size="11" font-weight="800" fill="#166534">Mockito 動態代理</text>
+  <text x="382" y="308" font-family="'Fira Code',monospace" font-size="10.5" font-weight="700" fill="#14532d">isPrime(2,3,5) ➔ true</text>
+  <text x="382" y="324" font-family="'Fira Code',monospace" font-size="10.5" font-weight="700" fill="#14532d">isPrime(4)     ➔ false</text>
+  <text x="382" y="340" font-family="'Fira Code',monospace" font-size="10.5" font-weight="700" fill="#b91c1c">isPrime(101)   ➔ throw</text>
+
+  <!-- Arrows -->
+  <path d="M 215 76 L 145 122" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#p-arr-blue)"/>
+  <text x="148" y="102" font-family="'Fira Code',monospace" font-size="10" font-weight="800" fill="#0369a1">@InjectMocks</text>
+
+  <path d="M 345 76 L 415 122" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#p-arr-amber)"/>
+  <text x="392" y="102" font-family="'Fira Code',monospace" font-size="10" font-weight="800" fill="#b45309">@Mock / stub</text>
+
+  <line x1="238" y1="168" x2="313" y2="168" stroke="#d97706" stroke-width="2.2" marker-end="url(#p-arr-amber)"/>
+  <text x="275" y="160" text-anchor="middle" font-family="'Fira Code',monospace" font-size="10" font-weight="800" fill="#b45309">isPrime(i)</text>
+
+  <path d="M 290 274 L 385 213" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#p-tri-slate)"/>
+  <line x1="457" y1="268" x2="457" y2="213" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#p-tri-amber)"/>
+  <text x="464" y="245" font-family="'PingFang TC',sans-serif" font-size="10.5" font-weight="700" fill="#b45309">執行期生成</text>
+</svg>

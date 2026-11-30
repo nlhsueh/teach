@@ -811,7 +811,7 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 01</div>
-          <h2>軟體危機、品質模型與可靠性工程</h2>
+          <h2>軟體危機與品質模型</h2>
           <p>歷史四大慘劇、AI 時代新軟體危機（Slopsquatting、Vibe Coding）、Garvin 5 大品質觀點、CoQ 1:10:100 定律與 ISO 25010 模型。</p>
         </div>
         <div class="card-actions">
@@ -839,7 +839,7 @@
                 <span class="item-icon">📦</span>
                 <div class="item-text">
                   <div class="item-title">Maven 與 pom.xml 完整指南</div>
-                  <div class="item-desc">生命週期、依賴管理與 SQA 插件配置</div>
+                  <div class="item-desc">生命週期、依賴管理與 SQA 外掛配置</div>
                 </div>
               </a>
             </div>
@@ -854,7 +854,7 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 02</div>
-          <h2>錯與除錯 (Bugs & Debugging)</h2>
+          <h2>錯與除錯</h2>
           <p>IEEE 610.12 臭蟲因果鏈、Uncle Bob Clean Code 防錯心法、Clean Code ≠ Bug-Free 迷思、科學除錯五步驟、契約式設計 (DbC) 與 BTS 狀態機。</p>
         </div>
         <div class="card-actions">
@@ -981,7 +981,7 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 05</div>
-          <h2>黑箱測試、變質測試 (MT) 與屬性基礎測試 (PBT)</h2>
+          <h2>黑箱測試與屬性基礎測試</h2>
           <p>等價類分割 (EP)、邊界值分析 (BVA: 4n+1/6n+1)、全成對組合測試 (Pairwise)、決策表測試、jqwik 屬性不變量與現代變質測試實作。</p>
         </div>
         <div class="card-actions">
@@ -1038,7 +1038,7 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 06</div>
-          <h2>白箱測試與變異測試 (Mutation)</h2>
+          <h2>白箱測試與變異測試</h2>
           <p>JaCoCo Bytecode 動態插樁、邏輯涵蓋度階梯、DO-178C 航太級 MC/DC、McCabe 圈複雜度與 PITest 變異測試（測試你的測試套件）。</p>
         </div>
         <div class="card-actions">
@@ -1088,8 +1088,8 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 07 · 投影片已更新</div>
-          <h2>整合測試與 Test Double 替身架構</h2>
-          <p>由下而上／由上而下／三明治整合策略、Test Double 五大替身（Dummy, Stub, Spy, Mock, Fake）、Mockito 行為驗證與 Testcontainers 容器化資料庫實戰。</p>
+          <h2>整合測試與測試替身架構</h2>
+          <p>由下而上／由上而下／三明治整合策略、Test Double 五大替身（Dummy, Stub, Spy, Mock, Fake）、Mockito 行為驗證與整合測試最佳實務。</p>
         </div>
         <div class="card-actions">
           <a href="Slide/html/slide07t_integration.html?transition=fade" class="btn btn-primary" target="_blank">
@@ -1099,32 +1099,9 @@
           <a href="Slide/pdf/slide07t_integration.pdf" class="btn btn-secondary" target="_blank" download>
             <span>📥 下載 PDF</span>
           </a>
-          <div class="dropdown">
-            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
-              <span>🛠️ 上機實習 (2 個主題)</span>
-              <span class="dropdown-arrow">▼</span>
-            </button>
-            <div class="dropdown-menu">
-              <div class="dropdown-header">
-                <span>Unit 07 實習主題</span>
-                <span class="tag">替身與容器整合</span>
-              </div>
-              <a href="lab.html?file=LabDemo/docs/u08_integration/mokito.md" class="dropdown-item" target="_blank">
-                <span class="item-icon">🎭</span>
-                <div class="item-text">
-                  <div class="item-title">Mockito 隔離測試實務</div>
-                  <div class="item-desc">Mock, Stub, Spy 行為驗證與隔離替身</div>
-                </div>
-              </a>
-              <a href="lab.html?file=LabDemo/docs/u08_integration/testcontainers.md" class="dropdown-item" target="_blank">
-                <span class="item-icon">🐳</span>
-                <div class="item-text">
-                  <div class="item-title">Testcontainers 容器化資料庫實戰</div>
-                  <div class="item-desc">純 Java JDBC + 真實 Docker PostgreSQL 整合測試</div>
-                </div>
-              </a>
-            </div>
-          </div>
+          <a href="lab.html?file=LabDemo/docs/u08_integration/mokito.md" class="btn btn-lab" target="_blank">
+            🛠️ 查看上機實習 (Lab 07 · Mockito 隔離測試)
+          </a>
         </div>
       </div>
 
@@ -1132,8 +1109,8 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 08 · 投影片已更新</div>
-          <h2>系統、微服務契約與驗收測試</h2>
-          <p>BDD 行為驅動開發 (Cucumber/Gherkin)、微服務 Pact 消費者驅動契約測試、Playwright 現代 Web 驗收、k6 高併發壓測與混沌工程。</p>
+          <h2>系統測試與驗收測試</h2>
+          <p>系統測試全景與使用案例、Web 測試與 BDD (Cucumber/Selenium/Playwright/AI)、可用性測試 (Nielsen 十原則與 A/B)、效能工程 (k6/JMeter)、相容／安全／回復最佳實務與驗收測試 (Alpha/Beta/UAT)。</p>
         </div>
         <div class="card-actions">
           <a href="Slide/html/slide08t_system.html?transition=fade" class="btn btn-primary" target="_blank">
@@ -1190,7 +1167,7 @@
       <div class="module-card">
         <div class="card-top">
           <div class="card-tag">Unit 09 · 上機實習開放</div>
-          <h2>測試文件標準與 Doc-as-Code 活文件</h2>
+          <h2>測試文件標準與現代活文件</h2>
           <p>精簡 IEEE 829 三大支柱（計畫、規格、報告）、Doc-as-Code 現代活文件、需求雙向追溯 (RTM)、缺陷根本原因分析 (RCA) 與品質度量治理。</p>
         </div>
         <div class="card-actions">

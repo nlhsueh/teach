@@ -34,7 +34,7 @@ footer: 'Ch06 白箱測試'
   - 玻璃盒測試思維、黑箱 vs. 白箱雙軌協同、V-Model 定位
   - 敘述 (SC) ➔ 分支 (BC) ➔ 條件 (CC) ➔ 短路求值與 JaCoCo 分支計算解密 (CCQ 1)
   - 多重條件 (MCC)、路徑爆炸、**MC/DC (DO-178C / ISO 26262)** 推導 (CCQ 2)
-  - 🧪 *實戰推演：`Triangle` 死分支之謎、`BinarySearch`、`BMI`、`LoanCalculator`*
+  - 🧪 *實戰推演：`Triangle` 死分支之謎*
 - [**6.2 JaCoCo 動態插樁與涵蓋度度量 (Instrumentation)**](#26)：
   - 原始碼插樁 vs. 位元組碼動態插樁 (Java Agent) 與六大計數器 (CCQ 3)
   - Maven `pom.xml` 生命週期整合與 CI/CD 品質門檻 (`jacoco:check`) 自動阻斷
@@ -154,7 +154,7 @@ footer: 'Ch06 白箱測試'
 > 💡 不同的涵蓋度標準（Coverage Criteria）代表不同等級的測試濾網密度。我們以經典雙判斷式程式貫穿比較：
 
 <div class="content-columns">
-<div class="content-text">
+<div class="content-text" style="font-size:0.86em; line-height:1.36;">
 
 ### 💻 課堂經典受測程式片段
 ```java
@@ -165,11 +165,11 @@ footer: 'Ch06 白箱測試'
 5:     Y = X
 6: print Y
 ```
-- **2 個決策分支 (Decisions / Branches)**：
-  - `D1`: `(A > 1) and (B == 0)` ｜ `D2`: `(A == 2) or (X > 1)`
-- **4 個獨立條件 (Atomic Conditions)**：
-  - `C1`: `A > 1`、`C2`: `B == 0`、`C3`: `A == 2`、`C4`: `X > 1`
-- **強度階梯**：敘述 ➔ 分支/條件 ➔ MC/DC ➔ 多重條件 ➔ 路徑涵蓋。
+- **2 決策**：`D1: (A>1) and (B==0)`｜`D2: (A==2) or (X>1)`
+- **4 條件**：`C1: A>1`、`C2: B==0`、`C3: A==2`、`C4: X>1`
+- **兩大包含軸線（互不包含）**：
+  - 邏輯軸：`MCC ➔ MC/DC ➔ B/CC ➔ BC & CC ➔ SC`
+  - 路徑軸：`路徑涵蓋 ➔ BC ➔ SC`（⚠️ 路徑涵蓋**不保證** MCC！）
 
 </div>
 <div class="content-figure">
@@ -454,6 +454,10 @@ footer: 'Ch06 白箱測試'
   - Bytecode 將 `A && B` 拆成 `IFEQ A`、`IFEQ B` 共 **4 個分支**。
   - `t1, t2` 讓 `A` 走完 T/F (2/2)、`B` 只走 T (1/2)，**缺 `B=F`**（須補 **`t3 = (T, F)`** 才達 4/4 全綠）！
 
+<div style="margin-top:8px; padding:8px 12px; border-radius:8px; background:#eff6ff; border-left:4px solid #2563eb; font-size:0.9em; line-height:1.4;">
+<strong>🎯 核心定位</strong>：在 Java 短路語意（<code>&amp;&amp;</code> / <code>||</code>）下，<strong>JaCoCo Branch Coverage = 短路 CC（即 BC/CC）</strong>——<strong>強於純 BC，弱於 MC/DC</strong>（若用非短路 <code>&amp;</code>/<code>|</code> 則退化為純 BC）。
+</div>
+
 </div>
 </div>
 </div>
@@ -462,33 +466,7 @@ footer: 'Ch06 白箱測試'
 
 <!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
 
-## 概念核對問答 (CCQ 1)
-
-<div class="ccq-columns">
-<div class="ccq-text">
-
-<!-- id: sqa-ch06-ccq2 -->
-**問題情境**：  
-在包含短路求值 (Short-circuit evaluation) 的條件句 `if (A && B)` 中，若我們設計的測試案例集達到了學術定義的 **100% 分支涵蓋度 (Decision Coverage，即整個 `if` 經歷過 True 與 False)**，是否必定能達成 **100% 條件涵蓋度 (Condition Coverage)**？
-
-- **A)** 必定可以，因為分支涵蓋度的邏輯強度高於條件涵蓋度
-- **B)** 不一定，因為短路求值可能使第二個條件 B 在 False 分支案例中被跳過未執行，導致其 False 狀態未被覆蓋
-- **C)** 必定不可以，因為兩者沒有任何邏輯交集關係
-- **D)** 完全取決於作業系統排程，與短路求值無關
-
-</div>
-<div class="ccq-logo">
-
-<a href="https://nlhsueh.github.io/nickedupocket/#/student/sqa-ch06-ccq2" target="_blank"><img src="../../img/ch06/sqa-ch06-ccq2.png" alt="QR Code" /></a>
-
-</div>
-</div>
-
----
-
-<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
-
-## 6.1.4 分支與條件涵蓋 ＆ 課堂推演實戰
+## 6.1.4 分支與條件涵蓋
 
 <div class="card-deck">
 
@@ -531,6 +509,32 @@ footer: 'Ch06 白箱測試'
 | **12** | **2** | **_T_** | F | **F** | F | F |
 
 </div>
+</div>
+</div>
+
+---
+
+<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
+
+## 概念核對問答 (CCQ 1)
+
+<div class="ccq-columns">
+<div class="ccq-text">
+
+<!-- id: sqa-ch06-ccq2 -->
+**問題情境**：  
+在包含短路求值 (Short-circuit evaluation) 的條件句 `if (A && B)` 中，若我們設計的測試案例集達到了學術定義的 **100% 分支涵蓋度 (Decision Coverage，即整個 `if` 經歷過 True 與 False)**，是否必定能達成 **100% 條件涵蓋度 (Condition Coverage)**？
+
+- **A)** 必定可以，因為分支涵蓋度的邏輯強度高於條件涵蓋度
+- **B)** 不一定，因為短路求值可能使第二個條件 B 在 False 分支案例中被跳過未執行，導致其 False 狀態未被覆蓋
+- **C)** 必定不可以，因為兩者沒有任何邏輯交集關係
+- **D)** 完全取決於作業系統排程，與短路求值無關
+
+</div>
+<div class="ccq-logo">
+
+<a href="https://nlhsueh.github.io/nickedupocket/#/student/sqa-ch06-ccq2" target="_blank"><img src="../../img/ch06/sqa-ch06-ccq2.png" alt="QR Code" /></a>
+
 </div>
 </div>
 
@@ -907,16 +911,13 @@ footer: 'Ch06 白箱測試'
 ### 💻 `Triangle.java` 原始碼與 Bytecode 分支統計
 ```java
 public static String getTriangleType(int a, int b, int c) {
-    // 決策 1：6 個子條件 = 12 個 Bytecode 分支
     if (a <= 0 || b <= 0 || c <= 0 ||
         a + b <= c || a + c <= b || b + c <= a) {
         return "非三角形";
     }
-    // 決策 2：3 個子條件 = 6 個 Bytecode 分支 (⚠️ 陷阱!)
     if (a == b && b == c && a == c) {
         return "正三角形";
     }
-    // 決策 3：3 個子條件 = 6 個 Bytecode 分支
     if (a == b || b == c || a == c) {
         return "等腰三角形";
     }
@@ -935,135 +936,6 @@ public static String getTriangleType(int a, int b, int c) {
 - 🎯 **Lab 1 實作任務**：
   1. 在測試檔按右鍵選 **Run with Coverage**，觀察黃色鑽石；
   2. 重構移除多餘的 `&& a == c`，消滅死碼並達成 100% 分支覆蓋！
-
-</div>
-</div>
-</div>
-
----
-
-<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
-
-## 🧪 實戰案例 2：`Triangle.java` 達成 100% 分支涵蓋之精簡測資集
-
-<div class="card-deck">
-
-> 💡 📄 [實習手冊](../../lab.html?file=LabDemo/docs/u06_wbtesting/whitebox_test.md#lab-1-triangle-三角形測試與覆蓋度分析) ｜ 🧪 [測試檔](../../lab.html?file=LabDemo/src/test/java/u06_coverage/TriangleCoverageTest.java)
-
-| 測試類別 | 測試案例 `(a, b, c)` | 觸發之關鍵子條件與短路路徑分析 | 預期輸出結果 |
-| :--- | :---: | :--- | :---: |
-| **非三角形 (1)** | **`(0, 2, 3)`** | 觸發第 1 子條件 **`a <= 0` 為 T**（後續 5 個條件被短路跳過） | `"非三角形"` |
-| **非三角形 (2)** | **`(2, 0, 3)`** | `a <= 0` 為 F ➔ 觸發第 2 子條件 **`b <= 0` 為 T** | `"非三角形"` |
-| **非三角形 (3)** | **`(2, 3, 0)`** | 前 2 條件為 F ➔ 觸發第 3 子條件 **`c <= 0` 為 T** | `"非三角形"` |
-| **非三角形 (4)** | **`(1, 2, 3)`** | 前 3 條件為 F ➔ 觸發第 4 子條件 **`a + b <= c` 為 T** | `"非三角形"` |
-| **非三角形 (5)** | **`(1, 3, 2)`** | 前 4 條件為 F ➔ 觸發第 5 子條件 **`a + c <= b` 為 T** | `"非三角形"` |
-| **非三角形 (6)** | **`(3, 1, 2)`** | 前 5 條件為 F ➔ 觸發第 6 子條件 **`b + c <= a` 為 T** | `"非三角形"` |
-| **正三角形** | **`(3, 3, 3)`** | 決策 1 全 F (6 個 F 全達成!) ➔ 決策 2 **`a==b` 為 T 且 `b==c` 為 T** | `"正三角形"` |
-| **等腰 (1, 2, 3)** | **`(3, 3, 2)` / `(2, 3, 3)` / `(3, 2, 3)`** | 分別讓決策 3 的 `a==b`、`b==c`、`a==c` 各自獨立觸發 **True** 分支 | `"等腰三角形"` |
-| **一般三角形** | **`(3, 4, 5)`** | 讓決策 1、決策 2、決策 3 的所有子條件皆走完 **False** 分支！ | `"一般三角形"` |
-
-> 🎯 **實作練習**：在測試類別中加入此 9 筆測資，執行 Run with Coverage 驗證分支涵蓋率達到 100% (22/22)！
-
-</div>
-
----
-
-<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
-
-## 🧪 實戰案例 3：`BinarySearch` 與 `BMI` 白箱測試案例設計
-
-<div class="card-deck">
-
-> 💡 📄 [實習手冊](../../lab.html?file=LabDemo/docs/u06_wbtesting/whitebox_test.md#lab-2-binary-search-二元搜尋) ｜ 💻 [待測原始碼](../../lab.html?file=LabDemo/src/main/java/u06_coverage/BinarySearch.java) ｜ 🧪 [練習測試檔](../../lab.html?file=LabDemo/src/test/java/u06_coverage/BinarySearchCoverageExerciseTest.java)
-
-<div class="two-columns">
-<div class="card">
-
-### 🔍 `BinarySearch.search(key, array)`
-```java
-int left = 0, right = array.length - 1;
-while (left <= right) {              // B1: 迴圈條件
-    int mid = (left + right) / 2;
-    if (array[mid] == key) return mid; // B2: 命中
-    if (array[mid] > key) right = mid - 1; // B3: 左找
-    else left = mid + 1;               // B3 F: 右找
-}
-return -1;
-```
-- **2 組測資達成 100% SC + 100% BC + 100% CC**：
-  - **`t1`: `key = 1, array = [1, 3, 5]`** ➔ 走 B3(T) 往左，再走 B2(T) 命中回傳 `0`！
-  - **`t2`: `key = 6, array = [1, 3]`** ➔ 走 B3(F) 往右，最後觸發 B1(F) 跳出回傳 `-1`！
-- 🎯 **Lab 2 練習**：補足這 2 筆測資使 Branch Coverage 達 100%！
-
-</div>
-<div class="card">
-
-### ⚖️ `BMI` 計算之防禦與分類分支
-```java
-if (weight <= 0 || height <= 0) // B1 (C1:w<=0, C2:h<=0)
-    throw new IllegalArgumentException("Invalid");
-double bmi = weight / (height * height);
-if (bmi < 18.5) return "Underweight"; // B2
-else if (bmi < 24) return "Normal";   // B3
-else return "Overweight";
-```
-- **達成 100% 敘述、分支與條件涵蓋 (共 5 組)**：
-  1. **`w = -5, h = 1.7`** ➔ `C1=T` 拋出例外
-  2. **`w = 60, h = 0`** ➔ `C1=F, C2=T` 拋出例外
-  3. **`w = 45, h = 1.7`** (`15.6`) ➔ `B2=T` (`Underweight`)
-  4. **`w = 65, h = 1.7`** (`22.5`) ➔ `B2=F, B3=T` (`Normal`)
-  5. **`w = 80, h = 1.7`** (`27.7`) ➔ `B2=F, B3=F` (`Overweight`)
-
-</div>
-</div>
-</div>
-
----
-
-<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
-
-## 🧪 實戰案例 4：`LoanCalculator` 三段式測試覆蓋率演進 (`LabDemo`)
-
-<div class="card-deck">
-
-> 💡 📄 [實習手冊](../../lab.html?file=LabDemo/docs/u06_wbtesting/whitebox_test.md#lab-3-loan-calculator-貸款利率計算) ｜ 💻 [待測原始碼](../../lab.html?file=LabDemo/src/main/java/u05_combinatorial/pair/LoanCalculator.java) ｜ 🧪 [練習測試檔](../../lab.html?file=LabDemo/src/test/java/u06_coverage/LoanCalculatorCoverageExerciseTest.java)
-
-<div class="two-columns">
-<div class="card">
-
-### 💻 `LoanCalculator.java` 業務邏輯片段
-```java
-public static double calculateInterestRate(
-  int year, double amount, boolean isYouth, boolean isMarried) {
-
-    double rate = 5.0; // 基礎基準利率
-    if (year > 20) rate -= 1.0;
-    else if (year > 10) rate -= 0.5;
-
-    if (amount > 5000000) { // 滿 500 萬每多百萬減 0.1%
-        double extraMillion = (amount - 5000000) / 1000000;
-        rate -= extraMillion * 0.1;
-    }
-    if (isYouth) rate -= 1.0;
-    if (isMarried) rate -= 0.5;
-    if (rate < 2.0) rate = 2.0; // 保底 2.0%
-    return rate;
-}
-```
-
-</div>
-<div class="card">
-
-### 📊 三大測試策略涵蓋度對比 ＆ 🎯 實作任務
-| 測試策略 | 設計依據與測資規模 | JaCoCo 分支覆蓋率 |
-| :--- | :--- | :---: |
-| **🥉 WeakTest** | 只測 2~3 組 Happy Path 正常申貸 | **約 60% ~ 68%** |
-| **🥈 PairwiseTest** | Ch05 成對組合表 (約 8 筆測資) | **85% ~ 92%** |
-| **🥇 StrongTest** | 針對未覆蓋紅/黃分支**逆向補彈** | **100% (BC100)** |
-
-- 🎯 **Lab 3 實作任務**：
-  1. 執行 `LoanCalculatorPairwiseDemoTest` 記錄覆蓋率；
-  2. 在 `LoanCalculatorPairwiseExerciseTest` 補齊防禦邊界（如 `rate < 2.0` 保底分支），衝上 **100% 分支覆蓋**！
 
 </div>
 </div>
