@@ -714,6 +714,118 @@ footer: 'Ch06 白箱測試'
 
 <!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
 
+## 互動式 MC/DC 真值表與獨立配對探索器：`Decision = (A || B) && C`
+
+<div class="mcdc-interactive-stage" id="mcdc-explorer">
+<div class="mcdc-toolbar">
+  <button type="button" class="mcdc-mode-btn is-active" data-mcdc="all">1. 完整 2³=8 真值表</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairA">2. 條件 A 配對 (#2 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairB">3. 條件 B 配對 (#2 ↔ #4)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="pairC">4. 條件 C 配對 (#5 ↔ #6)</button>
+  <button type="button" class="mcdc-mode-btn" data-mcdc="suite">5. 最終 MC/DC 測試集 {#2,#4,#5,#6}</button>
+</div>
+
+<div class="mcdc-content-grid">
+<div class="mcdc-left-card">
+  <table class="mcdc-table">
+    <thead>
+      <tr>
+        <th style="width: 46px;">列號</th>
+        <th id="mcdc-th-A" style="width: 48px;">A</th>
+        <th id="mcdc-th-B" style="width: 48px;">B</th>
+        <th id="mcdc-th-C" style="width: 48px;">C</th>
+        <th style="width: 118px;">(A || B) &amp;&amp; C</th>
+        <th>MC/DC 挑選狀態與獨立配對角色（可點擊任一列）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="mcdc-row" data-mrow="1">
+        <td>#1</td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-1">捨棄：<code>C=F</code> 短路遮蔽 <code>(A || B)</code></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="2">
+        <td><strong>#2</strong></td><td data-mcol="A">F</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-2">★ <strong>入選 (1/4)：</strong>共用錨點 — 配 <strong>#6 驗 A</strong>、配 <strong>#4 驗 B</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="3">
+        <td>#3</td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-3">捨棄：改用 <code>#5 ↔ #6</code> 驗證條件 <code>C</code></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="4">
+        <td><strong>#4</strong></td><td data-mcol="A">F</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-4">★ <strong>入選 (2/4)：</strong>與 <strong>#2</strong> 配對，證明翻轉 <strong>B</strong> 獨立翻轉決策</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="5">
+        <td><strong>#5</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-5">★ <strong>入選 (3/4)：</strong>與 <strong>#6</strong> 配對，證明翻轉 <strong>C</strong> 獨立翻轉決策</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="6">
+        <td><strong>#6</strong></td><td data-mcol="A">T</td><td data-mcol="B">F</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-6">★ <strong>入選 (4/4)：</strong>共用錨點 — 配 <strong>#2 驗 A</strong>、配 <strong>#5 驗 C</strong></td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="7">
+        <td>#7</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">F</td><td data-mcol="D">F</td>
+        <td class="mcdc-role-cell" id="mcdc-role-7">捨棄：<code>A=T</code> 與 <code>B=T</code> 在 OR 中互相遮蔽</td>
+      </tr>
+      <tr class="mcdc-row" data-mrow="8">
+        <td>#8</td><td data-mcol="A">T</td><td data-mcol="B">T</td><td data-mcol="C">T</td><td data-mcol="D">T</td>
+        <td class="mcdc-role-cell" id="mcdc-role-8">捨棄：<code>A=T</code> 與 <code>B=T</code> 在 OR 中互相遮蔽</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="mcdc-legend-bar">
+    <span><span class="alt-legend-dot" style="background:#fef3c7;border:1.5px solid #f59e0b;"></span>翻轉目標條件 (F ↔ T)</span>
+    <span><span class="alt-legend-dot" style="background:#e2e8f0;border:1.5px solid #94a3b8;"></span>固定不變條件</span>
+    <span><span class="alt-legend-dot" style="background:#dcfce7;border:1.5px solid #16a34a;"></span>決策輸出翻轉 (F ↔ T)</span>
+  </div>
+</div>
+
+<div class="mcdc-right-card">
+  <div>
+    <span class="ep-badge-pill ep-badge-blue" id="mcdc-badge">MCC 2³ = 8 列 → MC/DC n + 1 = 4 列</span>
+    <h3 class="ep-title-text" id="mcdc-title" style="font-size: 16.5px; margin-top: 3px;">步驟 1：完整真值表與共用基準錨點挑選</h3>
+  </div>
+
+  <div class="mcdc-pair-cards">
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairA">
+      <div class="mcdc-pair-hdr">
+        <span>1. 條件 A 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(<strong>A=F</strong>, B=F, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(<strong>A=T</strong>, B=F, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairB">
+      <div class="mcdc-pair-hdr">
+        <span>2. 條件 B 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #2 ↔ Row #4</span>
+      </div>
+      <div class="mcdc-pair-sub">#2(A=F, <strong>B=F</strong>, C=T) ➔ <strong>F</strong> &nbsp;|&nbsp; #4(A=F, <strong>B=T</strong>, C=T) ➔ <strong>T</strong></div>
+    </div>
+    <div class="mcdc-pair-card is-card-verified" data-mpair="pairC">
+      <div class="mcdc-pair-hdr">
+        <span>3. 條件 C 獨立影響配對</span>
+        <span style="color:#0284c7;">Row #5 ↔ Row #6</span>
+      </div>
+      <div class="mcdc-pair-sub">#5(A=T, B=F, <strong>C=F</strong>) ➔ <strong>F</strong> &nbsp;|&nbsp; #6(A=T, B=F, <strong>C=T</strong>) ➔ <strong>T</strong></div>
+    </div>
+  </div>
+
+  <div id="mcdc-desc-box" style="font-size: 12.2px; line-height: 1.42; color: #1e293b; background: #f8fafc; border: 1.3px solid #cbd5e1; border-radius: 8px; padding: 7px 10px;">
+    • <strong>為何僅需 4 列？</strong> 第 <strong>#2</strong> 列與第 <strong>#6</strong> 列同時扮演多組配對的共用基準錨點！<br/>
+    • 三組配對聯集：<code>{#2, #6} ∪ {#2, #4} ∪ {#5, #6} = {#2, #4, #5, #6}</code>（僅需 <strong><code>n + 1 = 4</code> 筆測資</strong>）。
+  </div>
+
+  <div id="mcdc-tip-banner" style="padding: 6px 10px; border-radius: 8px; background: #fffbeb; border: 1.4px solid #f59e0b; color: #92400e; font-size: 11.5px; font-weight: 700; line-height: 1.34;">
+    💡 點擊上方按鈕 2–5、右側任一獨立配對卡片，或左側真值表任一列 #1..#8 進行動態驗證！
+  </div>
+</div>
+</div>
+</div>
+
+---
+
+<!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
+
 ## 互動實作練習：自行設計測資 `(x, y, z)` 挑戰五大白箱涵蓋度
 
 <div class="wbp-interactive-stage" id="wbp-practice">
@@ -4585,9 +4697,149 @@ public class TriangleMuTest {
     });
   }
 
+  function initMcdcInteractiveExplorer() {
+    var stage = document.getElementById("mcdc-explorer");
+    if (!stage || stage.dataset.mcdcBound) return;
+    stage.dataset.mcdcBound = "true";
+
+    var btns = Array.from(stage.querySelectorAll(".mcdc-mode-btn"));
+    var rows = Array.from(stage.querySelectorAll(".mcdc-row"));
+    var pairCards = Array.from(stage.querySelectorAll(".mcdc-pair-card"));
+    var thA = stage.querySelector("#mcdc-th-A");
+    var thB = stage.querySelector("#mcdc-th-B");
+    var thC = stage.querySelector("#mcdc-th-C");
+    var badge = stage.querySelector("#mcdc-badge");
+    var title = stage.querySelector("#mcdc-title");
+    var descBox = stage.querySelector("#mcdc-desc-box");
+    var tipBanner = stage.querySelector("#mcdc-tip-banner");
+
+    var modeConfigs = {
+      all: {
+        activeRows: [2, 4, 5, 6], dimOthers: false, flipCol: null, fixedCols: [],
+        badge: "MCC 2³ = 8 列 → MC/DC n + 1 = 4 列", badgeClass: "ep-badge-blue",
+        title: "步驟 1：完整真值表與共用基準錨點挑選",
+        desc: "• <strong>為何僅需 4 列？</strong> 第 <strong>#2 列 (F, F, T ➔ F)</strong> 與第 <strong>#6 列 (T, F, T ➔ T)</strong> 同時扮演多組配對的共用基準錨點！<br/>• 第 <code>#1, #3, #7, #8</code> 列因 <code>C = F</code> 或 <code>A = B = T</code> 產生邏輯遮蔽而被捨棄。",
+        tip: "💡 請點擊上方按鈕 2–4（或右側 3 張配對卡片），逐一驗證 A、B、C 的獨立影響配對！"
+      },
+      pairA: {
+        activeRows: [2, 6], dimOthers: true, flipCol: "A", fixedCols: ["B", "C"],
+        badge: "條件 A 獨立影響配對 • Row #2 ↔ Row #6", badgeClass: "ep-badge-amber",
+        title: "證明條件 A：僅 A 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #2：</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6：</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>B = False</code> 且 <code>C = True</code> 不變，翻轉 <strong>A (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 A 已透過 (#2, #6) 驗證完畢！接著請點擊「3. 條件 B 配對 (#2 ↔ #4)」。"
+      },
+      pairB: {
+        activeRows: [2, 4], dimOthers: true, flipCol: "B", fixedCols: ["A", "C"],
+        badge: "條件 B 獨立影響配對 • Row #2 ↔ Row #4", badgeClass: "ep-badge-amber",
+        title: "證明條件 B：僅 B 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #2：</strong> <code>(A=F, B=F, C=T) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #4：</strong> <code>(A=F, B=T, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>A = False</code> 且 <code>C = True</code> 不變，翻轉 <strong>B (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 B 已透過 (#2, #4) 驗證完畢（重複利用錨點 #2）！接著請點擊「4. 條件 C 配對 (#5 ↔ #6)」。"
+      },
+      pairC: {
+        activeRows: [5, 6], dimOthers: true, flipCol: "C", fixedCols: ["A", "B"],
+        badge: "條件 C 獨立影響配對 • Row #5 ↔ Row #6", badgeClass: "ep-badge-amber",
+        title: "證明條件 C：僅 C 翻轉 (F ↔ T)，決策輸出隨之翻轉 (F ↔ T)",
+        desc: "• <strong>Row #5：</strong> <code>(A=T, B=F, C=F) ➔ Decision = False</code> &nbsp;|&nbsp; <strong>Row #6：</strong> <code>(A=T, B=F, C=T) ➔ Decision = True</code>。<br/>• <strong>嚴格證明：</strong> 固定 <code>A = True, B = False</code>（使左式為 True），翻轉 <strong>C (F ↔ T)</strong> 即獨立翻轉整體決策！",
+        tip: "✅ 條件 C 已透過 (#5, #6) 驗證完畢（重複利用錨點 #6）！現在請點擊「5. 最終 MC/DC 測試集」！"
+      },
+      suite: {
+        activeRows: [2, 4, 5, 6], dimOthers: true, flipCol: null, fixedCols: [],
+        badge: "達成 100% DO-178C Level A / ISO 26262 ASIL D 之 MC/DC 要求！", badgeClass: "ep-badge-green",
+        title: "最終最簡 MC/DC 測試集：{#2, #4, #5, #6}（n + 1 = 4 筆測資）",
+        desc: "• <strong>三組配對取聯集：</strong> <code>A(#2,#6) ∪ B(#2,#4) ∪ C(#5,#6) = {#2, #4, #5, #6}</code>（僅需 <strong>4 筆測資</strong>，無須 8 筆窮舉！）。<br/>• 每一個原子條件皆已嚴格證明能獨立翻轉最終決策結果。",
+        tip: "🏆 僅憑 n + 1 = 4 筆測資即達成 100% MC/DC！您也可以直接點擊左側真值表任一列 #1..#8 查看解析。"
+      }
+    };
+
+    var rowInspectInfo = {
+      1: { badge: "第 #1 列：(A=F, B=F, C=F) ➔ Decision = False [捨棄]", badgeClass: "ep-badge-purple", title: "為何第 #1 列被排除於最簡 MC/DC 測試集之外？", desc: "• 單獨翻轉 <code>A</code> 或 <code>B</code> 會被 <strong><code>C = False</code> 遮蔽</strong>，單獨翻轉 <code>C</code> 也會被 <strong><code>(A || B) = False</code> 遮蔽</strong>，輸出恆為 <code>False</code>！" },
+      2: { badge: "第 #2 列：(A=F, B=F, C=T) ➔ Decision = False [★ 共用錨點 1/4]", badgeClass: "ep-badge-green", title: "第 #2 列：同時驗證條件 A 與條件 B 的關鍵 False 基準錨點", desc: "• 因為 <code>C = True</code> 且 <code>A = F, B = F</code>，單獨翻轉 <strong>A (#2 ↔ #6)</strong> 或 <strong>B (#2 ↔ #4)</strong> 皆能立即翻轉整體決策！<br/>• 讓 #2 跨兩組配對共用，正是壓縮至 <code>n + 1 = 4</code> 筆的關鍵。" },
+      3: { badge: "第 #3 列：(A=F, B=T, C=F) ➔ Decision = False [捨棄之替代列]", badgeClass: "ep-badge-purple", title: "為何第 #3 列被捨棄？（可由第 #5 列替代）", desc: "• 第 #3 列雖可與 #4 配對驗 <code>C</code>，但我們已選 <strong>#5 ↔ #6</strong>（共用錨點 #6）；選 <code>{#2,#4,#5,#6}</code> 或 <code>{#2,#3,#4,#6}</code> 皆合法！" },
+      4: { badge: "第 #4 列：(A=F, B=T, C=T) ➔ Decision = True [★ 入選 2/4]", badgeClass: "ep-badge-green", title: "第 #4 列：與第 #2 列配對，證明條件 B 的獨立影響力", desc: "• 對比 <strong>#2 (F, F, T ➔ F)</strong> 與 <strong>#4 (F, T, T ➔ T)</strong>：<code>A=F, C=T</code> 固定，唯獨 <strong>B 翻轉 (F ➔ T)</strong> 且決策翻轉！" },
+      5: { badge: "第 #5 列：(A=T, B=F, C=F) ➔ Decision = False [★ 入選 3/4]", badgeClass: "ep-badge-green", title: "第 #5 列：與第 #6 列配對，證明條件 C 的獨立影響力", desc: "• 對比 <strong>#5 (T, F, F ➔ F)</strong> 與 <strong>#6 (T, F, T ➔ T)</strong>：<code>A=T, B=F</code> 固定，唯獨 <strong>C 翻轉 (F ➔ T)</strong> 且決策翻轉！" },
+      6: { badge: "第 #6 列：(A=T, B=F, C=T) ➔ Decision = True [★ 共用錨點 4/4]", badgeClass: "ep-badge-green", title: "第 #6 列：同時驗證條件 A 與條件 C 的關鍵 True 基準錨點", desc: "• 與 <strong>#2</strong> 配對證明條件 <code>A</code>（<code>F ↔ T</code>），與 <strong>#5</strong> 配對證明條件 <code>C</code>（<code>F ↔ T</code>）！" },
+      7: { badge: "第 #7 列：(A=T, B=T, C=F) ➔ Decision = False [捨棄 — 雙重遮蔽]", badgeClass: "ep-badge-purple", title: "為何第 #7 列被捨棄：(A || B) 雙真遮蔽與 C=F 遮蔽", desc: "• 當 <code>A=T, B=T</code> 時單獨翻轉無法改變 <code>(A || B)</code>，且 <code>C=F</code> 又將整體 AND 運算遮蔽為 False。" },
+      8: { badge: "第 #8 列：(A=T, B=T, C=T) ➔ Decision = True [捨棄 — OR 遮蔽]", badgeClass: "ep-badge-purple", title: "為何第 #8 列被捨棄：A=T 與 B=T 在 OR 運算中互相遮蔽", desc: "• 當 <code>A=T, B=T</code> 時，單獨翻轉 A (#8↔#4) 或 B (#8↔#6) 均無法改變 <code>(A || B) = True</code>，無法證明獨立性。" }
+    };
+
+    function clearCellHighlights() {
+      [thA, thB, thC].forEach(function(th) { if (th) th.classList.remove("is-col-focus"); });
+      rows.forEach(function(r) {
+        r.classList.remove("is-dimmed", "is-pair-active", "is-suite-active", "is-row-inspected");
+        Array.from(r.querySelectorAll("td")).forEach(function(td) {
+          td.classList.remove("is-cell-flip", "is-cell-fixed", "is-out-flip-f", "is-out-flip-t");
+        });
+      });
+    }
+
+    function applyMcdcMode(key) {
+      var cfg = modeConfigs[key];
+      if (!cfg) return;
+      btns.forEach(function(b) { b.classList.toggle("is-active", b.getAttribute("data-mcdc") === key); });
+      pairCards.forEach(function(c) {
+        var cKey = c.getAttribute("data-mpair");
+        c.classList.toggle("is-card-active", cKey === key);
+        c.classList.toggle("is-card-verified", key === "all" || key === "suite" || cKey === key);
+      });
+      clearCellHighlights();
+      if (cfg.flipCol === "A" && thA) thA.classList.add("is-col-focus");
+      if (cfg.flipCol === "B" && thB) thB.classList.add("is-col-focus");
+      if (cfg.flipCol === "C" && thC) thC.classList.add("is-col-focus");
+      var activeSet = new Set(cfg.activeRows);
+      rows.forEach(function(r) {
+        var rNum = Number(r.getAttribute("data-mrow"));
+        var isAct = activeSet.has(rNum);
+        if (cfg.dimOthers && !isAct) {
+          r.classList.add("is-dimmed");
+        } else if (isAct && cfg.flipCol) {
+          r.classList.add("is-pair-active");
+          var flipTd = r.querySelector('[data-mcol="' + cfg.flipCol + '"]');
+          if (flipTd) flipTd.classList.add("is-cell-flip");
+          cfg.fixedCols.forEach(function(fc) {
+            var fixTd = r.querySelector('[data-mcol="' + fc + '"]');
+            if (fixTd) fixTd.classList.add("is-cell-fixed");
+          });
+          var outTd = r.querySelector('[data-mcol="D"]');
+          if (outTd) outTd.classList.add(outTd.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+        } else if (isAct && key === "suite") {
+          r.classList.add("is-suite-active");
+          var outTd2 = r.querySelector('[data-mcol="D"]');
+          if (outTd2) outTd2.classList.add(outTd2.textContent.trim() === "T" ? "is-out-flip-t" : "is-out-flip-f");
+        }
+      });
+      if (badge) { badge.textContent = cfg.badge; badge.className = "ep-badge-pill " + cfg.badgeClass; }
+      if (title) title.textContent = cfg.title;
+      if (descBox) descBox.innerHTML = cfg.desc;
+      if (tipBanner) tipBanner.innerHTML = cfg.tip;
+    }
+
+    btns.forEach(function(btn) {
+      btn.addEventListener("click", function(e) { e.stopPropagation(); applyMcdcMode(this.getAttribute("data-mcdc")); });
+    });
+    pairCards.forEach(function(card) {
+      card.addEventListener("click", function(e) { e.stopPropagation(); applyMcdcMode(this.getAttribute("data-mpair")); });
+    });
+    rows.forEach(function(row) {
+      row.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var rNum = Number(this.getAttribute("data-mrow"));
+        var info = rowInspectInfo[rNum];
+        if (!info) return;
+        clearCellHighlights();
+        this.classList.add("is-row-inspected");
+        if (badge) { badge.textContent = info.badge; badge.className = "ep-badge-pill " + info.badgeClass; }
+        if (title) title.textContent = info.title;
+        if (descBox) descBox.innerHTML = info.desc;
+        if (tipBanner) tipBanner.innerHTML = "💡 正在檢視第 #" + rNum + " 列詳細診斷。點擊上方按鈕 1–5 可返回獨立配對模式！";
+      });
+    });
+    applyMcdcMode("all");
+  }
+
   function initAll() {
     initHeaderDropdown();
     initWbcInteractiveExplorer();
+    initMcdcInteractiveExplorer();
     initWbpPracticeLab();
     initBptInteractiveExplorer();
     initBptCovQa();
