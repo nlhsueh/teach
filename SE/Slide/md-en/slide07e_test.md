@@ -1818,7 +1818,7 @@ These answers reveal two foundational software engineering principles. First, St
 
 <div class="two-columns">
 <div class="left">
-好
+
 - **Year (`Y`):** Input range `1812..2030`
   * **`Y₁` (Leap Year):** Divisible by 4 (not 100 unless 400; Feb has 29 days)
   * **`Y₂` (Common Year):** All other valid years (Feb has 28 days)
