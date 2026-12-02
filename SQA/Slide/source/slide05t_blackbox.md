@@ -678,14 +678,15 @@ class CalculatorTest {
 
 <!-- header: '5.3 邊界值分析 (BVA)' -->
 
-## 互動式 BVA 探索器：4n+1、6n+1、5ⁿ、7ⁿ 取樣空間
+## 互動式 BVA 探索器：4n+1、6n+1、5ⁿ、7ⁿ 與 5ⁿ+2n 取樣空間
 
 <div class="bva-interactive-stage">
 <div class="bva-nav-toolbar">
   <button class="bva-mode-btn is-active" data-bva="norm">1. 一般 BVA (4n + 1)</button>
   <button class="bva-mode-btn" data-bva="robust">2. 強固 BVA (6n + 1)</button>
-  <button class="bva-mode-btn" data-bva="worst-norm">3. 最壞情況一般 (5ⁿ)</button>
-  <button class="bva-mode-btn" data-bva="worst-robust">4. 最壞情況強固 (7ⁿ)</button>
+  <button class="bva-mode-btn" data-bva="worst-norm">3. 最壞一般 (5ⁿ)</button>
+  <button class="bva-mode-btn" data-bva="worst-robust">4. 最壞強固 (7ⁿ)</button>
+  <button class="bva-mode-btn" data-bva="worst-robust-single">5. 最壞強固（單一無效, 5ⁿ+2n）</button>
 </div>
 <div class="bva-content-grid">
 <div class="bva-svg-container">
@@ -4610,8 +4611,21 @@ boolean spendMoreShouldNotPayLess(
           activeCats: ["nom", "norm-bva", "robust-bva", "worst-norm", "worst-robust"],
           details: [
             "<strong>窮舉邊界網格：</strong>將所有變數的合法邊界與非法越界點做完全笛卡爾交集。",
-            "<strong>抓錯目標：</strong>適用於航太與車規安全關鍵系統，防範多重越界同時發生的致命失效。",
-            "<strong>取樣密度：</strong>最高密度取樣（雙變數 <strong>49 點</strong>，三變數 343 點）。"
+            "<strong>抓錯目標：</strong>適用於批次錯誤彙整或航太安全關鍵系統，驗證多重越界併發行為。",
+            "<strong>取樣密度：</strong>最高密度取樣（雙變數 <strong>49 點</strong>，三變數 343 點，含雙重無效角落）。"
+          ]
+        },
+        "worst-robust-single": {
+          badge: "單一無效原則 (實務推薦)",
+          badgeClass: "bva-badge-teal",
+          title: "最壞情況強固（單一無效原則）",
+          formula: "5ⁿ + 2n",
+          count: "29 個測試點",
+          activeCats: ["nom", "norm-bva", "worst-norm", "robust-bva"],
+          details: [
+            "<strong>合法全組合＋無效隔離：</strong>保留完整 5×5 合法邊界組合，但每個越界 <code>min-/max+</code> 獨立測一次（其餘固定 <code>norm</code>）。",
+            "<strong>避免錯誤遮蔽 (Fault Masking)：</strong>排除在 Fail-Fast 例外檢查中互相遮蔽的多重無效角落。",
+            "<strong>取樣密度：</strong>實務最佳平衡（雙變數 <strong>29 點</strong>，三變數 131 點，較 7ⁿ 省下 20 點）。"
           ]
         }
       };

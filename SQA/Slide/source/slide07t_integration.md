@@ -622,6 +622,149 @@ void testAllPrimeWithMyMock() {
 
 <!-- header: '7.5 隔離架構與測試替身原則' -->
 
+## 五大測試替身詳解 (1)：Dummy（虛設）與 Stub（存根）
+
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+
+### 1. Dummy Object（虛設物件：純湊數佔位）
+- **使用時機**：待測方法或建構子的參數簽章規定**必須傳入某個依賴物件**，但本次測試情境根本**不會觸發該依賴**。
+- **特性**：只為了讓程式能編譯並通過參數檢查，測試全程不會呼叫它的任何方法。
+
+```java
+// 測試「訂單金額加總」，全程不會寫入稽核日誌
+AuditLogger dummyLogger = null; // 或 new DummyLogger() {}
+OrderService svc = new OrderService(dummyLogger);
+
+int total = svc.calcTotal(List.of(100, 250));
+assertEquals(350, total); // ✅ 焦點只在計算結果
+```
+- **口訣**：**「有傳就好，絕不開口」**。
+
+</div>
+<div class="card">
+
+### 2. Stub（測試存根：提供固定間接輸入）
+- **使用時機**：待測物件需要向外部查詢資料（如股價、匯率、天氣、時間），我們想**鎖死回傳值**以控制測試分支。
+- **特性**：提供預設的「罐頭回應（Canned Answers）」，甚至可模擬拋出例外；驗證焦點是**待測物件的回傳狀態**。
+
+```java
+// 佈樁鎖死降雨機率為 85%，測試是否建議帶傘
+WeatherApi stubApi = mock(WeatherApi.class);
+when(stubApi.getRainProbability("Taipei")).thenReturn(85);
+
+WeatherAdvisor advisor = new WeatherAdvisor(stubApi);
+assertTrue(advisor.shouldCarryUmbrella("Taipei")); // 狀態驗證
+```
+- **口訣**：**「你問我什麼，我就照劇本回什麼」**。
+
+</div>
+</div>
+</div>
+
+<!--
+Dummy 與 Stub 是最基礎且在單元／窄整合測試中出現頻率最高的兩種測試替身。兩者皆不驗證互動次數：Dummy 僅解決型別系統的參數必填要求（若在測試中意外被呼叫，理想實作甚至可拋出 UnsupportedOperationException 以提早發現非預期依賴）；Stub 則專注於提供「間接輸入（Indirect Input）」，讓測試能穩定重現特定邊界條件（例如高降雨機率、帳戶餘額不足或外部 API 逾時），最終仍以待測系統對外的回傳值或狀態變化作為斷言依據（State Verification）。
+-->
+
+---
+
+<!-- header: '7.5 隔離架構與測試替身原則' -->
+
+## 五大測試替身詳解 (2)：Fake（偽物件：真的會動的簡化實作）
+
+<div class="card-deck" style="font-size: 0.92em;">
+<div class="two-columns-64">
+<div class="card" style="padding: 12px 16px;">
+
+### 3. Fake Object（偽造物件：有狀態、可運作）
+- **使用時機**：需要真實的「存入 ➔ 查出 ➔ 刪除」狀態演變，但連真實資料庫（PostgreSQL / MySQL）太慢、環境太重。
+- **特性**：以輕量結構（如 `HashMap`）寫出**真正會動的簡化實作**，但**不可上線生產環境**（重啟即消失、無併發鎖）。
+
+```java
+class InMemoryUserRepo implements UserRepository {
+    private final Map<String, User> store = new HashMap<>();
+    public void save(User u) { store.put(u.getId(), u); }
+    public User findById(String id) { return store.get(id); }
+}
+```
+
+</div>
+<div class="card" style="padding: 12px 16px;">
+
+### 🔍 Fake vs. Stub 一眼分清
+| 比較維度 | Stub（測試存根） | Fake（偽造物件） |
+| :--- | :--- | :--- |
+| **內部邏輯** | 回傳寫死結果 | **有真實簡化邏輯與狀態** |
+| **存後再查** | 查不到剛存入資料 | **可查出剛 `save()` 物件** |
+| **常見實例** | `when().thenReturn()` | `InMemoryRepo`、H2 DB |
+
+- **實戰案例**：測「註冊 ➔ 立刻登入」流程時，用 `InMemoryUserRepo` 1 毫秒即可跑完完整狀態循環！
+
+</div>
+</div>
+</div>
+
+<!--
+Fake 經常被初學者與 Stub 混淆，關鍵區別在於「是否具備真實可運作的狀態與邏輯」。Stub 只是靜態回應預設值，無法反映多次操作之間的狀態演變；Fake 則提供符合介面契約的輕量實作（例如以 HashMap 模擬資料庫、以 H2 In-Memory DB 取代線上關聯式資料庫、或以記憶體佇列取代雲端訊息中介軟體）。Google 工程實務中非常推崇撰寫可跨測試共用的高品質 Fake，因為它既能維持毫秒級執行速度，又能避免過度依賴 Mock 導致測試與實作細節緊密耦合。
+-->
+
+---
+
+<!-- header: '7.5 隔離架構與測試替身原則' -->
+
+## 五大測試替身詳解 (3)：Spy（間諜）與 Mock（模擬物件）
+
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+
+### 4. Spy（間諜物件：側錄觀察＋保留真實行為）
+- **使用時機**：希望保留物件大部分的**真實運算邏輯**，同時在旁「偷偷記錄」被呼叫了幾次、傳入什麼參數，供測試結束後查核。
+- **兩種寫法**：手寫記錄器（如 `RecordingMailer`），或用 Mockito `spy(realObj)` 包裹真實物件。
+
+```java
+// 手寫 Spy：不真的寄信，但悄悄記下每封寄出的收件人
+class SpyEmailSender implements EmailSender {
+    List<String> sentTo = new ArrayList<>();
+    public void send(String email, String body) {
+        sentTo.add(email); // 秘密記錄間接輸出
+    }
+}
+// 測試結束後檢查記錄：
+assertEquals(List.of("alice@fcu.edu.tw"), spyMailer.sentTo);
+```
+
+</div>
+<div class="card">
+
+### 5. Mock Object（模擬物件：嚴格驗證互動契約）
+- **使用時機**：重點不在回傳值，而是要驗證受測物件是否**依照約定的次數、參數與順序**與外部依賴互動（**行為驗證**）。
+- **特性**：本身為空殼代理（無真實邏輯），透過框架（如 Mockito）在結尾以 `verify()` 嚴格把關。
+
+```java
+// 驗證結帳服務確實「只扣款一次」且金額精準為 500 元
+PaymentGateway mockPay = mock(PaymentGateway.class);
+CheckoutService checkout = new CheckoutService(mockPay);
+
+checkout.payOrder("ORD-01", 500);
+
+// 行為驗證：若扣了 0 次或重複扣 2 次立刻紅燈！
+verify(mockPay, times(1)).charge("ORD-01", 500);
+```
+
+</div>
+</div>
+</div>
+
+<!--
+Spy 與 Mock 皆關注受測系統對外的「間接輸出（Indirect Output）」，但運作機制與驗證風格不同：Spy 偏向「事後查帳（Post-hoc inspection）」，且在 Mockito 中 spy() 會包裹真實物件、對未打樁的方法執行真實程式碼；Mock 則屬於「互動契約監督者（Behavior Verification）」，本身不含真實商業邏輯，專門用來檢驗受測系統是否以正確的參數與次數呼叫了外部協作物件。實務上應謹記：能用狀態驗證（回傳值或 Fake 狀態）解決的優先用狀態驗證，僅在關鍵外部副作用（扣款、發信、稽核日誌）時才使用 Mock 行為驗證。
+-->
+
+---
+
+<!-- header: '7.5 隔離架構與測試替身原則' -->
+
 ## 為什麼需要測試替身？以 `LabDemo` 股票市值計算 (`MarketTest`) 為例
 
 > 💡 [Market.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/stock/Market.java) 與 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java)：若直接連線證交所 API，早上測台積電 `1035` 元通過，下午漲到 `1050` 元就會失準——因此須用 **Stub 隔離外部 `StockService`**！
@@ -916,6 +1059,44 @@ public class PrimeSpyTest {
 </div>
 </div>
 </div>
+
+---
+
+<!-- header: '7.6 Mockito 實戰與行為驗證' -->
+
+## 在學 `verify()` 之前：為什麼「驗證預計執行次數」很重要？
+
+<div class="card-deck" style="font-size: 0.92em;">
+
+> 💡 既然 `assertEquals()` 已確認回傳結果正確，為何還要驗證呼叫次數？——**因為回傳值正確，不代表外部副作用沒釀災！**
+
+<div class="two-columns">
+<div class="card" style="padding: 12px 16px;">
+
+### 🚨 回傳值全對，次數錯就出大事
+1. **💸 不可逆外部副作用（重複扣款／重複發信）**：
+   - `checkout.pay(500)` 回傳 `true`（狀態斷言綠燈），但若迴圈多跑一次呼叫 **2 次** `bank.charge(500)`，顧客信用卡立刻被重複扣款！➔ 必驗 **`times(1)`**。
+2. **⚡ 快取命中與效能防退化（Cache Hit）**：
+   - 連查兩次同一商品皆回傳正確物件，但若快取失效使 `db.findById()` 被呼叫 **2 次**而非 **1 次**，上線後資料庫直接被打爆！➔ 必驗 **`times(1)`**。
+
+</div>
+<div class="card" style="padding: 12px 16px;">
+
+### 🛡️ 防呆邊界與無回傳值（`void`）盲區
+3. **🚫 資安防呆邊界（不該發生的呼叫）**：
+   - 遇到非法訂單、餘額不足或權限不符時，除了回傳失敗，更要確保 `sms.sendOtp()` 或 `bank.transfer()` **一次都沒觸發**！➔ 必驗 **`never()`**。
+4. **🔇 無回傳值方法（`void` Methods）**：
+   - 如 `auditLogger.record(...)`、`emailService.send(...)` **沒有回傳值**可供 `assertEquals` 檢查，唯有驗證呼叫次數與參數才能證實其運作！
+
+> 🎯 狀態驗證看「**結果對不對**」；次數驗證（`verify`）守住「**關鍵外部互動是否精準發生**」。
+
+</div>
+</div>
+</div>
+
+<!--
+在導入 Mockito 的 verify() 語法之前，必須先建立「行為驗證（Behavior Verification）」的工程動機。傳統狀態驗證（assertEquals / assertTrue）只能觀測函式的直接回傳值或可讀取之物件狀態，但現代分散式系統充滿「間接輸出（Indirect Outputs）」：金流扣款、簡訊／郵件通知、快取穿透保護、事件佇列發布與稽核日誌寫入。這些操作要嘛沒有回傳值（void），要嘛即使重複呼叫也不會改變最終回傳布林值，卻會在生產環境造成帳務重複扣款、資料庫雪崩或資安越權等嚴重事故。因此，針對關鍵外部邊界驗證預計執行次數（times(1)、never()、atMost(n)）是整合測試不可或缺的防線。
+-->
 
 ---
 

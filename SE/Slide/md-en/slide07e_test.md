@@ -1225,7 +1225,7 @@ Never apply `4n + 1` mechanically without checking output partition coverage! Ho
 - diversity deficit: 多樣性缺失（因機械式固定名義值 `norm` 導致產生出的測試案例全部落在相同輸出類別、遺漏其他重要業務分支的盲區）
 -->
 ---
-## Interactive BVA Explorer: 4n+1, 6n+1, 5ⁿ, 7ⁿ Sampling Spaces
+## Interactive BVA Explorer: 4n+1, 6n+1, 5ⁿ, 7ⁿ & 5ⁿ+2n Spaces
 
 <div class="bva-interactive-stage">
 <div class="bva-nav-toolbar">
@@ -1233,6 +1233,7 @@ Never apply `4n + 1` mechanically without checking output partition coverage! Ho
   <button class="bva-mode-btn" data-bva="robust">2. Robust BVA (6n + 1)</button>
   <button class="bva-mode-btn" data-bva="worst-norm">3. Worst Normal (5ⁿ)</button>
   <button class="bva-mode-btn" data-bva="worst-robust">4. Worst Robust (7ⁿ)</button>
+  <button class="bva-mode-btn" data-bva="worst-robust-single">5. Worst Robust (Single Invalid, 5ⁿ+2n)</button>
 </div>
 <div class="bva-content-grid">
 <div class="bva-svg-container">
@@ -6151,8 +6152,21 @@ function initBvaInteractiveExplorer() {
       activeCats: ['nom', 'norm-bva', 'robust-bva', 'worst-norm', 'worst-robust'],
       details: [
         '<strong>Exhaustive Boundary Grid:</strong> Every valid and invalid boundary point crossed across all variables.',
-        '<strong>Defect Target:</strong> High-reliability avionics and mission-critical controls where multi-faults are fatal.',
-        '<strong>Point Density:</strong> Maximally dense sampling (<strong>49 points</strong> for 2 variables, 343 for 3).'
+        '<strong>Defect Target:</strong> Multi-error accumulation or safety-critical avionics where concurrent faults must be verified.',
+        '<strong>Point Density:</strong> Maximally dense sampling (<strong>49 points</strong> for 2 variables, 343 for 3; includes multi-invalid corners).'
+      ]
+    },
+    'worst-robust-single': {
+      badge: 'Single Invalid Rule (Practical)',
+      badgeClass: 'bva-badge-teal',
+      title: 'Worst-Case Robust (Single Invalid)',
+      formula: '5ⁿ + 2n',
+      count: '29 Points',
+      activeCats: ['nom', 'norm-bva', 'worst-norm', 'robust-bva'],
+      details: [
+        '<strong>Valid Combinations + Isolated Invalids:</strong> Keeps the full 5×5 valid grid while testing each out-of-bounds <code>min-/max+</code> one at a time.',
+        '<strong>Avoids Fault Masking:</strong> Eliminates simultaneous multi-invalid corners that short-circuit in Fail-Fast exception checks.',
+        '<strong>Point Density:</strong> Practical sweet spot (<strong>29 points</strong> for 2 variables, 131 for 3 — saves 20 redundant points vs. 7ⁿ).'
       ]
     }
   };
