@@ -3689,16 +3689,17 @@ We use this 6-line benchmark program and its Control Flow Graph on the right to 
 - subsumption hierarchy: 涵蓋包含階層（若覆蓋準則 A 嚴格包含準則 B，代表任何達到 100% A 的測試集必然同時達到 100% B）
 -->
 ---
-## Interactive White-Box Coverage Explorer: SC, BC, CC, MC/DC & Path
+## Interactive White-Box Coverage Explorer: SC, BC, CC, B/CC, MC/DC, MCC & Path
 
 <div class="wbc-interactive-stage" id="wbc-explorer">
 <div class="wbc-nav-toolbar">
-  <button type="button" class="wbc-mode-btn is-active" data-wbc="sc">1. Statement (SC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="bc">2. Branch (BC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="cc">3. CC100 Paradox (BC=50%)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="bcc">4. Branch/Cond (B/CC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="mcdc">5. Avionics MC/DC (n+1)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="path">6. All-Path (100%)</button>
+  <button type="button" class="wbc-mode-btn is-active" data-wbc="sc">1. Statement (SC)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="bc">2. Branch (BC)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="cc">3. CC100 Paradox</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="bcc">4. Branch/Cond</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="mcdc">5. Avionics MC/DC</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="mcc">6. Multi-Cond (MCC)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="path">7. All-Path (100%)</button>
 </div>
 
 <div class="wbc-content-grid">
@@ -3762,7 +3763,8 @@ We use this 6-line benchmark program and its Control Flow Graph on the right to 
     <div class="wbc-meter-row"><span>2. Branch (BC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-bc"></div></div><span class="wbc-meter-val" id="wbc-val-bc">2/4 (50%)</span></div>
     <div class="wbc-meter-row"><span>3. Condition (CC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-cc"></div></div><span class="wbc-meter-val" id="wbc-val-cc">4/8 (50%)</span></div>
     <div class="wbc-meter-row"><span>4. MC/DC Pairs</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-mcdc"></div></div><span class="wbc-meter-val" id="wbc-val-mcdc">0/4 (0%)</span></div>
-    <div class="wbc-meter-row"><span>5. Path Coverage</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-path"></div></div><span class="wbc-meter-val" id="wbc-val-path">1/4 (25%)</span></div>
+    <div class="wbc-meter-row"><span>5. Multi-Cond (MCC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-mcc"></div></div><span class="wbc-meter-val" id="wbc-val-mcc">2/8 (25%)</span></div>
+    <div class="wbc-meter-row"><span>6. Path Coverage</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-path"></div></div><span class="wbc-meter-val" id="wbc-val-path">1/4 (25%)</span></div>
   </div>
 </div>
 
@@ -4358,10 +4360,10 @@ Notice how the two compound conditions `while (grade[index] != -999 && index < 5
 | :---: | :--- | :--- | :--- | :---: |
 | **Path 1** | `1 → 2 → 9 → 10 → 12` | Baseline path | **Infeasible Path!** Exiting immediately at `-999` leaves `valid = 0`, so `9 → 10 (valid > 0)` is impossible (merged into Path 6) | *(Merged into Path 6)* |
 | **Path 2** | `1 → 2 → 9 → 11 → 12` | `(2)F`, `(9)F → 11` | `{-999}` (immediate sentinel exit, `valid = 0`) | **`-999.0`** |
-| **Path 3** | `1 → 2 → 3 → 9 → ...` | `(2)T → (3)F` | Array with 51 valid scores (e.g., fifty `80`s then `90`), triggering `index < 50` False exit at Node 3 | **`80.0`** |
-| **Path 4** | `1 → 2 → 3 → 4 → 7 → 8 → 2...` | `(3)T → (4)F → 7` | `{5, -999}` (score `5 < min(10)` triggers below-minimum error branch) | **`-999.0`** |
-| **Path 5** | `1 → 2 → 3 → 4 → 5 → 7 → 8 → 2...` | `(4)T → (5)F → 7` | `{105, -999}` (score `105 > max(100)` triggers above-maximum error branch) | **`-999.0`** |
-| **Path 6** | `1 → 2 → 3 → 4 → 5 → 6 → 8 → 2 → 9 → 10 → 12` | `(5)T → 6`, `(9)T → 10` | `{80, 90, -999}` (valid scores accumulated; `valid = 2 > 0` enters Node 10 to compute average) | **`85.0`** |
+| **Path 3** | `1 → (2→3→4→5→6→8)×50 → 2→3→9→10→12` | `2→3`, `3→4→5→6→8→2`, `3→9`, `9→10` | 51 valid scores (fifty `80`s then `90`): must loop 50 times through `4, 5, 6, 8` before `i == 50` triggers `3 → 9`! | **`80.0`** |
+| **Path 4** | `1 → 2 → 3 → 4 → 7 → 8 → 2 → 9 → 11 → 12` | `4→7`, `7→8` | `{5, -999}` (`5 < min(10)` triggers low-bound error; `3→4` and `8→2` were already covered in Path 3) | **`-999.0`** |
+| **Path 5** | `1 → 2 → 3 → 4 → 5 → 7 → 8 → 2 → 9 → 11 → 12` | `5→7` (reaches 16/16 edges) | `{105, -999}` (`105 > max(100)` triggers high-bound error; `4→5` was already covered in Path 3) | **`-999.0`** |
+| **Path 6** | `1 → (2→3→4→5→6→8)×2 → 2→9→10→12` | *No new nodes/edges* (`5, 6, 8` covered in Path 3) | `{80, 90, -999}`: verifies normal `-999` sentinel exit via `2→9→10` (distinct from Path 3's 50-cap exit `3→9`) | **`85.0`** |
 
 </div>
 
@@ -4507,27 +4509,27 @@ Path 1 (`1 -> 2 -> 9 -> 10 -> 12`) is topologically valid in the graph but seman
         </tr>
         <tr class="bpt-path-row" data-prow="p3">
           <td><strong>Path 3</strong></td>
-          <td><code>1➔2➔3➔9➔10➔12</code></td>
-          <td><code>2➔3, 3➔9</code></td>
-          <td><code>51 scores (80×50, 90)</code> ➔ <strong><code>80.0</code></strong></td>
+          <td><code>1➔(2..6➔8)×50➔3➔9➔10</code></td>
+          <td><code>2➔3, 4➔5➔6➔8, 3➔9</code></td>
+          <td><code>51 scores (80×50, 90)</code> ➔ <strong><code>80.0</code></strong> (hits 4,5,6,8)</td>
         </tr>
         <tr class="bpt-path-row" data-prow="p4">
           <td><strong>Path 4</strong></td>
           <td><code>1➔2➔3➔4➔7➔8➔2..</code></td>
-          <td><code>3➔4, 4➔7</code></td>
+          <td><code>4➔7, 7➔8</code></td>
           <td><code>{5, -999}</code> (<code>&lt; min 10</code>) ➔ <strong><code>-999.0</code></strong></td>
         </tr>
         <tr class="bpt-path-row" data-prow="p5">
           <td><strong>Path 5</strong></td>
           <td><code>1➔2➔3➔4➔5➔7➔8..</code></td>
-          <td><code>4➔5, 5➔7</code></td>
+          <td><code>5➔7</code> (16/16 edges)</td>
           <td><code>{105, -999}</code> (<code>&gt; max 100</code>) ➔ <strong><code>-999.0</code></strong></td>
         </tr>
         <tr class="bpt-path-row" data-prow="p6">
           <td><strong>Path 6</strong></td>
-          <td><code>1➔2➔3➔4➔5➔6➔8..10</code></td>
-          <td><code>5➔6, 9➔10</code></td>
-          <td><code>{80, 90, -999}</code> ➔ <strong><code>85.0</code></strong> (Hits 10!)</td>
+          <td><code>1➔(2..6➔8)×2➔2➔9➔10</code></td>
+          <td><em>No new nodes/edges</em></td>
+          <td><code>{80, 90, -999}</code> ➔ <strong><code>85.0</code></strong> (Normal <code>-999</code> exit)</td>
         </tr>
       </tbody>
     </table>
@@ -8104,18 +8106,31 @@ function initSmExplorer() {
         ],
         tip: "✅ 100% MC/DC Achieved: Every condition C₁..C₄ has a verified Independence Pair where holding peers fixed flips the decision!"
       },
+      mcc: {
+        activeTcs: ["t1", "t2", "t3", "t4"],
+        badge: "Exhaustive 2ⁿ Combinations per Decision • 8/8 = 100%",
+        badgeClass: "ep-badge-purple",
+        title: "6. Multiple Condition Coverage (MCC = 100%)",
+        formula: "All 2ⁿ Truth Combos per Decision",
+        details: [
+          "<strong>Decision D1 (<code>C1 ∧ C2</code>) All 4 Combos (4/4):</strong> <code>t₁(T,T)</code>, <code>t₃(T,F)</code>, <code>t₄(F,T)</code>, and <code>t₂(F,F)</code> all covered!",
+          "<strong>Decision D2 (<code>C3 ∨ C4</code>) All 4 Combos (4/4):</strong> <code>t₁(T,T)</code>, <code>t₃(T,F)</code>, <code>t₄(F,T)</code>, and <code>t₂(F,F)</code> all covered! Automatically satisfies <strong>100% MC/DC</strong>!",
+          "<strong>Exponential Cost &amp; Path Gap:</strong> A single 10-condition if requires <code>2¹⁰ = 1,024</code> tests! Notice <code>{t₁..t₄}</code> reaches 100% MCC yet <strong>Path is only 75%</strong> (misses <code>a-c-d</code>)!"
+        ],
+        tip: "💡 Key Insight: 100% MCC subsumes MC/DC, B/CC, BC & SC, yet still does not guarantee 100% cross-decision Path coverage (toggle t₅ to see)!"
+      },
       path: {
         activeTcs: ["t1", "t2", "t3", "t5"],
         badge: "All 4 Control-Flow Paths • 100% Full Suite",
         badgeClass: "ep-badge-green",
-        title: "6. All-Path Coverage (4 / 4 CFG Paths = 100%)",
+        title: "7. All-Path Coverage (4 / 4 CFG Paths = 100%)",
         formula: "All 4 Paths {a-c-e, a-b-d, a-b-e, a-c-d}",
         details: [
           "<strong>Complete CFG Path Traversal:</strong><br/>• <code>t₁(2,0,3)</code> → <code>a-c-e</code> (T, T) &nbsp;｜&nbsp; <code>t₂(1,1,1)</code> → <code>a-b-d</code> (F, F)<br/>• <code>t₃(2,1,1)</code> → <code>a-b-e</code> (F, T) &nbsp;｜&nbsp; <code>t₅(3,0,1)</code> → <code>a-c-d</code> (T, F)",
           "<strong>Cross-Decision Interaction:</strong> Path <code>a-c-d</code> (<code>t₅</code>) proves Line 3 (<code>Y = A</code>) reaches Line 6 without being overwritten by Line 5!",
           "<strong>Loop Warning:</strong> Feasible for acyclic diamonds (<code>2² = 4</code> paths), but explodes to <code>4²⁰ ≈ 1.1 trillion</code> paths inside a 20-iteration loop!"
         ],
-        tip: "🏆 All 5 Coverage Meters at 100% ( when combined with t₄ for MC/DC )! Try toggling individual t₁..t₆ pills on the left!"
+        tip: "🏆 All 4 Paths Covered! (Toggle t₄ too to hit 100% on all 6 coverage meters!) Try clicking individual t₁..t₆ pills on the left!"
       }
     };
 
@@ -8124,6 +8139,8 @@ function initSmExplorer() {
       const edgesHit = new Set();
       const pathsHit = new Set();
       const condVals = { c1: new Set(), c2: new Set(), c3: new Set(), c4: new Set() };
+      const d1Combos = new Set();
+      const d2Combos = new Set();
       const activeList = activeKeys.map(k => tcs[k]).filter(Boolean);
 
       activeList.forEach(tc => {
@@ -8134,6 +8151,8 @@ function initSmExplorer() {
         condVals.c2.add(tc.c2);
         condVals.c3.add(tc.c3);
         condVals.c4.add(tc.c4);
+        d1Combos.add(tc.c1 + "," + tc.c2);
+        d2Combos.add(tc.c3 + "," + tc.c4);
       });
 
       // Check MC/DC independence pairs among activeList
@@ -8207,10 +8226,12 @@ function initSmExplorer() {
         if (val) val.textContent = cnt + "/" + total + " (" + pct + "%)";
       }
 
+      const mccCnt = d1Combos.size + d2Combos.size;
       setMeter("sc", scCnt, 6);
       setMeter("bc", bcCnt, 4);
       setMeter("cc", ccCnt, 8);
       setMeter("mcdc", mcdcCount, 4);
+      setMeter("mcc", mccCnt, 8);
       setMeter("path", pathCnt, 4);
 
       const cntLabel = stage.querySelector("#wbc-active-tc-count");
@@ -8600,58 +8621,58 @@ function initSmExplorer() {
       "p3": {
         type: "path",
         infeasible: false,
-        nodes: [1, 2, 3, 9, 10, 12],
-        edges: ["1-2", "2-3", "3-9", "9-10", "10-12"],
-        newEdges: ["2-3", "3-9"],
-        cumEdges: 8,
-        badge: "Path 3 of 6 • Loop Capacity Boundary",
+        nodes: [1, 2, 3, 4, 5, 6, 8, 9, 10, 12],
+        edges: ["1-2", "2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "3-9", "9-10", "10-12"],
+        newEdges: ["2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "3-9", "9-10", "10-12"],
+        cumEdges: 13,
+        badge: "Path 3 of 6 • 50-Score Cap (Must Traverse 4, 5, 6, 8!)",
         badgeClass: "ep-badge-blue",
-        formula: "1 ➔ 2(T) ➔ 3(F) ➔ 9 ➔ 10 ➔ 12",
-        title: "Path 3: Loop Capacity Limit Reached (i == 50 Exits at Node 3)",
-        desc: "• <strong>New Independent Edges (Orange):</strong> <code>2➔3 (True)</code> and <code>3➔9 (False: i &lt; 50 fails after 50 scores)</code>.<br/>• <strong>Test Case:</strong> Array with <code>51</code> valid scores (e.g., fifty <code>80</code>s followed by <code>90</code>) ➔ exits at Node 3 on the 51st element!",
-        tip: "✅ Path 3 proves why while(A && B) must be split into Node 2 and Node 3! Cumulative edges: 8 / 16."
+        formula: "1➔(2➔3➔4➔5➔6➔8)×50➔2➔3(F)➔9➔10➔12",
+        title: "Path 3: Loops 50 Times Through 4, 5, 6, 8 Before Exiting at Node 3",
+        desc: "• <strong>Why Nodes <code>4, 5, 6, 8</code> Are Traversed:</strong> Since <code>i</code> starts at 0, the loop must execute <code>4➔5➔6➔8 (i++)</code> 50 times before <code>i == 50</code> triggers the <code>3➔9</code> exit!<br/>• <strong>New Edges (9 Orange):</strong> <code>2➔3</code>, <code>3➔4➔5➔6➔8➔2</code>, <code>3➔9</code>, <code>9➔10➔12</code> (cumulative <strong>13 / 16 edges</strong>)!",
+        tip: "✅ Key Correction: Running 50 valid scores in Path 3 already covers Nodes 4, 5, 6, 8 and 9➔10! Cumulative edges: 13 / 16 (81%)."
       },
       "p4": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 7, 8, 9, 11, 12],
         edges: ["1-2", "2-3", "3-4", "4-7", "7-8", "8-2", "2-9", "9-11", "11-12"],
-        newEdges: ["3-4", "4-7", "7-8", "8-2"],
-        cumEdges: 12,
+        newEdges: ["4-7", "7-8"],
+        cumEdges: 15,
         badge: "Path 4 of 6 • Below Minimum Grade (< 10)",
         badgeClass: "ep-badge-amber",
         formula: "1➔2➔3➔4(F)➔7➔8➔2➔9➔11➔12",
         title: "Path 4: Out-of-Range Low Score (grade = {5, -999} ➔ Node 7)",
-        desc: "• <strong>New Independent Edges (Orange):</strong> <code>3➔4 (True)</code>, <code>4➔7 (False: grade &lt; min)</code>, <code>7➔8</code>, and loop back-edge <code>8➔2</code>.<br/>• <strong>Test Case:</strong> <code>grade = {5, -999}</code> (score <code>5 &lt; 10</code> fails Predicate 4, prints error at Node 7, returns <code>-999.0</code>).",
-        tip: "✅ Path 4 exercises the first short-circuit exit of if(grade>=min && grade<=max)! Cumulative edges: 12 / 16."
+        desc: "• <strong>New Independent Edges (Orange):</strong> <code>4➔7 (False: grade &lt; min)</code> and <code>7➔8</code> (<code>3➔4</code> and back-edge <code>8➔2</code> were already covered in Path 3).<br/>• <strong>Test Case:</strong> <code>grade = {5, -999}</code> (score <code>5 &lt; 10</code> fails Predicate 4, prints error at Node 7, returns <code>-999.0</code>).",
+        tip: "✅ Path 4 adds Node 7 and the low-bound exit (4➔7➔8)! Cumulative edges: 15 / 16 (94%)."
       },
       "p5": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 5, 7, 8, 9, 11, 12],
         edges: ["1-2", "2-3", "3-4", "4-5", "5-7", "7-8", "8-2", "2-9", "9-11", "11-12"],
-        newEdges: ["4-5", "5-7"],
-        cumEdges: 14,
-        badge: "Path 5 of 6 • Above Maximum Grade (> 100)",
+        newEdges: ["5-7"],
+        cumEdges: 16,
+        badge: "Path 5 of 6 • Above Maximum (> 100) — 16/16 Edges Covered!",
         badgeClass: "ep-badge-amber",
         formula: "1➔2➔3➔4(T)➔5(F)➔7➔8➔2..",
         title: "Path 5: Out-of-Range High Score (grade = {105, -999} ➔ Node 5 to 7)",
-        desc: "• <strong>New Independent Edges (Orange):</strong> <code>4➔5 (True: &gt;= 10)</code> and <code>5➔7 (False: 105 &lt;= 100 fails)</code>.<br/>• <strong>Test Case:</strong> <code>grade = {105, -999}</code> (passes Predicate 4, fails Predicate 5, routes to Node 7 error message).",
-        tip: "✅ Path 5 exercises the second half of the compound range check (4➔5➔7)! Cumulative edges: 14 / 16."
+        desc: "• <strong>New Independent Edge (Orange):</strong> <code>5➔7 (False: 105 &lt;= 100 fails)</code> (<code>4➔5</code> was already covered in Path 3).<br/>• <strong>Test Case:</strong> <code>grade = {105, -999}</code> — all <strong>16 / 16 CFG edges</strong> are now 100% covered!",
+        tip: "✅ Path 5 closes the final uncovered edge 5➔7, reaching 16 / 16 (100%) edge coverage!"
       },
       "p6": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 5, 6, 8, 9, 10, 12],
         edges: ["1-2", "2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "2-9", "9-10", "10-12"],
-        newEdges: ["5-6", "6-8", "9-10", "10-12"],
+        newEdges: [],
         cumEdges: 16,
-        badge: "Path 6 of 6 • Valid Accumulation & Average (100% CFG!)",
+        badge: "Path 6 of 6 • Normal -999 Exit (No New Nodes / Edges)",
         badgeClass: "ep-badge-green",
-        formula: "1➔2➔3➔4➔5➔6➔8➔2➔9(T)➔10➔12",
-        title: "Path 6: Valid Grade Accumulation & Average (grade = {80, 90, -999} ➔ 85.0)",
-        desc: "• <strong>New Independent Edges (Orange):</strong> <code>5➔6 (True)</code>, <code>6➔8</code>, plus feasible <code>9➔10 (valid &gt; 0)</code> and <code>10➔12</code>!<br/>• <strong>Test Case:</strong> <code>grade = {80, 90, -999}</code> (accumulates <code>valid = 2</code>, enters Node 10, returns <code>85.0</code>).",
-        tip: "🏆 All 16 / 16 CFG Edges & 12 / 12 Nodes (100% SC + 100% BC + 100% Decomposed CC) Achieved!"
+        formula: "1➔(2➔3➔4➔5➔6➔8)×2➔2(F)➔9(T)➔10➔12",
+        title: "Path 6: Valid Scores with Normal -999 Sentinel Exit (grade = {80, 90, -999} ➔ 85.0)",
+        desc: "• <strong>Note (No New Nodes or Edges):</strong> Nodes <code>5, 6, 8</code> (and <code>5➔6➔8, 9➔10</code>) were already covered in Path 3, and <code>2➔9</code> in Path 2 — so Path 6 introduces <strong>no new nodes or edges</strong>.<br/>• <strong>Testing Value:</strong> Verifies normal sentinel exit (<code>2➔9➔10</code> with <code>valid &gt; 0</code>) rather than hitting the 50-score cap (<code>3➔9</code>).",
+        tip: "🏆 All 16 / 16 CFG Edges & 12 / 12 Nodes covered! Path 6 completes the normal-termination semantic scenario."
       }
     };
 

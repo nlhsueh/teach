@@ -5889,11 +5889,16 @@ section:has(h2[id^="雙人實戰討論"]) {
 .wbc-meters-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   background: #f8fafc;
   border: 1.4px solid #e2e8f0;
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 6px 10px;
+}
+
+#wbc-explorer .wbc-mode-btn {
+  padding: 5px 5px;
+  font-size: 11px;
 }
 
 .wbc-meter-row {
