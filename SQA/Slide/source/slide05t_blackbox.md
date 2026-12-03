@@ -6,7 +6,7 @@ _header: ''
 paginate: true
 html: true
 header: '軟體品質保證 (SQA)'
-footer: 'Ch05 黑箱測試'
+footer: '[軟體測試與品質保證 (SQA)](../../index.html)'
 
 ---
 

@@ -429,6 +429,24 @@ footer {
   left: 40px;
   text-align: left;
   color: #777777;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+section footer a {
+  color: #64748b !important;
+  text-decoration: none !important;
+  border-bottom: 1px dashed #94a3b8 !important;
+  padding-bottom: 1px;
+  background-color: transparent !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+section footer a:hover {
+  color: #0b3c5d !important;
+  border-bottom: 1px solid #328cc1 !important;
+  background-color: rgba(224, 242, 254, 0.55) !important;
+  border-radius: 3px;
 }
 
 section::after {
@@ -555,6 +573,24 @@ section a:not(.nav-dropdown-item):hover > code {
   color: #1d4ed8 !important;
   text-decoration-color: #1d4ed8 !important;
   background-color: #e0f2fe !important;
+  border-radius: 3px;
+}
+
+/* Footer Course Home Link (Subtle Muted Gray + Dashed Underline) */
+section footer a:not(.nav-dropdown-item):not(:has(> img)) {
+  color: #64748b !important;
+  text-decoration: none !important;
+  border-bottom: 1px dashed #94a3b8 !important;
+  padding-bottom: 1px;
+  background-color: transparent !important;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+section footer a:not(.nav-dropdown-item):not(:has(> img)):hover {
+  color: #0b3c5d !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid #328cc1 !important;
+  background-color: rgba(224, 242, 254, 0.55) !important;
   border-radius: 3px;
 }
 
