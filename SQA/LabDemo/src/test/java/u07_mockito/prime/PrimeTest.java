@@ -1,98 +1,70 @@
 package u07_mockito.prime;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit 07 Demo：質數系統整合測試演進（四種階段完整對照）
+ *
+ * 1. Top-Down 手寫 Stub (MockPrimeChecker)
+ * 2. Top-Down Mockito mock() + when().thenReturn() + verify()
+ * 3. Mockito 異常模擬 when().thenThrow()
+ * 4. Bottom-Up 真實模組組裝 (RealPrimeChecker)
+ */
+@DisplayName("Unit 07 Demo：Prime 四階段整合測試演進")
 public class PrimeTest {
 
-    /**
-     * 沒有使用 Mockito
-     */
     @Test
+    @DisplayName("階段 1 (Top-Down 手寫 Stub)：不依賴 Mockito，使用手寫 MockPrimeChecker")
     public void testAllPrimeWithMyMock() {
-        PrimeChecker mockedCheck = new MockPrimeChecker();
-        Prime prime = new Prime(mockedCheck);
+        PrimeChecker stubChecker = new MockPrimeChecker();
+        Prime prime = new Prime(stubChecker);
         int[] result = prime.allPrime(5);
         assertArrayEquals(new int[]{2, 3, 5}, result);
     }
 
-    /**
-     * 使用 Mokito
-     */
     @Test
+    @DisplayName("階段 2 (Top-Down Mockito)：佈樁並以 verify() 驗證呼叫次數與邊界 never()")
     public void testAllPrimeWithMockedIsPrime() {
-        // 建立 mock 的 PrimeChecker
         PrimeChecker mockChecker = mock(PrimeChecker.class);
 
-        // 設置模擬行為
         when(mockChecker.isPrime(2)).thenReturn(true);
         when(mockChecker.isPrime(3)).thenReturn(true);
         when(mockChecker.isPrime(4)).thenReturn(false);
         when(mockChecker.isPrime(5)).thenReturn(true);
         when(mockChecker.isPrime(7)).thenReturn(true);
 
-        // 注入 mock 的依賴
         Prime prime = new Prime(mockChecker);
-
-        // 測試結果
         int[] result = prime.allPrime(10);
         assertArrayEquals(new int[]{2, 3, 5, 7}, result);
 
-        // 驗證 mock 的方法是否被正確呼叫
-        verify(mockChecker, times(1)).isPrime(1); // !!
+        // Prime.allPrime(n) 迴圈從 i = 2 開始，故 isPrime(1) 從未被呼叫（若寫 times(1) 會紅燈！見 PrimeExerciseTest）
+        verify(mockChecker, never()).isPrime(1);
         verify(mockChecker, times(1)).isPrime(2);
         verify(mockChecker, times(1)).isPrime(3);
         verify(mockChecker, times(1)).isPrime(4);
         verify(mockChecker, times(1)).isPrime(5);
     }
 
-    /**
-     * 使用 Mokito-
-     */
     @Test
-    public void testAllPrime() {
-        // 建立 mock 的 PrimeChecker
-        PrimeChecker mockChecker = mock(PrimeChecker.class);
-
-        // 設置模擬行為; 但模擬的數量不夠
-        when(mockChecker.isPrime(2)).thenReturn(true);
-        when(mockChecker.isPrime(3)).thenReturn(true);
-        when(mockChecker.isPrime(4)).thenReturn(false);
-        when(mockChecker.isPrime(5)).thenReturn(true);
-
-        // 注入 mock 的依賴
-        Prime prime = new Prime(mockChecker);
-
-        // 測試結果
-        int[] result = prime.allPrime(5);
-        assertArrayEquals(new int[]{2, 3, 5}, result);
-    }
-
-    /**
-     * 假設範圍限定在 100 內，如果超過會拋出例外
-     * Mock 要去模擬拋出例外的狀況
-     */
-    @Test
+    @DisplayName("階段 3 (異常路徑模擬)：使用 when().thenThrow() 驗證超出範圍時例外傳播")
     public void testMockException() {
         PrimeChecker mockChecker = mock(PrimeChecker.class);
 
-        // 模擬拋出例外
         when(mockChecker.isPrime(101)).thenThrow(new IllegalArgumentException("Should less/equal than 100"));
         when(mockChecker.isPrime(2)).thenReturn(true);
 
         Prime prime = new Prime(mockChecker);
 
-        assertThrows(IllegalArgumentException.class, ()-> prime.allPrime(101));
-        // 測試 100 以下不會拋出例外
+        assertThrows(IllegalArgumentException.class, () -> prime.allPrime(101));
         int[] result = prime.allPrime(100);
         assertArrayEquals(new int[]{2}, result);
     }
 
-    /**
-     * 測試真的程式碼，沒有使用 Mock
-     */
     @Test
+    @DisplayName("階段 4 (Bottom-Up 真實整合)：注入已驗證的 RealPrimeChecker 進行真實組裝")
     public void testAllPrimeWithRealPrimeChecker() {
         PrimeChecker realCheck = new RealPrimeChecker();
         Prime prime = new Prime(realCheck);

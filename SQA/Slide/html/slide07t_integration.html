@@ -1497,21 +1497,26 @@ verify(mockedList, atMost(<span class="hljs-number">5</span>)).add(<span class="
 </blockquote>
 <div class="two-columns">
 <div class="card">
-<h3 id="%F0%9F%92%BB-%E8%AA%B2%E5%A0%82%E5%8B%95%E6%89%8B%E5%AF%A6%E7%BF%92%E4%B8%89%E9%83%A8%E6%9B%B2-labdemo"><img class="emoji" draggable="false" alt="💻" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4bb.svg" data-marp-twemoji=""/> 課堂動手實習三部曲 (<code>LabDemo</code>)</h3>
+<h3 id="%F0%9F%92%BB-%E8%AA%B2%E5%A0%82%E5%8B%95%E6%89%8B%E5%AF%A6%E7%BF%92%E5%9B%9B%E9%83%A8%E6%9B%B2-labdemo"><img class="emoji" draggable="false" alt="💻" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4bb.svg" data-marp-twemoji=""/> 課堂動手實習四部曲 (<code>LabDemo</code>)</h3>
 <ol>
-<li><strong>實驗 1：質數系統四種測法 (<code>u07_mockito/prime/</code>)</strong>
+<li><strong>實驗 1：五大測試替身實戰 (<code>u07_mockito/doubles/</code>)</strong>
 <ul>
-<li>修正 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java">PrimeTest.java</a> 第 41 行的 <code>verify(mockChecker).isPrime(1)</code>，並比較手寫 Stub、<code>mock()</code>、<code>spy()</code> 與 <code>RealPrimeChecker</code>。</li>
+<li>執行 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesDemoTest.java">TestDoublesDemoTest.java</a>，並完成 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesExerciseTest.java">TestDoublesExerciseTest.java</a>（Fake、<code>never()</code>、<code>thenThrow</code>）。</li>
 </ul>
 </li>
-<li><strong>實驗 2：計算機契約失配排查 (<code>u07_mockito/calculator/</code>)</strong>
+<li><strong>實驗 2：質數系統演進 (<code>u07_mockito/prime/</code>)</strong>
 <ul>
-<li>實作 <code>new Calculator(new RealCalculatorService()).divide(6, 0)</code> 整合測試，修復 <a href="../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java">Calculator.java</a> 除以零防呆。</li>
+<li>對照 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java">PrimeTest.java</a>、<code>PrimePlusTest</code>、<code>PrimeSpyTest</code>，完成 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeExerciseTest.java">PrimeExerciseTest.java</a> 修正 <code>verify(isPrime(1))</code>。</li>
 </ul>
 </li>
-<li><strong>實驗 3：股票市值外部依賴隔離 (<code>u07_mockito/stock/</code>)</strong>
+<li><strong>實驗 3：計算機契約失配 (<code>u07_mockito/calculator/</code>)</strong>
 <ul>
-<li>在 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java">MarketTest.java</a> 新增第 3 檔股票練習 <code>when().thenReturn()</code>。</li>
+<li>實作 <code>divide(6, 0)</code> 真實整合測試，修復 <a href="../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java">Calculator.java</a> 除以零防呆。</li>
+</ul>
+</li>
+<li><strong>實驗 4：股票外部隔離 (<code>u07_mockito/stock/</code>)</strong>
+<ul>
+<li>完成 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketExerciseTest.java">MarketExerciseTest.java</a>：新增聯發科、驗證 <code>times(1)</code> 與逾時例外。</li>
 </ul>
 </li>
 </ol>

@@ -1,6 +1,5 @@
 package u07_mockito.calculator;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -12,27 +11,14 @@ import static org.mockito.Mockito.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@ExtendWith(MockitoExtension.class) // 告訴 JUnit 使用 MockitoExtension 來啟用 Mockito 的功能。
-// MockitoExtension 負責初始化 @Mock 和 @InjectMocks 註解的物件，並確保 Mock 行為正確。
-
+@ExtendWith(MockitoExtension.class) // 告訴 JUnit 使用 MockitoExtension 自動初始化 @Mock 與 @InjectMocks
 public class CalculatorTest {
-
-    @InjectMocks
-    Calculator calculator;
-    // 1. @InjectMocks：負責將 @Mock 註解的物件自動注入到被測試的類別（Calculator）的相應屬性或建構子中。
-    // 2. 當使用建構子注入（如 Calculator(CalculatorService service)），Mockito 會嘗試匹配並注入所需的 mock。
 
     @Mock
     CalculatorService calculatorService;
-    // 1. @Mock：建立一個假的（mock）的 CalculatorService 物件。
-    // 2. 這個物件是模擬的，所有方法默認返回 null、基本類型的默認值（例如 0）、空集合等，除非有特別定義行為。
-    // 3. 這允許我們控制 `calculatorService` 的行為，而不依賴其實際實現。
 
-    @BeforeEach
-    void setUp() {
-        calculator = new Calculator(calculatorService);
-        // 1. 這一行手動完成了 mock 物件的注入，但通常可以省略，因為 @InjectMocks 已經自動完成了這部分工作。
-    }
+    @InjectMocks
+    Calculator calculator; // 自動透過建構子 Calculator(CalculatorService) 注入上方 @Mock
 
     @Test
     public void testAdd() {

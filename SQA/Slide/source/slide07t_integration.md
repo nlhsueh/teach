@@ -1312,13 +1312,15 @@ verify(mockedList, atMost(5)).add("3");
 <div class="two-columns">
 <div class="card">
 
-### 💻 課堂動手實習三部曲 (`LabDemo`)
-1. **實驗 1：質數系統四種測法 (`u07_mockito/prime/`)**
-   - 修正 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java) 第 41 行的 `verify(mockChecker).isPrime(1)`，並比較手寫 Stub、`mock()`、`spy()` 與 `RealPrimeChecker`。
-2. **實驗 2：計算機契約失配排查 (`u07_mockito/calculator/`)**
-   - 實作 `new Calculator(new RealCalculatorService()).divide(6, 0)` 整合測試，修復 [Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java) 除以零防呆。
-3. **實驗 3：股票市值外部依賴隔離 (`u07_mockito/stock/`)**
-   - 在 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java) 新增第 3 檔股票練習 `when().thenReturn()`。
+### 💻 課堂動手實習四部曲 (`LabDemo`)
+1. **實驗 1：五大測試替身實戰 (`u07_mockito/doubles/`)**
+   - 執行 [TestDoublesDemoTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesDemoTest.java)，並完成 [TestDoublesExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesExerciseTest.java)（Fake、`never()`、`thenThrow`）。
+2. **實驗 2：質數系統演進 (`u07_mockito/prime/`)**
+   - 對照 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java)、`PrimePlusTest`、`PrimeSpyTest`，完成 [PrimeExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeExerciseTest.java) 修正 `verify(isPrime(1))`。
+3. **實驗 3：計算機契約失配 (`u07_mockito/calculator/`)**
+   - 實作 `divide(6, 0)` 真實整合測試，修復 [Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java) 除以零防呆。
+4. **實驗 4：股票外部隔離 (`u07_mockito/stock/`)**
+   - 完成 [MarketExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketExerciseTest.java)：新增聯發科、驗證 `times(1)` 與逾時例外。
 
 </div>
 <div class="card" style="font-size:0.86em; line-height:1.38;">
