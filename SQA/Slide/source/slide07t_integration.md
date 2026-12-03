@@ -6,7 +6,7 @@ _header: ''
 paginate: true
 html: true
 header: '軟體品質保證 (SQA)'
-footer: '[軟體測試與品質保證 (SQA)](../../index.html)'
+footer: '[軟體測試與品質保證 (SQA)](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_whitebox.html" title="上一章：Ch06 白箱測試" aria-label="上一章：Ch06 白箱測試">‹</a><a class="footer-ch-nav" href="slide08t_system.html" title="下一章：Ch08 系統測試與驗收測試" aria-label="下一章：Ch08 系統測試與驗收測試">›</a></span>'
 ---
 
 # 軟體品質與測試
@@ -617,6 +617,25 @@ void testAllPrimeWithMyMock() {
 </div>
 </div>
 </div>
+
+---
+
+<!-- header: '7.5 隔離架構與測試替身原則' -->
+
+## 五大測試替身動態圖解：一圖看懂五兄弟互動分工
+
+<div style="text-align:center; margin-top: 6px;">
+  <img src="../../img/ch07/test_doubles_5types.svg" alt="五大測試替身動態圖解" style="width: 96%; max-height: 545px; object-fit: contain; border-radius: 10px;" />
+</div>
+
+<!--
+本頁以動態視覺圖解完整對照 Gerard Meszaros 所定義的五大測試替身（Dummy、Stub、Fake、Spy、Mock）與待測物件（SUT）之間的資料流與驗證焦點：
+1. Dummy 僅滿足方法簽章與建構子必填參數，測試期間零呼叫；
+2. Stub 負責提供預設的間接輸入（Indirect Input），控制執行分支並以狀態驗證為主；
+3. Fake 具備真實簡化版邏輯與記憶體狀態（如 InMemoryRepository），寫入後能真實查出，但不適用於正式環境；
+4. Spy 在預設執行真實邏輯的同時進行側錄，兼顧狀態驗證與事後互動查核；
+5. Mock 本身無真實邏輯，專責於行為驗證（Behavior Verification），透過 verify() 嚴格確認關鍵外部互動的次數與參數契約。
+-->
 
 ---
 
