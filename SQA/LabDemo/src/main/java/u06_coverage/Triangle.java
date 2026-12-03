@@ -20,6 +20,7 @@ public class Triangle {
             return "Equilateral";
         }
 
+
         // 決策 3：等腰三角形判斷 (3 個子條件)
         if (a == b || b == c || a == c) {
             return "Isosceles";

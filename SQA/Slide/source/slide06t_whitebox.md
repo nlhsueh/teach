@@ -184,16 +184,17 @@ footer: 'Ch06 白箱測試'
 
 <!-- header: '6.1 測試涵蓋度階梯 (Coverage Criteria)' -->
 
-## 互動式白箱涵蓋度動態探索器：SC、BC、CC、B/CC、MC/DC 與 Path
+## 互動式白箱涵蓋度動態探索器：SC、BC、CC、B/CC、MC/DC、MCC 與 Path
 
 <div class="wbc-interactive-stage" id="wbc-explorer">
 <div class="wbc-nav-toolbar">
-  <button type="button" class="wbc-mode-btn is-active" data-wbc="sc">1. 敘述涵蓋 (SC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="bc">2. 分支涵蓋 (BC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="cc">3. CC100 悖論 (BC=50%)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="bcc">4. 分支/條件 (B/CC100)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="mcdc">5. 航太級 MC/DC (n+1)</button>
-  <button type="button" class="wbc-mode-btn" data-wbc="path">6. 路徑涵蓋 (Path100)</button>
+  <button type="button" class="wbc-mode-btn is-active" data-wbc="sc">1. 敘述 (SC100)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="bc">2. 分支 (BC100)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="cc">3. CC100 悖論</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="bcc">4. 分支/條件 (B/CC)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="mcdc">5. 航太 MC/DC</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="mcc">6. 多重條件 (MCC)</button>
+  <button type="button" class="wbc-mode-btn" data-wbc="path">7. 路徑 (Path100)</button>
 </div>
 
 <div class="wbc-content-grid">
@@ -257,7 +258,8 @@ footer: 'Ch06 白箱測試'
     <div class="wbc-meter-row"><span>2. 分支涵蓋 (BC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-bc"></div></div><span class="wbc-meter-val" id="wbc-val-bc">2/4 (50%)</span></div>
     <div class="wbc-meter-row"><span>3. 條件涵蓋 (CC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-cc"></div></div><span class="wbc-meter-val" id="wbc-val-cc">4/8 (50%)</span></div>
     <div class="wbc-meter-row"><span>4. MC/DC 獨立配對</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-mcdc"></div></div><span class="wbc-meter-val" id="wbc-val-mcdc">0/4 (0%)</span></div>
-    <div class="wbc-meter-row"><span>5. 路徑涵蓋 (Path)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-path"></div></div><span class="wbc-meter-val" id="wbc-val-path">1/4 (25%)</span></div>
+    <div class="wbc-meter-row"><span>5. 多重條件 (MCC)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-mcc"></div></div><span class="wbc-meter-val" id="wbc-val-mcc">2/8 (25%)</span></div>
+    <div class="wbc-meter-row"><span>6. 路徑涵蓋 (Path)</span><div class="wbc-bar-bg"><div class="wbc-bar-fill" id="wbc-bar-path"></div></div><span class="wbc-meter-val" id="wbc-val-path">1/4 (25%)</span></div>
   </div>
 </div>
 
@@ -1408,10 +1410,10 @@ public double computeAverage(int[] grade) {
 | :---: | :--- | :--- | :--- | :---: |
 | **Path 1** | `1 ➔ 2 ➔ 9 ➔ 10 ➔ 12` | 基準路徑 | ⚠️ **不可行路徑 (Infeasible Path)**！若首筆即 `-999` 跳出迴圈，`valid` 必為 `0`，不可能走 `9 ➔ 10`（須併入 Path 4~6 驗證 `9 ➔ 10`） | (併入 Path 6) |
 | **Path 2** | `1 ➔ 2 ➔ 9 ➔ 11 ➔ 12` | `(2)F`, `(9)F ➔ 11` | `{-999}`（一開頭即結束符號，`valid = 0`） | **`-999.0`** |
-| **Path 3** | `1 ➔ 2 ➔ 3 ➔ 9 ➔ ...` | `(2)T ➔ (3)F` | 陣列含 51 筆有效成績（如 50 個 `80` 後接 `90`），觸發 `index < 50` 為 False 跳出 | **`80.0`** |
-| **Path 4** | `1 ➔ 2 ➔ 3 ➔ 4 ➔ 7 ➔ 8 ➔ 2...` | `(3)T ➔ (4)F ➔ 7` | `{5, -999}`（成績 `5 < min(10)`，觸發低於下限錯誤分支） | **`-999.0`** |
-| **Path 5** | `1 ➔ 2 ➔ 3 ➔ 4 ➔ 5 ➔ 7 ➔ 8 ➔ 2...` | `(4)T ➔ (5)F ➔ 7` | `{105, -999}`（成績 `105 > max(100)`，觸發高於上限錯誤分支） | **`-999.0`** |
-| **Path 6** | `1 ➔ 2 ➔ 3 ➔ 4 ➔ 5 ➔ 6 ➔ 8 ➔ 2 ➔ 9 ➔ 10 ➔ 12` | `(5)T ➔ 6`, `(9)T ➔ 10` | `{80, 90, -999}`（正常有效成績累加，最終 `valid = 2 > 0` 進入節點 10 算出平均） | **`85.0`** |
+| **Path 3** | `1 ➔ (2➔3➔4➔5➔6➔8)×50 ➔ 2➔3➔9➔10➔12` | `2➔3`, `3➔4➔5➔6➔8➔2`, `3➔9`, `9➔10` | 51 筆有效成績（50 個 `80` 後接 `90`）：必須先經 `4,5,6,8` 迴圈 50 次才會讓 `i == 50` 觸發 `3➔9` 跳出！ | **`80.0`** |
+| **Path 4** | `1 ➔ 2 ➔ 3 ➔ 4 ➔ 7 ➔ 8 ➔ 2 ➔ 9 ➔ 11 ➔ 12` | `4➔7`, `7➔8` | `{5, -999}`（成績 `5 < min(10)`，觸發低於下限錯誤分支；`3➔4` 與 `8➔2` 已於 Path 3 走過） | **`-999.0`** |
+| **Path 5** | `1 ➔ 2 ➔ 3 ➔ 4 ➔ 5 ➔ 7 ➔ 8 ➔ 2 ➔ 9 ➔ 11 ➔ 12` | `5➔7`（累積達 16/16 邊） | `{105, -999}`（成績 `105 > max(100)`，觸發高於上限錯誤分支；`4➔5` 已於 Path 3 走過） | **`-999.0`** |
+| **Path 6** | `1 ➔ (2➔3➔4➔5➔6➔8)×2 ➔ 2➔9➔10➔12` | 無新節點／新邊（`5,6,8` 已於 Path 3 走過） | `{80, 90, -999}`：驗證正常遇 `-999` 走 `2➔9➔10` 結算平均（區別於 Path 3 滿 50 筆從 `3➔9` 截斷） | **`85.0`** |
 
 </div>
 
@@ -1557,27 +1559,27 @@ public double computeAverage(int[] grade) {
         </tr>
         <tr class="bpt-path-row" data-prow="p3">
           <td><strong>Path 3</strong></td>
-          <td><code>1➔2➔3➔9➔10➔12</code></td>
-          <td><code>2➔3, 3➔9</code></td>
-          <td><code>51 筆成績 (80×50, 90)</code> ➔ <strong><code>80.0</code></strong></td>
+          <td><code>1➔(2..6➔8)×50➔3➔9➔10</code></td>
+          <td><code>2➔3, 4➔5➔6➔8, 3➔9</code></td>
+          <td><code>51 筆 (80×50, 90)</code> ➔ <strong><code>80.0</code></strong>（先走 4,5,6,8）</td>
         </tr>
         <tr class="bpt-path-row" data-prow="p4">
           <td><strong>Path 4</strong></td>
           <td><code>1➔2➔3➔4➔7➔8➔2..</code></td>
-          <td><code>3➔4, 4➔7</code></td>
+          <td><code>4➔7, 7➔8</code></td>
           <td><code>{5, -999}</code>（<code>&lt; 下限 10</code>）➔ <strong><code>-999.0</code></strong></td>
         </tr>
         <tr class="bpt-path-row" data-prow="p5">
           <td><strong>Path 5</strong></td>
           <td><code>1➔2➔3➔4➔5➔7➔8..</code></td>
-          <td><code>4➔5, 5➔7</code></td>
+          <td><code>5➔7</code>（滿 16 邊）</td>
           <td><code>{105, -999}</code>（<code>&gt; 上限 100</code>）➔ <strong><code>-999.0</code></strong></td>
         </tr>
         <tr class="bpt-path-row" data-prow="p6">
           <td><strong>Path 6</strong></td>
-          <td><code>1➔2➔3➔4➔5➔6➔8..10</code></td>
-          <td><code>5➔6, 9➔10</code></td>
-          <td><code>{80, 90, -999}</code> ➔ <strong><code>85.0</code></strong>（含 <code>9➔10</code>）</td>
+          <td><code>1➔(2..6➔8)×2➔2➔9➔10</code></td>
+          <td><em>無新節點/新邊</em></td>
+          <td><code>{80, 90, -999}</code> ➔ <strong><code>85.0</code></strong>（<code>-999</code> 正常結算）</td>
         </tr>
       </tbody>
     </table>
@@ -3389,18 +3391,31 @@ public class TriangleMuTest {
         ],
         tip: "✅ 達成 100% MC/DC：C₁..C₄ 每一個原子條件皆擁有嚴格的獨立影響配對 (Independence Pair)！"
       },
+      mcc: {
+        activeTcs: ["t1", "t2", "t3", "t4"],
+        badge: "窮舉單一決策 2ⁿ 真值組合 • 8/8 = 100%",
+        badgeClass: "ep-badge-purple",
+        title: "6. 多重條件涵蓋度 (Multiple Condition Coverage, MCC = 100%)",
+        formula: "每個決策窮舉 2ⁿ 種真假組合",
+        details: [
+          "<strong>決策 D1 (<code>C1 ∧ C2</code>) 四種組合全覆蓋 (4/4)：</strong> <code>t₁(T,T)</code>、<code>t₃(T,F)</code>、<code>t₄(F,T)</code>、<code>t₂(F,F)</code> 全數命中！",
+          "<strong>決策 D2 (<code>C3 ∨ C4</code>) 四種組合全覆蓋 (4/4)：</strong> <code>t₁(T,T)</code>、<code>t₃(T,F)</code>、<code>t₄(F,T)</code>、<code>t₂(F,F)</code> 全數命中！同時滿足 <strong>100% MC/DC</strong>！",
+          "<strong>指數爆炸與路徑盲區：</strong> 若單一 if 有 <code>n = 10</code> 個條件，MCC 需 <code>2¹⁰ = 1,024</code> 筆測資！且注意此組 <code>{t₁..t₄}</code> 雖達 100% MCC，但 <strong>Path 僅 75%</strong>（漏走 <code>a-c-d</code>）！"
+        ],
+        tip: "💡 關鍵對照：100% MCC 必然包含 MC/DC、B/CC、BC 與 SC，但仍不保證 100% 跨決策路徑涵蓋（請再勾選 t₅ 觀察）！"
+      },
       path: {
         activeTcs: ["t1", "t2", "t3", "t5"],
         badge: "窮舉 4 條控制流路徑 • 100% 路徑涵蓋",
         badgeClass: "ep-badge-green",
-        title: "6. 路徑涵蓋度 (All-Path Coverage, 4 / 4 條路徑 = 100%)",
+        title: "7. 路徑涵蓋度 (All-Path Coverage, 4 / 4 條路徑 = 100%)",
         formula: "涵蓋 {a-c-e, a-b-d, a-b-e, a-c-d}",
         details: [
           "<strong>走遍所有決策組合路徑：</strong><br/>• <code>t₁(2,0,3)</code> → <code>a-c-e</code> (T, T) &nbsp;｜&nbsp; <code>t₂(1,1,1)</code> → <code>a-b-d</code> (F, F)<br/>• <code>t₃(2,1,1)</code> → <code>a-b-e</code> (F, T) &nbsp;｜&nbsp; <code>t₅(3,0,1)</code> → <code>a-c-d</code> (T, F)",
           "<strong>跨決策交互檢驗：</strong> 路徑 <code>a-c-d</code> (<code>t₅</code>) 確保第 3 行設定的 <code>Y = A</code> 能不被第 5 行覆寫而一路傳遞至第 6 行輸出！",
           "<strong>迴圈路徑爆炸警告：</strong> 無迴圈雙菱形僅有 <code>2² = 4</code> 條路徑，但一旦包含 20 次迭代迴圈將暴增至 <code>4²⁰ ≈ 1.1 兆</code>條路徑！"
         ],
-        tip: "🏆 4 條路徑全數走完！（若再勾選 t₄ 即可同時達成五大指標全部 100%！）歡迎手動點擊左側 t₁..t₆ 實驗！"
+        tip: "🏆 4 條路徑全數走完！（若再勾選 t₄ 即可同時達成六大指標全部 100%！）歡迎手動點擊左側 t₁..t₆ 實驗！"
       }
     };
 
@@ -3409,6 +3424,8 @@ public class TriangleMuTest {
       var edgesHit = new Set();
       var pathsHit = new Set();
       var condVals = { c1: new Set(), c2: new Set(), c3: new Set(), c4: new Set() };
+      var d1Combos = new Set();
+      var d2Combos = new Set();
       var activeList = activeKeys.map(function(k) { return tcs[k]; }).filter(Boolean);
 
       activeList.forEach(function(tc) {
@@ -3419,6 +3436,8 @@ public class TriangleMuTest {
         condVals.c2.add(tc.c2);
         condVals.c3.add(tc.c3);
         condVals.c4.add(tc.c4);
+        d1Combos.add(tc.c1 + "," + tc.c2);
+        d2Combos.add(tc.c3 + "," + tc.c4);
       });
 
       var mcdcC1 = false, mcdcC2 = false, mcdcC3 = false, mcdcC4 = false;
@@ -3487,10 +3506,12 @@ public class TriangleMuTest {
         if (val) val.textContent = cnt + "/" + total + " (" + pct + "%)";
       }
 
+      var mccCnt = d1Combos.size + d2Combos.size;
       setMeter("sc", scCnt, 6);
       setMeter("bc", bcCnt, 4);
       setMeter("cc", ccCnt, 8);
       setMeter("mcdc", mcdcCount, 4);
+      setMeter("mcc", mccCnt, 8);
       setMeter("path", pathCnt, 4);
 
       var cntLabel = stage.querySelector("#wbc-active-tc-count");
@@ -3873,58 +3894,58 @@ public class TriangleMuTest {
       "p3": {
         type: "path",
         infeasible: false,
-        nodes: [1, 2, 3, 9, 10, 12],
-        edges: ["1-2", "2-3", "3-9", "9-10", "10-12"],
-        newEdges: ["2-3", "3-9"],
-        cumEdges: 8,
-        badge: "Path 3 / 6 • 迴圈容量上限邊界",
+        nodes: [1, 2, 3, 4, 5, 6, 8, 9, 10, 12],
+        edges: ["1-2", "2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "3-9", "9-10", "10-12"],
+        newEdges: ["2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "3-9", "9-10", "10-12"],
+        cumEdges: 13,
+        badge: "Path 3 / 6 • 迴圈滿 50 筆上限（必經 4, 5, 6, 8！）",
         badgeClass: "ep-badge-blue",
-        formula: "1 ➔ 2(T) ➔ 3(F) ➔ 9 ➔ 10 ➔ 12",
-        title: "Path 3：觸發 50 筆人數容量上限 (i == 50 於節點 3 跳出迴圈)",
-        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>2➔3 (True)</code> 與 <code>3➔9 (False: 滿 50 筆後 i &lt; 50 不成立跳出)</code>。<br/>• <strong>測試案例：</strong> 輸入 <code>51</code> 筆有效成績（如 50 個 <code>80</code> 後接 <code>90</code>）➔ 第 51 筆於節點 3 跳出並進入節點 10 算出平均 <code>80.0</code>！",
-        tip: "✅ Path 3 證明了為何 while(A && B) 必須拆為節點 2 與節點 3！累積邊涵蓋：8 / 16 (50%)。"
+        formula: "1➔(2➔3➔4➔5➔6➔8)×50➔2➔3(F)➔9➔10➔12",
+        title: "Path 3：先走過 4, 5, 6, 8 累計 50 筆，再於節點 3 觸發上限跳出",
+        desc: "• <strong>為何必經 <code>4, 5, 6, 8</code>：</strong> <code>i</code> 初值為 0，必須在迴圈內經 <code>4➔5➔6➔8 (i++)</code> 執行 50 次，才會使 <code>i == 50</code> 並於節點 3 走 <code>3➔9</code> 跳出！<br/>• <strong>新增獨立邊（9 條亮橘色）：</strong> <code>2➔3</code>、<code>3➔4➔5➔6➔8➔2</code>、<code>3➔9</code>、<code>9➔10➔12</code>（累積已達 <strong>13 / 16 邊</strong>）！",
+        tip: "✅ 關鍵修正：Path 3 實跑 50 筆有效成績時，節點 4, 5, 6, 8 與 9➔10 皆已完整走過！累積邊涵蓋：13 / 16 (81%)。"
       },
       "p4": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 7, 8, 9, 11, 12],
         edges: ["1-2", "2-3", "3-4", "4-7", "7-8", "8-2", "2-9", "9-11", "11-12"],
-        newEdges: ["3-4", "4-7", "7-8", "8-2"],
-        cumEdges: 12,
+        newEdges: ["4-7", "7-8"],
+        cumEdges: 15,
         badge: "Path 4 / 6 • 成績低於下限 (< 10)",
         badgeClass: "ep-badge-amber",
         formula: "1➔2➔3➔4(F)➔7➔8➔2➔9➔11➔12",
         title: "Path 4：成績低於下限錯誤分支 (grade = {5, -999} ➔ 節點 7)",
-        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>3➔4 (True)</code>、<code>4➔7 (False: grade &lt; min)</code>、<code>7➔8</code> 與迴圈回邊 <code>8➔2</code>。<br/>• <strong>測試案例：</strong> <code>grade = {5, -999}</code>（成績 <code>5 &lt; 10</code> 於判定節點 4 短路跳至節點 7 印出範圍錯誤，回傳 <code>-999.0</code>）。",
-        tip: "✅ Path 4 驗證了 if(grade>=min && grade<=max) 的第一條短路 False 出口！累積邊涵蓋：12 / 16 (75%)。"
+        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>4➔7 (False: grade &lt; min)</code> 與 <code>7➔8</code>（<code>3➔4</code> 與回邊 <code>8➔2</code> 已於 Path 3 走過）。<br/>• <strong>測試案例：</strong> <code>grade = {5, -999}</code>（成績 <code>5 &lt; 10</code> 於判定節點 4 短路跳至節點 7 印出範圍錯誤，回傳 <code>-999.0</code>）。",
+        tip: "✅ Path 4 補齊節點 7 與低於下限出口 (4➔7➔8)！累積邊涵蓋：15 / 16 (94%)。"
       },
       "p5": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 5, 7, 8, 9, 11, 12],
         edges: ["1-2", "2-3", "3-4", "4-5", "5-7", "7-8", "8-2", "2-9", "9-11", "11-12"],
-        newEdges: ["4-5", "5-7"],
-        cumEdges: 14,
-        badge: "Path 5 / 6 • 成績高於上限 (> 100)",
+        newEdges: ["5-7"],
+        cumEdges: 16,
+        badge: "Path 5 / 6 • 成績高於上限 (> 100) — 16/16 邊達標！",
         badgeClass: "ep-badge-amber",
         formula: "1➔2➔3➔4(T)➔5(F)➔7➔8➔2..",
         title: "Path 5：成績高於上限錯誤分支 (grade = {105, -999} ➔ 節點 5 至 7)",
-        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>4➔5 (True: &gt;= 10)</code> 與 <code>5➔7 (False: 105 &lt;= 100 不成立)</code>。<br/>• <strong>測試案例：</strong> <code>grade = {105, -999}</code>（通過節點 4 下限檢查，但於節點 5 上限檢查失敗進入節點 7）。",
-        tip: "✅ Path 5 驗證了複合範圍判斷的第二段分支 (4➔5➔7)！累積邊涵蓋：14 / 16 (88%)。"
+        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>5➔7 (False: 105 &lt;= 100 不成立)</code>（<code>4➔5</code> 已於 Path 3 走過）。<br/>• <strong>測試案例：</strong> <code>grade = {105, -999}</code>（通過節點 4 下限檢查，但於節點 5 上限檢查失敗進入節點 7）— 至此 <strong>16 / 16 邊全數覆蓋</strong>！",
+        tip: "✅ Path 5 補齊最後一條未覆蓋邊 5➔7，累積邊涵蓋已達 16 / 16 (100%)！"
       },
       "p6": {
         type: "path",
         infeasible: false,
         nodes: [1, 2, 3, 4, 5, 6, 8, 9, 10, 12],
         edges: ["1-2", "2-3", "3-4", "4-5", "5-6", "6-8", "8-2", "2-9", "9-10", "10-12"],
-        newEdges: ["5-6", "6-8", "9-10", "10-12"],
+        newEdges: [],
         cumEdges: 16,
-        badge: "Path 6 / 6 • 正常累加與平均計算 (100% 完整涵蓋！)",
+        badge: "Path 6 / 6 • 正常 -999 結算組合（無新節點／新邊）",
         badgeClass: "ep-badge-green",
-        formula: "1➔2➔3➔4➔5➔6➔8➔2➔9(T)➔10➔12",
-        title: "Path 6：有效成績累加與平均輸出 (grade = {80, 90, -999} ➔ 85.0)",
-        desc: "• <strong>新增線性獨立邊（亮橘色）：</strong> <code>5➔6 (True)</code>、<code>6➔8</code>，並一併驗證可行的 <code>9➔10 (valid &gt; 0)</code> 與 <code>10➔12</code>！<br/>• <strong>測試案例：</strong> <code>grade = {80, 90, -999}</code>（成功累加 <code>valid = 2</code>，進入節點 10 算出正確平均 <code>85.0</code>）。",
-        tip: "🏆 16 / 16 條 CFG 邊與 12 / 12 個節點全數涵蓋（100% SC + 100% BC + 100% 拆解條件涵蓋）！"
+        formula: "1➔(2➔3➔4➔5➔6➔8)×2➔2(F)➔9(T)➔10➔12",
+        title: "Path 6：有效成績累加並遇 -999 正常結束 (grade = {80, 90, -999} ➔ 85.0)",
+        desc: "• <strong>注意（無新增節點或新邊）：</strong> 節點 <code>5, 6, 8</code>（及 <code>5➔6➔8, 9➔10</code>）皆已於 Path 3 走過，<code>2➔9</code> 已於 Path 2 走過，因此本路徑<strong>不新增任何未走過之節點或邊</strong>。<br/>• <strong>測試價值：</strong> 驗證「未滿 50 筆、由 <code>-999</code> 走 <code>2➔9➔10</code> 正常計算平均」之獨立路徑組合（與 Path 3 滿額走 <code>3➔9</code> 不同）。",
+        tip: "🏆 16 / 16 條 CFG 邊與 12 / 12 個節點全數涵蓋！Path 6 完整補齊「正常終止結算」語意情境。"
       }
     };
 
