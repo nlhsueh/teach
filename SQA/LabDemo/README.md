@@ -16,8 +16,8 @@
 | **Unit 06** | **白箱覆蓋率、度量與變異測試** | [1. JaCoCo 白箱測試](./docs/u06_wbtesting/whitebox_test.md) · [2. 度量分析](./docs/u06_wbtesting/metrics.md) · [3. PITest 變異測試](./docs/u07_mutation/mutation_test.md) | `src/main/java/u06_coverage/`<br>`src/main/java/u06_mutation/`<br>`src/test/java/u06_mutation/` |
 | **Unit 07** | **整合測試與測試替身** | [Mockito 實務](./docs/u08_integration/mokito.md) · [Testcontainers 容器化測試](./docs/u08_integration/testcontainers.md) | `src/main/java/u07_mockito/`<br>`src/test/java/u07_mockito/`<br>`src/main/java/u07_testcontainers/`<br>`src/test/java/u07_testcontainers/` |
 | **Unit 08** | **系統測試（BDD、契約、壓測、混沌）** | [1. BDD ＆ Selenium](./docs/u09_cucumber_bdd/bmi_cucumber.md) · [2. Pact ＆ Playwright](./docs/u09_cucumber_bdd/pact_and_playwright.md) · [3. k6 ＆ JMeter 壓測](./docs/u10_performance/k6_load_testing.md) · [4. 模糊測試與混沌工程](./docs/u10_chaos_fuzzing/chaos_and_fuzzing.md) | `src/test/resources/features/`<br>`src/test/java/u08_cucumber/`<br>`src/test/java/u09_web/`<br>`docs/u10_performance/` |
-| **Advanced** | **進階品質工程與 DevOps CI/CD** | [GitHub Actions 品質門檻](./docs/u11_devops/github_actions_quality_gate.md) · [Git 協作流程](./docs/u11_devops/using_git.md) | `docs/u11_devops/` |
-| **Unit 09** | **測試文件標準與現代活文件** | [IEEE 829 與 Doc-as-Code 活文件](./docs/u09_doc/test_doc_lab.md) | `docs/u09_doc/` |
+| **Unit 09** | **進階品質工程與 DevOps CI/CD** | [GitHub Actions 品質門檻](./docs/u11_devops/github_actions_quality_gate.md) · [Git 協作流程](./docs/u11_devops/using_git.md) | `docs/u11_devops/` |
+| **Unit 10** | **測試文件標準與現代活文件** | [IEEE 829 與 Doc-as-Code 活文件](./docs/u09_doc/test_doc_lab.md) | `docs/u09_doc/` |
 | **Unit XX** | **開發環境與 IDE 指南** | [IntelliJ IDEA 與專案設定指南](./docs/uxx_backup/Intellij.md) | 全專案開發環境設定 |
 
 ---

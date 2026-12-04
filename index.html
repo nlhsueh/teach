@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>薛念林教授 課程教學教材庫 | Course Materials Portal</title>
-  <meta name="description" content="薛念林教授開設之軟體工程 (SE)、使用者體驗設計 (UX Design)、軟體品質保證 (SQA) 與 Python 程式設計與實務應用 (Python) 課程教材、互動簡報與實作範例總入口">
+  <meta name="description" content="薛念林教授開設之軟體工程 (SE)、軟體品質保證 (SQA)、Python 程式設計、資料結構 (DS)、網頁程式設計 (Web)、軟體框架設計與使用者體驗設計 (UX Design) 課程教材、互動簡報與實作範例總入口">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -28,6 +28,12 @@
       --python-color: #0284c7;
       --python-dark: #0369a1;
       --python-light: #f0f9ff;
+      --ds-color: #b45309;
+      --ds-dark: #92400e;
+      --ds-light: #fffbeb;
+      --web-color: #0d9488;
+      --web-dark: #0f766e;
+      --web-light: #f0fdfa;
       --surface: #ffffff;
       --background: #f8fafc;
       --text-main: #0f172a;
@@ -224,6 +230,18 @@
       background: linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #0284c7 100%);
     }
 
+    .banner-ds {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 55%, #d97706 100%);
+    }
+
+    .banner-web {
+      background: linear-gradient(135deg, #134e4a 0%, #0d9488 55%, #14b8a6 100%);
+    }
+
+    .banner-fw {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #7c3aed 100%);
+    }
+
     .banner-talk {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #3730a3 100%);
     }
@@ -348,6 +366,36 @@
 
     .btn-python:hover {
       background: var(--python-dark);
+    }
+
+    .btn-ds {
+      background: var(--ds-color);
+      color: white;
+    }
+
+    .btn-ds:hover {
+      background: var(--ds-dark);
+    }
+
+    .btn-web {
+      background: var(--web-color);
+      color: white;
+    }
+
+    .btn-web:hover {
+      background: var(--web-dark);
+    }
+
+    .btn-soon {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px dashed #cbd5e1;
+      cursor: default;
+    }
+
+    .btn-soon:hover {
+      background: #f1f5f9;
+      color: #64748b;
     }
 
     .btn-talk {
@@ -552,9 +600,12 @@
     </a>
     <div class="nav-links">
       <a href="./SE/" class="nav-link">🏗️ SE</a>
-      <a href="./UX/" class="nav-link">🎨 UX</a>
       <a href="./SQA/" class="nav-link">🛡️ SQA</a>
       <a href="./Python/" class="nav-link">🐍 Python</a>
+      <a href="#course-ds" class="nav-link">🌳 DS</a>
+      <a href="#course-web" class="nav-link">🌐 Web</a>
+      <a href="#course-fw" class="nav-link">🧩 Framework</a>
+      <a href="./UX/" class="nav-link">🎨 UX</a>
       <a href="javascript:void(0)" onclick="handleTalkNavigation('portal')" class="nav-link" style="color: #4338ca; font-weight: 700;">🎙️ Talk 🔒</a>
       <a href="https://github.com/nlhsueh/teach" target="_blank" rel="noopener" class="nav-link">GitHub</a>
     </div>
@@ -592,40 +643,10 @@
           </div>
           <div class="card-actions">
             <a href="./SE/" class="btn-main btn-se">
-              <span>進入 SE 課程門戶</span>
+              <span>進入 SE 課程</span>
               <span>→</span>
             </a>
             <a href="./SE/index.html" class="btn-secondary" title="直接前往教材目錄">教材目錄</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- UX Design Course Card -->
-      <article class="course-card">
-        <div class="card-banner banner-ux">
-          <div class="card-meta">
-            <span class="card-tag">人機互動 & 體驗設計</span>
-            <span class="card-icon">🎨</span>
-          </div>
-          <h2 class="card-title">使用者體驗設計</h2>
-          <div class="card-subtitle">User Experience Design (UX)</div>
-        </div>
-        <div class="card-body">
-          <p class="card-desc">
-            探討人機互動核心哲理，結合 Nielsen 十大易用性原則與 Tidwell 介面模式。並導入現代化 AI 協作思維（AI for UX / UX for AI），打造直覺且優雅的互動系統。
-          </p>
-          <div class="topics-list">
-            <span class="topic-pill">Nielsen 10 原則</span>
-            <span class="topic-pill">Tidwell 模式</span>
-            <span class="topic-pill">AI 原型設計</span>
-            <span class="topic-pill">即時隨堂測驗</span>
-          </div>
-          <div class="card-actions">
-            <a href="./UX/" class="btn-main btn-ux">
-              <span>進入 UX 課程門戶</span>
-              <span>→</span>
-            </a>
-            <a href="./UX/index.html" class="btn-secondary" title="直接前往教材目錄">教材目錄</a>
           </div>
         </div>
       </article>
@@ -652,7 +673,7 @@
           </div>
           <div class="card-actions">
             <a href="./SQA/" class="btn-main btn-sqa">
-              <span>進入 SQA 課程門戶</span>
+              <span>進入 SQA 課程</span>
               <span>→</span>
             </a>
             <a href="./SQA/index.html" class="btn-secondary" title="直接前往教材目錄">教材目錄</a>
@@ -682,10 +703,124 @@
           </div>
           <div class="card-actions">
             <a href="./Python/" class="btn-main btn-python">
-              <span>進入 Python 課程門戶</span>
+              <span>進入 Python 課程</span>
               <span>→</span>
             </a>
             <a href="./Python/index.html" class="btn-secondary" title="直接前往教材目錄">教材目錄</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Data Structures Course Card -->
+      <article class="course-card" id="course-ds">
+        <div class="card-banner banner-ds">
+          <div class="card-meta">
+            <span class="card-tag">演算法與資料組織</span>
+            <span class="card-icon">🌳</span>
+          </div>
+          <h2 class="card-title">資料結構</h2>
+          <div class="card-subtitle">Data Structures (DS)</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            深入探討陣列、鏈結串列、堆疊與佇列、樹狀結構（BST / AVL / Heap）、雜湊表與圖論演算法，結合時間與空間複雜度分析，奠定高效能程式設計基石。
+          </p>
+          <div class="topics-list">
+            <span class="topic-pill">線性結構 / 鏈結串列</span>
+            <span class="topic-pill">樹與二元搜尋樹</span>
+            <span class="topic-pill">雜湊與排序</span>
+            <span class="topic-pill">圖論演算法 & Big-O</span>
+          </div>
+          <div class="card-actions">
+            <span class="btn-main btn-soon">
+              <span>⏳ 教材整理中 · 即將開放</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Web Programming Course Card -->
+      <article class="course-card" id="course-web">
+        <div class="card-banner banner-web">
+          <div class="card-meta">
+            <span class="card-tag">前端與全端網頁開發</span>
+            <span class="card-icon">🌐</span>
+          </div>
+          <h2 class="card-title">網頁程式設計</h2>
+          <div class="card-subtitle">Web Programming (Web)</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            從語意化 HTML5、響應式 CSS3 版面與現代 JavaScript (ES6+) 出發，串接 DOM 互動、非同步 REST API 呼叫與現代前端框架（Vue.js），打造跨裝置互動式 Web 應用。
+          </p>
+          <div class="topics-list">
+            <span class="topic-pill">HTML5 & RWD CSS3</span>
+            <span class="topic-pill">JavaScript & DOM</span>
+            <span class="topic-pill">REST API 串接</span>
+            <span class="topic-pill">Vue.js 現代前端框架</span>
+          </div>
+          <div class="card-actions">
+            <span class="btn-main btn-soon">
+              <span>⏳ 教材整理中 · 即將開放</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Software Framework Design Course Card -->
+      <article class="course-card" id="course-fw">
+        <div class="card-banner banner-fw">
+          <div class="card-meta">
+            <span class="card-tag">物件導向設計與架構重用</span>
+            <span class="card-icon">🧩</span>
+          </div>
+          <h2 class="card-title">軟體框架設計</h2>
+          <div class="card-subtitle">Software Framework Design</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            探討物件導向設計原則（SOLID）、GoF 設計模式、控制反轉（IoC）與依賴注入（DI），深入解析框架熱點（Hot Spots）與凍結點（Frozen Spots）及外掛擴充架構設計。
+          </p>
+          <div class="topics-list">
+            <span class="topic-pill">SOLID & 設計模式</span>
+            <span class="topic-pill">控制反轉 (IoC / DI)</span>
+            <span class="topic-pill">熱點與凍結點設計</span>
+            <span class="topic-pill">外掛與框架重用</span>
+          </div>
+          <div class="card-actions">
+            <span class="btn-main btn-soon">
+              <span>⏳ 教材整理中 · 即將開放</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- UX Design Course Card -->
+      <article class="course-card">
+        <div class="card-banner banner-ux">
+          <div class="card-meta">
+            <span class="card-tag">人機互動 & 體驗設計</span>
+            <span class="card-icon">🎨</span>
+          </div>
+          <h2 class="card-title">使用者體驗設計</h2>
+          <div class="card-subtitle">User Experience Design (UX)</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">
+            探討人機互動核心哲理，結合 Nielsen 十大易用性原則與 Tidwell 介面模式。並導入現代化 AI 協作思維（AI for UX / UX for AI），打造直覺且優雅的互動系統。
+          </p>
+          <div class="topics-list">
+            <span class="topic-pill">Nielsen 10 原則</span>
+            <span class="topic-pill">Tidwell 模式</span>
+            <span class="topic-pill">AI 原型設計</span>
+            <span class="topic-pill">即時隨堂測驗</span>
+          </div>
+          <div class="card-actions">
+            <a href="./UX/" class="btn-main btn-ux">
+              <span>進入 UX 課程</span>
+              <span>→</span>
+            </a>
+            <a href="./UX/index.html" class="btn-secondary" title="直接前往教材目錄">教材目錄</a>
           </div>
         </div>
       </article>
@@ -712,7 +847,7 @@
           </div>
           <div class="card-actions">
             <button onclick="handleTalkNavigation('portal')" class="btn-main btn-talk">
-              <span>解鎖進入 Talk 講座門戶 🔒</span>
+              <span>解鎖進入 Talk 講座 🔒</span>
               <span>🔑</span>
             </button>
           </div>
