@@ -409,16 +409,20 @@ int[] allPrime(int n) {
 <div class="card">
 
 ### 2️⃣ 階段二：換上真實 `allPrime()` + 底層手寫 Stub
-- 針對最底層 `PrimeChecker` 手寫極簡 Stub `MockPrimeChecker`，注入 `Prime` 進行隔離測試：
+- 真實 `Prime.allPrime()` 透過介面呼叫下層 `isPrime(i)`，再注入手寫 Stub `MockPrimeChecker` 進行隔離測試：
 ```java
-public class MockPrimeChecker implements PrimeChecker {
-    public boolean isPrime(int n) {
-        return (n == 2 || n == 3 || n == 5); // 硬編碼假資料
-    }
+// 真實中層程式：allPrime() 呼叫下層 primeChecker.isPrime(i)
+public int[] allPrime(int n) {
+    List<Integer> res = new ArrayList<>();
+    for (int i = 2; i <= n; i++)
+        if (primeChecker.isPrime(i)) res.add(i);
+    return res.stream().mapToInt(i -> i).toArray();
 }
-
-@Test
-void testAllPrimeWithMyMock() {
+// 手寫底層 Stub：硬編碼假資料，不寫質數演算法
+public class MockPrimeChecker implements PrimeChecker {
+    public boolean isPrime(int n) { return (n == 2 || n == 3 || n == 5); }
+}
+@Test void testAllPrimeWithMyMock() {
     Prime prime = new Prime(new MockPrimeChecker());
     assertArrayEquals(new int[]{2, 3, 5}, prime.allPrime(5));
 }
@@ -972,6 +976,49 @@ assertEquals(29850.0, market.getMarketValue());
 | **`verify(mock, times(n)).call()`** | 行為驗證 | 稽核 SUT 是否依預期次數（`times(1)`、`never()`、`atLeastOnce()`）呼叫依賴項 |
 
 </div>
+
+---
+
+<!-- header: '7.6 Mockito 實戰與行為驗證' -->
+
+## 觀念釐清：避免混淆 Mockito 中的 Stub、Mock 與 Spy！
+
+<div class="card-deck">
+
+> 💡 在 Mockito 中，建 Stub 和建 Mock **都叫 `mock()`**，而 `mock()` 和 `spy()` **都能 `verify()` 驗次數**——抓住兩條分水嶺就能一秒釐清！
+
+<div class="two-columns">
+<div class="card">
+
+### ⚖️ 1. `Stub` vs. `Mock`：都在餵假資料，怎麼分？
+- **分水嶺：「誰會讓測試失敗？」（驗結果 vs. 驗過程）**
+  - **扮演 Stub（狀態驗證 State Verification）**：
+    - 只寫 `when(...).thenReturn(...)` 餵入間接輸入，最後只 `assertEquals(SUT 結果)`（如 `MarketTest` 凍結股價）。
+    - **Stub 本身永遠不會讓測試失敗**，不在乎被呼叫幾次。
+  - **扮演 Mock（行為驗證 Behavior Verification）**：
+    - 加上 `verify(dep, times(n))...` 檢查呼叫次數／參數（尤其適合無回傳值的 `void` 方法，如扣款、發信）。
+    - 只要互動不符約定，**Mock 驗證直接亮紅燈失敗**！
+
+</div>
+<div class="card">
+
+### 🎭 2. `Mock` vs. `Spy`：都能 `verify()` 驗次數，怎麼分？
+- **經典理論（Meszaros）**：Spy 偏**事後查帳**，Mock 偏**事前立約**。
+- **Mockito 實務分水嶺：「背後有沒有真實物件？」**
+  - **`mock(Foo.class)`（全虛擬空殼）**：
+    - 內部**沒有真實程式碼**；未打樁的方法一律回傳預設空值（`0` / `false` / `null`）。
+  - **`spy(new Foo())`（包裹真實物件 / Partial Mock）**：
+    - 內部**是真實物件實體**；未打樁的方法會**執行原本真實程式碼**，僅對少數方法用 `doReturn(...).when(spy)` 局部抽換，同時暗中記錄呼叫歷程供 `verify()` 檢查！
+
+</div>
+</div>
+</div>
+
+<!--
+本頁針對學習 Mockito 時最常見的兩組名詞混淆進行釐清：
+1. Stub 與 Mock 的區別（Martin Fowler《Mocks Aren't Stubs》）：在 Mockito 框架中，無論建立 Stub 或 Mock 皆呼叫同一個靜態工廠方法 Mockito.mock(Class)，因此實務上必須依據該替身在測試案例中「扮演的角色」來區分——僅使用 when(...).thenReturn(...) 提供間接輸入並以 assertEquals 驗證受測系統（SUT）輸出狀態者，扮演的是 Stub；使用 verify(...) 檢查 SUT 是否依約定次數與參數呼叫外部協作物件者，扮演的是 Mock。
+2. Mock 與 Spy 的區別：雖然 Mockito 的 mock() 與 spy() 在執行結束後皆可搭配 verify() 進行互動次數驗證，但兩者在物件本質上截然不同——mock() 產生的是不含真實實作的虛擬代理空殼，未打樁之方法會回傳型別預設值（0/false/null）；spy() 則是包裹既有真實物件的部分模擬（Partial Mock），未打樁的方法會直接執行原始商業邏輯，僅針對特定方法進行局部攔截與覆寫。
+-->
 
 ---
 
