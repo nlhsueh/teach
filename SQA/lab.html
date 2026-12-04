@@ -1094,36 +1094,34 @@
       {
         id: "unit-08",
         tag: "Unit 08",
-        title: "BDD、契約測試與端對端自動化",
-        prefixes: ["u09_cucumber_bdd", "u08_cucumber", "u09_web"],
+        title: "系統測試：BDD、契約、壓測與混沌工程",
+        prefixes: ["u09_cucumber_bdd", "u08_cucumber", "u09_web", "u10_performance", "u10_chaos_fuzzing"],
         docs: [
-          { title: "實習 11：微服務契約測試 (Pact) 與 Playwright E2E", file: "LabDemo/docs/u09_cucumber_bdd/pact_and_playwright.md" },
-          { title: "BDD 行為驅動開發導論 (intro_BDD)", file: "LabDemo/docs/u09_cucumber_bdd/intro_BDD.md" },
-          { title: "Cucumber BDD 實作 (BMI Cucumber)", file: "LabDemo/docs/u09_cucumber_bdd/bmi_cucumber.md" },
-          { title: "Selenium Web 端對端測試 (BMI Selenium)", file: "LabDemo/docs/u09_cucumber_bdd/bmi_selenium.md" }
+          { title: "Lab 08-1：BDD (Cucumber) 與 Web 測試 (Selenium)", file: "LabDemo/docs/u09_cucumber_bdd/bmi_cucumber.md" },
+          { title: "Lab 08-2：微服務契約測試 (Pact) 與 Playwright E2E", file: "LabDemo/docs/u09_cucumber_bdd/pact_and_playwright.md" },
+          { title: "Lab 08-3：系統效能與負載壓測（k6 ＆ Apache JMeter）", file: "LabDemo/docs/u10_performance/k6_load_testing.md" },
+          { title: "Lab 08-4：模糊測試 (Jazzer) 與混沌工程", file: "LabDemo/docs/u10_chaos_fuzzing/chaos_and_fuzzing.md" }
+        ]
+      },
+      {
+        id: "unit-adv",
+        tag: "Advanced",
+        title: "進階品質工程與 DevOps CI/CD",
+        prefixes: ["u11_devops", "uxx_backup"],
+        docs: [
+          { title: "進階 01：GitHub Actions CI/CD 品質門檻", file: "LabDemo/docs/u11_devops/github_actions_quality_gate.md" },
+          { title: "進階 02：Git 協作流程實務指南 (using_git)", file: "LabDemo/docs/u11_devops/using_git.md" },
+          { title: "附錄：IntelliJ IDEA 專案設定指南", file: "LabDemo/docs/uxx_backup/Intellij.md" },
+          { title: "附錄：開發環境與 IDE 總覽", file: "LabDemo/docs/uxx_backup/README.md" }
         ]
       },
       {
         id: "unit-09",
         tag: "Unit 09",
-        title: "效能壓測、模糊測試與混沌工程",
-        prefixes: ["u10_performance", "u10_chaos_fuzzing"],
+        title: "測試文件標準 (IEEE 829) 與現代活文件",
+        prefixes: ["u09_doc"],
         docs: [
-          { title: "實習 12：k6 現代程式化高併發壓測", file: "LabDemo/docs/u10_performance/k6_load_testing.md" },
-          { title: "實習補充：Apache JMeter 壓力測試實務", file: "LabDemo/docs/u10_performance/jmeter.md" },
-          { title: "實習 13：模糊測試 (Jazzer) 與混沌工程", file: "LabDemo/docs/u10_chaos_fuzzing/chaos_and_fuzzing.md" }
-        ]
-      },
-      {
-        id: "unit-10",
-        tag: "Unit 10",
-        title: "DevOps CI/CD 與 IDE 附錄",
-        prefixes: ["u11_devops", "uxx_backup"],
-        docs: [
-          { title: "實習 14：GitHub Actions CI/CD 品質門檻", file: "LabDemo/docs/u11_devops/github_actions_quality_gate.md" },
-          { title: "Git 版本控制實務情境 (using_git)", file: "LabDemo/docs/u11_devops/using_git.md" },
-          { title: "附錄：IntelliJ IDEA 專案設定指南", file: "LabDemo/docs/uxx_backup/Intellij.md" },
-          { title: "附錄：開發環境與 IDE 總覽", file: "LabDemo/docs/uxx_backup/README.md" }
+          { title: "Lab 09：測試文件標準（IEEE 829）與 Doc-as-Code 活文件", file: "LabDemo/docs/u09_doc/test_doc_lab.md" }
         ]
       }
     ];

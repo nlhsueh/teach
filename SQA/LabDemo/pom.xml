@@ -234,6 +234,7 @@
                     <targetClasses>
                         <param>u06_mutation.Triangle</param>
                         <param>u06_mutation.BinarySearch</param>
+                        <param>u06_mutation.DiscountCalculator</param>
                         <param>u06_coverage.*</param>
                     </targetClasses>
                     <excludedClasses>

@@ -13,12 +13,11 @@
 | **Unit 03** | **測試原則、規格設計與 Oracle 實驗** | [測試規格與 AI 協同](./docs/u03_principles/test_spec_ai_codesign.md) · [Oracle 變質沙盒](./docs/u03_principles/test_oracle_metamorphic.md) | `src/main/java/u03_principles/`<br>`src/test/java/u03_principles/` |
 | **Unit 04** | **程式碼檢視與靜態分析** | [PMD 靜態分析與規則](./docs/u04_inspection/pmd.md) | `src/main/resources/pmd/ruleset.xml`<br>`src/main/java/u04_inspection/` |
 | **Unit 05** | **單元測試與黑箱測試** | [1. JUnit 5 基礎](./docs/u05_utest/junit.md) · [2. 輸入分割 (BVA/EP)](./docs/u05_utest/partition.md) · [3. 組合與規則 (Pairwise/CTM/決策表)](./docs/u05_utest/combinatorial.md) · [4. 行為與屬性 (State/UC/PBT)](./docs/u05_utest/behavioral.md) · [解答庫](./docs/u05_utest/solutions/README.md) | `src/test/java/u05_junit/`<br>`src/test/java/u05_partition/`<br>`src/test/java/u05_combinatorial/`<br>`src/test/java/u05_behavioral/` |
-| **Unit 06** | **白箱覆蓋率與度量分析** | [白箱測試與 JaCoCo 分析](./docs/u06_wbtesting/whitebox_test.md) · [度量分析](./docs/u06_wbtesting/metrics.md) | `src/main/java/u06_coverage/`<br>`src/test/java/u06_coverage/`<br>`pom.xml (JaCoCo Plugin)` |
-| **Unit 07** | **變異測試 (Mutation)** | [變異測試與 PIT 工具](./docs/u07_mutation/mutation_test.md) | `src/main/java/u06_mutation/`<br>`src/test/java/u06_mutation/` |
-| **Unit 08** | **隔離與容器化整合測試** | [Mockito 實務](./docs/u08_integration/mokito.md) · [Testcontainers 容器化測試](./docs/u08_integration/testcontainers.md) | `src/main/java/u07_mockito/`<br>`src/test/java/u07_mockito/`<br>`src/main/java/u07_testcontainers/`<br>`src/test/java/u07_testcontainers/` |
-| **Unit 09** | **行為驅動開發 (BDD) 與 Web 測試** | [BDD 導論](./docs/u09_cucumber_bdd/intro_BDD.md) · [Cucumber 實務](./docs/u09_cucumber_bdd/bmi_cucumber.md) · [Selenium 測試](./docs/u09_cucumber_bdd/bmi_selenium.md) · [契約與 E2E 測試](./docs/u09_cucumber_bdd/pact_and_playwright.md) | `src/test/resources/features/`<br>`src/test/java/u08_cucumber/`<br>`src/test/java/u09_web/` |
-| **Unit 10** | **負載與混沌測試** | [K6 負載測試](./docs/u10_performance/k6_load_testing.md) · [JMeter 壓力測試](./docs/u10_performance/jmeter.md) · [混沌工程與模糊測試](./docs/u10_chaos_fuzzing/chaos_and_fuzzing.md) | `docs/u10_performance/`<br>`docs/u10_chaos_fuzzing/` |
-| **Unit 11** | **DevOps 與品質門檻** | [Git 流程](./docs/u11_devops/using_git.md) · [GitHub Actions 品質門檻](./docs/u11_devops/github_actions_quality_gate.md) | `docs/u11_devops/` |
+| **Unit 06** | **白箱覆蓋率、度量與變異測試** | [1. JaCoCo 白箱測試](./docs/u06_wbtesting/whitebox_test.md) · [2. 度量分析](./docs/u06_wbtesting/metrics.md) · [3. PITest 變異測試](./docs/u07_mutation/mutation_test.md) | `src/main/java/u06_coverage/`<br>`src/main/java/u06_mutation/`<br>`src/test/java/u06_mutation/` |
+| **Unit 07** | **整合測試與測試替身** | [Mockito 實務](./docs/u08_integration/mokito.md) · [Testcontainers 容器化測試](./docs/u08_integration/testcontainers.md) | `src/main/java/u07_mockito/`<br>`src/test/java/u07_mockito/`<br>`src/main/java/u07_testcontainers/`<br>`src/test/java/u07_testcontainers/` |
+| **Unit 08** | **系統測試（BDD、契約、壓測、混沌）** | [1. BDD ＆ Selenium](./docs/u09_cucumber_bdd/bmi_cucumber.md) · [2. Pact ＆ Playwright](./docs/u09_cucumber_bdd/pact_and_playwright.md) · [3. k6 ＆ JMeter 壓測](./docs/u10_performance/k6_load_testing.md) · [4. 模糊測試與混沌工程](./docs/u10_chaos_fuzzing/chaos_and_fuzzing.md) | `src/test/resources/features/`<br>`src/test/java/u08_cucumber/`<br>`src/test/java/u09_web/`<br>`docs/u10_performance/` |
+| **Advanced** | **進階品質工程與 DevOps CI/CD** | [GitHub Actions 品質門檻](./docs/u11_devops/github_actions_quality_gate.md) · [Git 協作流程](./docs/u11_devops/using_git.md) | `docs/u11_devops/` |
+| **Unit 09** | **測試文件標準與現代活文件** | [IEEE 829 與 Doc-as-Code 活文件](./docs/u09_doc/test_doc_lab.md) | `docs/u09_doc/` |
 | **Unit XX** | **開發環境與 IDE 指南** | [IntelliJ IDEA 與專案設定指南](./docs/uxx_backup/Intellij.md) | 全專案開發環境設定 |
 
 ---
@@ -27,7 +26,7 @@
 
 ```text
 LabDemo/
-├── pom.xml                               # 統一 Maven 依賴與插件配置
+├── pom.xml                               # 統一 Maven 依賴與外掛配置
 ├── README.md                             # 專案總導覽與各單元索引
 ├── docs/                                 # 各單元詳細實驗手冊與說明文件
 │   ├── u01_intro/                        # Antigravity IDE、Maven 指南
