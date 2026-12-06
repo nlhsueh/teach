@@ -1,7 +1,7 @@
 ---
 marp: true
 theme: quiz-theme
-title: 'Advanced Software Engineering'
+title: 'Software Engineering'
 paginate: true
 size: 16:9
 ---
@@ -11,14 +11,14 @@ size: 16:9
 <!-- _footer: '' -->
 <!-- _paginate: false -->
 
-# Advanced Software Engineering
-## Comprehensive Self-Study Quiz Deck (Chapters 1–3)
+# Software Engineering
+## Comprehensive Self-Study Quiz Deck (Chapters 1–8)
 
 > "Tell me and I forget, teach me and I may remember, involve me and I learn." — Benjamin Franklin
 
 <div style="display: flex; justify-content: center; gap: 14px; margin-top: 24px;">
-  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">📘 3 Core Chapters</span>
-  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 31 Conceptual Questions</span>
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">📘 8 Core Chapters</span>
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 55 Conceptual Questions</span>
   <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">💡 Instant Answer Feedback</span>
   <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">⚡ Self-Paced Learning</span>
 </div>
@@ -26,7 +26,7 @@ size: 16:9
 <!--
 Welcome to the Comprehensive Self-Study Quiz Deck for Advanced Software Engineering!
 
-This slide deck consolidates all 31 conceptual check questions spanning Chapter 1 (Introduction), Chapter 2 (Software Development Processes), and Chapter 3 (Requirements Engineering).
+This slide deck consolidates all 55 conceptual check questions spanning Chapters 1 through 8 (Introduction, Process Models, Requirements, System Modeling, Design & Architecture, UX, and Software Testing I & II).
 
 Unlike in-class live polling, this deck is engineered for self-paced mastery. When you click any choice in the HTML presentation, you will receive instant right-or-wrong verification accompanied by comprehensive explanations.
 
@@ -34,68 +34,91 @@ To summarize this slide, remember this key takeaway: Active self-testing is prov
 -->
 
 ---
-<!-- header: 'ASE Self-Study Quiz Deck ▾ | Master Table of Contents' -->
+<!-- header: 'SE Self-Study Quiz Deck ▾ | Master Table of Contents' -->
 
 ## Self-Study Knowledge Map & Chapter Navigation
 
 > Select any chapter below to begin self-testing, or use the header dropdown above to jump to any specific question.
 
-<div class="three-columns" style="margin-top: 15px;">
+<div class="four-columns" style="margin-top: 10px; gap: 11px;">
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">📘 Chapter 1</h3>
-  <h4 style="font-size: 15px; margin-bottom: 8px;">Introduction to SE</h4>
-  <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Software crisis, IEEE definition, core activities, Brooks's law, SoC, ISO 25010, ethics & AI churn.</p>
-  <ul style="font-size: 13.5px; line-height: 1.4; margin-top: 6px;">
-    <li><strong>Questions:</strong> Q01 – Q09 (9 Qs)</li>
-    <li><strong>Target:</strong> Core Mental Models</li>
-  </ul>
-  <div style="margin-top: 12px; text-align: center;">
-    <a href="#4" class="btn-primary" style="display: inline-block; padding: 4px 14px; font-size: 13px; text-decoration: none; border-radius: 6px; background: #0284c7; color: #fff; font-weight: 700;">Start Chapter 1 ➔</a>
-
-</div>
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">📘 Ch 1 · Intro</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Software crisis, IEEE definition, core activities, ISO 25010, ethics & AI.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q01–Q09 (9 Qs)</strong>
+    <a href="#4" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
 </div>
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">⚙️ Chapter 2</h3>
-  <h4 style="font-size: 15px; margin-bottom: 8px;">Process Models</h4>
-  <p style="font-size: 13px; color: #64748b; line-height: 1.4;">Waterfall, V-Model, MVP, Agile Manifesto, Kanban WIP, Scrum, Tech Debt, XP, TDD & CI/CD.</p>
-  <ul style="font-size: 13.5px; line-height: 1.4; margin-top: 6px;">
-    <li><strong>Questions:</strong> Q10 – Q23 (14 Qs)</li>
-    <li><strong>Target:</strong> Workflow & Agility</li>
-  </ul>
-  <div style="margin-top: 12px; text-align: center;">
-    <a href="#14" class="btn-primary" style="display: inline-block; padding: 4px 14px; font-size: 13px; text-decoration: none; border-radius: 6px; background: #0284c7; color: #fff; font-weight: 700;">Start Chapter 2 ➔</a>
-
-</div>
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">⚙️ Ch 2 · Process</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Waterfall, V-Model, Agile, Kanban WIP, Scrum, Tech Debt, TDD & CI/CD.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q10–Q23 (14 Qs)</strong>
+    <a href="#14" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
 </div>
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">📋 Chapter 3</h3>
-  <h4 style="font-size: 15px; margin-bottom: 8px;">Requirements Eng.</h4>
-  <p style="font-size: 13px; color: #64748b; line-height: 1.4;">User vs. System, Domain, Measurable NFRs, 5 Whys, Tacit Knowledge, Use Cases & AI risks.</p>
-  <ul style="font-size: 13.5px; line-height: 1.4; margin-top: 6px;">
-    <li><strong>Questions:</strong> Q24 – Q31 (8 Qs)</li>
-    <li><strong>Target:</strong> Elicitation & Specs</li>
-  </ul>
-  <div style="margin-top: 12px; text-align: center;">
-    <a href="#29" class="btn-primary" style="display: inline-block; padding: 4px 14px; font-size: 13px; text-decoration: none; border-radius: 6px; background: #0284c7; color: #fff; font-weight: 700;">Start Chapter 3 ➔</a>
-
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">📋 Ch 3 · Reqt Eng.</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">User vs. System, NFR metrics, Ethnography, Use Cases & AI hallucinations.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q24–Q31 (8 Qs)</strong>
+    <a href="#29" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
 </div>
+
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">📐 Ch 4 · Modeling</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Perspectives, include/extend, Composition, BCE, Fork/Join & PlantUML.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q32–Q39 (8 Qs)</strong>
+    <a href="#38" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
+</div>
+
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">🏛️ Ch 5 · Design</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Cohesion & Coupling, Microservices, DbC & Component UML, OCP, Polyglot DBs.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q40–Q44 (5 Qs)</strong>
+    <a href="#47" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
+</div>
+
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">🎨 Ch 6 · UX & HCI</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Affordances vs. Signifiers, Nielsen NS05 Error Prevention & UX4AI HITL.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q45–Q47 (3 Qs)</strong>
+    <a href="#53" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
+</div>
+
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">🧪 Ch 7 · Testing I</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Dijkstra Axiom, BVA formulas, Pairwise, Condition/Branch & MC/DC.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q48–Q52 (5 Qs)</strong>
+    <a href="#57" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
+</div>
+
+<div class="card" style="padding: 10px 13px;">
+  <h3 style="color: #0284c7; margin: 0 0 3px 0; font-size: 15.5px;">🔗 Ch 8 · Testing II</h3>
+  <p style="font-size: 11.5px; color: #64748b; line-height: 1.35; margin: 0 0 6px 0;">Top-Down integration & stubs, over-mocking blind spots & RTO/RPO.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px;">
+    <strong>Q53–Q55 (3 Qs)</strong>
+    <a href="#63" class="btn-primary" style="padding: 2px 10px; font-size: 11.5px;">Go ➔</a>
+  </div>
 </div>
 
 </div>
 
 <!--
-Here is the master navigation map for our 31 questions.
-
-You can proceed linearly from question 1 to 31, or jump directly into any specific chapter using the cards on this slide.
-
-Notice that the header at the top right contains an interactive dropdown. At any point during your quiz, click or hover the header to reveal the chapter question grid.
-
-To summarize this slide, remember this key takeaway: Navigate freely across chapters to focus on areas where you seek the deepest conceptual reinforcement.
+Master navigation map spanning all 55 conceptual check questions across Chapters 1 through 8. Proceed sequentially or jump to any chapter using the cards or the top-right header dropdown.
 -->
-
 ---
 <!-- _class: lead -->
 <!-- header: 'Ch 1. Introduction | Overview ▾' -->
@@ -120,7 +143,7 @@ To summarize this slide, remember this key takeaway: Reflect critically on each 
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q01 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q01 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -174,7 +197,7 @@ To summarize this slide, remember this key takeaway: Software Crisis & Complexit
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q02 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q02 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -228,7 +251,7 @@ To summarize this slide, remember this key takeaway: IEEE Software Definition hi
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q03 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q03 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -282,7 +305,7 @@ To summarize this slide, remember this key takeaway: Core Engineering Activities
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q04 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q04 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -336,7 +359,7 @@ To summarize this slide, remember this key takeaway: Brooks's Law & Team Scaling
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q05 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q05 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -390,7 +413,7 @@ To summarize this slide, remember this key takeaway: Separation of Concerns high
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q06 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q06 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -444,7 +467,7 @@ To summarize this slide, remember this key takeaway: ISO 25010 Quality Model hig
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q07 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q07 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -498,7 +521,7 @@ To summarize this slide, remember this key takeaway: ACM/IEEE Code of Ethics hig
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q08 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q08 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -552,7 +575,7 @@ To summarize this slide, remember this key takeaway: Code Churn & AI Assistants 
 -->
 
 ---
-<!-- header: 'Ch 1. Introduction | Q09 of 31 ▾' -->
+<!-- header: 'Ch 1. Introduction | Q09 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -629,7 +652,7 @@ To summarize this slide, remember this key takeaway: Reflect critically on each 
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q10 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q10 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -683,7 +706,7 @@ To summarize this slide, remember this key takeaway: Waterfall Late Integration 
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q11 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q11 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -737,7 +760,7 @@ To summarize this slide, remember this key takeaway: V-Model Verification & Vali
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q12 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q12 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -791,7 +814,7 @@ To summarize this slide, remember this key takeaway: Incremental vs. Iterative P
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q13 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q13 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -845,7 +868,7 @@ To summarize this slide, remember this key takeaway: Kniberg's MVP Analogy (Skat
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q14 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q14 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -899,7 +922,7 @@ To summarize this slide, remember this key takeaway: Agile Manifesto Living Soft
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q15 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q15 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -953,7 +976,7 @@ To summarize this slide, remember this key takeaway: Agile Sustainable Developme
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q16 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q16 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1007,7 +1030,7 @@ To summarize this slide, remember this key takeaway: Kanban WIP Limits & Flow Co
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q17 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q17 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1061,7 +1084,7 @@ To summarize this slide, remember this key takeaway: Daily Scrum Coordination Go
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q18 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q18 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1115,7 +1138,7 @@ To summarize this slide, remember this key takeaway: Technical Debt Metaphor hig
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q19 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q19 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1169,7 +1192,7 @@ To summarize this slide, remember this key takeaway: Martin Fowler's Flaccid Scr
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q20 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q20 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1223,7 +1246,7 @@ To summarize this slide, remember this key takeaway: XP Pair Programming Roles h
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q21 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q21 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1277,7 +1300,7 @@ To summarize this slide, remember this key takeaway: TDD Red-Green-Refactor Cycl
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q22 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q22 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1331,7 +1354,7 @@ To summarize this slide, remember this key takeaway: Continuous Delivery vs. Dep
 -->
 
 ---
-<!-- header: 'Ch 2. Development Processes | Q23 of 31 ▾' -->
+<!-- header: 'Ch 2. Development Processes | Q23 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1408,7 +1431,7 @@ To summarize this slide, remember this key takeaway: Reflect critically on each 
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q24 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q24 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1462,7 +1485,7 @@ To summarize this slide, remember this key takeaway: User vs. System Requirement
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q25 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q25 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1516,7 +1539,7 @@ To summarize this slide, remember this key takeaway: Domain Requirements (UberEa
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q26 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q26 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1570,7 +1593,7 @@ To summarize this slide, remember this key takeaway: Verifiable & Measurable NFR
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q27 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q27 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1624,7 +1647,7 @@ To summarize this slide, remember this key takeaway: Root Cause & The 5 Whys Heu
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q28 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q28 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1678,7 +1701,7 @@ To summarize this slide, remember this key takeaway: Ethnography & Tacit Knowled
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q29 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q29 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1732,7 +1755,7 @@ To summarize this slide, remember this key takeaway: Use Case Diagrams vs. Descr
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q30 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q30 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1786,7 +1809,7 @@ To summarize this slide, remember this key takeaway: Exponential Cost of Late De
 -->
 
 ---
-<!-- header: 'Ch 3. Requirements Engineering | Q31 of 31 ▾' -->
+<!-- header: 'Ch 3. Requirements Engineering | Q31 of 55 ▾' -->
 
 <div class="quiz-layout">
   <div class="quiz-meta">
@@ -1841,54 +1864,1252 @@ To summarize this slide, remember this key takeaway: LLM Hallucinations in Requi
 
 ---
 <!-- _class: lead -->
-<!-- header: 'ASE Self-Study Quiz Deck ▾ | Complete' -->
+<!-- header: 'Ch 4. System Modeling & UML | Overview ▾' -->
+
+# **Chapter 4. Object-Oriented System Modeling & UML**
+## Modeling Perspectives, Use Cases, Class, Sequence, Activity, State Machines & PlantUML
+
+> "All models are wrong, but some are useful." — *George E. P. Box*
+
+<div style="margin-top: 20px;">
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 8 Questions (Q32 – Q39)</span>
+</div>
+
+<!--
+Entering Chapter 4: Object-Oriented System Modeling & UML. This section covers 8 conceptual questions (Q32–Q39) on modeling perspectives, Use Case include/extend relationships, Composition vs. Aggregation, BCE sequence diagrams, Activity Fork/Join, State Machine actions vs. activities, and Diagram-as-Code with PlantUML.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q32 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 32</span>
+    <span class="quiz-prog">Topic: Modeling Perspectives</span>
+  </div>
+
+  <div class="quiz-qbox">
+    A software architect wants to define <strong>how domain entity data is structured and how classes inherit and associate with each other</strong>, completely independent of runtime execution order. Which modeling perspective should the architect adopt?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">External Perspective</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">Interaction Perspective</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">Structural Perspective</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Behavioral Perspective</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — External models the environment boundary; Interaction models message exchanges over time; Behavioral models state transitions and control workflows; only the <strong>Structural Perspective</strong> defines the static organization of data, classes, attributes, and relationships independent of execution timing.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 32 (Modeling Perspectives): Option C is correct. External models the environment boundary; Interaction models message exchanges over time; Behavioral models state transitions and control workflows; only the <strong>Structural Perspective</strong> defines the static organization of data, classes, attributes, and relationships independent of execution timing.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q33 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 33</span>
+    <span class="quiz-prog">Topic: UML History & Use Cases</span>
+  </div>
+
+  <div class="quiz-qbox">
+    Which of the "Three Amigos" was specifically renowned for inventing <strong>Use Cases (1986)</strong> to anchor software architecture to tangible user goals?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Grady Booch</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">James Rumbaugh</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">Ivar Jacobson</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Martin Fowler</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — <strong>Ivar Jacobson</strong> introduced Use Cases at Ericsson in 1986 to anchor architectures in user-driven goals. Grady Booch pioneered the Booch Method, James Rumbaugh developed OMT, and Martin Fowler authored <em>UML Distilled</em> (though he was not one of the Three Amigos).
+    </div>
+  </div>
+</div>
+
+<!--
+Question 33 (UML History & Use Cases): Option C is correct. <strong>Ivar Jacobson</strong> introduced Use Cases at Ericsson in 1986 to anchor architectures in user-driven goals. Grady Booch pioneered the Booch Method, James Rumbaugh developed OMT, and Martin Fowler authored <em>UML Distilled</em> (though he was not one of the Three Amigos).
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q34 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 34</span>
+    <span class="quiz-prog">Topic: Use Case Relationships</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In our Food Delivery Use Case Model, why does <code>Apply Promo Voucher</code> point to <code>Place Food Order</code> with <code>&lt;&lt;extend&gt;&gt;</code>, while <code>Place Food Order</code> points to <code>Process Payment</code> with <code>&lt;&lt;include&gt;&gt;</code>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Voucher application is mandatory for all orders; payment is optional.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Vouchers are conditional optional behavior; payment is mandatory shared execution.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Vouchers are executed by supporting actors; payment is executed by primary actors.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Vouchers represent class inheritance; payment represents object composition.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Applying a promo voucher is optional conditional behavior (<code>&lt;&lt;extend&gt;&gt;</code>)—orders succeed fine without a coupon. Processing payment is mandatory shared execution (<code>&lt;&lt;include&gt;&gt;</code>) required by every placed order.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 34 (Use Case Relationships): Option B is correct. Applying a promo voucher is optional conditional behavior (<code>&lt;&lt;extend&gt;&gt;</code>)—orders succeed fine without a coupon. Processing payment is mandatory shared execution (<code>&lt;&lt;include&gt;&gt;</code>) required by every placed order.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q35 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 35</span>
+    <span class="quiz-prog">Topic: Composition vs. Aggregation</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In our Food Delivery Class Diagram, why is the relationship between <code>Order</code> and <code>OrderItem</code> modeled as <strong>Composition (◆)</strong>, whereas <code>Order</code> and <code>Courier</code> is modeled as <strong>Aggregation (◇)</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">An <code>OrderItem</code> can exist independently, but a <code>Courier</code> cannot exist without an <code>Order</code>.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">An <code>OrderItem</code> is destroyed with its parent <code>Order</code>, whereas a <code>Courier</code> maintains an independent lifecycle.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Composition represents inheritance between classes, while aggregation represents method invocation.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Composition requires zero-to-one multiplicity, while aggregation requires one-to-many multiplicity.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Under <strong>Composition (◆)</strong>, child lifecycles are strictly bound to the parent—deleting an <code>Order</code> cascade-deletes every <code>OrderItem</code>. Under <strong>Aggregation (◇)</strong>, a freelance <code>Courier</code> continues existing independently whether assigned to an order or not.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 35 (Composition vs. Aggregation): Option B is correct. Under <strong>Composition (◆)</strong>, child lifecycles are strictly bound to the parent—deleting an <code>Order</code> cascade-deletes every <code>OrderItem</code>. Under <strong>Aggregation (◇)</strong>, a freelance <code>Courier</code> continues existing independently whether assigned to an order or not.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q36 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 36</span>
+    <span class="quiz-prog">Topic: BCE Sequence Architecture</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In a Boundary-Control-Entity (BCE) sequence diagram, which object should receive the customer's <code>submitOrder()</code> event from the checkout UI boundary?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">The <code>Order</code> entity object to immediately save database state.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">The <code>PaymentGatewayAPI</code> boundary object to process payment immediately.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">The <code>OrderController</code> control object to orchestrate business validation and service calls.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">The <code>Restaurant</code> entity object to confirm kitchen capacity.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — In BCE architecture, UI boundary objects must never bypass control logic to touch database entities or external gateways directly. The event must go first to the <code>OrderController</code> <strong>control object</strong> to validate business rules, check stock, process payment, and persist the order.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 36 (BCE Sequence Architecture): Option C is correct. In BCE architecture, UI boundary objects must never bypass control logic to touch database entities or external gateways directly. The event must go first to the <code>OrderController</code> <strong>control object</strong> to validate business rules, check stock, process payment, and persist the order.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q37 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 37</span>
+    <span class="quiz-prog">Topic: Activity Diagrams: Fork vs. Decision</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In a UML Activity Diagram, what is the critical behavioral difference between a <strong>Fork/Join</strong> synchronization bar and a <strong>Decision/Merge</strong> diamond?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="true">
+      <span class="q-badge">A</span>
+      <span class="q-text">Fork/Join splits and synchronizes concurrent parallel threads; Decision/Merge evaluates guards to pick exactly one mutually exclusive branch.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">Fork/Join is used for sequential database transactions; Decision/Merge is used for swimlane partitioning.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Fork/Join models class inheritance; Decision/Merge models object creation.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Fork/Join requires human operator approval; Decision/Merge is executed by automated timers.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: A</strong> — A <strong>Fork/Join</strong> bar splits execution into concurrent parallel threads running simultaneously and waits for all to finish before continuing, whereas a <strong>Decision/Merge</strong> diamond evaluates guard conditions to select one mutually exclusive execution branch.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 37 (Activity Diagrams: Fork vs. Decision): Option A is correct. A <strong>Fork/Join</strong> bar splits execution into concurrent parallel threads running simultaneously and waits for all to finish before continuing, whereas a <strong>Decision/Merge</strong> diamond evaluates guard conditions to select one mutually exclusive execution branch.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q38 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 38</span>
+    <span class="quiz-prog">Topic: State Machine Actions vs. Activities</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In a UML State Machine, what is the critical architectural difference between an <strong>Action</strong> (such as <code>/ refundCharge()</code> or <code>entry / startTimer()</code>) and an <strong>Activity</strong> (<code>do / playAudio()</code>)?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="true">
+      <span class="q-badge">A</span>
+      <span class="q-text">Actions are instantaneous, atomic, and non-interruptible; Activities are ongoing computations that take time and can be interrupted by incoming events.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">Actions are written in Python code; Activities are written in SQL queries.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Actions only apply to class diagrams; Activities only apply to sequence diagrams.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Actions represent manual human tasks; Activities are executed by database servers.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: A</strong> — In formal UML State Machine semantics, an <strong>Action</strong> (transition action, <code>entry/</code>, <code>exit/</code>) completes in zero logical time and cannot be interrupted, whereas a <strong>do / Activity</strong> runs continuously over time while inside the state and halts immediately when an outgoing transition fires.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 38 (State Machine Actions vs. Activities): Option A is correct. In formal UML State Machine semantics, an <strong>Action</strong> (transition action, <code>entry/</code>, <code>exit/</code>) completes in zero logical time and cannot be interrupted, whereas a <strong>do / Activity</strong> runs continuously over time while inside the state and halts immediately when an outgoing transition fires.
+-->
+---
+<!-- header: 'Ch 4. Modeling & UML | Q39 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 4. Modeling & UML • Question 39</span>
+    <span class="quiz-prog">Topic: Text-Based Modeling (PlantUML)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    What is the primary engineering advantage of using text-based diagramming tools like <strong>PlantUML</strong> over traditional proprietary GUI drawing software?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">PlantUML eliminates the need to understand software architecture and UML principles.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Text markup can be version-controlled in Git, diffed in Pull Requests, and automated in CI/CD pipelines.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">PlantUML automatically generates full production databases and microservices without writing code.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">PlantUML is strictly limited to class diagrams and cannot model dynamic workflows.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — PlantUML brings <strong>Diagram-as-Code</strong> into modern engineering workflows: plain-text definitions can be version-controlled in Git, reviewed line-by-line in Pull Requests, and automatically compiled into living documentation within CI/CD pipelines.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 39 (Text-Based Modeling (PlantUML)): Option B is correct. PlantUML brings <strong>Diagram-as-Code</strong> into modern engineering workflows: plain-text definitions can be version-controlled in Git, reviewed line-by-line in Pull Requests, and automatically compiled into living documentation within CI/CD pipelines.
+-->
+---
+<!-- _class: lead -->
+<!-- header: 'Ch 5. Design & Architecture | Overview ▾' -->
+
+# **Chapter 5. Software Design, Architecture & OO Principles**
+## Cohesion & Coupling, Architectural Patterns, Design by Contract (DbC), SOLID & Polyglot Storage
+
+> "Good architecture makes the system easy to understand, easy to develop, easy to maintain, and easy to deploy." — *Robert C. Martin*
+
+<div style="margin-top: 20px;">
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 5 Questions (Q40 – Q44)</span>
+</div>
+
+<!--
+Entering Chapter 5: Software Design, Architecture & OO Principles. This section covers 5 conceptual questions (Q40–Q44) examining High Cohesion & Low Coupling, Microservices fault isolation, Design by Contract with Component Diagrams, SOLID Open/Closed Principle, and Polyglot Persistence.
+-->
+---
+<!-- header: 'Ch 5. Design & Arch | Q40 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 5. Design & Arch • Question 40</span>
+    <span class="quiz-prog">Topic: Cohesion & Coupling</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In software system design, what is the primary practical benefit of combining <strong>High Cohesion</strong> with <strong>Low Coupling</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Maximizes raw CPU execution speed by inlining all helper methods into one monolithic binary executable.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Isolates internal class changes behind clean boundaries so modifications cause minimal ripple effects.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Mandates storing all shared domain data structures inside a single globally mutable memory namespace.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Eliminates the need to run automated integration test suites or continuous regression checks in CI/CD.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — <strong>High Cohesion</strong> keeps each module focused on a single cohesive responsibility, while <strong>Low Coupling</strong> constrains dependencies to narrow, clean interfaces—strictly limiting the blast radius of modifications across the codebase.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 40 (Cohesion & Coupling): Option B is correct. <strong>High Cohesion</strong> keeps each module focused on a single cohesive responsibility, while <strong>Low Coupling</strong> constrains dependencies to narrow, clean interfaces—strictly limiting the blast radius of modifications across the codebase.
+-->
+---
+<!-- header: 'Ch 5. Design & Arch | Q41 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 5. Design & Arch • Question 41</span>
+    <span class="quiz-prog">Topic: Microservices Fault Isolation</span>
+  </div>
+
+  <div class="quiz-qbox">
+    When comparing a Monolithic architecture with a Microservices architecture, what is the primary structural reason that Microservices provide superior <strong>fault isolation</strong> (blast radius containment)?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">All services read and write to a single shared enterprise SQL database instance with global table locks.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Each service runs in an isolated process with a private database, containing the blast radius of crashes.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Distributed service calls completely eliminate network serialization overhead and inter-node TCP latency.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Decomposing a monolith into microservices drastically reduces DevOps infrastructure and monitoring costs.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — By running each microservice inside its own OS process with a <strong>private database</strong> (no shared tables or shared memory heap), a crash or memory leak in one service is isolated and cannot bring down neighboring services.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 41 (Microservices Fault Isolation): Option B is correct. By running each microservice inside its own OS process with a <strong>private database</strong> (no shared tables or shared memory heap), a crash or memory leak in one service is isolated and cannot bring down neighboring services.
+-->
+---
+<!-- header: 'Ch 5. Design & Arch | Q42 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 5. Design & Arch • Question 42</span>
+    <span class="quiz-prog">Topic: Design by Contract & Component UML</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In Stage 2 (<strong>Interface &amp; Contract Specification</strong>), how do Bertrand Meyer's <strong>Design by Contract (DbC)</strong> and the <strong>UML Component Diagram</strong> work together when <code>Order Management</code> calls <code>Payment Component</code> via the <code>IPaymentGateway</code> interface?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text"><code>Order Management</code> exposes a Lollipop (<code>—○</code>) and may freely pass negative order amounts without validation.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Client Socket (<code>—(</code>) must satisfy the <strong>Precondition</strong>, while Supplier Lollipop (<code>—○</code>) guarantees the <strong>Postcondition</strong>.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Component diagrams use 3D hardware node cubes (<code>&lt;&lt;device&gt;&gt;</code>) to bypass runtime Precondition and Postcondition checks.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Design by Contract requires the caller component to directly mutate private SQL tables inside the supplier module.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — In a UML Component Diagram, the Client's required <strong>Socket (<code>—(</code>)</strong> obligates it to satisfy the interface's <strong>Precondition</strong> (valid token and positive amount), while the Supplier's provided <strong>Lollipop (<code>—○</code>)</strong> guarantees the <strong>Postcondition</strong>.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 42 (Design by Contract & Component UML): Option B is correct. In a UML Component Diagram, the Client's required <strong>Socket (<code>—(</code>)</strong> obligates it to satisfy the interface's <strong>Precondition</strong> (valid token and positive amount), while the Supplier's provided <strong>Lollipop (<code>—○</code>)</strong> guarantees the <strong>Postcondition</strong>.
+-->
+---
+<!-- header: 'Ch 5. Design & Arch | Q43 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 5. Design & Arch • Question 43</span>
+    <span class="quiz-prog">Topic: SOLID Principles (OCP)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    Which SOLID object-oriented design principle explicitly advocates that when introducing new system capabilities, developers should extend functionality by adding new classes rather than modifying existing, battle-tested code?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Single Responsibility Principle (SRP)</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Open / Closed Principle (OCP)</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Interface Segregation Principle (ISP)</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Liskov Substitution Principle (LSP)</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — The <strong>Open / Closed Principle (OCP)</strong> states that software entities should be open for extension (by adding new polymorphic subclasses/implementations) but closed for modification—protecting battle-tested production code from regressions.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 43 (SOLID Principles (OCP)): Option B is correct. The <strong>Open / Closed Principle (OCP)</strong> states that software entities should be open for extension (by adding new polymorphic subclasses/implementations) but closed for modification—protecting battle-tested production code from regressions.
+-->
+---
+<!-- header: 'Ch 5. Design & Arch | Q44 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 5. Design & Arch • Question 44</span>
+    <span class="quiz-prog">Topic: Polyglot Persistence & Data Design</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In Stage 4 (<strong>Data &amp; Persistence Design</strong>), why does a Food Delivery Platform store <code>orders</code> and <code>payments</code> in <strong>PostgreSQL (Relational OLTP)</strong> while storing 50,000 real-time courier GPS coordinates in <strong>Redis (<code>GeoHash</code> + <code>TTL = 30s</code>)</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">PostgreSQL lacks primary key support for tables, whereas Redis enforces Third Normal Form (3NF) foreign keys.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">Redis archives historical financial ledgers on disk, whereas PostgreSQL evicts all unpaid orders after 30 seconds.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">PostgreSQL ensures ACID financial integrity, while in-memory Redis serves high-frequency GPS queries in <code>&lt; 5ms</code>.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Writing live courier GPS streams into PostgreSQL eliminates all wireless network latency on mobile client devices.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — <strong>Polyglot Persistence</strong> matches each workload to its ideal storage engine: <strong>PostgreSQL</strong> guarantees strict ACID transactional integrity for durable financial records, while in-memory <strong>Redis</strong> with <code>GeoHash</code> + 30s TTL handles massive ephemeral GPS pings and spatial searches in <code>&lt; 5ms</code>.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 44 (Polyglot Persistence & Data Design): Option C is correct. <strong>Polyglot Persistence</strong> matches each workload to its ideal storage engine: <strong>PostgreSQL</strong> guarantees strict ACID transactional integrity for durable financial records, while in-memory <strong>Redis</strong> with <code>GeoHash</code> + 30s TTL handles massive ephemeral GPS pings and spatial searches in <code>&lt; 5ms</code>.
+-->
+---
+<!-- _class: lead -->
+<!-- header: 'Ch 6. UX Design & HCI | Overview ▾' -->
+
+# **Chapter 6. User Experience (UX) Design & HCI**
+## Affordances & Signifiers, Nielsen's 10 Usability Heuristics & Human-Centered AI (UX4AI)
+
+> "Good design is actually a lot harder to notice than poor design, in part because good designs fit our needs so well that the design is invisible." — *Don Norman*
+
+<div style="margin-top: 20px;">
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 3 Questions (Q45 – Q47)</span>
+</div>
+
+<!--
+Entering Chapter 6: User Experience Design & HCI. This section covers 3 conceptual questions (Q45–Q47) testing Don Norman's Affordances vs. Signifiers, Nielsen's Error Prevention heuristic (NS05), and Human-in-the-Loop guardrails for autonomous AI assistants.
+-->
+---
+<!-- header: 'Ch 6. UX & HCI | Q45 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 6. UX & HCI • Question 45</span>
+    <span class="quiz-prog">Topic: Affordances vs. Signifiers</span>
+  </div>
+
+  <div class="quiz-qbox">
+    In a redesigned hospital check-in kiosk, <code>"Confirm Check-In"</code> is styled as flat, borderless grey text for a "minimalist UI." Although the screen <strong>can</strong> register taps there, <strong>75% of elderly patients freeze</strong> and ask where to press. According to <strong>Don Norman</strong>, what is the root flaw?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text"><strong>Missing Affordance</strong>; the touchscreen hardware lacks the physical touch-sensing capability to detect finger taps on text regions.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text"><strong>Missing Signifier</strong>; tapping works, but the flat text lacks perceivable visual cues (border, contrast, shadow) showing it is tappable.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text"><strong>User Training Deficit</strong>; the hospital should tape a printed step-by-step instruction sheet beside the kiosk to guide elderly patients.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text"><strong>System Model Latency</strong>; the backend appointment database schema should be refactored with in-memory caching to speed up check-in queries.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Because the touchscreen physically supports tapping that area, the <strong>Affordance</strong> already exists. What is missing is the perceivable visual cue—the <strong>Signifier</strong> (border, contrast, elevation shadow)—showing users <em>where</em> to tap. Adding printed posters beside the UI is the classic Norman Door mistake.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 45 (Affordances vs. Signifiers): Option B is correct. Because the touchscreen physically supports tapping that area, the <strong>Affordance</strong> already exists. What is missing is the perceivable visual cue—the <strong>Signifier</strong> (border, contrast, elevation shadow)—showing users <em>where</em> to tap. Adding printed posters beside the UI is the classic Norman Door mistake.
+-->
+---
+<!-- header: 'Ch 6. UX & HCI | Q46 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 6. UX & HCI • Question 46</span>
+    <span class="quiz-prog">Topic: Usability Heuristics (NS05)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    When designing an e-commerce checkout flow, a team replaces raw text date inputs with an interactive calendar picker and automatically disables the "Place Order" button until all required shipping addresses pass validation. Which Nielsen Heuristic is primarily demonstrated?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">NS01: Visibility of System Status.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">NS05: Error Prevention.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">NS07: Flexibility and Efficiency of Use.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">NS10: Help and Documentation.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — <strong>NS05 (Error Prevention)</strong> prioritizes proactive constraints over reactive error messages (NS09): by using a structured calendar picker and disabling invalid submission states until fields validate, the UI eliminates the error before it can occur.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 46 (Usability Heuristics (NS05)): Option B is correct. <strong>NS05 (Error Prevention)</strong> prioritizes proactive constraints over reactive error messages (NS09): by using a structured calendar picker and disabling invalid submission states until fields validate, the UI eliminates the error before it can occur.
+-->
+---
+<!-- header: 'Ch 6. UX & HCI | Q47 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 6. UX & HCI • Question 47</span>
+    <span class="quiz-prog">Topic: UX for AI Guardrails</span>
+  </div>
+
+  <div class="quiz-qbox">
+    When designing an autonomous AI coding assistant that can inspect directories, edit source files, and execute shell commands, which design pattern best fulfills <strong>Error Prevention (NS05)</strong> and <strong>User Agency (NS03)</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Allowing the agent to execute all file deletions and shell scripts silently in the background without user interruption.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">Requiring explicit human-in-the-loop review and confirmation before executing high-risk file modifications or system terminal commands.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Removing the ability to stop or cancel running background tasks once the AI begins executing code.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Hiding all command execution logs from developers to avoid visual clutter and information overload.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Requiring <strong>Human-in-the-Loop (HITL)</strong> review, staged diff previews, and explicit confirmation prior to destructive file writes or terminal execution fulfills both <strong>Error Prevention (NS05)</strong> and <strong>User Agency (NS03)</strong>.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 47 (UX for AI Guardrails): Option B is correct. Requiring <strong>Human-in-the-Loop (HITL)</strong> review, staged diff previews, and explicit confirmation prior to destructive file writes or terminal execution fulfills both <strong>Error Prevention (NS05)</strong> and <strong>User Agency (NS03)</strong>.
+-->
+---
+<!-- _class: lead -->
+<!-- header: 'Ch 7. Software Testing I | Overview ▾' -->
+
+# **Chapter 7. Software Testing I: Black-Box & White-Box**
+## Testing Axioms, Shift-Left Economics, Boundary Value Analysis, Pairwise & MC/DC
+
+> "Program testing can be used to show the presence of bugs, but never to show their absence!" — *Edsger W. Dijkstra*
+
+<div style="margin-top: 20px;">
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 5 Questions (Q48 – Q52)</span>
+</div>
+
+<!--
+Entering Chapter 7: Software Testing I (Black-Box & White-Box). This section features 5 conceptual questions (Q48–Q52) testing Dijkstra's axiom & Shift-Left, 4n+1 / 6n+1 BVA formulas, Pairwise combinatorial testing, the Condition vs. Branch coverage paradox, and MC/DC vs. MCC sizing.
+-->
+---
+<!-- header: 'Ch 7. Testing I | Q48 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 7. Testing I • Question 48</span>
+    <span class="quiz-prog">Topic: Testing Axioms & Shift-Left</span>
+  </div>
+
+  <div class="quiz-qbox">
+    According to Dijkstra's foundational testing axiom and the Shift-Left principle, what is the primary capability and economic timing of software testing?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">It mathematically proves that a program is completely free of all defects when executed early in requirements.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">It can show the presence of defects but never their absence, and finding bugs early is drastically cheaper.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">It guarantees 100% statement coverage across all modules if automated regression tests are run continuously.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">It replaces the necessity for customer acceptance testing by eliminating defect clustering in production code.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Dijkstra's axiom warns that testing demonstrates the <strong>presence</strong> of bugs, never their complete absence; meanwhile, the <strong>Shift-Left</strong> principle emphasizes early testing in requirements and design where defect remediation costs 10×–100× less.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 48 (Testing Axioms & Shift-Left): Option B is correct. Dijkstra's axiom warns that testing demonstrates the <strong>presence</strong> of bugs, never their complete absence; meanwhile, the <strong>Shift-Left</strong> principle emphasizes early testing in requirements and design where defect remediation costs 10×–100× less.
+-->
+---
+<!-- header: 'Ch 7. Testing I | Q49 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 7. Testing I • Question 49</span>
+    <span class="quiz-prog">Topic: Boundary Value Analysis (BVA)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    A software module accepts <strong>4 independent integer inputs</strong>, each constrained to a valid range <code>[1, 100]</code>. How many test cases are required for <strong>Independent Normal BVA</strong> vs. <strong>Independent Robustness BVA</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">16 test cases for Normal BVA; 24 test cases for Robustness BVA.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">17 test cases for Normal BVA; 25 test cases for Robustness BVA.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">20 test cases for Normal BVA; 28 test cases for Robustness BVA.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">625 test cases for Normal BVA; 2,401 test cases for Robustness BVA.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Under the Single Fault Assumption for <code>n = 4</code>: <strong>Independent Normal BVA</strong> uses <code>4n + 1 = 4(4) + 1 = 17</code> tests (4 boundaries per variable plus 1 all-<code>norm</code> baseline), while <strong>Robustness BVA</strong> uses <code>6n + 1 = 6(4) + 1 = 25</code> tests (adding <code>min-</code> and <code>max+</code>).
+    </div>
+  </div>
+</div>
+
+<!--
+Question 49 (Boundary Value Analysis (BVA)): Option B is correct. Under the Single Fault Assumption for <code>n = 4</code>: <strong>Independent Normal BVA</strong> uses <code>4n + 1 = 4(4) + 1 = 17</code> tests (4 boundaries per variable plus 1 all-<code>norm</code> baseline), while <strong>Robustness BVA</strong> uses <code>6n + 1 = 6(4) + 1 = 25</code> tests (adding <code>min-</code> and <code>max+</code>).
+-->
+---
+<!-- header: 'Ch 7. Testing I | Q50 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 7. Testing I • Question 50</span>
+    <span class="quiz-prog">Topic: Pairwise Combinatorial Testing</span>
+  </div>
+
+  <div class="quiz-qbox">
+    A cloud deployment dashboard has <strong>10 configuration parameters</strong>, each offering <strong>3 possible settings</strong>. Exhaustive testing requires 3<sup>10</sup> = 59,049 test cases. Why do engineers apply <strong>Pairwise (All-Pairs) Testing</strong> here?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">It guarantees 100% white-box path coverage across all nested loops by testing only 10 cases.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">It covers every possible pair of values between any two parameters, catching most interaction bugs with ~15–20 tests.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">It eliminates the need for expected outputs (Test Oracles) by converting all parameters into binary flags.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">It restricts testing to a single variable at a time while holding the other 9 variables at fixed nominal constants.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — NIST empirical studies show that 67%–93% of defects are triggered by 1-way or 2-way parameter interactions. <strong>Pairwise testing</strong> guarantees every value pair across any two parameters appears in at least one test case, compressing 59,049 cases down to ~15–20 tests.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 50 (Pairwise Combinatorial Testing): Option B is correct. NIST empirical studies show that 67%–93% of defects are triggered by 1-way or 2-way parameter interactions. <strong>Pairwise testing</strong> guarantees every value pair across any two parameters appears in at least one test case, compressing 59,049 cases down to ~15–20 tests.
+-->
+---
+<!-- header: 'Ch 7. Testing I | Q51 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 7. Testing I • Question 51</span>
+    <span class="quiz-prog">Topic: Condition vs. Branch Coverage Paradox</span>
+  </div>
+
+  <div class="quiz-qbox">
+    Consider the compound conditional statement: <code>if (A &amp;&amp; B)</code> where <code>A</code> and <code>B</code> are independent boolean variables (evaluated without short-circuit masking). If a test suite executes <strong>Test 1: <code>(A = True, B = False)</code></strong> and <strong>Test 2: <code>(A = False, B = True)</code></strong>, what coverage levels are achieved?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">100% Branch Coverage, but only 50% Condition Coverage.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">100% Condition Coverage, but only 50% Branch Coverage.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Both 100% Condition Coverage and 100% Branch Coverage.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Neither Condition Coverage nor Branch Coverage reaches 100%.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — Both atomic conditions <code>A</code> and <code>B</code> evaluate to both <code>True</code> and <code>False</code> (achieving <strong>100% Condition Coverage</strong>), yet the overall decision <code>A &amp;&amp; B</code> evaluates to <code>False</code> in both tests—so the <code>True</code> branch is never taken (<strong>50% Branch Coverage</strong>).
+    </div>
+  </div>
+</div>
+
+<!--
+Question 51 (Condition vs. Branch Coverage Paradox): Option B is correct. Both atomic conditions <code>A</code> and <code>B</code> evaluate to both <code>True</code> and <code>False</code> (achieving <strong>100% Condition Coverage</strong>), yet the overall decision <code>A &amp;&amp; B</code> evaluates to <code>False</code> in both tests—so the <code>True</code> branch is never taken (<strong>50% Branch Coverage</strong>).
+-->
+---
+<!-- header: 'Ch 7. Testing I | Q52 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 7. Testing I • Question 52</span>
+    <span class="quiz-prog">Topic: Advanced White-Box Criteria (MC/DC)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    An avionics flight-control module contains a decision with <strong><code>n = 4</code> independent boolean conditions</strong>. Under <strong>DO-178C Level A</strong>, what is the minimum number of test cases required to achieve <strong>100% MC/DC</strong>, compared to <strong>100% Multiple Condition Coverage (MCC)</strong>?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">MC/DC requires <code>n = 4</code> test cases; MCC requires <code>2n = 8</code> test cases.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="true">
+      <span class="q-badge">B</span>
+      <span class="q-text">MC/DC requires <code>n + 1 = 5</code> test cases; MCC requires <code>2<sup>n</sup> = 16</code> test cases.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">MC/DC requires <code>4n + 1 = 17</code> test cases; MCC requires <code>5<sup>n</sup> = 625</code> test cases.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">MC/DC requires <code>2<sup>n</sup> = 16</code> test cases; MCC requires <code>n! = 24</code> test cases.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: B</strong> — <strong>MC/DC</strong> requires one independence pair per condition while sharing baseline rows, scaling linearly with a minimum of <code>n + 1 = 5</code> tests; <strong>MCC</strong> requires the complete boolean truth table across all <code>n</code> conditions, scaling exponentially at <code>2<sup>n</sup> = 16</code> tests.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 52 (Advanced White-Box Criteria (MC/DC)): Option B is correct. <strong>MC/DC</strong> requires one independence pair per condition while sharing baseline rows, scaling linearly with a minimum of <code>n + 1 = 5</code> tests; <strong>MCC</strong> requires the complete boolean truth table across all <code>n</code> conditions, scaling exponentially at <code>2<sup>n</sup> = 16</code> tests.
+-->
+---
+<!-- _class: lead -->
+<!-- header: 'Ch 8. Software Testing II | Overview ▾' -->
+
+# **Chapter 8. Software Testing II: Integration & System**
+## Integration Strategies, Test Doubles & Over-Mocking, and System Resilience Metrics
+
+> "Integration testing catches the contract mismatches and timing faults that hide between individually passing unit tests." — *Software Testing Practice*
+
+<div style="margin-top: 20px;">
+  <span class="quiz-tag" style="font-size: 14px; padding: 6px 16px;">🎯 3 Questions (Q53 – Q55)</span>
+</div>
+
+<!--
+Entering Chapter 8: Software Testing II (Integration & System). This section closes the deck with 3 conceptual questions (Q53–Q55) covering Top-Down vs. Bottom-Up integration strategies, the blind spots of over-mocking, and RTO vs. RPO resilience metrics.
+-->
+---
+<!-- header: 'Ch 8. Testing II | Q53 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 8. Testing II • Question 53</span>
+    <span class="quiz-prog">Topic: Choosing an Integration Strategy</span>
+  </div>
+
+  <div class="quiz-qbox">
+    An autonomous-driving team has fragile, overheating sensor hardware at the bottom and decision algorithms at the top. Which integration strategy is most reasonable at this stage?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Big-Bang integration, then drive the whole vehicle on the road.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">Bottom-Up integration, reading the real sensor bus for long periods.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">Top-Down integration, using stubs to simulate radar data for the algorithms.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">Skip integration testing because unit tests already cover the sensor module.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — Fragile hardware should be protected early on; <strong>Top-Down integration</strong> uses <strong>stubs</strong> to feed simulated radar and lidar streams to the decision layer so control and path planning can be verified safely while isolating interface timing and protocol faults.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 53 (Choosing an Integration Strategy): Option C is correct. Fragile hardware should be protected early on; <strong>Top-Down integration</strong> uses <strong>stubs</strong> to feed simulated radar and lidar streams to the decision layer so control and path planning can be verified safely while isolating interface timing and protocol faults.
+-->
+---
+<!-- header: 'Ch 8. Testing II | Q54 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 8. Testing II • Question 54</span>
+    <span class="quiz-prog">Topic: Test Doubles & Over-Mocking</span>
+  </div>
+
+  <div class="quiz-qbox">
+    A reviewer tells a developer to avoid mocking the tax calculator, the discount engine and the order entity in a checkout test. Which of the following is <strong>NOT</strong> a drawback of over-mocking?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">Refactoring helper methods makes tests fail unexpectedly (brittle tests).</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">The test merely re-types production logic in Mockito syntax.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="false">
+      <span class="q-badge">C</span>
+      <span class="q-text">Contract changes of real dependencies are hidden, giving false green lights.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="true">
+      <span class="q-badge">D</span>
+      <span class="q-text">The test automatically exercises real database locks and finds deadlocks.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: D</strong> — An in-memory mock has <strong>no real database locking or transaction isolation</strong>, so it cannot expose deadlocks—making D a blind spot of over-mocking rather than a feature. Options A, B, and C are the classic drawbacks of over-mocking.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 54 (Test Doubles & Over-Mocking): Option D is correct. An in-memory mock has <strong>no real database locking or transaction isolation</strong>, so it cannot expose deadlocks—making D a blind spot of over-mocking rather than a feature. Options A, B, and C are the classic drawbacks of over-mocking.
+-->
+---
+<!-- header: 'Ch 8. Testing II | Q55 of 55 ▾' -->
+
+<div class="quiz-layout">
+  <div class="quiz-meta">
+    <span class="quiz-tag">Ch 8. Testing II • Question 55</span>
+    <span class="quiz-prog">Topic: Resilience Metrics (RTO / RPO)</span>
+  </div>
+
+  <div class="quiz-qbox">
+    A bank's disaster-recovery specification states: "After a data-center power failure, the standby site must restore transfers within <strong>3 minutes</strong>, and <strong>no confirmed transaction may be lost</strong>." Which metrics do these two requirements correspond to, in order?
+  </div>
+
+  <div class="quiz-grid">
+    <div class="quiz-choice" data-opt="A" data-correct="false">
+      <span class="q-badge">A</span>
+      <span class="q-text">MTBF = 3 minutes, MTTR = 0 seconds.</span>
+    </div>
+    <div class="quiz-choice" data-opt="B" data-correct="false">
+      <span class="q-badge">B</span>
+      <span class="q-text">RPO = 3 minutes, RTO = 0 seconds.</span>
+    </div>
+    <div class="quiz-choice" data-opt="C" data-correct="true">
+      <span class="q-badge">C</span>
+      <span class="q-text">RTO = 3 minutes, RPO = 0 seconds.</span>
+    </div>
+    <div class="quiz-choice" data-opt="D" data-correct="false">
+      <span class="q-badge">D</span>
+      <span class="q-text">MTTR = 3 minutes, MTBF = 0 seconds.</span>
+    </div>
+  </div>
+
+  <div class="quiz-fb state-idle">
+    <div class="fb-head">
+      <span class="fb-msg">👉 Click an option above to test your understanding</span>
+      <span class="btn-retry" style="display: none;">↺ Retry</span>
+    </div>
+    <div class="fb-body">
+      <strong>💡 Correct Answer: C</strong> — <strong>RTO (Recovery Time Objective)</strong> caps forward service downtime (must restore within 3 minutes), while <strong>RPO (Recovery Point Objective)</strong> caps backward data loss (0 seconds means zero confirmed transactions may disappear). MTBF and MTTR measure average intervals rather than recovery targets.
+    </div>
+  </div>
+</div>
+
+<!--
+Question 55 (Resilience Metrics (RTO / RPO)): Option C is correct. <strong>RTO (Recovery Time Objective)</strong> caps forward service downtime (must restore within 3 minutes), while <strong>RPO (Recovery Point Objective)</strong> caps backward data loss (0 seconds means zero confirmed transactions may disappear). MTBF and MTTR measure average intervals rather than recovery targets.
+-->
+---
+<!-- _class: lead -->
+<!-- header: 'SE Self-Study Quiz Deck ▾ | Complete' -->
 
 # **🎉 Congratulations! Quiz Deck Completed**
-## You Have Reviewed All 31 Conceptual Milestones
+## You Have Reviewed All 55 Conceptual Milestones Across Chapters 1–8
 
-> "Continuous improvement is better than delayed perfection." — Mark Twain
+> "Continuous improvement is better than delayed perfection." — *Mark Twain*
 
-<div class="three-columns" style="margin-top: 25px;">
+<div class="four-columns" style="margin-top: 16px; gap: 10px;">
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">📘 Review Ch 1</h3>
-  <p style="font-size: 13.5px; color: #475569;">Revisit Software Crisis, ISO 25010 & Ethics concepts.</p>
-  <div style="margin-top: 10px;">
-    <a href="#4" class="btn-secondary" style="display: inline-block; padding: 4px 12px; font-size: 12px; text-decoration: none; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #0284c7; font-weight: 700;">Jump to Q01 ➔</a>
-
-</div>
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">📘 Review Ch 1</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Crisis, ISO 25010 & Ethics</p>
+  <a href="#4" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q01 ➔</a>
 </div>
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">⚙️ Review Ch 2</h3>
-  <p style="font-size: 13.5px; color: #475569;">Revisit Agile, Scrum, Kanban & TDD cycles.</p>
-  <div style="margin-top: 10px;">
-    <a href="#14" class="btn-secondary" style="display: inline-block; padding: 4px 12px; font-size: 12px; text-decoration: none; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #0284c7; font-weight: 700;">Jump to Q10 ➔</a>
-
-</div>
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">⚙️ Review Ch 2</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Agile, Scrum, Debt & TDD</p>
+  <a href="#14" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q10 ➔</a>
 </div>
 
-<div class="card">
-  <h3 style="color: #0284c7; margin-bottom: 6px;">📋 Review Ch 3</h3>
-  <p style="font-size: 13.5px; color: #475569;">Revisit Elicitation, NFR metrics & Use Cases.</p>
-  <div style="margin-top: 10px;">
-    <a href="#29" class="btn-secondary" style="display: inline-block; padding: 4px 12px; font-size: 12px; text-decoration: none; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; color: #0284c7; font-weight: 700;">Jump to Q24 ➔</a>
-
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">📋 Review Ch 3</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Elicitation, NFRs & Use Cases</p>
+  <a href="#29" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q24 ➔</a>
 </div>
+
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">📐 Review Ch 4</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">UML Perspectives & PlantUML</p>
+  <a href="#38" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q32 ➔</a>
+</div>
+
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">🏛️ Review Ch 5</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Design, DbC & Polyglot DBs</p>
+  <a href="#47" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q40 ➔</a>
+</div>
+
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">🎨 Review Ch 6</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Signifiers, NS05 & UX4AI</p>
+  <a href="#53" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q45 ➔</a>
+</div>
+
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">🧪 Review Ch 7</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">BVA, Pairwise & MC/DC</p>
+  <a href="#57" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q48 ➔</a>
+</div>
+
+<div class="card" style="padding: 10px 12px;">
+  <h3 style="color: #0284c7; margin: 0 0 4px 0; font-size: 15px;">🔗 Review Ch 8</h3>
+  <p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">Integration, Mocks & RTO/RPO</p>
+  <a href="#63" class="btn-secondary" style="padding: 2px 10px; font-size: 11.5px;">Jump to Q53 ➔</a>
 </div>
 
 </div>
 
 <!--
-Congratulations on completing the Comprehensive Self-Study Quiz Deck!
-
-You have actively tested yourself on all 31 essential questions across the Introduction, Process Models, and Requirements Engineering chapters.
-
-Use the jump links to return to any challenging topic and strengthen your mastery.
-
-To summarize this slide, remember this key takeaway: Active self-quizzing builds resilient engineering intuition that translates directly into robust production systems.
+Congratulations on completing all 55 conceptual check questions across Chapters 1 through 8! Use any review card above to revisit challenging topics and reinforce resilient software engineering intuition.
 -->
-
 <script>
 (function() {
   // =========================================================================
@@ -2318,11 +3539,139 @@ To summarize this slide, remember this key takeaway: Active self-quizzing builds
     });
   }
 
+
+  // =========================================================================
+  // 4. Interactive Quiz Choice Handling & Keyboard Shortcuts (A-D, R)
+  // =========================================================================
+  function initQuizInteraction() {
+    const isEnPage = !/[\u4e00-\u9fa5]/.test((document.querySelector('h1') || {}).textContent || '');
+    const msgGuide = isEnPage
+      ? '👉 Click an option (or press A–D) to test your understanding'
+      : '👉 請點選左側選項（或按 A–D 鍵）進行自我檢測';
+    const msgCorrect = isEnPage
+      ? '<span style="color:#15803d;font-weight:700;">🎉 Correct! Well done! 👏</span>'
+      : '<span style="color:#15803d;font-weight:700;">🎉 太棒了，完全答對！👏</span>';
+    const msgWrong = function(opt) {
+      return isEnPage
+        ? '<span style="color:#dc2626;font-weight:700;">❌ Option (' + opt + ') is not quite right — try another! 💪</span>'
+        : '<span style="color:#dc2626;font-weight:700;">❌ 選項 (' + opt + ') 不太對喔，再換個選項試試看！💪</span>';
+    };
+
+    document.querySelectorAll('.quiz-layout').forEach(function(layout) {
+      if (layout.dataset.quizBound) return;
+      layout.dataset.quizBound = 'true';
+
+      const choices = Array.from(layout.querySelectorAll('.quiz-choice'));
+      const fbBox = layout.querySelector('.quiz-fb');
+      if (!fbBox || choices.length === 0) return;
+
+      const fbMsg = fbBox.querySelector('.fb-msg');
+      const btnRetry = fbBox.querySelector('.btn-retry');
+
+      let guideEl = fbBox.querySelector('.fb-guide');
+      if (!guideEl) {
+        guideEl = document.createElement('div');
+        guideEl.className = 'fb-guide';
+        guideEl.textContent = msgGuide;
+        fbBox.appendChild(guideEl);
+      }
+
+      function handleChoice(choice) {
+        if (!choice) return;
+        const opt = choice.dataset.opt || '';
+        const isCorrect = choice.dataset.correct === 'true';
+        if (isCorrect) {
+          choices.forEach(function(c) {
+            c.classList.remove('is-wrong');
+            c.style.pointerEvents = 'none';
+          });
+          choice.classList.add('is-correct');
+          fbBox.className = 'quiz-fb state-correct';
+          if (fbMsg) fbMsg.innerHTML = msgCorrect;
+          if (btnRetry) btnRetry.style.display = 'inline-block';
+          if (guideEl) guideEl.style.display = 'none';
+        } else {
+          choice.classList.add('is-wrong');
+          choice.style.animation = 'none';
+          void choice.offsetHeight;
+          choice.style.animation = 'quizShake 0.35s ease-in-out';
+          fbBox.className = 'quiz-fb state-wrong';
+          if (fbMsg) fbMsg.innerHTML = msgWrong(opt);
+          if (btnRetry) btnRetry.style.display = 'inline-block';
+          if (guideEl) guideEl.style.display = 'none';
+        }
+      }
+
+      function resetQuiz() {
+        choices.forEach(function(c) {
+          c.classList.remove('is-wrong', 'is-correct');
+          c.style.pointerEvents = '';
+          c.style.animation = '';
+        });
+        fbBox.className = 'quiz-fb state-idle';
+        if (fbMsg) fbMsg.textContent = msgGuide;
+        if (btnRetry) btnRetry.style.display = 'none';
+        if (guideEl) guideEl.style.display = '';
+      }
+
+      choices.forEach(function(choice) {
+        choice.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          handleChoice(choice);
+        });
+      });
+
+      if (btnRetry) {
+        btnRetry.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          resetQuiz();
+        });
+      }
+    });
+
+    if (!window._quizKeyBound) {
+      window._quizKeyBound = true;
+      window.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT' || activeEl.isContentEditable)) {
+          return;
+        }
+        const activeSlide =
+          document.querySelector('svg.bespoke-marp-active section') ||
+          document.querySelector('section[id="' + ((window.location.hash || '#1').slice(1)) + '"]');
+        if (!activeSlide) return;
+        const layout = activeSlide.querySelector('.quiz-layout');
+        if (!layout) return;
+
+        const key = (e.key || '').toUpperCase();
+        if (['A', 'B', 'C', 'D'].indexOf(key) !== -1) {
+          const targetChoice = layout.querySelector('.quiz-choice[data-opt="' + key + '"]');
+          if (targetChoice && targetChoice.style.pointerEvents !== 'none') {
+            e.preventDefault();
+            e.stopPropagation();
+            targetChoice.click();
+          }
+        } else if (key === 'R') {
+          const retryBtn = layout.querySelector('.btn-retry');
+          if (retryBtn && retryBtn.style.display !== 'none') {
+            e.preventDefault();
+            e.stopPropagation();
+            retryBtn.click();
+          }
+        }
+      }, true);
+    }
+  }
+
   // Initialize all features
   function init() {
     initHeaderDropdown();
     initNumberQuickJump();
     initSplitImageHoverZoom();
+    initQuizInteraction();
   }
 
   if (document.readyState === 'loading') {
