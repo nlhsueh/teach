@@ -127,6 +127,17 @@
    * **Exam 與 Quiz 合併單一 XML 檔（以 Category 分流）**：
      - 同一階段之隨堂練習（Quiz）與正式考試（Exam）一律合併輸出為**單一 Moodle XML 檔案**，僅以 `<category>` 階層路徑區隔（例如 `$course$/top/SQA_Part2_Quiz/...` 與 `$course$/top/SQA_Final_Exam/...`），一次匯入 Moodle 即可自動分類。
      - 匯入 Moodle 前，使用 `scripts/moodle_xml_previewer.html` 進行純本機健檢、試做與審題標記。
+9. **教學簡報影片自動化產製規範 (Slide Video Production Standards)**：
+   * 產製腳本：`scripts/generate_slide_videos.py`（以 Marp `.md` 註解與編譯後 `.pdf` 依小節批次產出 1280×720 H.264 MP4，並同步產出英文字幕 `.srt` 與時間軸完全對齊之繁體中文字幕 `_zh-TW.srt`）。
+   * **三合一自然收尾設計（杜絕結尾突兀切斷）**：
+     - **口語收束語**：每小節最後一頁旁白尾端自動加上簡短自然收尾語（含下一節預告，最後一節則作本章總結收尾）。
+     - **留白與淡出**：最後一頁旁白結束後保留 **1.5 秒** 定格靜音緩衝，並於尾端執行 **0.8 秒** 畫面淡出（Fade Out）。
+     - **統一學術 Outro 片尾卡**：銜接 **4.5 秒** 統一深藍學術風片尾卡（顯示課程名稱、本節完成標示、`Up Next` 下一節預告與授課教授資訊，含淡入淡出），方便 YouTube 直接套用片尾畫面（End Screen）而不遮擋投影片。
+   * **測驗題（CCQ / 填字 Quiz）引導與思考停頓規範**：
+     - 偵測到 `ccq-columns`、`Concept Check Question` 或 `fill-blank-container` 等測驗投影片時，**嚴禁逐字朗讀題目與選項**。
+     - 改為簡短口語引導（點出該題對應核心主題，並主動提示觀眾**「可以按暫停鍵思考一下」**），接著在該頁停留 **10 秒** 靜音思考緩衝時間（畫面上保持題目供閱讀），再接續下一頁（或於無獨立解答頁時進入下一節）。
+   * **自動產出 YouTube 上架素材 (`youtube_descriptions.md`)**：
+     - 每次產片完成後，必須自動於影片輸出目錄（例如 `SE/Slide/video-en/ch04/`）同步產生 **`youtube_descriptions.md`**，完整提供每一支影片的 **YouTube Title（< 100 字元、中英雙語）**、**YouTube Description（含中英文重點條列、授課資訊與 Hashtags）** 與影片時長，方便直接複製貼上至 YouTube Studio。
 
 ---
 
