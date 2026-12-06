@@ -128,11 +128,17 @@
      - 同一階段之隨堂練習（Quiz）與正式考試（Exam）一律合併輸出為**單一 Moodle XML 檔案**，僅以 `<category>` 階層路徑區隔（例如 `$course$/top/SQA_Part2_Quiz/...` 與 `$course$/top/SQA_Final_Exam/...`），一次匯入 Moodle 即可自動分類。
      - 匯入 Moodle 前，使用 `scripts/moodle_xml_previewer.html` 進行純本機健檢、試做與審題標記。
 9. **教學簡報影片自動化產製規範 (Slide Video Production Standards)**：
-   * 產製腳本：`scripts/generate_slide_videos.py`（以 Marp `.md` 註解與編譯後 `.pdf` 依小節批次產出 1280×720 H.264 MP4，並同步產出英文字幕 `.srt` 與時間軸完全對齊之繁體中文字幕 `_zh-TW.srt`）。
+   * 產製腳本：`scripts/generate_slide_videos.py`（支援 `--html` Playwright 互動式錄製模式與 `.pdf` 靜態模式，依小節批次產出 1280×720 H.264 MP4，並同步產出英文字幕 `.srt` 與時間軸完全對齊之繁體中文字幕 `_zh-TW.srt`）。
+   * **互動式簡報錄製模式（`--html`，預設優先採用）**：
+     - **分段揭露（Fragment Reveals）**：依旁白語句節奏自動觸發 Marp `Space` 鍵逐步顯示 `data-marpit-fragment` 條目。
+     - **圖片懸停原地放大（Hover Image Zoom）**：當旁白提及圖表、流程圖或架構圖時，自動觸發 CSS 原地放大效果（`is-inplace-zoomed`），講完後平滑復原。
+     - **紅色雷射筆動態導引（Laser Pointer）**：於講述標題、重點卡片、表格列或放大圖示時，透過發光紅色雷射光點即時指向對應視覺區域。
    * **三合一自然收尾設計（杜絕結尾突兀切斷）**：
      - **口語收束語**：每小節最後一頁旁白尾端自動加上簡短自然收尾語（含下一節預告，最後一節則作本章總結收尾）。
      - **留白與淡出**：最後一頁旁白結束後保留 **1.5 秒** 定格靜音緩衝，並於尾端執行 **0.8 秒** 畫面淡出（Fade Out）。
      - **統一學術 Outro 片尾卡**：銜接 **4.5 秒** 統一深藍學術風片尾卡（顯示課程名稱、本節完成標示、`Up Next` 下一節預告與授課教授資訊，含淡入淡出），方便 YouTube 直接套用片尾畫面（End Screen）而不遮擋投影片。
+   * **精簡單頁總結（杜絕冗贅複述）**：
+     - 投影片旁白若於每頁結尾皆附帶「`To summarize this slide, remember this key takeaway: ...`」等重複性總結句，容易造成聽覺繁瑣；產片腳本僅在**該頁主文旁白確實較長且資訊密集（≥ 140 英文單字）**時才保留單頁總結，一般頁面自動省略。
    * **測驗題（CCQ / 填字 Quiz）引導與思考停頓規範**：
      - 偵測到 `ccq-columns`、`Concept Check Question` 或 `fill-blank-container` 等測驗投影片時，**嚴禁逐字朗讀題目與選項**。
      - 改為簡短口語引導（點出該題對應核心主題，並主動提示觀眾**「可以按暫停鍵思考一下」**），接著在該頁停留 **10 秒** 靜音思考緩衝時間（畫面上保持題目供閱讀），再接續下一頁（或於無獨立解答頁時進入下一節）。

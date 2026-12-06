@@ -104,6 +104,18 @@ def extract_narration(slide_md: str) -> str:
     note = note.replace("<<include>>", "include").replace("<<extend>>", "extend")
     note = note.replace("«include»", "include").replace("«extend»", "extend")
     note = re.sub(r"\s+", " ", note).strip()
+
+    # Drop repetitive per-slide summary sentences unless the slide narration is genuinely dense (>= 140 words)
+    summary_re = re.compile(
+        r"\s*(?:To summarize this slide(?:,\s*remember this key takeaway)?\s*[:：]|Key takeaway\s*[:：])\s*.*$",
+        flags=re.I,
+    )
+    m_sum = summary_re.search(note)
+    if m_sum:
+        body_before = note[: m_sum.start()].strip()
+        if len(body_before.split()) < 140:
+            note = body_before
+
     return note
 
 
@@ -190,11 +202,27 @@ def group_into_sections(
     return sections
 
 
-def render_pdf_pages(pdf_path: Path, out_img_dir: Path) -> List[Path]:
+def is_blank_overflow_page(page) -> bool:
+    """Detect accidental Marp PDF overflow pages containing only header, footer, and page number."""
+    if len(page.get_images()) > 0:
+        return False
+    lines = [ln.strip() for ln in page.get_text().splitlines() if ln.strip()]
+    # Typical blank Marp page has <= 3 short lines (header, footer, page number)
+    return len(lines) <= 3 and sum(len(ln) for ln in lines) < 120
+
+
+def render_pdf_pages(pdf_path: Path, out_img_dir: Path, expected_count: Optional[int] = None) -> List[Path]:
     out_img_dir.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open(str(pdf_path))
+    pages = list(doc)
+    if expected_count is not None and len(pages) > expected_count:
+        filtered = [p for p in pages if not is_blank_overflow_page(p)]
+        if len(filtered) == expected_count:
+            print(f"  [INFO] Filtered {len(pages) - len(filtered)} blank overflow PDF page(s) to match {expected_count} MD slides.")
+            pages = filtered
+
     paths: List[Path] = []
-    for i, page in enumerate(doc, 1):
+    for i, page in enumerate(pages, 1):
         # Compute scale to exact 1280x720
         rect = page.rect
         sx = VIDEO_W / rect.width
@@ -475,6 +503,333 @@ def build_outro_segment(img_path: Path, duration: float, out_mp4: Path) -> None:
     ])
 
 
+def build_multiframe_slide_segment(
+    frames: List[Tuple[Path, float]],
+    audio_mp3: Path,
+    total_dur: float,
+    out_mp4: Path,
+    work_dir: Path,
+    fade_out_sec: float = 0.0,
+) -> None:
+    """Build a slide MP4 segment from 1 or more interactive keyframe PNGs + audio."""
+    if len(frames) == 1:
+        build_slide_segment(frames[0][0], audio_mp3, total_dur, out_mp4, fade_out_sec=fade_out_sec)
+        return
+
+    # Write ffmpeg concat demuxer file for variable-duration keyframes
+    flist = work_dir / f"frames_{out_mp4.stem}.txt"
+    lines = []
+    for p, dur in frames:
+        lines.append(f"file '{p.resolve().as_posix()}'")
+        lines.append(f"duration {max(0.1, dur):.3f}")
+    # Repeat last frame per ffmpeg concat demuxer requirement
+    lines.append(f"file '{frames[-1][0].resolve().as_posix()}'")
+    flist.write_text("\n".join(lines), encoding="utf-8")
+
+    vf_parts = [f"fps={FPS}", f"scale={VIDEO_W}:{VIDEO_H}", "format=yuv420p"]
+    if fade_out_sec > 0.0:
+        fade_start = max(0.0, total_dur - fade_out_sec)
+        vf_parts.append(f"fade=t=out:st={fade_start:.3f}:d={fade_out_sec:.3f}:color=0x0b192c")
+    vf = ",".join(vf_parts)
+    af = f"aresample={AUDIO_SR},aformat=channel_layouts=stereo,apad=whole_dur={total_dur:.3f}"
+    run_ffmpeg([
+        "ffmpeg", "-y",
+        "-f", "concat", "-safe", "0", "-i", str(flist),
+        "-i", str(audio_mp3),
+        "-t", f"{total_dur:.3f}",
+        "-vf", vf,
+        "-af", af,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-c:a", "aac", "-b:a", "128k", "-ar", str(AUDIO_SR), "-ac", "2",
+        "-movflags", "+faststart",
+        str(out_mp4),
+    ])
+
+
+class InteractiveSlideRecorder:
+    """Drives compiled Marp HTML in headless Chromium (async Playwright) to capture fragments, hover zoom, and laser pointer."""
+
+    def __init__(self, html_path: Path):
+        self.html_url = html_path.resolve().as_uri()
+        self._pw = None
+        self._browser = None
+        self._page = None
+
+    async def __aenter__(self):
+        from playwright.async_api import async_playwright
+        self._pw = await async_playwright().start()
+        self._browser = await self._pw.chromium.launch(headless=True)
+        ctx = await self._browser.new_context(viewport={"width": VIDEO_W, "height": VIDEO_H})
+        self._page = await ctx.new_page()
+        await self._page.goto(self.html_url + "#1", wait_until="load")
+        await self._page.wait_for_timeout(450)
+        await self._inject_overlay()
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        if self._browser:
+            await self._browser.close()
+        if self._pw:
+            await self._pw.stop()
+
+    async def _inject_overlay(self):
+        await self._page.add_style_tag(content="""
+            .bespoke-marp-osc { display: none !important; opacity: 0 !important; }
+            #aggy-laser {
+                position: fixed;
+                left: -100px;
+                top: -100px;
+                width: 20px;
+                height: 20px;
+                margin-left: -10px;
+                margin-top: -10px;
+                border-radius: 50%;
+                background: radial-gradient(circle, #ffffff 0%, #ff2d55 32%, rgba(255, 23, 68, 0.85) 58%, rgba(255, 23, 68, 0) 76%);
+                box-shadow: 0 0 14px 6px rgba(255, 23, 68, 0.55);
+                pointer-events: none;
+                z-index: 999999;
+                display: none;
+            }
+            img.aggy-force-zoom {
+                transform: scale(1.38) !important;
+                transform-origin: right bottom !important;
+                z-index: 220 !important;
+                position: relative !important;
+                background-color: #f8fafc !important;
+                border-radius: 10px !important;
+                box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28) !important;
+            }
+        """)
+        await self._page.evaluate("""() => {
+            if (!document.getElementById('aggy-laser')) {
+                const dot = document.createElement('div');
+                dot.id = 'aggy-laser';
+                document.body.appendChild(dot);
+            }
+        }""")
+
+    async def _set_laser(self, x: Optional[float], y: Optional[float]):
+        if x is None or y is None:
+            await self._page.evaluate("() => { const d = document.getElementById('aggy-laser'); if (d) d.style.display = 'none'; }")
+        else:
+            cx = max(24.0, min(VIDEO_W - 24.0, float(x)))
+            cy = max(24.0, min(VIDEO_H - 24.0, float(y)))
+            await self._page.evaluate(
+                "([x, y]) => { const d = document.getElementById('aggy-laser'); if (d) { d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; } }",
+                [cx, cy],
+            )
+
+    async def _goto_slide(self, page_num: int):
+        await self._page.mouse.move(4, 4)
+        await self._set_laser(None, None)
+        await self._page.evaluate(f"() => {{ location.hash = '#{page_num}'; }}")
+        await self._page.wait_for_timeout(180)
+        await self._page.evaluate("""() => {
+            const sec = document.querySelector('svg.bespoke-marp-active section');
+            if (!sec) return;
+            sec.querySelectorAll('img.is-inplace-zoomed, img.aggy-force-zoom').forEach(im => {
+                im.classList.remove('is-inplace-zoomed', 'aggy-force-zoom');
+            });
+        }""")
+
+    async def _inspect_active_slide(self) -> dict:
+        return await self._page.evaluate("""() => {
+            const sec = document.querySelector('svg.bespoke-marp-active section');
+            if (!sec) return {frags: 0, isLead: true, zoomImg: null, points: []};
+            const isLead = sec.classList.contains('lead') || sec.classList.contains('full-image-slide') || sec.classList.contains('outline-slide');
+            const frags = sec.querySelectorAll('[data-marpit-fragment]').length;
+
+            let zoomImg = null;
+            const imgSelectors = '.content-figure img, .split73 img, .split64 img, .card img, .two-columns img';
+            for (const im of sec.querySelectorAll(imgSelectors)) {
+                if (im.classList.contains('emoji') || im.classList.contains('name-card')) continue;
+                if (im.closest('.ccq-logo')) continue;
+                const r = im.getBoundingClientRect();
+                if (r.width >= 90 && r.height >= 70 && r.width < 880 && r.height < 520) {
+                    zoomImg = {x: r.x + r.width * 0.5, y: r.y + r.height * 0.5, w: r.width, h: r.height};
+                    break;
+                }
+            }
+
+            const points = [];
+            const candidates = sec.querySelectorAll('h2, .card h3, blockquote, ul > li, ol > li');
+            for (const el of candidates) {
+                const st = getComputedStyle(el);
+                if (st.visibility === 'hidden' || parseFloat(st.opacity) < 0.2) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width < 30 || r.height < 12 || r.y < 30 || r.y > 675) continue;
+                points.push({x: Math.min(r.x + 26, r.x + r.width * 0.25), y: r.y + Math.min(r.height * 0.5, 18)});
+            }
+            return {frags, isLead, zoomImg, points};
+        }""")
+
+    async def _get_latest_fragment_point(self) -> Optional[Tuple[float, float]]:
+        pt = await self._page.evaluate("""() => {
+            const sec = document.querySelector('svg.bespoke-marp-active section');
+            if (!sec) return null;
+            const cur = sec.querySelector('[data-bespoke-marp-current-fragment]');
+            if (!cur) return null;
+            const target = cur.querySelector('h3, strong, li') || cur;
+            const r = target.getBoundingClientRect();
+            if (r.width < 10 || r.height < 10) return null;
+            return {x: Math.min(r.x + 28, r.x + r.width * 0.25), y: r.y + Math.min(r.height * 0.45, 22)};
+        }""")
+        return (pt["x"], pt["y"]) if pt else None
+
+    async def _hover_zoom_image(self, enable: bool) -> Optional[Tuple[float, float]]:
+        if enable:
+            info = await self._page.evaluate("""() => {
+                const sec = document.querySelector('svg.bespoke-marp-active section');
+                if (!sec) return null;
+                const imgSelectors = '.content-figure img, .split73 img, .split64 img, .card img, .two-columns img';
+                for (const im of sec.querySelectorAll(imgSelectors)) {
+                    if (im.classList.contains('emoji') || im.classList.contains('name-card')) continue;
+                    if (im.closest('.ccq-logo')) continue;
+                    const r = im.getBoundingClientRect();
+                    if (r.width >= 90 && r.height >= 70 && r.width < 880 && r.height < 520) {
+                        im.classList.add('is-inplace-zoomed');
+                        return {x: r.x + r.width * 0.5, y: r.y + r.height * 0.5};
+                    }
+                }
+                return null;
+            }""")
+            if not info:
+                return None
+            await self._page.mouse.move(info["x"], info["y"])
+            await self._page.wait_for_timeout(320)
+            zoomed = await self._page.evaluate("""() => {
+                const sec = document.querySelector('svg.bespoke-marp-active section');
+                const im = sec ? sec.querySelector('img.is-inplace-zoomed') : null;
+                if (!im) return null;
+                if (getComputedStyle(im).transform === 'none') {
+                    im.classList.add('aggy-force-zoom');
+                }
+                const r = im.getBoundingClientRect();
+                return {x: r.x + r.width * 0.5, y: r.y + r.height * 0.48};
+            }""")
+            await self._page.wait_for_timeout(240)
+            return (zoomed["x"], zoomed["y"]) if zoomed else (info["x"], info["y"])
+        else:
+            await self._page.mouse.move(4, 4)
+            await self._page.evaluate("""() => {
+                const sec = document.querySelector('svg.bespoke-marp-active section');
+                if (!sec) return;
+                sec.querySelectorAll('img.is-inplace-zoomed, img.aggy-force-zoom').forEach(im => {
+                    im.classList.remove('is-inplace-zoomed', 'aggy-force-zoom');
+                });
+            }""")
+            await self._page.wait_for_timeout(220)
+            return None
+
+    async def capture_slide_frames(
+        self,
+        slide: SlideData,
+        audio_dur: float,
+        total_dur: float,
+        frame_dir: Path,
+    ) -> List[Tuple[Path, float]]:
+        """Captures interactive keyframes (fragments, hover zoom, laser pointer) summing to total_dur."""
+        await self._goto_slide(slide.page_num)
+        info = await self._inspect_active_slide()
+        frags = info["frags"]
+        is_lead = info["isLead"]
+        has_zoom_img = info["zoomImg"] is not None
+        points = info["points"]
+
+        frames: List[Tuple[Path, float]] = []
+        fidx = 0
+
+        async def snap(dur: float):
+            nonlocal fidx
+            fidx += 1
+            p = frame_dir / f"p{slide.page_num:03d}_f{fidx:02d}.png"
+            await self._page.screenshot(path=str(p))
+            frames.append((p, dur))
+
+        # 1. CCQ / Fill-in-the-blank: reveal everything immediately, clean screen for 10s thinking pause
+        if slide.is_ccq or slide.is_fill_blank:
+            for _ in range(frags):
+                await self._page.keyboard.press("Space")
+                await self._page.wait_for_timeout(90)
+            await self._set_laser(None, None)
+            await snap(total_dur)
+            return frames
+
+        # 2. Lead / Title / Full-image slide: clean single frame (no clutter)
+        if is_lead and frags == 0 and not has_zoom_img:
+            await self._set_laser(None, None)
+            await snap(total_dur)
+            return frames
+
+        # 3. Interactive slide WITH fragments (Space-key reveals synced to narration!)
+        if frags > 0:
+            has_zoom_step = has_zoom_img and audio_dur >= 10.0
+            total_steps = (1 + frags) + (2 if has_zoom_step else 0)
+            step_dur = audio_dur / total_steps
+            tail_pause = max(0.0, total_dur - audio_dur)
+
+            if points:
+                await self._set_laser(points[0]["x"], points[0]["y"])
+            await snap(step_dur)
+
+            for k in range(frags):
+                await self._page.keyboard.press("Space")
+                await self._page.wait_for_timeout(200)
+                pt = await self._get_latest_fragment_point()
+                if pt:
+                    await self._set_laser(pt[0], pt[1])
+                is_final_step = (k == frags - 1) and not has_zoom_step
+                await snap(step_dur + (tail_pause if is_final_step else 0.0))
+
+            if has_zoom_step:
+                zpt = await self._hover_zoom_image(True)
+                if zpt:
+                    await self._set_laser(zpt[0], zpt[1])
+                await snap(step_dur * 1.25)
+                await self._hover_zoom_image(False)
+                await self._set_laser(None, None)
+                await snap(max(0.2, step_dur * 0.75 + tail_pause))
+            return frames
+
+        # 4. Slide WITHOUT fragments, WITH zoomable figure image
+        if has_zoom_img and audio_dur >= 8.0:
+            d1 = audio_dur * 0.34
+            d2 = audio_dur * 0.44
+            d3 = max(0.3, total_dur - d1 - d2)
+            if points:
+                await self._set_laser(points[0]["x"], points[0]["y"])
+            await snap(d1)
+            zpt = await self._hover_zoom_image(True)
+            if zpt:
+                await self._set_laser(zpt[0], zpt[1])
+            await snap(d2)
+            await self._hover_zoom_image(False)
+            if len(points) >= 2:
+                await self._set_laser(points[-1]["x"], points[-1]["y"])
+            else:
+                await self._set_laser(None, None)
+            await snap(d3)
+            return frames
+
+        # 5. Regular content slide without fragments or zoomable image -> glide laser across 2-3 talking points
+        if len(points) >= 2 and audio_dur >= 8.0:
+            pick_idxs = [0, len(points) // 2, len(points) - 1] if len(points) >= 3 else [0, 1]
+            picks = []
+            for pi in pick_idxs:
+                if pi not in picks:
+                    picks.append(pi)
+            each = audio_dur / len(picks)
+            tail_pause = max(0.0, total_dur - audio_dur)
+            for idx_i, pi in enumerate(picks):
+                await self._set_laser(points[pi]["x"], points[pi]["y"])
+                await snap(each + (tail_pause if idx_i == len(picks) - 1 else 0.0))
+            return frames
+
+        await self._set_laser(None, None)
+        await snap(total_dur)
+        return frames
+
+
 def concat_segments(seg_paths: List[Path], out_mp4: Path, work_dir: Path) -> None:
     list_file = work_dir / "concat_list.txt"
     list_file.write_text(
@@ -590,7 +945,7 @@ def write_youtube_descriptions(
 async def process_section(
     sec: SectionSpec,
     next_sec: Optional[SectionSpec],
-    page_images: List[Path],
+    page_images: Optional[List[Path]],
     out_dir: Path,
     work_root: Path,
     voice: str,
@@ -598,9 +953,12 @@ async def process_section(
     chapter_num: int,
     instructor: str,
     sem: asyncio.Semaphore,
+    recorder: Optional[InteractiveSlideRecorder] = None,
 ) -> float:
     sec_work = work_root / sec.slug
     sec_work.mkdir(parents=True, exist_ok=True)
+    frame_dir = sec_work / "frames"
+    frame_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Prepare spoken script per slide and synthesize TTS concurrently
     slide_scripts: List[Tuple[SlideData, str, float]] = []
@@ -643,7 +1001,11 @@ async def process_section(
 
         seg_mp4 = sec_work / f"seg_{sl.page_num:03d}.mp4"
         fade_out = LAST_SLIDE_FADE_SEC if is_last else 0.0
-        build_slide_segment(page_images[sl.page_num - 1], mp3_p, total_dur, seg_mp4, fade_out_sec=fade_out)
+        if recorder is not None:
+            frames = await recorder.capture_slide_frames(sl, audio_dur, total_dur, frame_dir)
+            build_multiframe_slide_segment(frames, mp3_p, total_dur, seg_mp4, sec_work, fade_out_sec=fade_out)
+        else:
+            build_slide_segment(page_images[sl.page_num - 1], mp3_p, total_dur, seg_mp4, fade_out_sec=fade_out)
         seg_paths.append(seg_mp4)
         cursor += total_dur
 
@@ -672,17 +1034,24 @@ async def process_section(
 
 async def main_async(args) -> None:
     md_path = Path(args.md).resolve()
-    pdf_path = Path(args.pdf).resolve()
+    html_path = Path(args.html).resolve() if args.html else None
+    pdf_path = Path(args.pdf).resolve() if args.pdf else None
     tw_md_path = Path(args.tw_md).resolve() if args.tw_md else None
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if not html_path and not pdf_path:
+        raise RuntimeError("Must provide either --html (interactive Playwright mode) or --pdf.")
+
     en_slides = parse_marp_slides(md_path)
     tw_slides = parse_marp_slides(tw_md_path) if (tw_md_path and tw_md_path.exists()) else None
 
-    pdf_doc = pymupdf.open(str(pdf_path))
-    if len(en_slides) != len(pdf_doc):
-        raise RuntimeError(f"Slide count mismatch: MD={len(en_slides)} vs PDF={len(pdf_doc)}")
+    if not html_path and pdf_path:
+        pdf_doc = pymupdf.open(str(pdf_path))
+        if len(en_slides) != len(pdf_doc):
+            non_blank = sum(1 for p in pdf_doc if not is_blank_overflow_page(p))
+            if non_blank != len(en_slides):
+                raise RuntimeError(f"Slide count mismatch: MD={len(en_slides)} vs PDF={len(pdf_doc)} (non-blank={non_blank})")
 
     sections = group_into_sections(en_slides, args.chapter, tw_slides=tw_slides)
     if args.sections:
@@ -708,35 +1077,62 @@ async def main_async(args) -> None:
 
     work_root = Path(tempfile.mkdtemp(prefix=f"slide_vid_ch{args.chapter:02d}_"))
     try:
-        print("Rendering PDF pages to 1280x720 PNGs...")
-        page_images = render_pdf_pages(pdf_path, work_root / "pages")
-
         sem = asyncio.Semaphore(6)
         durations = {}
         sec_index_map = {s.sec_id: idx for idx, s in enumerate(sections)}
 
-        for sec in target_sections:
-            idx = sec_index_map[sec.sec_id]
-            next_sec = sections[idx + 1] if idx + 1 < len(sections) else None
-            existing_mp4 = out_dir / f"{sec.slug}.mp4"
-            if args.skip_existing and existing_mp4.exists() and existing_mp4.stat().st_size > 100_000:
-                dur = probe_duration(existing_mp4)
-                print(f"  [SKIP] {existing_mp4.name} already exists ({format_mmss(dur)})")
+        if html_path:
+            print(f"Launching interactive Chromium recorder for {html_path.name} (fragments + hover zoom + laser pointer)...")
+            async with InteractiveSlideRecorder(html_path) as recorder:
+                for sec in target_sections:
+                    idx = sec_index_map[sec.sec_id]
+                    next_sec = sections[idx + 1] if idx + 1 < len(sections) else None
+                    existing_mp4 = out_dir / f"{sec.slug}.mp4"
+                    if args.skip_existing and existing_mp4.exists() and existing_mp4.stat().st_size > 100_000:
+                        dur = probe_duration(existing_mp4)
+                        print(f"  [SKIP] {existing_mp4.name} already exists ({format_mmss(dur)})")
+                        durations[sec.sec_id] = dur
+                        continue
+                    dur = await process_section(
+                        sec=sec,
+                        next_sec=next_sec,
+                        page_images=None,
+                        out_dir=out_dir,
+                        work_root=work_root,
+                        voice=args.voice,
+                        course=args.course,
+                        chapter_num=args.chapter,
+                        instructor=args.instructor,
+                        sem=sem,
+                        recorder=recorder,
+                    )
+                    durations[sec.sec_id] = dur
+        else:
+            print("Rendering PDF pages to 1280x720 PNGs...")
+            page_images = render_pdf_pages(pdf_path, work_root / "pages", expected_count=len(en_slides))
+            for sec in target_sections:
+                idx = sec_index_map[sec.sec_id]
+                next_sec = sections[idx + 1] if idx + 1 < len(sections) else None
+                existing_mp4 = out_dir / f"{sec.slug}.mp4"
+                if args.skip_existing and existing_mp4.exists() and existing_mp4.stat().st_size > 100_000:
+                    dur = probe_duration(existing_mp4)
+                    print(f"  [SKIP] {existing_mp4.name} already exists ({format_mmss(dur)})")
+                    durations[sec.sec_id] = dur
+                    continue
+                dur = await process_section(
+                    sec=sec,
+                    next_sec=next_sec,
+                    page_images=page_images,
+                    out_dir=out_dir,
+                    work_root=work_root,
+                    voice=args.voice,
+                    course=args.course,
+                    chapter_num=args.chapter,
+                    instructor=args.instructor,
+                    sem=sem,
+                    recorder=None,
+                )
                 durations[sec.sec_id] = dur
-                continue
-            dur = await process_section(
-                sec=sec,
-                next_sec=next_sec,
-                page_images=page_images,
-                out_dir=out_dir,
-                work_root=work_root,
-                voice=args.voice,
-                course=args.course,
-                chapter_num=args.chapter,
-                instructor=args.instructor,
-                sem=sem,
-            )
-            durations[sec.sec_id] = dur
 
         # Probe any already-rendered MP4s so youtube_descriptions.md always has complete durations
         for sec in sections:
@@ -766,7 +1162,8 @@ async def main_async(args) -> None:
 def main():
     parser = argparse.ArgumentParser(description="Generate lecture videos from Marp Markdown + PDF.")
     parser.add_argument("--md", required=True, help="Path to English Marp .md file")
-    parser.add_argument("--pdf", required=True, help="Path to compiled English .pdf file")
+    parser.add_argument("--html", default="", help="Path to compiled English Marp .html (interactive Playwright mode: fragments + hover zoom + laser pointer)")
+    parser.add_argument("--pdf", default="", help="Fallback path to compiled English .pdf file (static mode)")
     parser.add_argument("--tw-md", default="", help="Optional path to zh-TW Marp .md for bilingual YouTube guide")
     parser.add_argument("--out-dir", required=True, help="Output directory for MP4, SRT, and youtube_descriptions.md")
     parser.add_argument("--chapter", type=int, required=True, help="Chapter number (e.g. 4)")
