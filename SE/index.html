@@ -983,6 +983,129 @@
     }
 
     /* ==========================================================================
+       Section Divider & Understated Supplementary Cards (Focus on Core Chapters)
+       ========================================================================== */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 42px 0 22px 0;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #cbd5e1 20%, #cbd5e1 80%, transparent);
+    }
+
+    .section-divider-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: var(--background);
+      padding: 4px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .module-card.card-supplement {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 20px 22px;
+      box-shadow: none;
+    }
+
+    .module-card.card-supplement:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .module-card.card-supplement .card-top {
+      margin-bottom: 14px;
+    }
+
+    .module-card.card-supplement .card-tag {
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .module-card.card-supplement .lang-indicator {
+      background: transparent;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+    }
+
+    .module-card.card-supplement h2 {
+      font-size: 17.5px;
+      color: #334155;
+    }
+
+    .module-card.card-supplement .en-subtitle {
+      font-size: 12.5px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .module-card.card-supplement p.desc {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .modules-grid:not(.list-view) .module-card.card-supplement p.desc {
+      min-height: calc(13px * 1.55 * 3);
+      max-height: calc(13px * 1.55 * 3);
+    }
+
+    .module-card.card-supplement .card-actions {
+      margin-top: 12px;
+      padding-top: 12px;
+      gap: 10px;
+      border-top-color: #e2e8f0;
+    }
+
+    .module-card.card-supplement .btn-primary-case,
+    .module-card.card-supplement .btn-primary-quiz,
+    .module-card.card-supplement .btn-primary-exam {
+      background: #ffffff !important;
+      color: #334155 !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+
+    .module-card.card-supplement .btn-primary-case:hover,
+    .module-card.card-supplement .btn-primary-quiz:hover,
+    .module-card.card-supplement .btn-primary-exam:hover {
+      background: #f1f5f9 !important;
+      color: var(--primary) !important;
+      border-color: #94a3b8 !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    .module-card.card-supplement .btn-secondary {
+      background: #ffffff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+
+    .module-card.card-supplement .btn-secondary:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+
+    /* ==========================================================================
        Bottom Guide Card
        ========================================================================== */
     .guide-card {
@@ -1175,10 +1298,10 @@
     <!-- View Switcher Toolbar (Grid View / List View) -->
     <div class="view-toolbar">
       <div class="toolbar-info">
-        <span data-lang="zh-tw">📚 課程單元與實戰題庫</span>
-        <span data-lang="en">📚 Course Modules & Practice Hub</span>
-        <span class="toolbar-count" data-lang="zh-tw">10 個單元</span>
-        <span class="toolbar-count" data-lang="en">10 Modules</span>
+        <span data-lang="zh-tw">📚 課程核心章節</span>
+        <span data-lang="en">📚 Core Course Chapters</span>
+        <span class="toolbar-count" data-lang="zh-tw">8 章 · 3 項補充資源</span>
+        <span class="toolbar-count" data-lang="en">8 Chapters · 3 Supplements</span>
       </div>
       <div class="view-switcher" role="tablist" aria-label="View Mode Selector">
         <button class="view-btn active" id="btn-view-grid" onclick="setViewMode('grid')" role="tab" aria-selected="true">
@@ -2604,10 +2727,22 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ==========================================================================
+         Supplementary Resources Divider (Case Study, CCQ Deck, Sample Exam)
+         ========================================================================== -->
+    <div class="section-divider" role="separator" aria-label="Supplementary Resources">
+      <span class="section-divider-label" data-lang="zh-tw">📎 補充教材與練習資源</span>
+      <span class="section-divider-label" data-lang="en">📎 Supplementary Resources &amp; Practice</span>
+    </div>
+
+    <div class="modules-grid supplements-grid" id="supplements-container">
+
       <!-- ==========================================================================
            Case Study: 美食外送系統實戰案例 (Food Delivery Case Study)
            ========================================================================== -->
-      <div class="module-card" style="border-color: #bae6fd; background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);">
+      <div class="module-card card-supplement">
         <!-- ZH-TW Card Top -->
         <div class="card-top" data-lang="zh-tw">
           <div class="card-header-bar">
@@ -2678,7 +2813,7 @@
       <!-- ==========================================================================
            Unit 99: 觀念檢測題庫 (CCQ Quiz Deck)
            ========================================================================== -->
-      <div class="module-card" style="border-color: #a7f3d0; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);">
+      <div class="module-card card-supplement">
         <!-- ZH-TW Card Top -->
         <div class="card-top" data-lang="zh-tw">
           <div class="card-header-bar">
@@ -2743,7 +2878,7 @@
       <!-- ==========================================================================
            Midterm Exam Sample (期中考範本與題型解析)
            ========================================================================== -->
-      <div class="module-card" style="border-color: #fde68a; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);">
+      <div class="module-card card-supplement">
         <!-- ZH-TW Card Top -->
         <div class="card-top" data-lang="zh-tw">
           <div class="card-header-bar">
@@ -2936,12 +3071,12 @@
 
     function setViewMode(mode) {
       if (mode !== 'grid' && mode !== 'list') mode = 'grid';
-      const container = document.getElementById('modules-container');
+      const containers = document.querySelectorAll('.modules-grid');
       const btnGrid = document.getElementById('btn-view-grid');
       const btnList = document.getElementById('btn-view-list');
-      if (container) {
+      containers.forEach(function (container) {
         container.classList.toggle('list-view', mode === 'list');
-      }
+      });
       if (btnGrid && btnList) {
         btnGrid.classList.toggle('active', mode === 'grid');
         btnGrid.setAttribute('aria-selected', mode === 'grid');
