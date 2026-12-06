@@ -4,7 +4,7 @@ theme: ase-theme
 size: a4
 paginate: true
 header: ' '
-footer: 'Software Engineering (SE) Midterm Examination · Department of CSIE, FCU'
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
 ---
 
 <!-- _class: exam-paper -->

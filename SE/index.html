@@ -199,6 +199,18 @@
       font-weight: 600;
       letter-spacing: 0.3px;
       border: 1px solid rgba(255, 255, 255, 0.2);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.hero-badge {
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    a.hero-badge:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
     }
 
     .hero h1 {
@@ -1262,8 +1274,8 @@
     <!-- Traditional Chinese Hero Content -->
     <div data-lang="zh-tw">
       <div class="hero-badge-group">
-        <span class="hero-badge">🎓 逢甲大學 資訊工程學系</span>
-        <span class="hero-badge">👨‍🏫 授課教師：薛念林 教授 (Prof. Nien-Lin Hsueh)</span>
+        <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener" class="hero-badge">🎓 逢甲大學 資訊工程學系</a>
+        <a href="https://nlhsueh.github.io/teach/" class="hero-badge">👨‍🏫 授課教師：薛念林 教授 (Prof. Nien-Lin Hsueh)</a>
         <span class="hero-badge">🌐 規格驅動與現代軟工</span>
       </div>
       <h1>軟體工程 (Software Engineering)</h1>
@@ -1279,8 +1291,8 @@
     <!-- English Hero Content -->
     <div data-lang="en">
       <div class="hero-badge-group">
-        <span class="hero-badge">🎓 Feng Chia University · Dept. of CSIE</span>
-        <span class="hero-badge">👨‍🏫 Instructor: Prof. Nien-Lin Hsueh</span>
+        <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener" class="hero-badge">🎓 Feng Chia University · Dept. of CSIE</a>
+        <a href="https://nlhsueh.github.io/teach/" class="hero-badge">👨‍🏫 Instructor: Prof. Nien-Lin Hsueh</a>
         <span class="hero-badge">🌐 Spec-Driven AI Engineering</span>
       </div>
       <h1>Software Engineering</h1>
@@ -3032,12 +3044,12 @@
     <!-- Footer -->
     <footer>
       <div data-lang="zh-tw">
-        <p><strong>軟體工程 (Software Engineering)</strong> | 逢甲大學 資訊工程學系</p>
-        <p>授課教師：<a href="mailto:nlhsueh@gmail.com">薛念林 教授 (Prof. Nien-Lin Hsueh)</a> · 本站託管於 GitHub Pages</p>
+        <p><strong>軟體工程 (Software Engineering)</strong> | <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener">逢甲大學 資訊工程學系</a></p>
+        <p>授課教師：<a href="https://nlhsueh.github.io/teach/">薛念林 教授 (Prof. Nien-Lin Hsueh)</a> · <a href="mailto:nlhsueh@gmail.com">nlhsueh@gmail.com</a> · 本站託管於 GitHub Pages</p>
       </div>
       <div data-lang="en">
-        <p><strong>Software Engineering</strong> | Feng Chia University · Dept. of CSIE</p>
-        <p>Instructor: <a href="mailto:nlhsueh@gmail.com">Prof. Nien-Lin Hsueh</a> · Hosted on GitHub Pages</p>
+        <p><strong>Software Engineering</strong> | <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener">Feng Chia University · Dept. of CSIE</a></p>
+        <p>Instructor: <a href="https://nlhsueh.github.io/teach/">Prof. Nien-Lin Hsueh</a> · <a href="mailto:nlhsueh@gmail.com">nlhsueh@gmail.com</a> · Hosted on GitHub Pages</p>
       </div>
     </footer>
   </main>

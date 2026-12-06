@@ -4,7 +4,7 @@ theme: syllabus-theme
 _class: lead
 paginate: true
 header: '軟體工程 (大學部) | 課程綱要與學習地圖'
-footer: '軟體工程 (115-1) · 逢甲大學資訊工程學系'
+footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide01t_intro.html" title="下一章：Ch 01 軟體工程導論" aria-label="下一章：Ch 01 軟體工程導論">›</a></span>'
 ---
 
 

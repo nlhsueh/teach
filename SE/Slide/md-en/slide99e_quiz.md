@@ -4,6 +4,7 @@ theme: quiz-theme
 title: 'Software Engineering'
 paginate: true
 size: 16:9
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
 ---
 
 <!-- _class: lead -->
@@ -3116,33 +3117,68 @@ Congratulations on completing all 55 conceptual check questions across Chapters 
   // 1. Header Dropdown (Table of Contents / Outline)
   // =========================================================================
   function initHeaderDropdown() {
-    const sections = [];
-    const seenTitles = new Set();
     const slideSections = document.querySelectorAll('section[id]');
-    
-    // 1. Scan unique section titles and their slide IDs
+    const allHeaderTxt = Array.from(slideSections).map(s => (s.querySelector('header') || {}).textContent || '').join('');
+    const isEn = !/[\u4e00-\u9fa5]/.test(allHeaderTxt);
+
+    // 1. Scan and group outline entries by Chapter (TOC, Chapter Leads, Completion)
+    const chapters = [];
     slideSections.forEach(sec => {
       const header = sec.querySelector('header');
       if (!header) return;
-      
-      let title = header.textContent.trim();
-      title = title.replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
-      if (!title || seenTitles.has(title)) return;
-      
-      seenTitles.add(title);
-      sections.push({
-        id: sec.id,
-        title: title
-      });
+
+      let rawTitle = header.textContent.trim();
+      rawTitle = rawTitle.replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
+      if (!rawTitle) return;
+
+      const secNum = parseInt(sec.id, 10) || 0;
+      const isQuiz = !!sec.querySelector('.quiz-layout');
+
+      if (!isQuiz) {
+        let label = rawTitle.replace(/\s*▾\s*/g, '').trim();
+        label = label.replace(/\s*\|\s*(?:章節導讀|Overview)\s*$/i, '').trim();
+        label = label.replace(/^.*?\s*\|\s*/, '').trim() || label;
+        chapters.push({
+          id: sec.id,
+          startNum: secNum,
+          endNum: secNum,
+          qCount: 0,
+          firstQ: null,
+          lastQ: null,
+          title: label
+        });
+      } else if (chapters.length > 0) {
+        const cur = chapters[chapters.length - 1];
+        cur.endNum = secNum;
+        cur.qCount += 1;
+        const qMatch = rawTitle.match(/(?:第\s*(\d+)\s*題|Q(\d+))/i);
+        const qNum = qMatch ? (qMatch[1] || qMatch[2]).padStart(2, '0') : null;
+        if (qNum) {
+          if (!cur.firstQ) cur.firstQ = qNum;
+          cur.lastQ = qNum;
+        }
+      }
     });
 
-    if (sections.length === 0) return;
+    if (chapters.length === 0) return;
 
-    // Detect language: if slide titles don't have Chinese characters, use English
-    const allTitles = sections.map(s => s.title).join('');
-    const isEn = !/[\u4e00-\u9fa5]/.test(allTitles);
-    const txtOutline = isEn ? '📑 Table of Contents' : '📑 章節目錄';
-    const txtTitleTooltip = isEn ? 'Click to pin or hover to view outline' : '點擊固定或懸停查看章節目錄';
+    const sections = chapters.map(ch => {
+      let displayTitle = ch.title;
+      if (ch.qCount > 0 && ch.firstQ && ch.lastQ) {
+        displayTitle += isEn
+          ? ' (Q' + ch.firstQ + '–Q' + ch.lastQ + ')'
+          : ' (Q' + ch.firstQ + '–Q' + ch.lastQ + ' · ' + ch.qCount + '題)';
+      }
+      return {
+        id: ch.id,
+        startNum: ch.startNum,
+        endNum: ch.endNum,
+        title: displayTitle
+      };
+    });
+
+    const txtOutline = isEn ? '📑 Chapters Directory' : '📑 章節目錄（以章為單位）';
+    const txtTitleTooltip = isEn ? 'Click to pin or hover to jump by chapter' : '點擊固定或懸停按章節跳轉';
     const txtPrev = isEn ? 'Previous Section' : '上一章節';
     const txtNext = isEn ? 'Next Section' : '下一章節';
 
@@ -3168,14 +3204,14 @@ Congratulations on completing all 55 conceptual check questions across Chapters 
       return btn;
     }
 
-    function createDropdownWrapper(currentTitle) {
+    function createDropdownWrapper(currentTitle, currentSecNum) {
       const wrapper = document.createElement('span');
       wrapper.className = 'header-nav-wrapper';
       
       const titleSpan = document.createElement('span');
       titleSpan.className = 'header-nav-title';
       titleSpan.title = txtTitleTooltip;
-      titleSpan.innerHTML = currentTitle + '<span class="nav-caret"> ▾</span>';
+      titleSpan.innerHTML = currentTitle.replace(/\s*▾$/, '') + '<span class="nav-caret"> ▾</span>';
       
       titleSpan.addEventListener('click', function(e) {
         e.stopPropagation();
@@ -3203,7 +3239,7 @@ Congratulations on completing all 55 conceptual check questions across Chapters 
       
       sections.forEach(s => {
         const item = document.createElement('a');
-        const isActive = (s.title === currentTitle);
+        const isActive = (currentSecNum >= s.startNum && currentSecNum <= s.endNum);
         item.className = 'nav-dropdown-item' + (isActive ? ' active' : '');
         item.href = '#' + s.id;
         item.innerHTML = '<span class="badge">#' + s.id.padStart(2, '0') + '</span><span class="item-text" title="' + s.title + '">' + s.title + '</span>';
@@ -3266,7 +3302,7 @@ Congratulations on completing all 55 conceptual check questions across Chapters 
         header.appendChild(document.createTextNode(' '));
       }
       
-      const wrapper = createDropdownWrapper(title);
+      const wrapper = createDropdownWrapper(title, parseInt(sec.id, 10) || 0);
       header.appendChild(wrapper);
       
       if (nextLink) {

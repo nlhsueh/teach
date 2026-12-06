@@ -6,7 +6,7 @@ _header: ''
 paginate: true
 html: true
 header: '軟體品質保證 (SQA)'
-footer: '[軟體測試與品質保證 (SQA)](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide07t_integration.html" title="上一章：Ch07 整合測試與測試替身" aria-label="上一章：Ch07 整合測試與測試替身">‹</a></span>'
+footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體測試與品質保證 (SQA)](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide07t_integration.html" title="上一章：Ch07 整合測試與測試替身" aria-label="上一章：Ch07 整合測試與測試替身">‹</a><a class="footer-ch-nav" href="slide09t_devops.html" title="下一章：Ch09 進階品質工程與 DevOps CI/CD" aria-label="下一章：Ch09 進階品質工程與 DevOps CI/CD">›</a></span>'
 ---
 
 # 軟體品質與測試

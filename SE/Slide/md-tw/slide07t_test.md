@@ -4,7 +4,7 @@ theme: ase-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
 header: '軟體工程 | 第七章：軟體測試 (一) — 黑箱與白箱測試'
-footer: '薛念林 教授 · 逢甲大學資訊工程學系'
+footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_ux.html" title="上一章：Ch 06 使用者體驗設計與人機互動" aria-label="上一章：Ch 06 使用者體驗設計與人機互動">‹</a><a class="footer-ch-nav" href="slide08t_test2.html" title="下一章：Ch 08 軟體測試 (二)" aria-label="下一章：Ch 08 軟體測試 (二)">›</a></span>'
 ---
 
 <!-- _class: lead -->

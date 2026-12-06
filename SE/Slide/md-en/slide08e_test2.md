@@ -4,7 +4,7 @@ theme: ase-theme
 title: 'Software Engineering'
 paginate: true
 header: 'Software Engineering | Ch 08: Software Testing II - Integration Testing and System Testing'
-footer: 'Prof. Nien-Lin Hsueh'
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide07e_test.html" title="Previous Chapter: Ch 07 Software Testing I" aria-label="Previous Chapter: Ch 07 Software Testing I">‹</a></span>'
 ---
 
 <!-- _class: lead -->

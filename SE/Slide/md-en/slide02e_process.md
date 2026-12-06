@@ -4,7 +4,7 @@ theme: ase-theme
 _class: lead
 paginate: true
 header: 'Software Engineering | Ch 02: Software Processes'
-footer: 'Ch 02 · Software Development Processes & Methodologies'
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide01e_intro.html" title="Previous Chapter: Ch 01 Introduction" aria-label="Previous Chapter: Ch 01 Introduction">‹</a><a class="footer-ch-nav" href="slide03e_reqt.html" title="Next Chapter: Ch 03 Requirements Engineering" aria-label="Next Chapter: Ch 03 Requirements Engineering">›</a></span>'
 ---
 # Software Engineering
 

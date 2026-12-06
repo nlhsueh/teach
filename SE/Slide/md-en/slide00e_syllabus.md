@@ -4,7 +4,7 @@ theme: syllabus-theme
 _class: lead
 paginate: true
 header: 'Advanced Software Engineering | Course Syllabus & Roadmap'
-footer: 'Advanced Software Engineering (115-1) · Feng Chia University'
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide01e_intro.html" title="Next Chapter: Ch 01 Introduction" aria-label="Next Chapter: Ch 01 Introduction">›</a></span>'
 ---
 
 # Software Engineering

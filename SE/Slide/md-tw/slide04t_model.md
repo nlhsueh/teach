@@ -3,7 +3,7 @@ marp: true
 theme: ase-theme
 paginate: true
 header: '軟體工程 | 第四章：系統塑模'
-footer: '薛念林 教授 · 逢甲大學資訊工程學系'
+footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide03t_reqt.html" title="上一章：Ch 03 需求工程" aria-label="上一章：Ch 03 需求工程">‹</a><a class="footer-ch-nav" href="slide05t_design.html" title="下一章：Ch 05 軟體設計、架構與物件導向原則" aria-label="下一章：Ch 05 軟體設計、架構與物件導向原則">›</a></span>'
 ---
 <!-- _class: lead -->
 <!-- header: '' -->

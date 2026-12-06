@@ -5,7 +5,7 @@ title: 'Software Engineering'
 _class: lead
 paginate: true
 header: 'Software Engineering | Ch 04: System Modeling'
-footer: 'Prof. Nien-Lin Hsueh'
+footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide03e_reqt.html" title="Previous Chapter: Ch 03 Requirements Engineering" aria-label="Previous Chapter: Ch 03 Requirements Engineering">‹</a><a class="footer-ch-nav" href="slide05e_design.html" title="Next Chapter: Ch 05 Design & Architecture" aria-label="Next Chapter: Ch 05 Design & Architecture">›</a></span>'
 ---
 
 <!-- _class: lead -->
