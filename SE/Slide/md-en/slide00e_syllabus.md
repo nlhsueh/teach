@@ -20,6 +20,7 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
 </div>
 
 ---
+<!-- header: '1. Course Overview & Learning Objectives' -->
 ## Course Overview & Philosophy
 
 - **Core Methodologies & The Impact of AI:**
@@ -46,6 +47,7 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
   - Deconstruct peer-reviewed literature, run panels, and deliver post-mortems.
 
 ---
+<!-- header: '2. Curriculum Roadmap & Grading' -->
 ## Curriculum Roadmap: Five Core Modules
 
 - <strong>Module 1: Foundations (Week 1)</strong> — 1968 Software Crisis to Modern SE.
@@ -69,6 +71,7 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
   - Execution of Track 1 (Panel), Track 2 (Prototype), or Track 3 (Experiment)
 
 ---
+<!-- header: '3. Capstone Project Tracks & Examples' -->
 ## Final Capstone Project: Three Flexible Tracks
 
 - **Team Collaboration:** Teams of **2~4 members** (presentation time: ~25 min/person).
@@ -76,9 +79,9 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
   - Unified theme panel presenting top papers (*ICSE, FSE, ASE, TSE, TOSEM*).
   - Student moderator synthesizes trade-offs and leads audience Q&A.
 - **Track 2: Software System Prototype & Post-Mortem**
-  - Live vertical-slice demo + in-depth SE post-mortem (Clean Architecture, CI/CD).
+  - Live vertical-slice demo + in-depth SE post-mortem (Requirements, Design, UX, Testing & CI/CD).
 - **Track 3: Empirical Software Engineering Experiment**
-  - Scientific benchmark ($RQ_1, RQ_2$), statistical telemetry, and replication package.
+  - Scientific benchmark (RQ<sub>1</sub>, RQ<sub>2</sub>), statistical telemetry, and replication package.
 
 ---
 ## Track 1: Academic Paper Panel — How It Works
@@ -120,28 +123,148 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
     - Concurrency bottlenecks, AI coding logs, prompt reproducibility, and architectural trade-offs.
 
 ---
+<!-- header: '4. Track II: Oral Presentation Guide' -->
+## Track II Oral Presentation: Beyond Features to SE Rigor
+
+> 🎯 <strong>Core Principle:</strong> Do <strong>not</strong> spend your entire talk demoing UI features. Reserve <strong>~30–35%</strong> for a live demo and <strong>~65–70%</strong> for how you engineered, verified, and reflected on the system.
+
+<div class="two-columns compact-grid">
+<div class="card">
+
+<h3>🖥️ 1. Live Demo &amp; Engineering Process</h3>
+<ul>
+  <li><strong>Mandatory Live Demo (Ch 08):</strong> Run a live end-to-end vertical slice covering both normal flows and <strong>error/edge recovery</strong> (prepare a backup video).</li>
+  <li><strong>Requirements Elicitation (Ch 03):</strong> Explain how you gathered pain points (interviews, personas, use cases) and defined measurable <strong>NFRs</strong>.</li>
+  <li><strong>Design &amp; Development (Ch 02, 04, 05):</strong> Walk through architecture choices, UML models, SOLID/patterns, and your development workflow (staged Git history is an optional bonus).</li>
+</ul>
+
+</div>
+<div class="card">
+
+<h3>🧪 2. Testing, UX Check &amp; AI Defense</h3>
+<ul>
+  <li><strong>Testing Rigor (Ch 07, 08):</strong> Highlight <strong>Boundary Value Analysis (BVA)</strong>, <strong>Equivalence Partitioning (EP)</strong>, <strong>Property-Based Testing (PBT)</strong>, and Integration/E2E tests.</li>
+  <li><strong>UX Ingenuity &amp; Audit (Ch 06):</strong> Showcase key interaction designs (and <strong>UX4AI</strong>) plus results from a <strong>Nielsen Heuristic</strong> check.</li>
+  <li><strong>AI Reflection &amp; Oral Q&amp;A (Ch 01–08):</strong> Share how specs guided AI, ≥ 2 <strong>AI-flaw → human-fix</strong> cases (no full chat dumps), and expect live probing on your code &amp; trade-offs.</li>
+</ul>
+
+</div>
+</div>
+
+<!--
+This slide defines the oral presentation expectations for Track II (Software System Prototype & Post-Mortem). Graduate and senior engineering teams often fall into the trap of treating a capstone presentation as a product pitch consisting solely of UI walkthroughs. Instead, the evaluation centers on visible software engineering discipline across all eight chapters. A balanced talk allocates roughly one-third of the time to a live, resilient vertical-slice demonstration (including failure/edge cases) and two-thirds to engineering methodology: requirement elicitation traceability, architectural and modeling decisions, structured verification using BVA, EP, and Property-Based Testing, usability inspection, honest post-mortems of AI coding assistants, and how structured SE workflows improved reliability compared to ad-hoc coding.
+-->
+
+---
+<!-- header: '5. Track II: Written Report Specification' -->
+## Track II Written Report: Required Structure & Artifacts
+
+<table class="report-table">
+  <thead>
+    <tr>
+      <th style="width: 24%;">Report Chapter</th>
+      <th style="width: 14%;">Course Link</th>
+      <th style="width: 62%;">Required Specifications, Diagrams &amp; Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Intro &amp; SE Process</strong></td>
+      <td>Ch 01, 02</td>
+      <td>Problem scope, team role matrix, process model (Agile/Spec-Driven), <strong>ISO/IEC 25010</strong> targets (<em>Bonus: staged Git history timeline</em>).</td>
+    </tr>
+    <tr>
+      <td><strong>2. Functional &amp; NFR Spec (SRS)</strong></td>
+      <td>Ch 03, 04</td>
+      <td>Elicitation summary, Stakeholder Personas, <strong>UML Use Case Diagram &amp; Specs</strong>, numbered Functional Reqs, and measurable <strong>NFRs</strong> (latency, security).</td>
+    </tr>
+    <tr>
+      <td><strong>3. System Design Spec (SDD)</strong></td>
+      <td>Ch 04, 05</td>
+      <td>Architecture diagram + <strong>ADRs</strong>, <strong>UML Class / Sequence / State / Activity Diagrams</strong>, <strong>ERD / Schema</strong>, SOLID / Design Patterns &amp; API contracts.</td>
+    </tr>
+    <tr>
+      <td><strong>4. UX Design &amp; Audit</strong></td>
+      <td>Ch 06</td>
+      <td>User flows &amp; wireframes, Tidwell patterns / <strong>UX4AI</strong> safeguards, plus a <strong>Nielsen 10 Heuristics Audit</strong> table (Severity 0–4 &amp; fixes applied).</td>
+    </tr>
+    <tr>
+      <td><strong>5. Test Design &amp; Test Cases</strong></td>
+      <td>Ch 07, 08</td>
+      <td>Static review findings; concrete <strong>Test Case Table</strong> (<strong>EP</strong>, <strong>BVA</strong>, <strong>Property-Based</strong> invariants); Integration tests (Stub/Mock/Fake), E2E &amp; <strong>RTM</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>6. AI Reflection &amp; Lessons</strong></td>
+      <td>Ch 01–08</td>
+      <td><strong>No full chat logs needed:</strong> summarize spec/context constraints, ≥ 2 <strong>AI Failure → Human Fix</strong> cases (Before/After), and SE value vs. vibe coding.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!--
+This slide lays out the mandatory blueprint for the Track II written technical report, explicitly tying each report chapter back to the eight modules of the course. Rather than submitting user manuals or screenshots alone, teams must produce verifiable engineering artifacts: measurable functional and non-functional requirements (SRS), multi-view UML diagrams and architectural decision records (SDD), formal usability audit logs with severity ratings, structured test design tables demonstrating Equivalence Partitioning, Boundary Value Analysis, and Property-Based invariants, a Requirements Traceability Matrix (RTM), and an honest empirical reflection on Human-AI collaboration.
+-->
+
+---
+<!-- header: '6. Ch 01–08 Checklist & Recommendations' -->
+## Ch 01–08 Alignment Checklist & Key Recommendations
+
+<div class="two-columns compact-grid">
+<div class="card">
+
+<h3>🔍 High-Value Artifacts Often Missed</h3>
+<ul>
+  <li><strong>Traceability Matrix (Ch 03):</strong> Include a simple table linking <code>Req ID → Design Module → Test Case ID</code> to prove nothing was forgotten.</li>
+  <li><strong>ADRs &amp; Tech Debt Log (Ch 02, 05):</strong> Document 1–2 <strong>Architectural Decision Records</strong> (why X over Y), known AI/shortcut technical debt, and <em>(Bonus)</em> staged Git commits.</li>
+  <li><strong>Ethics &amp; Dark Patterns Check (Ch 01, 06):</strong> Verify privacy protection, AI output disclaimers, and zero deceptive UI nudges.</li>
+</ul>
+
+</div>
+<div class="card">
+
+<h3>🛡️ Stronger Verification &amp; Team Clarity</h3>
+<ul>
+  <li><strong>Test Negative Paths &amp; Doubles (Ch 07, 08):</strong> Don't only test happy paths! Include invalid inputs, timeout/DB failures, and state what was <strong>Mocked/Stubbed</strong>.</li>
+  <li><strong>Define PBT Invariants (Ch 07):</strong> State at least 1–2 <strong>domain invariants</strong> (e.g., cart total &ge; 0, idempotency, sort preservation) tested across random inputs.</li>
+  <li><strong>Individual Ownership:</strong> Clearly list each member's engineering contribution across Spec, Design, UX, Coding, and Testing.</li>
+</ul>
+
+</div>
+</div>
+
+<div class="callout-tip">
+  💡 <strong>Golden Rule for Grading:</strong> A clean vertical slice backed by solid SRS/SDD diagrams, explicit BVA/EP/PBT test cases, a UX heuristic check, and honest AI post-mortem outscores a bloated half-broken app with zero engineering discipline.
+</div>
+
+<!--
+This closing Capstone guidance slide fills in practical software engineering checkpoints across all eight chapters that students frequently overlook. Specifically, it emphasizes end-to-end traceability via a compact Requirements Traceability Matrix (Chapter 3), documenting concrete Architectural Decision Records and Technical Debt (Chapters 2 and 5), auditing ethics and UX4AI reliability (Chapters 1 and 6), writing negative/failure-path test cases alongside explicit Property-Based Testing invariants and Test Doubles documentation (Chapters 7 and 8), and establishing transparent individual ownership across the team.
+-->
+
+---
+<!-- header: '3. Capstone Project Tracks & Examples' -->
 ## Track 3: Empirical SE Experiment — Examples
 
 - <strong>Study Example A: "Benchmarking Open-Source vs. Commercial Coding LLMs"</strong>
   - **Objective:** Controlled benchmark evaluating code correctness and security across models.
   - **Research Questions:**
-    - $RQ_1$: Do open-source models (e.g., DeepSeek-Coder, Llama-Code) inject higher rates of CWE flaws than GPT-4o on HumanEval-Security?
-    - $RQ_2$: How does test-driven iterative prompting affect pass@k accuracy and token costs?
+    - RQ<sub>1</sub>: Do open-source models (e.g., DeepSeek-Coder, Llama-Code) inject higher rates of CWE flaws than GPT-4o on HumanEval-Security?
+    - RQ<sub>2</sub>: How does test-driven iterative prompting affect pass@k accuracy and token costs?
   - **Deliverables:** Curated benchmark datasets, automated evaluation scripts, and replication Docker repo.
 - <strong>Study Example B: "Empirical Evaluation of Automated Program Repair (APR) in CI"</strong>
   - **Objective:** Measure real-world patch correctness vs. plausible test-overfitting across APR tools.
   - **Research Questions:**
-    - $RQ_1$: What percentage of LLM-generated bug fixes are semantically sound vs. merely overfitting?
-    - $RQ_2$: How does token context window depth impact multi-file bug repair success?
+    - RQ<sub>1</sub>: What percentage of LLM-generated bug fixes are semantically sound vs. merely overfitting?
+    - RQ<sub>2</sub>: How does token context window depth impact multi-file bug repair success?
   - **Deliverables:** Defects4J benchmark replication suite, execution telemetry logs, and threat analysis.
 
 ---
+<!-- header: '7. AI Policy, Resources & Week 1' -->
 ## Academic Integrity & Generative AI Policy
 
 - **Generative AI is Welcomed, but Must Be Steered Responsibly:**
   - Actively leverage modern AI tools (Claude, Cursor, ChatGPT, Copilot).
 - **Rule of Transparency:**
-  - Document where and how AI was utilized (prompts, edits, test generation).
+  - Summarize how specs constrained AI and show ≥ 2 **AI-mistake → human-fix** cases in your report (no need to paste full chat logs; staged Git history is an optional bonus).
 - **The "Accountability" Rule:**
   - **You are 100% responsible** for correctness, security, and architectural integrity.
   - Blindly accepting hallucinated code or fabricated citations results in severe penalties.
@@ -261,4 +384,215 @@ Let's build reliable, elegant, and impactful software systems together.
 
 Thank you everyone, and let's dive into Chapter 1!
 -->
+
+<script>
+(function() {
+  function initHeaderDropdown() {
+    const sections = [];
+    const seenTitles = new Set();
+    const slideSections = document.querySelectorAll('section[id]');
+
+    slideSections.forEach(sec => {
+      const header = sec.querySelector('header');
+      if (!header) return;
+      let title = header.textContent.trim().replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
+      if (!title || seenTitles.has(title)) return;
+      seenTitles.add(title);
+      sections.push({ id: sec.id, title: title });
+    });
+
+    if (sections.length === 0) return;
+
+    const allTitles = sections.map(s => s.title).join('');
+    const isEn = !/[\u4e00-\u9fa5]/.test(allTitles);
+    const txtOutline = isEn ? '📑 Syllabus Sections' : '📑 課程綱要目錄';
+    const txtTitleTooltip = isEn ? 'Click to pin or hover to view sections' : '點擊固定或懸停查看目錄';
+
+    function createLangSwitchBtn(secId) {
+      const btn = document.createElement('a');
+      btn.className = 'header-lang-switch';
+      btn.textContent = isEn ? '🌐 繁' : '🌐 EN';
+      btn.title = isEn ? '切換至繁體中文版 (同頁碼)' : 'Switch to English version (same slide)';
+      btn.href = '#';
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const loc = window.location;
+        const hash = loc.hash || ('#' + (secId || '1'));
+        const swappedPath = loc.pathname.replace(/(slide\d+)([et])(_[^/]*\.html)$/i, function(_, p1, lang, p3) {
+          return p1 + (lang.toLowerCase() === 't' ? 'e' : 't') + p3;
+        });
+        if (swappedPath !== loc.pathname) {
+          window.location.href = swappedPath + (loc.search || '') + hash;
+        }
+      });
+      return btn;
+    }
+
+    function createDropdownWrapper(currentTitle) {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'header-nav-wrapper';
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'header-nav-title';
+      titleSpan.title = txtTitleTooltip;
+      titleSpan.innerHTML = currentTitle + '<span class="nav-caret"> ▾</span>';
+
+      titleSpan.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const wasOpen = wrapper.classList.contains('is-open');
+        document.querySelectorAll('.header-nav-wrapper.is-open').forEach(w => w.classList.remove('is-open'));
+        if (!wasOpen) wrapper.classList.add('is-open');
+      });
+
+      const dropdown = document.createElement('div');
+      dropdown.className = 'nav-dropdown';
+      dropdown.addEventListener('click', function(e) { e.stopPropagation(); });
+
+      const dropHeader = document.createElement('div');
+      dropHeader.className = 'nav-dropdown-header';
+      dropHeader.innerHTML = '<span>' + txtOutline + '</span>';
+      dropdown.appendChild(dropHeader);
+
+      const grid = document.createElement('div');
+      grid.className = 'nav-dropdown-grid';
+
+      sections.forEach(s => {
+        const item = document.createElement('a');
+        const isActive = (s.title === currentTitle);
+        item.className = 'nav-dropdown-item' + (isActive ? ' active' : '');
+        item.href = '#' + s.id;
+        item.innerHTML = '<span class="badge">#' + s.id.padStart(2, '0') + '</span><span class="item-text" title="' + s.title + '">' + s.title + '</span>';
+
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          wrapper.classList.remove('is-open');
+          dropdown.style.display = 'none';
+          const targetHash = '#' + s.id;
+          if (window.location.hash === targetHash) {
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+          } else {
+            window.location.hash = targetHash;
+          }
+          setTimeout(() => { dropdown.style.display = ''; }, 350);
+        });
+
+        grid.appendChild(item);
+      });
+
+      dropdown.appendChild(grid);
+      wrapper.appendChild(titleSpan);
+      wrapper.appendChild(dropdown);
+      return wrapper;
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.header-nav-wrapper')) {
+        document.querySelectorAll('.header-nav-wrapper.is-open').forEach(w => w.classList.remove('is-open'));
+      }
+    });
+
+    slideSections.forEach(sec => {
+      const header = sec.querySelector('header');
+      if (!header || header.dataset.navEnhanced) return;
+      header.dataset.navEnhanced = 'true';
+
+      let title = header.textContent.trim().replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
+      if (!title) return;
+
+      header.innerHTML = '';
+      header.appendChild(createLangSwitchBtn(sec.id));
+      header.appendChild(createDropdownWrapper(title));
+    });
+  }
+
+  function initNumberQuickJump() {
+    let inputBuffer = '';
+    let timer = null;
+    let hud = null;
+    const slideSections = document.querySelectorAll('section[id]');
+    let hasZh = false;
+    slideSections.forEach(s => { if (/[\u4e00-\u9fa5]/.test(s.textContent || '')) hasZh = true; });
+    const isEn = !hasZh;
+
+    function getOrCreateHud() {
+      if (!hud) {
+        hud = document.createElement('div');
+        hud.id = 'slide-quick-jump-hud';
+        (document.fullscreenElement || document.body).appendChild(hud);
+      }
+      const parent = document.fullscreenElement || document.body;
+      if (hud.parentElement !== parent) parent.appendChild(hud);
+      return hud;
+    }
+
+    function getTotalSlides() { return document.querySelectorAll('section[id]').length || 1; }
+
+    function showHud() {
+      const el = getOrCreateHud();
+      const label = isEn ? 'Go to slide:' : '跳至頁碼:';
+      const enterHint = isEn ? 'Enter ↵' : 'Enter 確認 ↵';
+      el.innerHTML = '<span>🧭 ' + label + '</span> ' +
+        '<strong style="color: #38bdf8; font-size: 20px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1px;">' + inputBuffer + '</strong> ' +
+        '<span style="opacity: 0.6; font-size: 13px;">/ ' + getTotalSlides() + '</span> ' +
+        '<span style="background: rgba(255,255,255,0.18); padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-left: 2px; font-weight: 600;">' + enterHint + '</span>';
+      el.style.display = 'flex';
+      el.style.opacity = '1';
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(clearInput, 2800);
+    }
+
+    function clearInput() {
+      inputBuffer = '';
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (hud) {
+        hud.style.opacity = '0';
+        setTimeout(() => { if (inputBuffer === '' && hud) hud.style.display = 'none'; }, 150);
+      }
+    }
+
+    function jumpToSlide(num) {
+      const target = Math.max(1, Math.min(num, getTotalSlides()));
+      const targetHash = '#' + target;
+      const el = getOrCreateHud();
+      el.innerHTML = '<span style="color: #34d399; font-weight: 700; font-size: 15px;">' + (isEn ? '✓ Slide ' : '✓ 第 ') + target + (isEn ? '' : ' 頁') + '</span>';
+      el.style.display = 'flex';
+      el.style.opacity = '1';
+      setTimeout(clearInput, 500);
+      if (window.location.hash === targetHash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+      else window.location.hash = targetHash;
+    }
+
+    window.addEventListener('keydown', function(e) {
+      const active = document.activeElement;
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable)) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      let digit = null;
+      if (e.key >= '0' && e.key <= '9') digit = e.key;
+      else if (/^(?:Digit|Numpad)([0-9])$/.test(e.key)) digit = e.key.replace(/^(?:Digit|Numpad)/, '');
+      else if (/^(?:Digit|Numpad)([0-9])$/.test(e.code || '')) digit = (e.code || '').replace(/^(?:Digit|Numpad)/, '');
+      if (digit !== null) { inputBuffer = (inputBuffer + digit).slice(-4); showHud(); return; }
+      if ((e.key === 'Backspace' || e.code === 'Backspace') && inputBuffer.length > 0) {
+        e.preventDefault(); e.stopPropagation();
+        inputBuffer = inputBuffer.slice(0, -1);
+        inputBuffer.length === 0 ? clearInput() : showHud();
+        return;
+      }
+      if ((e.key === 'Escape' || e.code === 'Escape') && inputBuffer.length > 0) {
+        e.preventDefault(); e.stopPropagation(); clearInput(); return;
+      }
+      if ((e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') && inputBuffer.length > 0) {
+        e.preventDefault(); e.stopPropagation();
+        const targetPage = parseInt(inputBuffer, 10);
+        !isNaN(targetPage) ? jumpToSlide(targetPage) : clearInput();
+      }
+    }, true);
+  }
+
+  function init() { initHeaderDropdown(); initNumberQuickJump(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 400);
+})();
+</script>
 
