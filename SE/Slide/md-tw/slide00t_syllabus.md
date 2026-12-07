@@ -140,7 +140,7 @@ footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (S
 
 <h3>🖥️ 一、實機展示與工程實作流程</h3>
 <ul>
-  <li><strong>系統實機展示 (Ch 08)：</strong>現場 Demo 核心垂直切片與<strong>錯誤／邊界情境</strong>處理（建議預備錄影備援）。</li>
+  <li><strong>系統實機展示：</strong>現場 Demo 核心垂直切片與<strong>錯誤／邊界情境</strong>處理（建議預備錄影備援）。</li>
   <li><strong>需求截取與定義 (Ch 03)：</strong>說明如何訪談/發掘痛點、定義使用案例與可量測之<strong>非功能需求 (NFR)</strong>。</li>
   <li><strong>設計與開發實踐 (Ch 02, 04, 05)：</strong>介紹採用之軟體流程、UML 塑模、架構與 SOLID 設計（分段 Git 紀錄可列為加分佐證）。</li>
 </ul>
@@ -213,42 +213,7 @@ footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (S
 -->
 
 ---
-<!-- header: '6. 八章實務檢核與額外建議' -->
-## 對應 Ch 01–Ch 08 實務檢核與加分建議（避免常見盲點）
-
-<div class="two-columns compact-grid">
-<div class="card">
-
-<h3>🔍 補充建議（一）：追溯、決策與倫理</h3>
-<ul>
-  <li><strong>需求追蹤矩陣 (RTM, Ch 03)：</strong>附上簡易追蹤表 <code>需求編號 → 設計類別/API → 測試案例編號</code>，確保規格與實作一致不走鐘。</li>
-  <li><strong>架構決策、技術債與 Git 加分 (Ch 02, 05)：</strong>記錄 1–2 項 <strong>ADR</strong> 與盤點 AI 技術債；若有分階段 <strong>Git Commit 演進紀錄</strong>可列為<em>加分選項</em>（非強制）。</li>
-  <li><strong>倫理與黑暗模式檢查 (Ch 01, 06)：</strong>檢視是否落實隱私保護、AI 幻覺免責提示，且無欺騙性 UI 引導。</li>
-</ul>
-
-</div>
-<div class="card">
-
-<h3>🛡️ 補充建議（二）：深層驗證與團隊分工</h3>
-<ul>
-  <li><strong>負向測試與測試替身 (Ch 07, 08)：</strong>不只測正常情境！需涵蓋無效輸入、斷線／逾時處理，並寫明整合測試用了哪些 <strong>Mock / Stub / Fake</strong>。</li>
-  <li><strong>具體寫出 PBT 不變量 (Ch 07)：</strong>例如金額必不為負、冪等性或排序前後數量不變，並附上測試執行結果截圖。</li>
-  <li><strong>明確個人工程貢獻度：</strong>報告末頁應條列每位組員在需求、設計、UX、開發與測試之具體負責項目。</li>
-</ul>
-
-</div>
-</div>
-
-<div class="callout-tip">
-  💡 <strong>評分高分關鍵：</strong>功能精簡但具備完整規格書、關鍵設計圖、BVA/EP/PBT 測試案例、UX 啟發式檢查與誠實 AI 反思的「精實工程專案」，分數遠高於功能龐雜卻缺乏工程紀律的系統！
-</div>
-
-<!--
-本頁針對學生專題中最容易遺漏的環節提供符合八章課程精神的補充檢核建議。實務指導上常見盲點包括：文件與程式碼脫節（可透過 Ch 03 需求追蹤矩陣 RTM 解決）、只畫靜態類別圖而忽略循序與狀態行為圖及架構權衡（Ch 04–05）、UX 僅談配色而忽略錯誤預防與啟發式嚴重度審查（Ch 06）、測試僅驗證快樂路徑而缺乏反向測試案例、Test Doubles 隔離說明與 Property-Based Testing 不變量（Ch 07–08），以及小組貢獻不清與缺乏倫理／AI 技術債盤點（Ch 01–02）。
--->
-
----
-<!-- header: '7. 規範、資源與起步指引' -->
+<!-- header: '6. 規範、資源與起步指引' -->
 ## 學術誠信與生成式 AI 使用規範 (AI Policy)
 
 - **歡迎且鼓勵負責任地運用生成式 AI：**

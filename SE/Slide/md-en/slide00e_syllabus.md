@@ -133,7 +133,7 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
 
 <h3>🖥️ 1. Live Demo &amp; Engineering Process</h3>
 <ul>
-  <li><strong>Mandatory Live Demo (Ch 08):</strong> Run a live end-to-end vertical slice covering both normal flows and <strong>error/edge recovery</strong> (prepare a backup video).</li>
+  <li><strong>Mandatory Live Demo:</strong> Run a live end-to-end vertical slice covering both normal flows and <strong>error/edge recovery</strong> (prepare a backup video).</li>
   <li><strong>Requirements Elicitation (Ch 03):</strong> Explain how you gathered pain points (interviews, personas, use cases) and defined measurable <strong>NFRs</strong>.</li>
   <li><strong>Design &amp; Development (Ch 02, 04, 05):</strong> Walk through architecture choices, UML models, SOLID/patterns, and your development workflow (staged Git history is an optional bonus).</li>
 </ul>
@@ -143,8 +143,9 @@ Department of Information Engineering and Computer Science · Feng Chia Universi
 
 <h3>🧪 2. Testing, UX Check &amp; AI Defense</h3>
 <ul>
-  <li><strong>Testing Rigor (Ch 07, 08):</strong> Highlight <strong>Boundary Value Analysis (BVA)</strong>, <strong>Equivalence Partitioning (EP)</strong>, <strong>Property-Based Testing (PBT)</strong>, and Integration/E2E tests.</li>
   <li><strong>UX Ingenuity &amp; Audit (Ch 06):</strong> Showcase key interaction designs (and <strong>UX4AI</strong>) plus results from a <strong>Nielsen Heuristic</strong> check.</li>
+  <li><strong>Testing Rigor (Ch 07, 08):</strong> Highlight <strong>Boundary Value Analysis (BVA)</strong>, <strong>Equivalence Partitioning (EP)</strong>, <strong>Property-Based Testing (PBT)</strong>, and Integration/E2E tests.</li>
+
   <li><strong>AI Reflection &amp; Oral Q&amp;A (Ch 01–08):</strong> Share how specs guided AI, ≥ 2 <strong>AI-flaw → human-fix</strong> cases (no full chat dumps), and expect live probing on your code &amp; trade-offs.</li>
 </ul>
 
@@ -206,41 +207,6 @@ This slide lays out the mandatory blueprint for the Track II written technical r
 -->
 
 ---
-<!-- header: '6. Ch 01–08 Checklist & Recommendations' -->
-## Ch 01–08 Alignment Checklist & Key Recommendations
-
-<div class="two-columns compact-grid">
-<div class="card">
-
-<h3>🔍 High-Value Artifacts Often Missed</h3>
-<ul>
-  <li><strong>Traceability Matrix (Ch 03):</strong> Include a simple table linking <code>Req ID → Design Module → Test Case ID</code> to prove nothing was forgotten.</li>
-  <li><strong>ADRs &amp; Tech Debt Log (Ch 02, 05):</strong> Document 1–2 <strong>Architectural Decision Records</strong> (why X over Y), known AI/shortcut technical debt, and <em>(Bonus)</em> staged Git commits.</li>
-  <li><strong>Ethics &amp; Dark Patterns Check (Ch 01, 06):</strong> Verify privacy protection, AI output disclaimers, and zero deceptive UI nudges.</li>
-</ul>
-
-</div>
-<div class="card">
-
-<h3>🛡️ Stronger Verification &amp; Team Clarity</h3>
-<ul>
-  <li><strong>Test Negative Paths &amp; Doubles (Ch 07, 08):</strong> Don't only test happy paths! Include invalid inputs, timeout/DB failures, and state what was <strong>Mocked/Stubbed</strong>.</li>
-  <li><strong>Define PBT Invariants (Ch 07):</strong> State at least 1–2 <strong>domain invariants</strong> (e.g., cart total &ge; 0, idempotency, sort preservation) tested across random inputs.</li>
-  <li><strong>Individual Ownership:</strong> Clearly list each member's engineering contribution across Spec, Design, UX, Coding, and Testing.</li>
-</ul>
-
-</div>
-</div>
-
-<div class="callout-tip">
-  💡 <strong>Golden Rule for Grading:</strong> A clean vertical slice backed by solid SRS/SDD diagrams, explicit BVA/EP/PBT test cases, a UX heuristic check, and honest AI post-mortem outscores a bloated half-broken app with zero engineering discipline.
-</div>
-
-<!--
-This closing Capstone guidance slide fills in practical software engineering checkpoints across all eight chapters that students frequently overlook. Specifically, it emphasizes end-to-end traceability via a compact Requirements Traceability Matrix (Chapter 3), documenting concrete Architectural Decision Records and Technical Debt (Chapters 2 and 5), auditing ethics and UX4AI reliability (Chapters 1 and 6), writing negative/failure-path test cases alongside explicit Property-Based Testing invariants and Test Doubles documentation (Chapters 7 and 8), and establishing transparent individual ownership across the team.
--->
-
----
 <!-- header: '3. Capstone Project Tracks & Examples' -->
 ## Track 3: Empirical SE Experiment — Examples
 
@@ -258,7 +224,7 @@ This closing Capstone guidance slide fills in practical software engineering che
   - **Deliverables:** Defects4J benchmark replication suite, execution telemetry logs, and threat analysis.
 
 ---
-<!-- header: '7. AI Policy, Resources & Week 1' -->
+<!-- header: '6. AI Policy, Resources & Week 1' -->
 ## Academic Integrity & Generative AI Policy
 
 - **Generative AI is Welcomed, but Must Be Steered Responsibly:**
