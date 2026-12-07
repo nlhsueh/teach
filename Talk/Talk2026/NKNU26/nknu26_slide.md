@@ -644,17 +644,17 @@ AI 用得好真的不是要懂什麼艱深的工具或專有名詞，而是**能
 <div class="hub-card">
 <div class="hub-title">💻 2. AI ➔ Programming（程式教育）</div>
 <div class="hub-links">
-<a class="hub-link" href="../../MyResearch/23Testability/Testability_slide_zh.html" target="_blank" rel="noopener"><span>🧪 Online Judge &amp; Testability（Pytutor）</span><span class="hub-badge">2023 簡報 ↗</span></a>
-<a class="hub-link" href="../../MyResearch/26Pattern/Pattern26_slide_zh.html" target="_blank" rel="noopener"><span>🧩 From Online Judge to Tutor（AT-TPL）</span><span class="hub-badge">2026 簡報 ↗</span></a>
-<a class="hub-link" href="../../MyResearch/27SCT/SCT_slide_zh.html" target="_blank" rel="noopener"><span>🚕 AI Tax &amp; LADI（Smart Coding Tutor）</span><span class="hub-badge">2026 簡報 ↗</span></a>
+<div class="hub-link" style="cursor: default;"><span>🧪 Online Judge &amp; Testability（Pytutor）</span><span class="hub-badge">2023 論文</span></div>
+<div class="hub-link" style="cursor: default;"><span>🧩 From Online Judge to Tutor（AT-TPL）</span><span class="hub-badge">2026 論文</span></div>
+<div class="hub-link" style="cursor: default;"><span>🚕 AI Tax &amp; LADI（Smart Coding Tutor）</span><span class="hub-badge">2026 論文</span></div>
 </div>
 </div>
 
 <div class="hub-card accent">
 <div class="hub-title">🏗️ 3. AI ➔ Software Engineering</div>
 <div class="hub-links">
-<a class="hub-link" href="../../MyResearch/24UXtesting/UXtesting_slide_zh.html" target="_blank" rel="noopener"><span>🎨 User Experience and AI（LLM UX Testing）</span><span class="hub-badge">2024 簡報 ↗</span></a>
-<a class="hub-link" href="../../MyResearch/26Plant/Plant_slide_zh.html" target="_blank" rel="noopener"><span>🤖 Requirement Engineering &amp; Multi-Agents（PLANT）</span><span class="hub-badge">2026 簡報 ↗</span></a>
+<div class="hub-link" style="cursor: default;"><span>🎨 User Experience and AI（LLM UX Testing）</span><span class="hub-badge">2024 論文</span></div>
+<div class="hub-link" style="cursor: default;"><span>🤖 Requirement Engineering &amp; Multi-Agents（PLANT）</span><span class="hub-badge">2026 論文</span></div>
 <a class="hub-link" href="#5"><span>🗺️ 五篇核心論文研究脈絡總覽圖</span><span class="hub-badge">本簡報 #5</span></a>
 </div>
 </div>

@@ -907,8 +907,8 @@ Leverage OpenEdu process analytics to move from one-size-fits-all teaching towar
 
 <p style="font-size: 0.88em; color: #e2e8f0;">
 Related Research &amp; Talks:
-<a href="../../MyResearch/21Judge/Judge_slide.html" target="_blank" rel="noopener" style="color: #7dd3fc;">21Judge (UTAUT2) ↗</a> ·
-<a href="../../MyResearch/22Engagement/Engagement_slide.html" target="_blank" rel="noopener" style="color: #7dd3fc;">22Engagement (PLS-SEM) ↗</a> ·
+<span>21Judge (UTAUT2)</span> ·
+<span>22Engagement (PLS-SEM)</span> ·
 <a href="../../Talk2026/NKNU26/nknu26_slide.html" target="_blank" rel="noopener" style="color: #fde68a;">2026 NKNU Keynote (AI &amp; Education) ↗</a>
 </p>
 

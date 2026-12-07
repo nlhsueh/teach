@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>特邀演講與專題講座 | Talks &amp; Keynotes Portal</title>
+  <meta name="description" content="薛念林教授 · 特邀演講與專題講座簡報門戶，支援年份與主題標籤篩選及 Grid／List 顯示切換">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e1b4b;
+      --primary-dark: #0f172a;
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --research: #8c1d40;
+      --teal: #047857;
+      --orange: #c2410c;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+      --shadow-xl: 0 18px 28px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e1b4b, #4f46e5);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand-title { font-weight: 700; font-size: 1.04rem; letter-spacing: -0.01em; }
+
+    .nav-right { display: flex; gap: 12px; align-items: center; }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
+
+    .nav-link {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover { color: var(--text-main); background: #f1f5f9; }
+
+    .btn-lockout {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      transition: all 0.2s ease;
+    }
+
+    .btn-lockout:hover { background: #fee2e2; transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+      color: white;
+      padding: 46px 24px 62px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .badge-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 15px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      font-size: 0.98rem;
+      color: #cbd5e1;
+      max-width: 740px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: -34px auto 64px auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Gate Card */
+    .gate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-xl);
+      padding: 44px 36px;
+      max-width: 500px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .lock-icon-wrapper {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px auto;
+      border-radius: 50%;
+      background: #eef2ff;
+      border: 2px solid #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .gate-title { font-size: 1.42rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .gate-desc { font-size: 0.93rem; color: var(--text-muted); max-width: 420px; margin: 0 auto 24px auto; }
+
+    .auth-form { max-width: 380px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .passcode-input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1.04rem;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      outline: none;
+      letter-spacing: 0.1em;
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .passcode-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
+
+    .btn-unlock {
+      padding: 13px 20px;
+      background: linear-gradient(135deg, #1e1b4b, #4338ca);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(49, 46, 129, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-unlock:hover { background: linear-gradient(135deg, #0f172a, #3730a3); transform: translateY(-1px); }
+
+    .error-msg { color: #ef4444; font-size: 0.88rem; font-weight: 600; display: none; }
+    .shake { animation: shakeAnim 0.4s ease-in-out; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* Unlocked Wrapper */
+    .unlocked-view { display: none; }
+
+    /* Control Panel (Search + View Toggle + Year + Multi-Tag) */
+    .control-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .search-box input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-meta {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .btn-reset {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-reset.visible { display: inline-flex; }
+    .btn-reset:hover { background: #fee2e2; }
+
+    /* View Mode Switcher (Grid / List) */
+    .view-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn:hover { color: var(--text-main); }
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Filter Rows (Year & Multi-Tag) */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      min-width: 72px;
+      flex-shrink: 0;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: #eef2ff; }
+
+    .chip.active-year {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip.active-tag {
+      background: linear-gradient(135deg, #1b365d, #4f46e5);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .chip .cnt {
+      font-size: 0.72rem;
+      opacity: 0.72;
+      font-weight: 600;
+    }
+
+    /* ==================== GRID MODE ==================== */
+    .talks-container.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 22px;
+    }
+
+    .talks-container.grid-view .talk-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: all 0.22s ease;
+    }
+
+    .talks-container.grid-view .talk-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: #cbd5e1;
+    }
+
+    .card-banner {
+      padding: 18px 20px 15px 20px;
+      color: white;
+    }
+
+    .banner-keynote { background: linear-gradient(135deg, #064e3b 0%, #047857 58%, #0f766e 100%); }
+    .banner-research { background: linear-gradient(135deg, #102442 0%, #1b365d 55%, #8c1d40 100%); }
+    .banner-devops { background: linear-gradient(135deg, #7c2d12 0%, #c2410c 60%, #ea580c 100%); }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .meta-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .badge-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .badge-year {
+      background: rgba(15, 23, 42, 0.35);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .card-icon { font-size: 1.55rem; }
+
+    .card-title { font-size: 1.15rem; font-weight: 800; line-height: 1.32; margin-bottom: 4px; }
+    .card-subtitle { font-size: 0.82rem; color: rgba(255, 255, 255, 0.86); font-weight: 500; }
+
+    .card-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 13px;
+    }
+
+    .card-desc { font-size: 0.88rem; color: #475569; line-height: 1.56; flex: 1; }
+
+    /* Citation Box (Grid View Only) */
+    .citation-box {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #94a3b8;
+      border-radius: 7px;
+      padding: 8px 34px 8px 11px;
+      font-size: 0.74rem;
+      line-height: 1.48;
+      color: #475569;
+    }
+
+    .citation-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .btn-copy-cite {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-copy-cite:hover {
+      background: #eef2ff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .topics-list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .topic-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-research { color: #8c1d40; background: #fdf2f5; }
+    .pill-green { color: #065f46; background: #ecfdf5; }
+    .pill-orange { color: #9a3412; background: #fff7ed; }
+    .pill-blue { color: #1e40af; background: #eff6ff; }
+
+    .topic-pill:hover { filter: brightness(0.94); transform: translateY(-1px); }
+    .topic-pill.tag-selected {
+      background: #1e1b4b;
+      color: #ffffff;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-row { display: flex; gap: 7px; }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, #1e1b4b, #4338ca); color: white; flex: 1; }
+    .btn-primary:hover { background: linear-gradient(135deg, #0f172a, #3730a3); }
+
+    .btn-green { background: linear-gradient(135deg, #064e3b, #047857); color: white; flex: 1; }
+    .btn-green:hover { background: linear-gradient(135deg, #022c22, #065f46); }
+
+    .btn-orange { background: linear-gradient(135deg, #7c2d12, #c2410c); color: white; flex: 1; }
+    .btn-orange:hover { background: linear-gradient(135deg, #431407, #9a3412); }
+
+    .btn-research { background: linear-gradient(135deg, #1b365d, #8c1d40); color: white; flex: 1; }
+    .btn-research:hover { background: linear-gradient(135deg, #102442, #701532); }
+
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; color: var(--accent); }
+    .btn-icon-only { padding: 8px 10px; }
+
+    /* ==================== LIST MODE ==================== */
+    .talks-container.list-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .talks-container.list-view .talk-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--research);
+      border-radius: 11px;
+      padding: 13px 18px;
+      display: grid;
+      grid-template-columns: 74px minmax(260px, 1.45fr) minmax(180px, 0.9fr) auto;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .talks-container.list-view .talk-item[data-theme="keynote"] { border-left-color: var(--teal); }
+    .talks-container.list-view .talk-item[data-theme="devops"] { border-left-color: var(--orange); }
+
+    .talks-container.list-view .talk-item:hover {
+      border-color: #cbd5e1;
+      border-left-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      background: #fcfdff;
+    }
+
+    .list-year-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .list-year-badge {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #eef2ff;
+      padding: 3px 10px;
+      border-radius: 7px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .list-type-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .list-main-col { min-width: 0; }
+    .list-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .list-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-actions-col {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .list-actions-col .btn-action {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      flex: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible { display: block; }
+
+    /* ==================== SUBTLE DRAFTS SECTION ==================== */
+    .drafts-section {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .drafts-details {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 16px;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+
+    .drafts-details:hover {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+
+    .drafts-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .drafts-summary::-webkit-details-marker { display: none; }
+
+    .drafts-list {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .draft-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+
+    .draft-title { font-weight: 700; color: #475569; }
+    .draft-path { font-size: 0.76rem; color: #94a3b8; margin-left: 6px; font-family: monospace; }
+
+    .draft-links { display: flex; gap: 6px; }
+    .draft-link {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #475569;
+      text-decoration: none;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .draft-link:hover { color: var(--primary); border-color: #94a3b8; background: #eef2ff; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-xl);
+      z-index: 120;
+      opacity: 0;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* Footer */
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 26px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-top: auto;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 960px) {
+      .talks-container.list-view .talk-item {
+        grid-template-columns: 68px 1fr;
+        gap: 10px;
+      }
+      .talks-container.list-view .topics-list,
+      .talks-container.list-view .list-actions-col {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 12px 18px; }
+      .nav-links { display: none; }
+      .container { padding: 0 14px; }
+      .talks-container.grid-view { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="navbar">
+    <a href="../index.html" class="brand" title="返回 nlh·teach 首頁">
+      <span style="font-weight: 700; font-size: 0.94rem; letter-spacing: 0.02em; color: #0f172a; text-transform: lowercase;">nlh&middot;teach</span>
+      <span style="color: #cbd5e1;">/</span>
+      <span class="brand-title" style="font-size: 0.94rem; color: #475569;">特邀演講與專題講座</span>
+    </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="../SE/" class="nav-link">🏗️ SE</a>
+        <a href="../UX/" class="nav-link">🎨 UX</a>
+        <a href="../SQA/" class="nav-link">🛡️ SQA</a>
+        <a href="../Python/" class="nav-link">🐍 Python</a>
+        <a href="../index.html" class="nav-link" style="text-transform: lowercase;">nlh&middot;teach</a>
+      </div>
+      <button class="btn-lockout" id="btnLockout" onclick="handleLockout()" title="重新上鎖講座專區">
+        <span>🔒 重新上鎖</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="badge-hero">
+      <span>🔒</span>
+      <span>受保護講座專區 · 密碼存取</span>
+    </div>
+    <h1>特邀演講與專題講座</h1>
+    <p>
+      收錄薛念林教授歷年受邀之特邀專題演講（Talk2026、Talk2022 等）與精選簡報草稿，支援依<strong>年份</strong>與<strong>主題標籤</strong>快速篩選，並可即時切換 Grid／List 檢視模式。
+    </p>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- Locked View -->
+    <div class="gate-card" id="lockedView">
+      <div class="lock-icon-wrapper"><span>🔒</span></div>
+      <h2 class="gate-title">請輸入講座專區通行密碼</h2>
+      <p class="gate-desc">
+        《特邀演講與專題講座》為特邀專題講座與研討會教材專區。請輸入專用密碼以解鎖所有線上投影片與論文簡報資源。
+      </p>
+      <form class="auth-form" id="passcodeForm" onsubmit="handleUnlock(event)">
+        <input type="password" id="passcodeInput" class="passcode-input" placeholder="請輸入通行密碼" autocomplete="off" autofocus />
+        <button type="submit" class="btn-unlock">
+          <span>解鎖進入講座專區</span>
+          <span>🔑</span>
+        </button>
+        <div class="error-msg" id="errorMsg">⚠️ 密碼錯誤，請重新輸入！</div>
+      </form>
+    </div>
+
+    <!-- Unlocked View -->
+    <div class="unlocked-view" id="unlockedView">
+
+      <!-- Control Panel: Search + View Mode + Year + Multi-Tag -->
+      <section class="control-panel" aria-label="簡報篩選與檢視控制列">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜尋演講標題、講題關鍵字、單位或年份…" oninput="renderTalks()" />
+          </div>
+          <div class="toolbar-right">
+            <span class="result-meta" id="resultMeta">顯示 0 / 0 筆</span>
+            <button class="btn-reset" id="btnReset" onclick="resetFilters()">↺ 重設篩選</button>
+            <div class="view-toggle" role="group" aria-label="切換顯示模式">
+              <button class="view-btn active" id="btnGridView" onclick="setViewMode('grid')">▦ Grid</button>
+              <button class="view-btn" id="btnListView" onclick="setViewMode('list')">☰ List</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">📅 年份</span>
+          <div class="chip-group" id="yearChips"></div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">🏷️ 主題標籤</span>
+          <div class="chip-group" id="tagChips"></div>
+        </div>
+      </section>
+
+      <!-- Main Talks Grid / List -->
+      <div class="talks-container grid-view" id="talksContainer"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <p style="font-size: 1.05rem; font-weight: 700; color: #334155; margin-bottom: 6px;">找不到符合條件的演講或簡報</p>
+        <p style="font-size: 0.88rem; margin-bottom: 14px;">請嘗試減少複選的主題標籤，或切換回「全部年份」。</p>
+        <button class="chip active-year" onclick="resetFilters()">↺ 顯示全部簡報</button>
+      </div>
+
+      <!-- Subtle Drafts Section (draft/) -->
+      <section class="drafts-section" aria-label="草稿與整理中簡報">
+        <details class="drafts-details">
+          <summary class="drafts-summary">
+            <span>📝 草稿與整理中簡報（draft/ · 1 份）</span>
+            <span style="font-size: 0.76rem; color: #94a3b8;">點擊展開 ▾</span>
+          </summary>
+          <div class="drafts-list">
+            <div class="draft-row">
+              <div>
+                <span class="draft-title">🏛️ 格言裡的軟體工程（SE History &amp; Pioneer Quotes · 93 頁）</span>
+                <span class="draft-path">./draft/SE_history/</span>
+              </div>
+              <div class="draft-links">
+                <a href="./draft/SE_history/SE_history.html" target="_blank" rel="noopener" class="draft-link">線上簡報 🖥️</a>
+                <a href="./draft/SE_history/SE_history.pdf" target="_blank" rel="noopener" class="draft-link">PDF 📥</a>
+                <a href="./draft/SE_history/SE_history.md" target="_blank" rel="noopener" class="draft-link">MD 📄</a>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span>✅</span>
+    <span id="toastMsg">已複製連結！</span>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; <a href="https://nlhsueh.github.io/teach/">薛念林教授 (Prof. Nien-Lin Hsueh)</a> | <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener">逢甲大學 資訊工程學系</a></p>
+    <p style="margin-top: 6px; font-size: 0.82rem;">
+      <a href="../index.html">返回教材總入口首頁</a> &bull; 教材原始碼託管於 GitHub
+    </p>
+  </footer>
+
+  <script>
+    const AUTH_KEY = 'talk_auth_passed';
+    const VALID_PASSCODE = 'nick007';
+    const VIEW_KEY = 'talk_view_mode';
+
+    // ==================== DATA SOURCE ====================
+    const TALKS = [
+      {
+        id: 'nknu26',
+        year: '2026',
+        typeLabel: '特邀演講',
+        venue: '高師大 2026/11/24',
+        icon: '🤖',
+        theme: 'keynote',
+        title: 'AI and Education（AI 時代的教育與工程實踐）',
+        subtitle: '國立高雄師範大學專題演講 · AI 與程式教學實踐',
+        desc: '以「計程車司機 Vibe Coding」破題與現場互動問卷切入，串聯 NickPocket 個人百寶箱、5 篇程式教育與軟體工程研究簡報（Pytutor、AT-TPL、SCT、UX Testing、PLANT）、Courseware Design 雙語互動教材工程，並收斂於 Harness Engineering。',
+        tags: ['特邀演講', 'AI & LLM', '程式教育', '軟體工程', '教學工程'],
+        actions: [
+          { label: '線上簡報', icon: '🖥️', href: './Talk2026/NKNU26/nknu26_slide.html', cls: 'btn-green', row: 1 },
+          { label: 'PDF', icon: '📥', href: './Talk2026/NKNU26/nknu26_slide.pdf', cls: 'btn-outline', row: 1 },
+          { label: 'MD', icon: '📄', href: './Talk2026/NKNU26/nknu26_slide.md', cls: 'btn-outline btn-icon-only', row: 1, title: '檢視 Markdown 源碼' }
+        ]
+      },
+      {
+        id: 'talk22-nknu',
+        year: '2022',
+        typeLabel: '特邀演講',
+        venue: '高師大 2022/12/08',
+        icon: '📊',
+        theme: 'keynote',
+        title: '程式教育的線上學習與其歷程分析',
+        subtitle: '國立高雄師範大學（高師大）特邀演講 · 15 頁中英文雙語簡報',
+        desc: '回顧 Python 程式課程 MOOC 四階段演進、九大互動組件與 Online Judge 實踐，並以 OpenEdu 細粒度學習日誌展示影片觀看 9 模式早期預警（Self-paced F1 = 0.95）、互動活動力（OJ 40%）、成績關聯與挫折退選分析。',
+        tags: ['特邀演講', '程式教育'],
+        actions: [
+          { label: '中文簡報', icon: '🖥️', href: './Talk2022/NKNU22/nknu22_slide.html', cls: 'btn-green', row: 1 },
+          { label: 'English', icon: '🖥️', href: './Talk2022/NKNU22/nknu22_slide_en.html', cls: 'btn-primary', row: 1 },
+          { label: '中文 PDF', icon: '📥', href: './Talk2022/NKNU22/nknu22_slide.pdf', cls: 'btn-outline', row: 2 },
+          { label: 'EN PDF', icon: '📥', href: './Talk2022/NKNU22/nknu22_slide_en.pdf', cls: 'btn-outline', row: 2 },
+          { label: '原版', icon: '↗', href: 'https://docs.google.com/presentation/d/1OmQfpitxy9FwxKGbPKoip8wm-ddddMrLvLdOZvDinNY/edit?usp=sharing', cls: 'btn-outline', row: 2, title: '開啟原版 Google Slides' }
+        ]
+      }
+    ];
+
+    const ALL_YEARS = ['all', '2026', '2022'];
+    const ALL_TAGS = ['特邀演講', 'AI & LLM', '程式教育', '軟體工程', '教學工程'];
+
+    let state = {
+      year: 'all',
+      tags: new Set(),
+      view: localStorage.getItem(VIEW_KEY) || 'grid'
+    };
+
+    // ==================== AUTH ====================
+    function checkAuthStatus() {
+      const isAuth = sessionStorage.getItem(AUTH_KEY) === 'true';
+      document.getElementById('lockedView').style.display = isAuth ? 'none' : 'block';
+      document.getElementById('unlockedView').style.display = isAuth ? 'block' : 'none';
+      document.getElementById('btnLockout').style.display = isAuth ? 'inline-flex' : 'none';
+      if (isAuth) {
+        initControls();
+        setViewMode(state.view, false);
+        renderTalks();
+      } else {
+        const input = document.getElementById('passcodeInput');
+        if (input) setTimeout(() => input.focus(), 150);
+      }
+    }
+
+    function handleUnlock(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('passcodeInput');
+      const errorMsg = document.getElementById('errorMsg');
+      if ((input.value || '').trim().toLowerCase() === VALID_PASSCODE.toLowerCase()) {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        errorMsg.style.display = 'none';
+        checkAuthStatus();
+        showToast('🔓 驗證成功！已解鎖講座專區');
+      } else {
+        errorMsg.style.display = 'block';
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 400);
+        input.select();
+      }
+    }
+
+    function handleLockout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      checkAuthStatus();
+      showToast('🔒 講座專區已重新上鎖');
+    }
+
+    // ==================== FILTERS & VIEW ====================
+    function initControls() {
+      renderYearChips();
+      renderTagChips();
+    }
+
+    function renderYearChips() {
+      const wrap = document.getElementById('yearChips');
+      wrap.innerHTML = ALL_YEARS.map(y => {
+        const count = y === 'all' ? TALKS.length : TALKS.filter(t => t.year === y).length;
+        const active = state.year === y ? ' active-year' : '';
+        const label = y === 'all' ? '全部年份' : y;
+        return `<button class="chip${active}" onclick="selectYear('${y}')">${label} <span class="cnt">(${count})</span></button>`;
+      }).join('');
+    }
+
+    function renderTagChips() {
+      const wrap = document.getElementById('tagChips');
+      wrap.innerHTML = ALL_TAGS.map(tag => {
+        const count = TALKS.filter(t => t.tags.includes(tag)).length;
+        const active = state.tags.has(tag) ? ' active-tag' : '';
+        return `<button class="chip${active}" onclick="toggleTag('${tag}')">${tag} <span class="cnt">(${count})</span></button>`;
+      }).join('');
+    }
+
+    function selectYear(y) {
+      state.year = (state.year === y && y !== 'all') ? 'all' : y;
+      renderYearChips();
+      renderTalks();
+    }
+
+    function toggleTag(tag) {
+      if (state.tags.has(tag)) state.tags.delete(tag);
+      else state.tags.add(tag);
+      renderTagChips();
+      renderTalks();
+    }
+
+    function resetFilters() {
+      state.year = 'all';
+      state.tags.clear();
+      document.getElementById('searchInput').value = '';
+      renderYearChips();
+      renderTagChips();
+      renderTalks();
+    }
+
+    function setViewMode(mode, save = true) {
+      state.view = mode;
+      if (save) localStorage.setItem(VIEW_KEY, mode);
+      const container = document.getElementById('talksContainer');
+      container.classList.toggle('grid-view', mode === 'grid');
+      container.classList.toggle('list-view', mode === 'list');
+      document.getElementById('btnGridView').classList.toggle('active', mode === 'grid');
+      document.getElementById('btnListView').classList.toggle('active', mode === 'list');
+      renderTalks();
+    }
+
+    function pillClass(theme, tag) {
+      if (state.tags.has(tag)) return 'topic-pill tag-selected';
+      if (theme === 'keynote') return 'topic-pill pill-green';
+      if (theme === 'devops') return 'topic-pill pill-orange';
+      return 'topic-pill pill-research';
+    }
+
+    function renderActionButton(a) {
+      if (a.copy) {
+        return `<button class="btn-action ${a.cls}" title="${a.title || ''}" onclick="copyToClipboard('${a.copy}', '${a.copyMsg || ''}')">${a.label ? `<span>${a.label}</span>` : ''}<span>${a.icon}</span></button>`;
+      }
+      return `<a href="${a.href}" target="_blank" rel="noopener" class="btn-action ${a.cls}" title="${a.title || a.label}">${a.label ? `<span>${a.label}</span>` : ''}<span>${a.icon}</span></a>`;
+    }
+
+    const CITATIONS = {};
+
+    function copyCitation(id) {
+      const text = CITATIONS[id];
+      if (text) copyToClipboard(text, '已複製論文引用格式（Citation）！');
+    }
+
+    function renderTalks() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = TALKS.filter(t => {
+        if (state.year !== 'all' && t.year !== state.year) return false;
+        for (const tag of state.tags) {
+          if (!t.tags.includes(tag)) return false;
+        }
+        if (q) {
+          const cite = CITATIONS[t.id] || '';
+          const hay = `${t.title} ${t.subtitle} ${t.desc} ${t.venue} ${t.year} ${t.tags.join(' ')} ${cite}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('resultMeta').textContent = `顯示 ${filtered.length} / ${TALKS.length} 筆`;
+      const hasFilter = state.year !== 'all' || state.tags.size > 0 || q.length > 0;
+      document.getElementById('btnReset').classList.toggle('visible', hasFilter);
+
+      const container = document.getElementById('talksContainer');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        empty.classList.add('visible');
+        return;
+      }
+      empty.classList.remove('visible');
+
+      if (state.view === 'list') {
+        container.innerHTML = filtered.map(t => {
+          const tagsHtml = t.tags.map(tag =>
+            `<span class="${pillClass(t.theme, tag)}" onclick="toggleTag('${tag}')" title="點擊篩選「${tag}」">${tag}</span>`
+          ).join('');
+          const actionsHtml = t.actions.map(renderActionButton).join('');
+          return `
+            <article class="talk-item" data-theme="${t.theme}">
+              <div class="list-year-col">
+                <span class="list-year-badge">${t.year}</span>
+                <span class="list-type-label">${t.typeLabel}</span>
+              </div>
+              <div class="list-main-col">
+                <div class="list-title">${t.icon} ${t.title}</div>
+                <div class="list-sub" title="${t.subtitle}">${t.venue} · ${t.subtitle}</div>
+              </div>
+              <div class="topics-list">${tagsHtml}</div>
+              <div class="list-actions-col">${actionsHtml}</div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = filtered.map(t => {
+          const bannerCls = t.theme === 'keynote' ? 'banner-keynote' : (t.theme === 'devops' ? 'banner-devops' : 'banner-research');
+          const tagsHtml = t.tags.map(tag =>
+            `<span class="${pillClass(t.theme, tag)}" onclick="toggleTag('${tag}')" title="點擊篩選「${tag}」">${tag}</span>`
+          ).join('');
+          const row1 = t.actions.filter(a => a.row === 1).map(renderActionButton).join('');
+          const row2 = t.actions.filter(a => a.row === 2).map(renderActionButton).join('');
+          const cite = CITATIONS[t.id];
+          const citeHtml = cite ? `
+            <div class="citation-box">
+              <span class="citation-label">📚 Citation</span>
+              <button class="btn-copy-cite" onclick="copyCitation('${t.id}')" title="複製引用格式">📋</button>
+              <span>${cite}</span>
+            </div>` : '';
+          return `
+            <article class="talk-item" data-theme="${t.theme}">
+              <div class="card-banner ${bannerCls}">
+                <div class="card-meta-row">
+                  <div class="meta-badges">
+                    <span class="badge-pill badge-year">${t.year}</span>
+                    <span class="badge-pill">${t.venue}</span>
+                  </div>
+                  <span class="card-icon">${t.icon}</span>
+                </div>
+                <h2 class="card-title">${t.title}</h2>
+                <div class="card-subtitle">${t.subtitle}</div>
+              </div>
+              <div class="card-body">
+                <p class="card-desc">${t.desc}</p>
+                ${citeHtml}
+                <div class="topics-list">${tagsHtml}</div>
+                <div class="card-actions">
+                  <div class="btn-row">${row1}</div>
+                  ${row2 ? `<div class="btn-row">${row2}</div>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== UTILITIES ====================
+    function copyToClipboard(text, msg) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(msg || '已複製到剪貼簿！');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg || '已複製到剪貼簿！');
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAuthStatus);
+  </script>
+</body>
+
+</html>

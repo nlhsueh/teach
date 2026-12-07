@@ -889,13 +889,13 @@
   <script>
     const TALK_AUTH_KEY = 'talk_auth_passed';
     const TALK_PASSCODE = 'nick007';
-    let targetTalkDestination = './Talk/index.html';
+    let targetTalkDestination = './Talk/talk.html';
 
     function handleTalkNavigation(destType) {
       if (destType === 'pdf') {
         targetTalkDestination = './Talk/SE_history/SE_history.pdf';
       } else if (destType === 'portal') {
-        targetTalkDestination = './Talk/index.html';
+        targetTalkDestination = './Talk/talk.html';
       } else {
         targetTalkDestination = './Talk/SE_history/SE_history.html';
       }
