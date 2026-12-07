@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="2026 逢甲校園科技研討會語意化 HTML5 與原生互動元件示範網站">
+  <title>逢甲校園科技研討會 | FCU Campus Tech Symposium 2026</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <header class="site-header">
+    <p class="brand">
+      <strong>FCU Tech Symposium</strong>
+      <span>2026 逢甲校園科技研討會</span>
+    </p>
+    <nav aria-label="主導覽">
+      <ul>
+        <li><a href="#overview">活動簡介</a></li>
+        <li><a href="#schedule">議程查詢</a></li>
+        <li><a href="#register">線上報名</a></li>
+        <li><a href="#faq">常見問題</a></li>
+      </ul>
+    </nav>
+    <button type="button" id="open-guide-btn" class="btn-outline">
+      報到須知
+    </button>
+  </header>
+
+  <div class="page-grid">
+    <main id="main-content">
+      <article id="overview" class="hero-card">
+        <header>
+          <p class="eyebrow">Ch02 語意化 HTML5 實作範例</p>
+          <h1>2026 逢甲校園科技研討會：現代 Web 平台架構</h1>
+        </header>
+        <p>
+          本研討會聚焦 <strong>Semantic HTML5</strong>、無障礙設計、Core Web Vitals
+          效能優化與零相依原生互動 API。本頁面全程採用語意化地標與原生元件建構，不含任何
+          <code>div</code>-soup 或肥大第三方 UI 套件。
+        </p>
+
+        <figure class="hero-figure">
+          <img
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 300'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23134e4a'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='300' rx='14' fill='url(%23bg)'/%3E%3Crect x='36' y='32' width='728' height='54' rx='8' fill='%23ccfbf1' fill-opacity='0.2' stroke='%2399f6e4'/%3E%3Ctext x='400' y='65' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='20' font-weight='700'%3E%26lt;header%26gt; + %26lt;nav%26gt; (Banner &amp; Primary Navigation)%3C/text%3E%3Crect x='36' y='104' width='500' height='118' rx='8' fill='%23ffffff' fill-opacity='0.14' stroke='%235eead4'/%3E%3Ctext x='286' y='148' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='21' font-weight='700'%3E%26lt;main%26gt; (%26lt;article%26gt;, %26lt;search%26gt;, %26lt;form%26gt;)%3C/text%3E%3Ctext x='286' y='182' text-anchor='middle' fill='%23ccfbf1' font-family='sans-serif' font-size='15'%3ESingle Main Landmark + Sequential h1-h6%3C/text%3E%3Crect x='554' y='104' width='210' height='118' rx='8' fill='%23ffffff' fill-opacity='0.12' stroke='%2399f6e4'/%3E%3Ctext x='659' y='158' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='20' font-weight='700'%3E%26lt;aside%26gt;%3C/text%3E%3Ctext x='659' y='184' text-anchor='middle' fill='%23ccfbf1' font-family='sans-serif' font-size='14'%3EComplementary%3C/text%3E%3Crect x='36' y='238' width='728' height='36' rx='8' fill='%230f172a' fill-opacity='0.35' stroke='%235eead4'/%3E%3Ctext x='400' y='262' text-anchor='middle' fill='%23ccfbf1' font-family='sans-serif' font-size='16' font-weight='600'%3E%26lt;footer%26gt; (Contentinfo Landmark)%3C/text%3E%3C/svg%3E"
+            alt="HTML5 語意地標架構圖：上方為 header 與 nav，中段左側為 main 主內容區，右側為 aside 側邊補充區，底部為 footer 頁尾"
+            width="800"
+            height="300"
+            fetchpriority="high"
+          >
+          <figcaption>
+            圖 1：本研討會網站採用的標準 HTML5 語意地標階層（宣告固有寬高避免 CLS，並對首屏圖啟用 <code>fetchpriority="high"</code>）。
+          </figcaption>
+        </figure>
+      </article>
+
+      <section id="schedule" class="content-card" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">議程查詢與檢索</h2>
+
+        <search aria-label="篩選研討會議程">
+          <form id="search-form" class="search-bar" action="#schedule" method="get">
+            <label for="session-query">搜尋議程關鍵字（主題、講者或廳別）</label>
+            <span class="search-controls">
+              <input
+                type="search"
+                id="session-query"
+                name="q"
+                placeholder="例如：HTML5、無障礙、薛念林"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+              >
+              <button type="submit" class="btn-primary">篩選</button>
+              <button type="button" id="clear-search-btn" class="btn-outline">清除</button>
+            </span>
+          </form>
+        </search>
+
+        <p id="search-status" class="status-text" role="status" aria-live="polite">
+          目前顯示全部 4 場議程。
+        </p>
+
+        <div class="table-scroll" role="region" aria-labelledby="schedule-heading" tabindex="0">
+          <table>
+            <caption>2026 逢甲校園科技研討會全天議程表</caption>
+            <thead>
+              <tr>
+                <th scope="col">時段</th>
+                <th scope="col">議程主題</th>
+                <th scope="col">講者</th>
+                <th scope="col">場地</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-body">
+              <tr>
+                <th scope="row">09:30–10:30</th>
+                <td>語意化 HTML5 與現代文件結構</td>
+                <td>薛念林 教授</td>
+                <td>人言大樓啟垣廳</td>
+              </tr>
+              <tr>
+                <th scope="row">10:45–11:45</th>
+                <td>原生覆蓋層實戰：Dialog、Popover 與 Details</td>
+                <td>林怡君 資深前端工程師</td>
+                <td>人言大樓啟垣廳</td>
+              </tr>
+              <tr>
+                <th scope="row">13:30–14:30</th>
+                <td>無障礙樹 (A11y Tree) 與 ARIA 第一法則稽核</td>
+                <td>陳柏翰 無障礙架構師</td>
+                <td>資電館 234 教室</td>
+              </tr>
+              <tr>
+                <th scope="row">14:45–15:45</th>
+                <td>Core Web Vitals：LCP 與 CLS 影像效能調校</td>
+                <td>張家豪 效能工程師</td>
+                <td>資電館 234 教室</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="register" class="content-card" aria-labelledby="register-heading">
+        <h2 id="register-heading">線上研討會報名</h2>
+        <p id="form-result" class="banner-status" role="status" aria-live="polite" hidden></p>
+
+        <form id="reg-form" action="#register" method="post" aria-labelledby="register-heading">
+          <fieldset>
+            <legend>參與者基本資料</legend>
+
+            <p class="field">
+              <label for="full-name">姓名 <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="full-name"
+                name="fullName"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="40"
+                enterkeyhint="next"
+              >
+            </p>
+
+            <p class="field">
+              <label for="email">電子郵件 <span aria-hidden="true">*</span></label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                inputmode="email"
+                autocomplete="email"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+                aria-describedby="email-hint"
+                enterkeyhint="next"
+              >
+              <small id="email-hint" class="hint">報名確認函與電子研習證書將寄送至此信箱。</small>
+            </p>
+
+            <p class="field">
+              <span class="label-row">
+                <label for="student-id">學號或識別代碼 <span aria-hidden="true">*</span></label>
+                <button type="button" class="btn-chip" popovertarget="sid-help">
+                  ℹ️ 格式說明
+                </button>
+              </span>
+              <input
+                type="text"
+                id="student-id"
+                name="studentId"
+                inputmode="text"
+                pattern="[A-Za-z]\d{7}"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                required
+                aria-describedby="sid-hint"
+                enterkeyhint="next"
+              >
+              <small id="sid-hint" class="hint">
+                請輸入 1 碼英文字母加 7 碼數字（例如 D1234567）；採 text 避免前導零遺失。
+              </small>
+            </p>
+
+            <p class="field">
+              <label for="department">所屬系所或單位 <span aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="department"
+                name="department"
+                list="dept-options"
+                autocomplete="organization"
+                required
+                minlength="2"
+                maxlength="50"
+                enterkeyhint="next"
+              >
+              <datalist id="dept-options">
+                <option value="逢甲大學 資訊工程學系"></option>
+                <option value="逢甲大學 電機工程學系"></option>
+                <option value="逢甲大學 電子工程學系"></option>
+                <option value="逢甲大學 人工智慧技術與應用學士學位學程"></option>
+                <option value="逢甲大學 自動控制工程學系"></option>
+              </datalist>
+            </p>
+
+            <p class="field">
+              <label for="phone">聯絡電話（選填，僅限數字）</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                inputmode="numeric"
+                autocomplete="tel"
+                pattern="09\d{8}"
+                aria-describedby="phone-hint"
+                enterkeyhint="next"
+              >
+              <small id="phone-hint" class="hint">範例：0912345678（10 碼手機號碼）。</small>
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>欲參加之主要議程軌次（單選）</legend>
+            <p class="choice-row">
+              <input type="radio" id="track-html" name="track" value="現代 HTML5 與無障礙架構" checked>
+              <label for="track-html">現代 HTML5 與無障礙架構</label>
+            </p>
+            <p class="choice-row">
+              <input type="radio" id="track-perf" name="track" value="Core Web Vitals 效能實務">
+              <label for="track-perf">Core Web Vitals 效能實務</label>
+            </p>
+            <p class="choice-row">
+              <input type="radio" id="track-full" name="track" value="全天跨軌次旁聽">
+              <label for="track-full">全天跨軌次旁聽</label>
+            </p>
+          </fieldset>
+
+          <fieldset>
+            <legend>附加需求（可複選）</legend>
+            <p class="choice-row">
+              <input type="checkbox" id="opt-cert" name="extras" value="申請電子研習證明" checked>
+              <label for="opt-cert">申請電子研習證明</label>
+            </p>
+            <p class="choice-row">
+              <input type="checkbox" id="opt-veg" name="extras" value="需要素食午餐餐盒">
+              <label for="opt-veg">需要素食午餐餐盒</label>
+            </p>
+          </fieldset>
+
+          <p class="form-actions">
+            <button type="submit" class="btn-primary">預覽並確認報名</button>
+            <button type="reset" class="btn-outline">重設表單</button>
+          </p>
+        </form>
+      </section>
+
+      <section id="faq" class="content-card accordion" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">常見問題（原生互斥手風琴）</h2>
+
+        <details name="faq" open>
+          <summary>這份網頁為什麼沒有使用任何 JavaScript 套件來做手風琴？</summary>
+          <p>
+            現代 HTML 支援在多個 <code>&lt;details&gt;</code> 元素加上相同的
+            <code>name="faq"</code> 屬性，瀏覽器原生即提供單開互斥展開、鍵盤
+            <code>Enter</code>/<code>Space</code> 切換與 Ctrl+F 搜尋自動展開能力。
+          </p>
+        </details>
+
+        <details name="faq">
+          <summary>報到當天需要準備什麼工具或證件？</summary>
+          <p>
+            請攜帶學生證或有照片之身分證件於 09:00 前至人言大樓一樓報到，並建議自備筆電以參與下午實作。
+          </p>
+        </details>
+
+        <details name="faq">
+          <summary>為什麼學號欄位不使用 type="number"？</summary>
+          <p>
+            <code>type="number"</code> 專為可加減運算之數值量度設計，容易吃掉前導零並因滾輪誤觸變動；
+            學號與代碼應採 <code>type="text"</code> 搭配 <code>pattern</code> 與 <code>inputmode</code>。
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <aside class="sidebar" aria-labelledby="aside-heading">
+      <section class="content-card">
+        <h2 id="aside-heading">活動資訊快覽</h2>
+        <dl class="meta-list">
+          <dt>活動日期</dt>
+          <dd><time datetime="2026-05-15T09:00+08:00">2026 年 5 月 15 日（五）09:00</time></dd>
+          <dt>舉辦地點</dt>
+          <dd>逢甲大學 人言大樓啟垣廳 ＆ 資電館 234</dd>
+          <dt>主辦單位</dt>
+          <dd>逢甲大學資訊工程學系</dd>
+          <dt>授課指導</dt>
+          <dd>薛念林 教授（Web Programming Ch02）</dd>
+        </dl>
+      </section>
+
+      <section class="content-card" aria-labelledby="quote-heading">
+        <h2 id="quote-heading">規範原典摘錄</h2>
+        <figure class="quote-figure">
+          <blockquote cite="https://www.w3.org/TR/using-aria/">
+            <p>
+              If you can use a native HTML element or attribute with the semantics and behavior
+              you require already built in, then do so instead of re-purposing an element and
+              adding an ARIA role, state or property.
+            </p>
+          </blockquote>
+          <figcaption>
+            摘自 W3C <cite>Using ARIA</cite>（ARIA 第一法則）
+          </figcaption>
+        </figure>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Non-modal Popover Tooltip (Zero JS toggle, light-dismiss) -->
+  <section id="sid-help" popover="auto" aria-labelledby="sid-help-title" class="help-popover">
+    <h2 id="sid-help-title">學號格式說明（Popover API）</h2>
+    <p>
+      本說明卡採用原生 <code>popover="auto"</code> 實作：不鎖定背景、無須 JavaScript 切換，
+      點擊視窗外部或按 <code>Esc</code> 即可輕量關閉。
+    </p>
+    <ul>
+      <li>逢甲大學在校生：1 碼大寫英文 + 7 碼數字（如 <code>D1234567</code>）</li>
+      <li>校外貴賓：請填寫 <code>G0000001</code></li>
+    </ul>
+    <button type="button" class="btn-outline" popovertarget="sid-help" popovertargetaction="hide">
+      關閉說明
+    </button>
+  </section>
+
+  <!-- Native Modal Dialog 1: Check-in Guidelines -->
+  <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-title">
+    <h1 id="guide-title">研討會報到與現場須知</h1>
+    <p>本視窗由原生 <code>&lt;dialog&gt;</code> 搭配 <code>.showModal()</code> 開啟，自動提供頂層渲染、背景惰性、焦點限制與 <code>Esc</code> 關閉。</p>
+    <ol>
+      <li>現場報到時間為 08:30 至 09:20，請出示學生證。</li>
+      <li>全程參與四場議程者，將於會後三個工作日內寄發電子研習證明。</li>
+      <li>本對話框已套用 <code>closedby="any"</code>，支援點擊遮罩背景輕量關閉。</li>
+    </ol>
+    <form method="dialog" class="dialog-actions">
+      <button value="close" class="btn-primary" autofocus>我已瞭解</button>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog 2: Registration Submission Preview -->
+  <dialog id="preview-dialog" closedby="any" aria-labelledby="preview-title">
+    <h1 id="preview-title">請確認您的報名資料</h1>
+    <p>以下摘要透過安全 DOM API（<code>replaceChildren()</code>）動態產生，送出前請再次核對：</p>
+    <dl id="preview-list" class="meta-list"></dl>
+    <form method="dialog" class="dialog-actions">
+      <button value="edit" class="btn-outline">返回修改</button>
+      <button value="confirm" class="btn-primary" autofocus>確認完成報名</button>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <p>© 2026 逢甲大學資訊工程學系 · 網頁程式設計 (Web Programming) Ch02 Lab 02 教學示範</p>
+    <p><a href="#main-content">回到頁首主內容</a></p>
+  </footer>
+</body>
+</html>

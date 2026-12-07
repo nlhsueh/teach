@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上機實習與講義閱讀器 | Web 網頁程式設計</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-deep: #134e4a;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: translateX(-2px);
+    }
+
+    .breadcrumb-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-path {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: 6px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-demo-launch {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-demo-launch:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .layout-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .layout-container.is-portal {
+      grid-template-columns: 1fr;
+      max-width: 1120px;
+    }
+
+    .toc-sidebar {
+      position: sticky;
+      top: 78px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toc-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 10px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-item {
+      margin: 3px 0;
+    }
+
+    .toc-item.h3 {
+      padding-left: 12px;
+    }
+
+    .toc-item.h4 {
+      padding-left: 22px;
+    }
+
+    .toc-link {
+      display: block;
+      font-size: 13px;
+      color: #475569;
+      text-decoration: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .toc-link:hover,
+    .toc-link.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .sidebar-related {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .related-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .related-link {
+      display: block;
+      font-size: 12.5px;
+      color: #334155;
+      text-decoration: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .related-link:hover,
+    .related-link.is-current {
+      background: var(--primary-light);
+      color: var(--primary-deep);
+      font-weight: 700;
+    }
+
+    .content-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 44px;
+      box-shadow: var(--shadow-md);
+      min-width: 0;
+    }
+
+    .markdown-body h1 {
+      font-size: 1.95rem;
+      color: var(--primary-deep);
+      border-bottom: 2px solid #99f6e4;
+      padding-bottom: 10px;
+      margin: 0 0 18px 0;
+      line-height: 1.3;
+    }
+
+    .markdown-body h2 {
+      font-size: 1.42rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 30px 0 14px 0;
+    }
+
+    .markdown-body h3 {
+      font-size: 1.15rem;
+      color: #0f172a;
+      margin: 22px 0 10px 0;
+    }
+
+    .markdown-body p {
+      margin: 0 0 14px 0;
+      color: #1e293b;
+    }
+
+    .markdown-body ul,
+    .markdown-body ol {
+      margin: 0 0 16px 0;
+      padding-left: 24px;
+    }
+
+    .markdown-body li {
+      margin-bottom: 6px;
+    }
+
+    .markdown-body blockquote {
+      margin: 16px 0;
+      padding: 12px 18px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      color: #134e4a;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px 0;
+      font-size: 0.92rem;
+    }
+
+    .markdown-body th {
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      border-bottom: 2px solid var(--primary);
+      text-align: left;
+      padding: 9px 12px;
+    }
+
+    .markdown-body td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      vertical-align: top;
+    }
+
+    .markdown-body :not(pre) > code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      color: #0f766e;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .code-block-wrapper {
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-copy {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .code-block-wrapper pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Portal View */
+    .portal-hero {
+      background: linear-gradient(135deg, #134e4a 0%, #0f766e 55%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .portal-hero h1 {
+      color: #ffffff;
+      border: none;
+      margin: 0 0 8px 0;
+      padding: 0;
+      font-size: 1.75rem;
+    }
+
+    .portal-hero p {
+      color: #ccfbf1;
+      margin: 0 0 18px 0;
+    }
+
+    .portal-search-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .portal-search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .portal-stat-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .portal-units-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 20px;
+    }
+
+    .portal-unit-card {
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 20px 22px;
+      background: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .portal-unit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .portal-unit-title {
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--primary-deep);
+      border: none;
+      padding: 0;
+    }
+
+    .portal-unit-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-deep);
+    }
+
+    .portal-doc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .portal-doc-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .portal-doc-link:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-deep);
+    }
+
+    .portal-doc-path {
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .doc-nav-footer {
+      margin-top: 36px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .doc-nav-btn {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      color: #1e293b;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .doc-nav-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+    }
+
+    @media (max-width: 900px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+      .toc-sidebar {
+        display: none !important;
+      }
+      .content-card {
+        padding: 22px 18px;
+      }
+      .portal-units-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top-navbar">
+    <div class="nav-left">
+      <a href="index.html" class="btn-back">⬅️ Web 課程首頁</a>
+      <a href="lab.html" class="btn-back">🧪 Lab 總覽</a>
+      <span class="breadcrumb-title" id="pageTitle">Web 上機實習與講義總覽</span>
+      <span class="breadcrumb-path" id="filePathDisplay"></span>
+    </div>
+    <div class="nav-right">
+      <a id="demoLaunchLink" class="btn-action btn-demo-launch" href="#" target="_blank" style="display:none;">🚀 開啟 Live Demo</a>
+      <a id="githubLink" class="btn-action" href="https://github.com/nlhsueh/teach/tree/main/Web" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main class="layout-container" id="mainLayout">
+    <aside class="toc-sidebar" id="tocSidebar">
+      <h2 class="toc-heading">📑 本頁章節目錄</h2>
+      <ul class="toc-list" id="tocList"></ul>
+      <div class="sidebar-related" id="sidebarRelatedBox">
+        <h2 class="toc-heading" id="sidebarUnitLabel">📂 實習與講義單元</h2>
+        <ul class="related-list" id="sidebarRelatedList"></ul>
+      </div>
+    </aside>
+
+    <article class="content-card markdown-body" id="contentArea">
+      <p>載入中...</p>
+    </article>
+  </main>
+
+  <script>
+    const GITHUB_REPO_URL = 'https://github.com/nlhsueh/teach/blob/main/Web/';
+    const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/nlhsueh/teach/main/Web/';
+
+    const LAB_CATALOG = [
+      {
+        id: 'unit-01',
+        tag: 'Unit 01',
+        title: '現代網頁開發導論與 DevTools / HTTP',
+        demo: 'LabDemo/u01_intro/demo/index.html',
+        docs: [
+          { title: 'Lab 01A：DevTools、URL 與 HTTP 探索實習', file: 'LabDemo/u01_intro/lab01_devtools_http.md', kind: 'Lab' },
+          { title: 'Lab 01B：Antigravity IDE、AGENTS.md 與 Skills 實務', file: 'LabDemo/u01_intro/antigravity_web.md', kind: 'Lab' },
+          { title: 'Ch01 課程講義：現代網頁開發導論', file: 'Lecture/source/ch01t_intro.md', kind: 'Lecture' }
+        ]
+      },
+      {
+        id: 'unit-02',
+        tag: 'Unit 02',
+        title: '語意化 HTML5 與原生互動元件',
+        demo: 'LabDemo/u02_html/demo/index.html',
+        docs: [
+          { title: 'Lab 02：語意化地標、表單與原生疊層', file: 'LabDemo/u02_html/lab02_semantic_html.md', kind: 'Lab' },
+          { title: 'Ch02 課程講義：語意化 HTML5 與現代文件結構', file: 'Lecture/source/ch02t_html.md', kind: 'Lecture' }
+        ]
+      },
+      {
+        id: 'unit-03',
+        tag: 'Unit 03',
+        title: '現代 CSS3、Flexbox、Grid 與 RWD',
+        demo: 'LabDemo/u03_css/demo/index.html',
+        docs: [
+          { title: 'Lab 03：設計權杖、雙向版面與容器查詢', file: 'LabDemo/u03_css/lab03_modern_css.md', kind: 'Lab' },
+          { title: 'Ch03 課程講義：現代 CSS3 樣式與響應式設計', file: 'Lecture/source/ch03t_css.md', kind: 'Lecture' }
+        ]
+      },
+      {
+        id: 'unit-04',
+        tag: 'Unit 04',
+        title: '現代 JavaScript (ES6+)、DOM 與非同步',
+        demo: 'LabDemo/u04_js/demo/index.html',
+        docs: [
+          { title: 'Lab 04：事件委派、安全 DOM 渲染與 Fetch', file: 'LabDemo/u04_js/lab04_modern_js_dom.md', kind: 'Lab' },
+          { title: 'Ch04 課程講義：現代 JavaScript 與事件驅動介面', file: 'Lecture/source/ch04t_js.md', kind: 'Lecture' }
+        ]
+      }
+    ];
+
+    function findUnitForFile(file) {
+      return LAB_CATALOG.find(u => u.docs.some(d => d.file === file)) || null;
+    }
+
+    function getFlatDocs() {
+      const list = [];
+      LAB_CATALOG.forEach(u => u.docs.forEach(d => list.push({ ...d, unit: u })));
+      return list;
+    }
+
+    function resolvePath(baseDir, relPath) {
+      if (/^(https?:|\/\/|data:)/.test(relPath)) return relPath;
+      const parts = (baseDir + relPath).split('/');
+      const stack = [];
+      for (const p of parts) {
+        if (!p || p === '.') continue;
+        if (p === '..') stack.pop();
+        else stack.push(p);
+      }
+      return stack.join('/');
+    }
+
+    function renderPortal() {
+      const layout = document.getElementById('mainLayout');
+      layout.classList.add('is-portal');
+      document.getElementById('tocSidebar').style.display = 'none';
+      document.getElementById('demoLaunchLink').style.display = 'none';
+
+      const allDocs = getFlatDocs();
+      document.getElementById('pageTitle').textContent = 'Web 上機實習 (Lab) 與講義總覽';
+      document.getElementById('filePathDisplay').textContent = `(${LAB_CATALOG.length} 個單元 · ${allDocs.length} 份教材)`;
+      document.title = 'Web 上機實習與講義總覽 | 網頁程式設計';
+
+      const cardsHtml = LAB_CATALOG.map(u => {
+        const itemsHtml = u.docs.map(d => `
+          <li data-search="${(u.tag + ' ' + u.title + ' ' + d.title + ' ' + d.file).toLowerCase()}">
+            <a class="portal-doc-link" href="lab.html?file=${encodeURIComponent(d.file)}">
+              <span>${d.kind === 'Lab' ? '🛠️' : '📖'} ${d.title}</span>
+              <span class="portal-doc-path">${d.file.split('/').pop()}</span>
+            </a>
+          </li>
+        `).join('');
+
+        return `
+          <section class="portal-unit-card" id="${u.id}">
+            <div class="portal-unit-header">
+              <h2 class="portal-unit-title">${u.title}</h2>
+              <span class="portal-unit-tag">${u.tag}</span>
+            </div>
+            <ul class="portal-doc-list">
+              ${itemsHtml}
+              <li data-search="${(u.tag + ' ' + u.title + ' demo live').toLowerCase()}">
+                <a class="portal-doc-link" href="${u.demo}" target="_blank" style="border-color:#99f6e4;background:#f0fdfa;color:#0f766e;">
+                  <span>🚀 開啟 ${u.tag} 互動範例網頁 (Live Demo)</span>
+                  <span class="portal-doc-path">${u.demo}</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        `;
+      }).join('');
+
+      const contentArea = document.getElementById('contentArea');
+      contentArea.innerHTML = `
+        <div class="portal-hero">
+          <h1>🧪 Web 網頁程式設計 — 上機實習與講義總覽</h1>
+          <p>收錄 Ch01–Ch04 完整實習手冊（LabDemo）、互動實作網頁與詳盡章節講義，支援程式碼一鍵複製與大綱快速跳轉。</p>
+          <div class="portal-search-row">
+            <input type="search" id="portalSearchInput" class="portal-search-input" placeholder="🔍 輸入關鍵字即時篩選（例如：HTTP、HTML5、dialog、Grid、Flexbox、DOM、fetch）..." />
+            <span class="portal-stat-badge" id="portalStatBadge">共 ${LAB_CATALOG.length} 個單元 / ${allDocs.length} 份文件</span>
+          </div>
+        </div>
+        <div class="portal-units-grid">${cardsHtml}</div>
+      `;
+
+      const searchInput = document.getElementById('portalSearchInput');
+      const statBadge = document.getElementById('portalStatBadge');
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          const q = searchInput.value.trim().toLowerCase();
+          let visibleUnits = 0;
+          let visibleItems = 0;
+          document.querySelectorAll('.portal-unit-card').forEach(card => {
+            let count = 0;
+            card.querySelectorAll('li[data-search]').forEach(li => {
+              const hit = !q || li.dataset.search.includes(q);
+              li.style.display = hit ? '' : 'none';
+              if (hit) { count++; visibleItems++; }
+            });
+            card.style.display = count > 0 ? '' : 'none';
+            if (count > 0) visibleUnits++;
+          });
+          statBadge.textContent = q
+            ? `篩選結果：${visibleUnits} 個單元 / ${visibleItems} 筆項目`
+            : `共 ${LAB_CATALOG.length} 個單元 / ${allDocs.length} 份文件`;
+        });
+      }
+    }
+
+    function enhanceCodeBlocks() {
+      document.querySelectorAll('#contentArea pre').forEach(pre => {
+        if (pre.parentElement.classList.contains('code-block-wrapper')) return;
+        const code = pre.querySelector('code');
+        let lang = 'CODE';
+        if (code) {
+          const m = code.className.match(/language-([a-zA-Z0-9_-]+)/);
+          if (m) lang = m[1].toUpperCase();
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const langSpan = document.createElement('span');
+        langSpan.textContent = lang;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-copy';
+        btn.textContent = '📋 複製';
+        btn.addEventListener('click', () => {
+          if (!code) return;
+          navigator.clipboard.writeText(code.innerText).then(() => {
+            btn.textContent = '✅ 已複製';
+            setTimeout(() => { btn.textContent = '📋 複製'; }, 1800);
+          });
+        });
+        header.append(langSpan, btn);
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.append(header, pre);
+      });
+    }
+
+    function buildTOC() {
+      const headings = document.querySelectorAll('#contentArea h1, #contentArea h2, #contentArea h3');
+      const tocList = document.getElementById('tocList');
+      tocList.replaceChildren();
+      headings.forEach((h, i) => {
+        if (!h.id) h.id = `sec-${i}`;
+        const li = document.createElement('li');
+        li.className = `toc-item ${h.tagName.toLowerCase()}`;
+        const a = document.createElement('a');
+        a.className = 'toc-link';
+        a.href = `#${h.id}`;
+        a.textContent = h.textContent;
+        a.title = h.textContent;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          h.scrollIntoView({ behavior: 'smooth' });
+        });
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+    }
+
+    function renderRelated(file) {
+      const unit = findUnitForFile(file);
+      const demoBtn = document.getElementById('demoLaunchLink');
+      const sidebarList = document.getElementById('sidebarRelatedList');
+      const sidebarLabel = document.getElementById('sidebarUnitLabel');
+
+      sidebarList.replaceChildren();
+      if (unit) {
+        demoBtn.href = unit.demo;
+        demoBtn.style.display = 'inline-flex';
+        sidebarLabel.textContent = `📂 ${unit.tag} 相關資源`;
+        unit.docs.forEach(d => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'related-link' + (d.file === file ? ' is-current' : '');
+          a.href = `lab.html?file=${encodeURIComponent(d.file)}`;
+          a.textContent = `${d.file === file ? '▶ ' : '• '}${d.title}`;
+          li.appendChild(a);
+          sidebarList.appendChild(li);
+        });
+        const demoLi = document.createElement('li');
+        const demoA = document.createElement('a');
+        demoA.className = 'related-link';
+        demoA.href = unit.demo;
+        demoA.target = '_blank';
+        demoA.textContent = '🚀 開啟本單元 Live Demo';
+        demoLi.appendChild(demoA);
+        sidebarList.appendChild(demoLi);
+      } else {
+        demoBtn.style.display = 'none';
+      }
+
+      const flat = getFlatDocs();
+      const idx = flat.findIndex(d => d.file === file);
+      const prev = idx > 0 ? flat[idx - 1] : null;
+      const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : null;
+      const footer = document.createElement('div');
+      footer.className = 'doc-nav-footer';
+      footer.innerHTML = `
+        ${prev
+          ? `<a class="doc-nav-btn" href="lab.html?file=${encodeURIComponent(prev.file)}"><span>⬅️ 上一篇 (${prev.unit.tag})</span><span>${prev.title}</span></a>`
+          : `<a class="doc-nav-btn" href="index.html"><span>🏠 課程總入口</span><span>返回 Web 課程首頁</span></a>`}
+        <a class="doc-nav-btn" href="lab.html">🧪 返回 Lab 總覽</a>
+        ${next
+          ? `<a class="doc-nav-btn" href="lab.html?file=${encodeURIComponent(next.file)}"><span>下一篇 (${next.unit.tag}) ➡️</span><span>${next.title}</span></a>`
+          : `<a class="doc-nav-btn" href="index.html"><span>🏠 課程總入口</span><span>返回 Web 課程首頁</span></a>`}
+      `;
+      document.getElementById('contentArea').appendChild(footer);
+    }
+
+    function fixRelativeLinks(baseDir) {
+      document.querySelectorAll('#contentArea a').forEach(a => {
+        const href = a.getAttribute('href');
+        if (!href || /^(#|mailto:|javascript:)/i.test(href)) return;
+        if (/^(https?:|\/\/)/i.test(href)) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          return;
+        }
+        const [cleanPath, hash] = href.split('#');
+        const resolved = resolvePath(baseDir, cleanPath);
+        if (/\.md$/i.test(cleanPath)) {
+          a.href = `lab.html?file=${encodeURIComponent(resolved)}${hash ? '#' + hash : ''}`;
+        } else if (/\.html?$/i.test(cleanPath)) {
+          a.href = `${resolved}${hash ? '#' + hash : ''}`;
+          a.target = '_blank';
+        }
+      });
+    }
+
+    async function loadDoc() {
+      const params = new URLSearchParams(window.location.search);
+      const file = params.get('file');
+      if (!file) {
+        renderPortal();
+        return;
+      }
+
+      const contentArea = document.getElementById('contentArea');
+      document.getElementById('filePathDisplay').textContent = `(${file})`;
+      document.getElementById('githubLink').href = `${GITHUB_REPO_URL}${file}`;
+      const baseDir = file.includes('/') ? file.substring(0, file.lastIndexOf('/') + 1) : '';
+
+      try {
+        let res;
+        try {
+          res = await fetch(file);
+        } catch (err) {
+          if (window.location.protocol === 'file:') {
+            res = await fetch(`${GITHUB_RAW_URL}${file}`);
+          } else {
+            throw err;
+          }
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        const titleMatch = md.match(/^#\s+(.+)$/m);
+        if (titleMatch) {
+          const clean = titleMatch[1].replace(/[*_`]/g, '').trim();
+          document.getElementById('pageTitle').textContent = clean;
+          document.title = `${clean} | Web 網頁程式設計`;
+        }
+        marked.setOptions({ gfm: true, breaks: false });
+        contentArea.innerHTML = marked.parse(md);
+        contentArea.querySelectorAll('pre code').forEach(b => hljs.highlightElement(b));
+        fixRelativeLinks(baseDir);
+        enhanceCodeBlocks();
+        buildTOC();
+        renderRelated(file);
+      } catch (err) {
+        document.getElementById('tocSidebar').style.display = 'none';
+        contentArea.innerHTML = `
+          <h2>❌ 無法載入文件</h2>
+          <p>檔案路徑：<code>${file}</code>（${err.message}）</p>
+          <p>若您正以 <code>file://</code> 開啟本頁，請於 <code>Web/</code> 目錄下執行 <code>python3 -m http.server 8000</code> 後改開 <code>http://localhost:8000/lab.html</code>。</p>
+          <p><a href="lab.html">⬅️ 返回 Lab 總覽</a></p>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDoc);
+  </script>
+</body>
+
+</html>

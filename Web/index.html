@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>網頁程式設計 (Web) | 課程教材與簡報入口</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-deep: #134e4a;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --accent: #0284c7;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--background);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 0 0 60px 0;
+    }
+
+    /* Hero Banner (SQA Architecture + Web Teal Palette) */
+    .hero {
+      background: linear-gradient(135deg, #0b2e2c 0%, #134e4a 45%, #0d9488 100%);
+      color: #ffffff;
+      padding: 60px 24px 52px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-home-pill {
+      position: absolute;
+      top: 14px;
+      left: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      text-transform: lowercase;
+      transition: background 0.2s ease;
+    }
+
+    .hero-home-pill:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: #ccfbf1;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .hero-btn-solid {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--primary-deep);
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      background: var(--primary-soft);
+    }
+
+    .hero-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-btn-ghost:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.28);
+      border-color: #ffffff;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: -24px auto 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* View Toolbar */
+    .view-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .view-toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .view-toolbar-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary-deep);
+      background: var(--primary-light);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--primary-deep);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Modules Grid / List */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .modules-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: #99f6e4;
+    }
+
+    .module-card:has(.dropdown.active) {
+      z-index: 50;
+    }
+
+    .modules-grid.list-view .module-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .modules-grid.list-view .card-top {
+      flex: 1;
+    }
+
+    .modules-grid.list-view .card-actions {
+      width: 320px;
+      flex-shrink: 0;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      background: var(--primary-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .module-card h2 {
+      font-size: 1.32rem;
+      margin: 0 0 4px 0;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .card-en-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .module-card p {
+      font-size: 14.5px;
+      color: #475569;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slide-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-en {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .btn-en:hover {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+    }
+
+    .btn-lab {
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      border-color: #99f6e4;
+      width: 100%;
+    }
+
+    .btn-lab:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+      position: relative;
+      width: 100%;
+    }
+
+    .dropdown-btn {
+      position: relative;
+      width: 100%;
+    }
+
+    .dropdown-arrow {
+      position: absolute;
+      right: 14px;
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    .dropdown.active .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      padding: 6px;
+      display: none;
+      z-index: 100;
+      text-align: left;
+    }
+
+    .dropdown.active .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 6px 10px 4px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary-deep);
+      transform: translateX(2px);
+    }
+
+    .item-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .item-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Guide Card */
+    .guide-card {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .guide-section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-bottom: 12px;
+    }
+
+    .guide-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #475569;
+    }
+
+    .guide-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .guide-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .shortcuts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .shortcut-badge {
+      font-size: 12.5px;
+      color: #475569;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    kbd {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-bottom: 2px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 820px) {
+      .modules-grid,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .modules-grid.list-view .module-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .modules-grid.list-view .card-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="hero">
+    <a href="../" class="hero-home-pill" title="返回 nlh·teach 首頁">nlh&middot;teach</a>
+    <span class="hero-badge">前端與現代 Web 平台 · 中英雙語教材</span>
+    <h1>網頁程式設計 (Web Programming)</h1>
+    <p>從網際網路與 HTTP 協定出發，循序掌握語意化 HTML5、現代 CSS3 響應式版面與 ES6+ JavaScript DOM 事件驅動開發</p>
+    <div class="hero-actions">
+      <a href="lab.html" class="hero-btn-ghost">
+        <span>🧪</span>
+        <span>上機實習 (LabDemo) 與講義總覽</span>
+      </a>
+      <a href="LabDemo/u01_intro/demo/index.html" class="hero-btn-solid" target="_blank">
+        <span>🚀</span>
+        <span>試玩 Ch01 DevTools Playground</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="view-toolbar">
+      <div class="view-toolbar-title">
+        <span>📚 課程單元、雙語簡報與實作範例（Ch01–Ch04）</span>
+        <span class="view-toolbar-count">共 4 個核心單元</span>
+      </div>
+      <div class="view-toggle" role="group" aria-label="切換顯示模式">
+        <button type="button" class="view-btn active" id="btnGridView" data-view="grid" aria-pressed="true">
+          <span>▦</span><span>Grid 格狀</span>
+        </button>
+        <button type="button" class="view-btn" id="btnListView" data-view="list" aria-pressed="false">
+          <span>☰</span><span>List 清單</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="modules-grid" id="modulesContainer">
+
+      <!-- Unit 01 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 01 · 中英雙語</div>
+          <h2>現代網頁開發導論</h2>
+          <div class="card-en-sub">Introduction to Modern Web Development</div>
+          <p>Web 演進與開放標準（W3C / WHATWG）、Client-Server 與 HTTP/HTTPS 請求回應生命週期、瀏覽器關鍵渲染路徑（CRP）與 DevTools 實戰工作流。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide01t_intro.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide01e_intro.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 實習、Live Demo 與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 01 學習資源</span><span>導論與 DevTools</span></div>
+              <a href="lab.html?file=LabDemo/u01_intro/lab01_devtools_http.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 01A：DevTools 與 HTTP 探索手冊</div><div class="item-desc">URL 拆解、狀態碼觀測與 Network 面板實習</div></div>
+              </a>
+              <a href="lab.html?file=LabDemo/u01_intro/antigravity_web.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🤖</span>
+                <div><div class="item-title">Lab 01B：Antigravity IDE、AGENTS 與 Skills</div><div class="item-desc">建立 Web 專案 AI 護欄與自訂 RWD 審查技能</div></div>
+              </a>
+              <a href="LabDemo/u01_intro/demo/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🚀</span>
+                <div><div class="item-title">開啟 Live Demo：Web & Browser Playground</div><div class="item-desc">即時測試 URL 解析、HTTP 狀態碼與視窗尺寸</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch01t_intro.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch01 課程講義閱讀 (Markdown)</div><div class="item-desc">完整文字講解、對照表與隨堂測驗</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 02 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 02 · 中英雙語</div>
+          <h2>語意化 HTML5 與文件結構</h2>
+          <div class="card-en-sub">Semantic HTML5 & Modern Document Architecture</div>
+          <p>HTML5 文件樹與無障礙地標（Landmarks）、響應式圖片與資源優先級、現代語意表單（autocomplete / inputmode），以及原生 dialog、popover 與 details 互動元件。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide02t_html.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide02e_html.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 實習、Live Demo 與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 02 學習資源</span><span>語意 HTML5</span></div>
+              <a href="lab.html?file=LabDemo/u02_html/lab02_semantic_html.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 02：語意地標、表單與原生疊層手冊</div><div class="item-desc">遠離 div-soup，打造可存取且語意正確的頁面</div></div>
+              </a>
+              <a href="LabDemo/u02_html/demo/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🚀</span>
+                <div><div class="item-title">開啟 Live Demo：校園科技論壇報名頁</div><div class="item-desc">實作 &lt;dialog&gt;、popover 與 &lt;details name&gt;</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch02t_html.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch02 課程講義閱讀 (Markdown)</div><div class="item-desc">語意標籤速查、無障礙原則與表單驗證詳解</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 03 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 03 · 中英雙語</div>
+          <h2>現代 CSS3 與響應式設計</h2>
+          <div class="card-en-sub">Modern CSS3 Styling, Layout & Responsive Design</div>
+          <p>串接優先序與 Cascade Layers (@layer)、盒模型與邏輯屬性、設計權杖（Custom Properties）、:has() 現代選擇器、Flexbox 與 CSS Grid 雙向排版及 @container 查詢。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide03t_css.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide03e_css.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 實習、Live Demo 與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 03 學習資源</span><span>現代 CSS3</span></div>
+              <a href="lab.html?file=LabDemo/u03_css/lab03_modern_css.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 03：設計權杖、Flex/Grid 與 RWD 手冊</div><div class="item-desc">純 CSS 響應式佈局與容器查詢實戰練習</div></div>
+              </a>
+              <a href="LabDemo/u03_css/demo/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🚀</span>
+                <div><div class="item-title">開啟 Live Demo：零 JS 純 CSS 響應式展間</div><div class="item-desc">展示 @layer、:has() 篩選、Grid 與 @container</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch03t_css.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch03 課程講義閱讀 (Markdown)</div><div class="item-desc">權重計算、排版決策矩陣與動態無障礙規範</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 04 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 04 · 中英雙語</div>
+          <h2>現代 JavaScript 與 DOM 互動</h2>
+          <div class="card-en-sub">Modern JavaScript (ES6+), DOM & Event-Driven UI</div>
+          <p>ES6+ 語法與不可變資料操作（.toSorted / structuredClone / Object.groupBy）、安全 DOM 渲染（replaceChildren 防範 XSS）、事件委派，以及非同步 async/await 與 Fetch 逾時控制。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide04t_js.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide04e_js.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 實習、Live Demo 與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 04 學習資源</span><span>ES6+ 與 DOM</span></div>
+              <a href="lab.html?file=LabDemo/u04_js/lab04_modern_js_dom.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 04：事件委派、安全渲染與 Fetch 手冊</div><div class="item-desc">打造具本地持久化與非同步資料載入的前端應用</div></div>
+              </a>
+              <a href="LabDemo/u04_js/demo/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🚀</span>
+                <div><div class="item-title">開啟 Live Demo：Study Sprint Task Tracker</div><div class="item-desc">事件委派、&lt;dialog&gt;、URLSearchParams 與 Fetch</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch04t_js.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch04 課程講義閱讀 (Markdown)</div><div class="item-desc">Event Loop 機制、不可變陣列與防禦性 DOM 開發</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Bottom Guide -->
+    <section class="guide-card" aria-label="簡報操作與雙語切換指南">
+      <div class="guide-grid">
+        <div>
+          <div class="guide-section-header"><span>🧭</span><span>雙語簡報與頂部導覽操作</span></div>
+          <ul class="guide-list">
+            <li><span class="guide-badge">🌐 繁 / EN</span><span>簡報右上角點擊語言鈕，立即保留當前頁碼切換繁中／英文對應頁面。</span></li>
+            <li><span class="guide-badge">章節導覽 ▾</span><span>滑鼠懸停或點擊頂部章節名稱，可展開全章目錄直達目標小節。</span></li>
+            <li><span class="guide-badge">大綱虛線連結</span><span>第 2 頁「本章重點導讀」點擊任一小節標題，即可跳轉至該節起始頁。</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="guide-section-header"><span>⌨️</span><span>簡報互動模式快捷鍵</span></div>
+          <div class="shortcuts-list">
+            <span class="shortcut-badge"><kbd>F</kbd> 全螢幕</span>
+            <span class="shortcut-badge"><kbd>→</kbd> / <kbd>Space</kbd> 下一頁</span>
+            <span class="shortcut-badge"><kbd>←</kbd> 上一頁</span>
+            <span class="shortcut-badge"><kbd>P</kbd> 簡報者筆記 (Notes)</span>
+            <span class="shortcut-badge"><kbd>Esc</kbd> 退出全螢幕</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>授課教師：<a href="https://nlhsueh.github.io/teach/">薛念林 教授</a> | <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener">逢甲大學資訊工程學系</a></p>
+    </footer>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modulesContainer = document.getElementById('modulesContainer');
+      const btnGrid = document.getElementById('btnGridView');
+      const btnList = document.getElementById('btnListView');
+
+      function setViewMode(mode) {
+        const isList = mode === 'list';
+        modulesContainer.classList.toggle('list-view', isList);
+        btnGrid.classList.toggle('active', !isList);
+        btnGrid.setAttribute('aria-pressed', String(!isList));
+        btnList.classList.toggle('active', isList);
+        btnList.setAttribute('aria-pressed', String(isList));
+        try { localStorage.setItem('web_index_view_mode', isList ? 'list' : 'grid'); } catch (e) {}
+      }
+
+      btnGrid.addEventListener('click', () => setViewMode('grid'));
+      btnList.addEventListener('click', () => setViewMode('list'));
+      try {
+        const saved = localStorage.getItem('web_index_view_mode');
+        if (saved === 'list' || saved === 'grid') setViewMode(saved);
+      } catch (e) {}
+
+      const dropdowns = document.querySelectorAll('.dropdown');
+      const closeAll = () => {
+        dropdowns.forEach(d => {
+          d.classList.remove('active');
+          const b = d.querySelector('.dropdown-btn');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+      };
+
+      dropdowns.forEach(d => {
+        const trigger = d.querySelector('.dropdown-btn');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wasActive = d.classList.contains('active');
+          closeAll();
+          if (!wasActive) {
+            d.classList.add('active');
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      document.addEventListener('click', closeAll);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+    });
+  </script>
+</body>
+
+</html>

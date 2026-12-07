@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Sprint — Modern JS Task &amp; Snippet Tracker (Lab 04)</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Web Programming · Lab 04 Demo</p>
+        <h1>Study Sprint Task &amp; Snippet Tracker</h1>
+        <p class="subtitle">
+          Modern ES6+, Safe DOM (<code>replaceChildren</code>), Event Delegation,
+          <code>&lt;dialog&gt;</code> &amp; Async <code>fetch()</code>
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-new-task" class="btn btn-primary">
+          + 新增任務 / Add Task
+        </button>
+        <button type="button" id="btn-fetch-tip" class="btn btn-secondary">
+          ⚡ 載入遠端範例 / Fetch Tip
+        </button>
+        <button type="button" id="btn-undo" class="btn btn-ghost" disabled>
+          ↩ 復原 / Undo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-main">
+    <section class="stats-grid" aria-label="學習進度統計">
+      <article class="stat-card">
+        <span class="stat-label">總任務數 / Total</span>
+        <strong id="stat-total" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">已完成 / Completed</span>
+        <strong id="stat-done" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card stat-progress">
+        <div class="progress-head">
+          <span class="stat-label">完成率 / Sprint Progress</span>
+          <strong id="stat-rate">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+      </article>
+    </section>
+
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+      準備就緒：試著新增任務、測試 XSS 輸入字串，或點擊「載入遠端範例」。
+    </div>
+
+    <section class="controls-bar" aria-label="篩選與排序工具列">
+      <label class="field">
+        <span>關鍵字搜尋</span>
+        <input type="search" id="filter-query" placeholder="搜尋標題或程式碼片段…">
+      </label>
+      <label class="field">
+        <span>主題分類</span>
+        <select id="filter-category">
+          <option value="all">全部分類 (All)</option>
+          <option value="es6">ES6+ Core</option>
+          <option value="dom">DOM &amp; XSS</option>
+          <option value="events">Events</option>
+          <option value="async">Async &amp; Fetch</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>狀態篩選</span>
+        <select id="filter-status">
+          <option value="all">全部狀態 (All)</option>
+          <option value="todo">待處理 (Todo)</option>
+          <option value="doing">進行中 (Doing)</option>
+          <option value="done">已完成 (Done)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>不可變排序 (.toSorted)</span>
+        <select id="filter-sort">
+          <option value="priority">依優先度 (高 ➔ 低)</option>
+          <option value="newest">依最新建立</option>
+          <option value="title">依標題字母 (A ➔ Z)</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel" aria-labelledby="list-heading">
+        <div class="panel-head">
+          <h2 id="list-heading">學習任務與程式筆記清單</h2>
+          <span id="visible-count" class="pill">0 筆</span>
+        </div>
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="group-heading">
+          <div class="panel-head">
+            <h2 id="group-heading">分類統計 (Object.groupBy)</h2>
+          </div>
+          <ul id="group-summary" class="group-summary"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="tip-heading">
+          <div class="panel-head">
+            <h2 id="tip-heading">非同步開發提示 (Fetch API)</h2>
+          </div>
+          <p id="dev-tip-text" class="tip-text">
+            點擊上方「載入遠端範例」以體驗 <code>async/await</code> 搭配
+            <code>AbortSignal.timeout(4000)</code> 與離線容錯降級。
+          </p>
+        </section>
+
+        <section class="panel" aria-labelledby="log-heading">
+          <div class="panel-head">
+            <h2 id="log-heading">CustomEvent 狀態日誌</h2>
+            <button type="button" id="btn-reset" class="btn-link">重設預設資料</button>
+          </div>
+          <ul id="event-log" class="event-log"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <span>逢甲大學資訊工程學系 · 網頁程式設計 (Web Programming) Lab 04</span>
+      <span>100% Vanilla ES6+ · Zero Unsafe <code>innerHTML</code></span>
+    </div>
+  </footer>
+
+  <!-- Native Modal Dialog: no role="dialog" or aria-modal needed -->
+  <dialog id="task-dialog" closedby="any" aria-labelledby="dialog-title">
+    <form id="task-form" class="dialog-form">
+      <div class="dialog-head">
+        <h1 id="dialog-title">新增學習任務</h1>
+        <button type="button" id="btn-dialog-close" class="icon-btn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <input type="hidden" id="task-id">
+
+      <label class="field">
+        <span>任務標題 (必填，支援安全測試如 &lt;img src=x onerror=alert(1)&gt;)</span>
+        <input type="text" id="task-title" required maxlength="100" autofocus placeholder="例如：使用 replaceChildren() 重構清單渲染">
+      </label>
+
+      <div class="form-row">
+        <label class="field">
+          <span>主題分類</span>
+          <select id="task-category">
+            <option value="es6">ES6+ Core</option>
+            <option value="dom">DOM &amp; XSS</option>
+            <option value="events">Events</option>
+            <option value="async">Async &amp; Fetch</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>優先度 (1-5)</span>
+          <input type="number" id="task-priority" min="1" max="5" value="3" required>
+        </label>
+
+        <label class="field">
+          <span>目前狀態</span>
+          <select id="task-status">
+            <option value="todo">待處理 (Todo)</option>
+            <option value="doing">進行中 (Doing)</option>
+            <option value="done">已完成 (Done)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>程式碼筆記片段 (Code Snippet，純文字安全儲存)</span>
+        <textarea id="task-snippet" rows="4" placeholder="const sorted = items.toSorted((a, b) => b.priority - a.priority);"></textarea>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-dialog-cancel" class="btn btn-ghost">取消 / Cancel</button>
+        <button type="submit" class="btn btn-primary">儲存任務 / Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

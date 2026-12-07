@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>FCU IECS Showcase — Modern CSS3 Demo (Zero JS)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="showcase-app">
+    <a class="skip-link" href="#main-content">跳至主要內容 (Skip to content)</a>
+
+    <!-- Sticky Flexbox Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="FCU IECS Showcase Home">
+          <span class="brand-mark" aria-hidden="true">CSS3</span>
+          <span class="brand-text">
+            <strong>FCU IECS Showcase</strong>
+            <small>Modern CSS3 · Zero-JS Demo</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="主要導覽">
+          <a href="#spotlight">焦點專題</a>
+          <a href="#projects">作品清單</a>
+          <a href="#architecture">CSS 架構</a>
+        </nav>
+
+        <!-- Pure-CSS 3-State Theme Switcher using :has() -->
+        <fieldset class="theme-switcher">
+          <legend class="sr-only">色彩主題切換</legend>
+          <input type="radio" name="theme" id="theme-system" checked>
+          <label for="theme-system">自動</label>
+          <input type="radio" name="theme" id="theme-light">
+          <label for="theme-light">淺色</label>
+          <input type="radio" name="theme" id="theme-dark">
+          <label for="theme-dark">深色</label>
+        </fieldset>
+      </div>
+    </header>
+
+    <!-- Hero Section with Fluid Typography clamp() -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Ch03 現代 CSS3 實戰範例 · ZERO JAVASCRIPT</p>
+          <h1>逢甲資工課程與專題展示平台</h1>
+          <p class="hero-lead">
+            完全不寫一行 JavaScript，僅運用 <code>@layer</code>、<code>:has()</code>、
+            Flexbox、CSS Grid、<code>@container</code> 容器查詢與 <code>clamp()</code>
+            流體排版，打造兼顧無障礙與主題切換的現代化介面。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">瀏覽互動篩選作品</a>
+            <a class="btn btn-ghost" href="#architecture">檢視 CSS3 技術清單</a>
+          </div>
+        </div>
+
+        <aside class="hero-metrics" aria-label="關鍵技術指標">
+          <div class="metric-tile">
+            <span class="metric-value">0 KB</span>
+            <span class="metric-label">JavaScript 程式碼</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-value">6</span>
+            <span class="metric-label"><code>@layer</code> 清晰層級</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-value">100%</span>
+            <span class="metric-label">容器查詢元件複用</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-value">AA+</span>
+            <span class="metric-label">無障礙對比與鍵盤支援</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <main id="main-content" class="container page-layout">
+      <!-- Main Column -->
+      <div class="main-column">
+        <!-- Spotlight Section: Wide container triggers horizontal @container card -->
+        <section id="spotlight" class="section-block" aria-labelledby="spotlight-heading">
+          <div class="section-head">
+            <h2 id="spotlight-heading">本週焦點專題（寬容器自動橫排）</h2>
+            <span class="hint-pill">@container ≥ 30rem</span>
+          </div>
+
+          <div class="card-container">
+            <article class="project-card" data-featured="true">
+              <div class="card-media media-teal" aria-hidden="true">
+                <span class="media-badge">精選專題</span>
+                <span class="media-code">&lt;grid + @container&gt;</span>
+              </div>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="tag">Layout &amp; CSS</span>
+                  <span class="term">114-2 · Web Programming</span>
+                </div>
+                <h3>校園智慧課表與自適應資訊看板</h3>
+                <p>
+                  同一份 <code>.project-card</code> 元件，在焦點區寬容器內自動展開為左右雙欄，
+                  放進下方網格或右側欄則切換為直向堆疊，徹底解耦元件與視窗寬度。
+                </p>
+                <p class="card-extra">
+                  架構亮點：採用 <code>@layer</code> 管理設計代幣，搭配 <code>padding-inline</code>
+                  與 <code>margin-block</code> 邏輯屬性確保多語系排版一致。
+                </p>
+                <div class="card-footer">
+                  <span class="author">指導：薛念林 教授</span>
+                  <span class="status-dot">Baseline Ready</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Filterable Project Grid (Pure CSS :has()) -->
+        <section id="projects" class="section-block" aria-labelledby="projects-heading">
+          <div class="section-head">
+            <h2 id="projects-heading">課程與學生專題目錄（純 CSS 篩選）</h2>
+            <span class="hint-pill">:has(:checked)</span>
+          </div>
+
+          <!-- Flexbox Filter Toolbar -->
+          <div class="filter-toolbar" role="region" aria-label="作品分類篩選">
+            <fieldset class="filter-group">
+              <legend class="sr-only">選擇分類</legend>
+              <input type="radio" name="category" id="cat-all" checked>
+              <label for="cat-all">全部作品 (6)</label>
+
+              <input type="radio" name="category" id="cat-css">
+              <label for="cat-css">Layout &amp; CSS</label>
+
+              <input type="radio" name="category" id="cat-fullstack">
+              <label for="cat-fullstack">Full-Stack</label>
+
+              <input type="radio" name="category" id="cat-ai">
+              <label for="cat-ai">AI &amp; Data</label>
+
+              <input type="radio" name="category" id="cat-iot">
+              <label for="cat-iot">Mobile &amp; IoT</label>
+            </fieldset>
+
+            <label class="featured-toggle" for="only-featured">
+              <input type="checkbox" id="only-featured">
+              <span>僅看精選</span>
+            </label>
+          </div>
+
+          <!-- Auto-fit Responsive CSS Grid -->
+          <div class="project-grid">
+            <div class="card-container project-card-wrap" data-category="css" data-featured="true">
+              <article class="project-card">
+                <div class="card-media media-teal" aria-hidden="true">
+                  <span class="media-badge">精選</span>
+                  <span class="media-code">@layer + Tokens</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">Layout &amp; CSS</span>
+                    <span class="term">Ch03 Lab</span>
+                  </div>
+                  <h3>設計系統代幣庫與深淺主題引擎</h3>
+                  <p>
+                    以語意化 CSS Custom Properties 建立色彩、間距與圓角代幣，支援系統自動偵測與手動覆寫。
+                  </p>
+                  <p class="card-extra">
+                    無需預處理器即可於執行期即時切換全站色盤。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">Web 團隊 A</span>
+                    <span class="status-dot">CSS3</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="card-container project-card-wrap" data-category="css" data-featured="false">
+              <article class="project-card">
+                <div class="card-media media-cyan" aria-hidden="true">
+                  <span class="media-code">subgrid + clamp()</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">Layout &amp; CSS</span>
+                    <span class="term">Ch03 Demo</span>
+                  </div>
+                  <h3>流體排版電子報與雜誌雙欄系統</h3>
+                  <p>
+                    運用 <code>clamp()</code> 消除字級斷層，搭配 CSS Grid 命名區域打造印刷級響應式閱讀體驗。
+                  </p>
+                  <p class="card-extra">
+                    全程使用邏輯屬性以支援直排中文與多語介面。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">Web 團隊 B</span>
+                    <span class="status-dot">RWD</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="card-container project-card-wrap" data-category="fullstack" data-featured="true">
+              <article class="project-card">
+                <div class="card-media media-indigo" aria-hidden="true">
+                  <span class="media-badge">精選</span>
+                  <span class="media-code">REST + Grid</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">Full-Stack</span>
+                    <span class="term">Capstone</span>
+                  </div>
+                  <h3>逢甲選課輔助與先修樹視覺化平台</h3>
+                  <p>
+                    結合語意化 HTML 表單與現代網格儀表板，讓學生快速盤點學分進度與修課衝突。
+                  </p>
+                  <p class="card-extra">
+                    支援無障礙鍵盤操作與螢幕報讀器焦點管理。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">資工三甲專題</span>
+                    <span class="status-dot">Full-Stack</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="card-container project-card-wrap" data-category="ai" data-featured="true">
+              <article class="project-card">
+                <div class="card-media media-emerald" aria-hidden="true">
+                  <span class="media-badge">精選</span>
+                  <span class="media-code">AI + Dashboard</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">AI &amp; Data</span>
+                    <span class="term">Research</span>
+                  </div>
+                  <h3>程式碼品質靜態分析與 AI 審查儀表板</h3>
+                  <p>
+                    透過卡片容器查詢自動調整程式碼檢視與指標摘要密度，適用於筆電與大螢幕監控牆。
+                  </p>
+                  <p class="card-extra">
+                    整合 SQA 指標與即時風險燈號呈現。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">SQA 實驗室</span>
+                    <span class="status-dot">AI Ops</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="card-container project-card-wrap" data-category="ai" data-featured="false">
+              <article class="project-card">
+                <div class="card-media media-amber" aria-hidden="true">
+                  <span class="media-code">Data Viz</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">AI &amp; Data</span>
+                    <span class="term">Open Data</span>
+                  </div>
+                  <h3>臺中市空氣品質與感測器地圖探索</h3>
+                  <p>
+                    以 Flexbox 工具列與高對比深色面板呈現即時測站趨勢，符合 WCAG AA 對比標準。
+                  </p>
+                  <p class="card-extra">
+                    內建減少動態效果設定以降低視覺疲勞。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">資料科學小組</span>
+                    <span class="status-dot">Analytics</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="card-container project-card-wrap" data-category="iot" data-featured="false">
+              <article class="project-card">
+                <div class="card-media media-rose" aria-hidden="true">
+                  <span class="media-code">Edge + PWA</span>
+                </div>
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span class="tag">Mobile &amp; IoT</span>
+                    <span class="term">Smart Campus</span>
+                  </div>
+                  <h3>智慧圖書館座位即時感測與行動查詢</h3>
+                  <p>
+                    針對手機單手操作設計大觸控熱區與行動優先斷點，於弱網環境下秒速渲染零 JS 阻塞。
+                  </p>
+                  <p class="card-extra">
+                    僅使用 GPU 合成屬性確保中階手機依然 60fps。
+                  </p>
+                  <div class="card-footer">
+                    <span class="author">物聯網實務組</span>
+                    <span class="status-dot">IoT</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Pure-CSS Empty State when filter yields 0 cards -->
+          <div class="empty-state" role="status">
+            <strong>找不到符合條件的精選作品</strong>
+            <p>目前分類尚無標記為「精選」的專題，請取消勾選「僅看精選」或切換其他分類。</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar Column: Narrow container proves @container keeps card vertical -->
+      <aside id="architecture" class="sidebar-column" aria-label="側邊欄技術解析">
+        <section class="panel">
+          <h2>本頁 CSS3 層疊架構</h2>
+          <ol class="layer-list">
+            <li><code>reset</code> — <code>border-box</code> 與基礎歸零</li>
+            <li><code>tokens</code> — 語意化色盤、間距與字級</li>
+            <li><code>base</code> — 全域排版、焦點樣式與連結</li>
+            <li><code>layout</code> — Grid 頁面骨架與 Flexbox 工具列</li>
+            <li><code>components</code> — 卡片、<code>@container</code> 與按鈕</li>
+            <li><code>utilities</code> — 輔助類別與無障礙隱藏</li>
+          </ol>
+        </section>
+
+        <section class="panel">
+          <h2>側邊欄元件複用測試</h2>
+          <p class="panel-note">
+            下方與「焦點專題」使用<strong>完全相同</strong>的 <code>.project-card</code> 樣式，
+            因側邊欄寬度小於 <code>30rem</code>，自動維持精簡直向排版。
+          </p>
+          <div class="card-container">
+            <article class="project-card">
+              <div class="card-media media-cyan" aria-hidden="true">
+                <span class="media-code">Narrow Slot</span>
+              </div>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="tag">Container Query</span>
+                </div>
+                <h3>同元件、異容器自適應示範</h3>
+                <p>無須額外寫 <code>.card--compact</code> 修飾類別，容器寬度決定版面。</p>
+                <div class="card-footer">
+                  <span class="author">Lab 03</span>
+                  <span class="status-dot">&lt; 30rem</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>逢甲大學資訊工程學系 · 網頁程式設計 (Web Programming) · Ch03 Lab Demo</p>
+        <p>授課教師：薛念林 教授 · Pure HTML5 &amp; Modern CSS3</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

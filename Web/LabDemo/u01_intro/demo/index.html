@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 01：Web &amp; Browser Anatomy Playground｜網頁程式設計</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <p class="eyebrow">逢甲大學 資訊工程學系 · 網頁程式設計 Lab 01</p>
+        <h1>Web &amp; Browser Anatomy Playground</h1>
+        <p class="subtitle">
+          互動解剖 URL 結構、HTTP 請求回應、DOM 樹狀模型與 Chrome DevTools 除錯證據
+        </p>
+      </div>
+      <nav class="quick-nav" aria-label="演練場模組導覽">
+        <ul class="nav-list">
+          <li><a href="#url-section">1. URL 解剖器</a></li>
+          <li><a href="#http-section">2. HTTP 模擬器</a></li>
+          <li><a href="#dom-section">3. DOM 與視窗</a></li>
+          <li><a href="#devtools-section">4. DevTools 技巧</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <section class="panel status-banner" aria-label="目前執行環境偵測">
+      <div class="banner-row">
+        <div>
+          <strong>目前執行協定：</strong>
+          <code id="env-protocol">檢測中...</code>
+          <span id="env-protocol-badge" class="badge">檢測中</span>
+        </div>
+        <p id="env-protocol-note" class="muted-note" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Section 1: Live URL & URLSearchParams Anatomy -->
+    <section id="url-section" class="panel" aria-labelledby="url-heading">
+      <div class="section-head">
+        <h2 id="url-heading">1. Live URL 解剖器 (<code>URL</code> &amp; <code>URLSearchParams</code>)</h2>
+        <p class="section-desc">
+          輸入任意完整網址，即時檢視六大結構元件、Origin 同源邊界，並安全操作查詢參數。
+        </p>
+      </div>
+
+      <form id="url-form" class="url-form" novalidate>
+        <label for="url-input" class="field-label">測試網址 (Full URL)</label>
+        <div class="input-row">
+          <input
+            id="url-input"
+            name="targetUrl"
+            type="url"
+            class="text-input"
+            value="https://api.fcu.edu.tw:443/courses/web?lang=zh-TW&amp;unit=1&amp;tag=http&amp;tag=dom#lab01"
+            required
+          >
+          <button type="submit" class="btn btn-primary">解析 URL</button>
+        </div>
+      </form>
+
+      <div class="preset-group" role="group" aria-label="預設範例網址">
+        <span class="preset-label">快速範例：</span>
+        <button type="button" class="btn btn-ghost preset-url" data-url="https://api.fcu.edu.tw:443/courses/web?lang=zh-TW&amp;unit=1&amp;tag=http&amp;tag=dom#lab01">
+          逢甲課程 API
+        </button>
+        <button type="button" class="btn btn-ghost preset-url" data-url="https://shop.example.com/items?cat=books&amp;sort=price#reviews">
+          CCQ 1 電商網址
+        </button>
+        <button type="button" class="btn btn-ghost preset-url" data-url="http://localhost:5500/auth/callback?token=YWJjMTIz==&amp;debug#section-2">
+          含 Base64 <code>=</code> 權杖
+        </button>
+      </div>
+
+      <p id="url-error" class="alert-box" role="alert" hidden></p>
+
+      <div id="url-parts-grid" class="parts-grid" aria-live="polite"></div>
+
+      <div class="sub-card">
+        <h3>查詢參數即時編輯器 (<code>URLSearchParams</code>)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">參數名稱 (Key)</th>
+                <th scope="col">參數值 (Value)</th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="query-params-body"></tbody>
+          </table>
+        </div>
+
+        <form id="param-add-form" class="param-form">
+          <div class="param-field">
+            <label for="param-key" class="field-label">新增 / 更新 Key</label>
+            <input id="param-key" name="key" type="text" class="text-input" placeholder="例如：mode" required>
+          </div>
+          <div class="param-field">
+            <label for="param-value" class="field-label">參數值 Value</label>
+            <input id="param-value" name="value" type="text" class="text-input" placeholder="例如：interactive">
+          </div>
+          <button type="submit" class="btn btn-secondary">套用參數</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Section 2: HTTP Request/Response Simulator & Real Fetch -->
+    <section id="http-section" class="panel" aria-labelledby="http-heading">
+      <div class="section-head">
+        <h2 id="http-heading">2. HTTP 請求回應與狀態碼模擬器</h2>
+        <p class="section-desc">
+          切換 HTTP 方法與六種核心狀態碼，觀察封包結構；並發送真實 <code>fetch()</code> 至 DevTools Network 面板驗證。
+        </p>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-block">
+          <label for="http-method-select" class="field-label">HTTP 方法 (Method)</label>
+          <select id="http-method-select" class="select-input">
+            <option value="GET">GET — 讀取資源 (Safe, Idempotent)</option>
+            <option value="POST">POST — 新增資源 (Unsafe, Non-Idempotent)</option>
+            <option value="PUT">PUT — 完整取代 (Unsafe, Idempotent)</option>
+            <option value="DELETE">DELETE — 刪除資源 (Unsafe, Idempotent)</option>
+          </select>
+          <div id="method-traits" class="trait-row" aria-live="polite"></div>
+        </div>
+
+        <div class="control-block">
+          <p class="field-label">選擇模擬回應狀態碼 (Status Code)</p>
+          <div id="status-btn-group" class="status-buttons" role="group" aria-label="HTTP 狀態碼選擇">
+            <button type="button" class="btn btn-status" data-status="200" aria-pressed="true">200 OK</button>
+            <button type="button" class="btn btn-status" data-status="301" aria-pressed="false">301 Redirect</button>
+            <button type="button" class="btn btn-status" data-status="400" aria-pressed="false">400 Bad Req</button>
+            <button type="button" class="btn btn-status" data-status="401" aria-pressed="false">401 Unauth</button>
+            <button type="button" class="btn btn-status" data-status="404" aria-pressed="false">404 Not Found</button>
+            <button type="button" class="btn btn-status" data-status="500" aria-pressed="false">500 Server Err</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="http-summary" class="http-summary" aria-live="polite"></div>
+
+      <div class="http-packets">
+        <div class="packet-card">
+          <h3 id="req-packet-title">📤 HTTP Request 封包預覽</h3>
+          <pre role="region" aria-labelledby="req-packet-title" tabindex="0"><code id="http-request-preview"></code></pre>
+        </div>
+        <div class="packet-card">
+          <h3 id="res-packet-title">📥 HTTP Response 封包預覽</h3>
+          <pre role="region" aria-labelledby="res-packet-title" tabindex="0"><code id="http-response-preview"></code></pre>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>🔬 真實網路請求測試（請先開啟 DevTools ➔ Network 面板）</h3>
+        <div class="action-row">
+          <button type="button" id="btn-fetch-200" class="btn btn-primary">
+            發送真實 GET (200 OK)
+          </button>
+          <button type="button" id="btn-fetch-404" class="btn btn-secondary">
+            發送真實 GET (404 + #fragment 測試)
+          </button>
+        </div>
+        <p id="real-fetch-result" class="muted-note" aria-live="polite">
+          尚未觸發真實請求。點擊上方按鈕後，請觀察 Network 面板新增的請求列與標頭。
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Live DOM Tree & Viewport Inspector -->
+    <section id="dom-section" class="panel" aria-labelledby="dom-heading">
+      <div class="section-head">
+        <h2 id="dom-heading">3. 即時 DOM 樹與視窗尺寸觀測器</h2>
+        <p class="section-desc">
+          拖拉瀏覽器視窗寬度或動態增刪節點，觀察 DOM 節點數量與語意結構樹的即時變化。
+        </p>
+      </div>
+
+      <div id="viewport-metrics" class="metrics-grid" aria-live="polite"></div>
+
+      <div class="dom-split">
+        <div class="sub-card">
+          <h3>🧪 DOM 動態沙盒 (<code>replaceChildren()</code>)</h3>
+          <p class="muted-note">
+            開啟 DevTools <strong>Elements</strong> 面板展開 <code>#sandbox-list</code>，按下按鈕即可看見節點閃爍更新。
+          </p>
+          <div class="action-row">
+            <button type="button" id="btn-add-node" class="btn btn-primary">新增語意項目</button>
+            <button type="button" id="btn-reverse-nodes" class="btn btn-secondary">反轉排序 (<code>toReversed</code>)</button>
+            <button type="button" id="btn-clear-nodes" class="btn btn-ghost">清空節點</button>
+          </div>
+          <ul id="sandbox-list" class="sandbox-list" aria-live="polite"></ul>
+        </div>
+
+        <div class="sub-card">
+          <h3 id="dom-tree-title">🌳 頁面語意地標與沙盒結構樹</h3>
+          <pre role="region" aria-labelledby="dom-tree-title" tabindex="0"><code id="dom-tree-output"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Chrome DevTools Console & Network Tips -->
+    <section id="devtools-section" class="panel" aria-labelledby="devtools-heading">
+      <div class="section-head">
+        <h2 id="devtools-heading">4. Chrome DevTools Console 與 Network 實戰技巧</h2>
+        <p class="section-desc">
+          先按 <code>F12</code>（macOS：<code>Cmd + Option + I</code>）開啟 DevTools，再點擊下方測試按鈕觀察結構化輸出。
+        </p>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="btn-console-table" class="btn btn-primary">
+          輸出 <code>console.table()</code> 狀態碼對照表
+        </button>
+        <button type="button" id="btn-console-group" class="btn btn-secondary">
+          輸出 <code>console.group()</code> 診斷報告
+        </button>
+        <button type="button" id="btn-console-warn" class="btn btn-ghost">
+          觸發 <code>console.warn()</code> 警告範例
+        </button>
+      </div>
+      <p id="console-feedback" class="muted-note" aria-live="polite"></p>
+
+      <div class="accordion-stack" aria-label="DevTools 核心除錯備忘錄">
+        <details name="devtools-tips" open>
+          <summary>Elements 面板：使用 <code>$0</code> 快速存取選中節點</summary>
+          <p>
+            按 <code>Cmd/Ctrl + Shift + C</code> 點選網頁上任意元素後，切換至 Console 輸入
+            <code>$0.tagName</code> 或 <code>getComputedStyle($0).color</code>，即可直接檢查該節點的即時屬性與計算樣式。
+          </p>
+        </details>
+        <details name="devtools-tips">
+          <summary>Network 面板：驗證 <code>#fragment</code> 不會送往伺服器</summary>
+          <p>
+            勾選 <strong>Disable cache</strong> 並點擊第 2 區「發送真實 GET (404 + #fragment 測試)」。點開該筆請求的
+            <strong>Headers</strong> 頁籤，可發現 Request URL 僅保留查詢字串 <code>?demo=ch01</code>，而 <code>#ignored-hash</code> 已被瀏覽器自動去除。
+          </p>
+        </details>
+        <details name="devtools-tips">
+          <summary>Lighthouse 面板：檢驗 Core Web Vitals 與無障礙品質</summary>
+          <p>
+            在無痕模式開啟本頁面並執行 Lighthouse 檢測，確認語意標籤（<code>header</code> / <code>main</code> / <code>footer</code>）、
+            表單 <code>label</code> 綁定與色彩對比度皆達到高分標準。
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>逢甲大學 資訊工程學系 · 網頁程式設計 (Web Programming) · Ch01 Lab 01</p>
+      <p>以現代原生 Web 標準建構：Semantic HTML5 · CSS Custom Properties &amp; <code>@layer</code> · Native DOM &amp; URL APIs</p>
+    </div>
+  </footer>
+</body>
+</html>
