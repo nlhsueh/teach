@@ -6,7 +6,7 @@ _header: ''
 paginate: true
 html: true
 header: '軟體品質保證 (SQA)'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體測試與品質保證 (SQA)](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide08t_system.html" title="上一章：Ch08 系統測試與驗收測試" aria-label="上一章：Ch08 系統測試與驗收測試">‹</a><a class="footer-ch-nav" href="slide10t_doc.html" title="下一章：Ch10 測試文件標準與現代活文件" aria-label="下一章：Ch10 測試文件標準與現代活文件">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體測試與品質保證 (SQA)](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide08t_system.html" title="上一章：Ch08 系統測試與驗收測試" aria-label="上一章：Ch08 系統測試與驗收測試">‹</a><a class="footer-ch-nav" href="slide10t_doc.html" title="下一章：Ch10 測試文件標準與現代活文件" aria-label="下一章：Ch10 測試文件標準與現代活文件">›</a></span>'
 ---
 
 # 軟體品質與測試

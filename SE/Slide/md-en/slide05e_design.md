@@ -4,7 +4,7 @@ theme: ase-theme
 title: 'Software Engineering'
 paginate: true
 header: 'Software Engineering | Ch 05: Software Design, Architecture & Principles'
-footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide04e_model.html" title="Previous Chapter: Ch 04 System Modeling & UML" aria-label="Previous Chapter: Ch 04 System Modeling & UML">‹</a><a class="footer-ch-nav" href="slide06e_ux.html" title="Next Chapter: Ch 06 UX Design & HCI" aria-label="Next Chapter: Ch 06 UX Design & HCI">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide04e_model.html" title="Previous Chapter: Ch 04 System Modeling & UML" aria-label="Previous Chapter: Ch 04 System Modeling & UML">‹</a><a class="footer-ch-nav" href="slide06e_ux.html" title="Next Chapter: Ch 06 UX Design & HCI" aria-label="Next Chapter: Ch 06 UX Design & HCI">›</a></span>'
 ---
 <!-- _class: lead -->
 <!-- header: '' -->

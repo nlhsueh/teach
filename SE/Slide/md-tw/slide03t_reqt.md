@@ -4,7 +4,7 @@ theme: ase-theme
 _class: lead
 paginate: true
 header: '軟體工程 | 第三章：需求工程'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide02t_process.html" title="上一章：Ch 02 軟體開發流程與方法學" aria-label="上一章：Ch 02 軟體開發流程與方法學">‹</a><a class="footer-ch-nav" href="slide04t_model.html" title="下一章：Ch 04 物件導向系統塑模與 UML" aria-label="下一章：Ch 04 物件導向系統塑模與 UML">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide02t_process.html" title="上一章：Ch 02 軟體開發流程與方法學" aria-label="上一章：Ch 02 軟體開發流程與方法學">‹</a><a class="footer-ch-nav" href="slide04t_model.html" title="下一章：Ch 04 物件導向系統塑模與 UML" aria-label="下一章：Ch 04 物件導向系統塑模與 UML">›</a></span>'
 ---
 # 軟體工程
 

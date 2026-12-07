@@ -4,7 +4,7 @@ theme: ase-theme
 size: a4
 paginate: true
 header: ' '
-footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
 ---
 
 <!-- _class: exam-paper -->

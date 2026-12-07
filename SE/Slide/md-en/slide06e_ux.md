@@ -4,7 +4,7 @@ theme: ase-theme
 title: 'Software Engineering'
 paginate: true
 header: 'Software Engineering | Ch 06: User Experience (UX) Design'
-footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide05e_design.html" title="Previous Chapter: Ch 05 Design & Architecture" aria-label="Previous Chapter: Ch 05 Design & Architecture">‹</a><a class="footer-ch-nav" href="slide07e_test.html" title="Next Chapter: Ch 07 Software Testing I" aria-label="Next Chapter: Ch 07 Software Testing I">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide05e_design.html" title="Previous Chapter: Ch 05 Design & Architecture" aria-label="Previous Chapter: Ch 05 Design & Architecture">‹</a><a class="footer-ch-nav" href="slide07e_test.html" title="Next Chapter: Ch 07 Software Testing I" aria-label="Next Chapter: Ch 07 Software Testing I">›</a></span>'
 ---
 
 <!-- _class: lead -->

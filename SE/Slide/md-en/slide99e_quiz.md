@@ -4,7 +4,7 @@ theme: quiz-theme
 title: 'Software Engineering'
 paginate: true
 size: 16:9
-footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en)'
 ---
 
 <!-- _class: lead -->

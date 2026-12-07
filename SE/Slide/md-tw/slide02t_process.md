@@ -4,7 +4,7 @@ theme: ase-theme
 _class: lead
 paginate: true
 header: '軟體工程 | Ch 02: 軟體流程模型'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide01t_intro.html" title="上一章：Ch 01 軟體工程導論" aria-label="上一章：Ch 01 軟體工程導論">‹</a><a class="footer-ch-nav" href="slide03t_reqt.html" title="下一章：Ch 03 需求工程" aria-label="下一章：Ch 03 需求工程">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide01t_intro.html" title="上一章：Ch 01 軟體工程導論" aria-label="上一章：Ch 01 軟體工程導論">‹</a><a class="footer-ch-nav" href="slide03t_reqt.html" title="下一章：Ch 03 需求工程" aria-label="下一章：Ch 03 需求工程">›</a></span>'
 ---
 ---
 

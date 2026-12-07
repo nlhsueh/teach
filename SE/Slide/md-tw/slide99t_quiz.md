@@ -4,7 +4,7 @@ theme: quiz-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
 size: 16:9
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw)'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw)'
 ---
 
 <!-- _class: lead -->

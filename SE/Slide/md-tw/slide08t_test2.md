@@ -4,7 +4,7 @@ theme: ase-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
 header: '軟體工程 | 第八章：軟體測試 (二) — 整合測試與系統測試'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide07t_test.html" title="上一章：Ch 07 軟體測試 (一)" aria-label="上一章：Ch 07 軟體測試 (一)">‹</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide07t_test.html" title="上一章：Ch 07 軟體測試 (一)" aria-label="上一章：Ch 07 軟體測試 (一)">‹</a></span>'
 ---
 
 <!-- _class: lead -->

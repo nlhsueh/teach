@@ -4,7 +4,7 @@ theme: ase-theme
 title: 'Software Engineering'
 paginate: true
 header: 'Software Engineering | Ch 07: Software Testing I - Black-Box and White-Box Testing'
-footer: '[Prof. Nien-Lin Hsueh](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06e_ux.html" title="Previous Chapter: Ch 06 UX Design & HCI" aria-label="Previous Chapter: Ch 06 UX Design & HCI">‹</a><a class="footer-ch-nav" href="slide08e_test2.html" title="Next Chapter: Ch 08 Software Testing II" aria-label="Next Chapter: Ch 08 Software Testing II">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering](../../index.html#en) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06e_ux.html" title="Previous Chapter: Ch 06 UX Design & HCI" aria-label="Previous Chapter: Ch 06 UX Design & HCI">‹</a><a class="footer-ch-nav" href="slide08e_test2.html" title="Next Chapter: Ch 08 Software Testing II" aria-label="Next Chapter: Ch 08 Software Testing II">›</a></span>'
 ---
 
 <!-- _class: lead -->

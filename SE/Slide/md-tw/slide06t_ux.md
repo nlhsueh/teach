@@ -4,7 +4,7 @@ theme: ase-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
 header: '軟體工程 | 第六章：使用者體驗 (UX) 設計'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide05t_design.html" title="上一章：Ch 05 軟體設計、架構與物件導向原則" aria-label="上一章：Ch 05 軟體設計、架構與物件導向原則">‹</a><a class="footer-ch-nav" href="slide07t_test.html" title="下一章：Ch 07 軟體測試 (一)" aria-label="下一章：Ch 07 軟體測試 (一)">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide05t_design.html" title="上一章：Ch 05 軟體設計、架構與物件導向原則" aria-label="上一章：Ch 05 軟體設計、架構與物件導向原則">‹</a><a class="footer-ch-nav" href="slide07t_test.html" title="下一章：Ch 07 軟體測試 (一)" aria-label="下一章：Ch 07 軟體測試 (一)">›</a></span>'
 ---
 
 <!-- _class: lead -->

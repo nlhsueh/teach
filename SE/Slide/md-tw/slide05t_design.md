@@ -4,7 +4,7 @@ theme: ase-theme
 title: '軟體工程 (Software Engineering)'
 paginate: true
 header: '軟體工程 | 第 5 章：軟體設計、架構與物件導向原則'
-footer: '[薛念林教授](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide04t_model.html" title="上一章：Ch 04 物件導向系統塑模與 UML" aria-label="上一章：Ch 04 物件導向系統塑模與 UML">‹</a><a class="footer-ch-nav" href="slide06t_ux.html" title="下一章：Ch 06 使用者體驗設計與人機互動" aria-label="下一章：Ch 06 使用者體驗設計與人機互動">›</a></span>'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](../../index.html#tw) <span class="footer-nav-group"><a class="footer-ch-nav" href="slide04t_model.html" title="上一章：Ch 04 物件導向系統塑模與 UML" aria-label="上一章：Ch 04 物件導向系統塑模與 UML">‹</a><a class="footer-ch-nav" href="slide06t_ux.html" title="下一章：Ch 06 使用者體驗設計與人機互動" aria-label="下一章：Ch 06 使用者體驗設計與人機互動">›</a></span>'
 ---
 <!-- _class: lead -->
 <!-- header: '' -->
