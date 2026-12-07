@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Contract, ETag Cache &amp; Real-Time SSE Dashboard | Lab 06</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要內容 / Skip to main content</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-copy">
+        <p class="eyebrow">Web Programming · Lab 06 Demo (OpenAPI 3.1 + REST + CORS + SSE)</p>
+        <h1 id="page-title">API 契約、快取與即時 SSE 互動儀表板</h1>
+        <p class="subtitle">
+          觀測 <code>ETag</code> / <code>304 Not Modified</code>、CORS Preflight <code>OPTIONS</code>、
+          RFC 9457 Problem Details 與 <code>EventSource</code> 串流推送
+        </p>
+      </div>
+      <div class="header-controls">
+        <div id="mode-badge" class="mode-badge" data-mode="simulator">
+          偵測模式中…
+        </div>
+        <button type="button" id="btn-probe-server" class="btn btn-primary">
+          🔄 重新連線本機伺服器 (:3060)
+        </button>
+        <button type="button" id="btn-toggle-mode" class="btn btn-ghost">
+          🧪 切換模擬器模式
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container app-main" tabindex="-1">
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+      正在偵測 http://localhost:3060/api/health，若未啟動本機伺服器將自動切換為瀏覽器內建互動模擬器。
+    </div>
+
+    <section class="metrics-grid" aria-label="即時協定觀測指標">
+      <article class="metric-card">
+        <span class="metric-label">最近 HTTP 狀態碼</span>
+        <strong id="metric-status" class="metric-value">—</strong>
+        <span id="metric-status-note" class="metric-sub">尚未送出請求</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">目前目錄 ETag</span>
+        <strong id="metric-etag" class="metric-value metric-mono">—</strong>
+        <span id="metric-cache-hits" class="metric-sub">304 快取命中：0 次</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">SSE 串流狀態</span>
+        <strong id="metric-sse-state" class="metric-value">未連線</strong>
+        <span id="metric-last-event" class="metric-sub">Last-Event-ID：0</span>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">已選課程數 (D1234567)</span>
+        <strong id="metric-enrolled" class="metric-value">0</strong>
+        <span class="metric-sub">支援 409 衝堂與冪等鍵檢核</span>
+      </article>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Courses + ETag + Enrollments -->
+      <div class="primary-column">
+        <section class="panel" aria-labelledby="catalog-heading">
+          <div class="panel-head">
+            <h2 id="catalog-heading">1. 課程目錄、分頁策略與 ETag 304 快取實測</h2>
+            <span id="catalog-count" class="pill">0 門課</span>
+          </div>
+
+          <search>
+            <form id="catalog-form" class="toolbar-form">
+              <div class="field">
+                <label for="filter-dept">開課系所 (<code>dept</code>)</label>
+                <select id="filter-dept" name="dept">
+                  <option value="ALL">全部系所 (ALL)</option>
+                  <option value="IECS">資訊系 (IECS)</option>
+                  <option value="SE">軟體工程 (SE)</option>
+                  <option value="AI">人工智慧 (AI)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filter-mode">分頁模式 (<code>mode</code>)</label>
+                <select id="filter-mode" name="mode">
+                  <option value="cursor">Cursor 分頁 (推薦)</option>
+                  <option value="offset">Offset 分頁 (<code>page</code>)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filter-limit">每頁筆數 (<code>limit</code>)</label>
+                <select id="filter-limit" name="limit">
+                  <option value="4" selected>4 筆</option>
+                  <option value="6">6 筆</option>
+                  <option value="8">8 筆</option>
+                </select>
+              </div>
+              <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary">📥 查詢目錄 (200)</button>
+                <button type="button" id="btn-revalidate" class="btn btn-secondary">
+                  ⚡ 帶 If-None-Match 驗證 (304)
+                </button>
+              </div>
+            </form>
+          </search>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">逢甲校園課程目錄與即時餘額</caption>
+              <thead>
+                <tr>
+                  <th scope="col">課號</th>
+                  <th scope="col">課程名稱</th>
+                  <th scope="col">時段</th>
+                  <th scope="col">名額 / 餘額</th>
+                  <th scope="col">操作</th>
+                </tr>
+              </thead>
+              <tbody id="course-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pager-bar">
+            <span id="pager-info" class="pager-info">尚未載入分頁資訊</span>
+            <div class="pager-actions">
+              <button type="button" id="btn-first-page" class="btn btn-ghost">⏮ 第一頁</button>
+              <button type="button" id="btn-next-page" class="btn btn-secondary" disabled>
+                下一頁 ➔
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="enroll-heading">
+          <div class="panel-head">
+            <h2 id="enroll-heading">2. 選課契約測試、Idempotency-Key 與 RFC 9457 錯誤</h2>
+            <span class="pill">POST /api/enrollments</span>
+          </div>
+
+          <form id="enroll-form" class="enroll-form">
+            <div class="field">
+              <label for="input-student-id">學號 (<code>studentId</code>)</label>
+              <input type="text" id="input-student-id" value="D1234567" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="select-course-code">目標課程 (<code>courseCode</code>)</label>
+              <select id="select-course-code">
+                <option value="CS302">CS302 Distributed Systems（故意衝堂 Tue-02-04 ➔ 409）</option>
+                <option value="CS405">CS405 Cloud Native Security（已滿額 30/30 ➔ 409）</option>
+                <option value="SE310">SE310 Software Architecture（正常可加選 ➔ 201）</option>
+                <option value="AI320">AI320 Applied LLM Engineering（正常可加選 ➔ 201）</option>
+                <option value="CS420">CS420 Database Internals（正常可加選 ➔ 201）</option>
+                <option value="BAD999">BAD999 不存在課程（觸發 404 Problem Details）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="input-idem-key">冪等鍵 (<code>Idempotency-Key</code>)</label>
+              <input type="text" id="input-idem-key" placeholder="留空或自動產生 UUID">
+            </div>
+            <div class="enroll-actions">
+              <button type="submit" class="btn btn-primary">🚀 送出加選 (觸發 Preflight)</button>
+              <button type="button" id="btn-gen-idem" class="btn btn-ghost">🔑 產生冪等鍵</button>
+              <button type="button" id="btn-test-429" class="btn btn-warn">⏱️ 模擬 429 限流</button>
+            </div>
+          </form>
+
+          <div class="sub-block">
+            <h3 class="sub-heading">目前選課清單 (點擊可測試 <code>DELETE</code> 冪等退選)</h3>
+            <ul id="enrollment-list" class="enrollment-list"></ul>
+          </div>
+
+          <div class="sub-block">
+            <h3 id="response-inspector-label" class="sub-heading">
+              最新 API 回應與 RFC 9457 Problem Details 檢視器
+            </h3>
+            <pre id="response-inspector" class="code-viewer" role="region"
+              aria-labelledby="response-inspector-label" tabindex="0"><code>// 送出 GET / POST / DELETE 後將在此顯示完整標頭與 JSON 回應</code></pre>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: CORS Inspector & Live SSE Stream -->
+      <aside class="side-column" aria-label="CORS 預檢追蹤與 SSE 即時事件串流">
+        <section class="panel" aria-labelledby="cors-heading">
+          <div class="panel-head">
+            <h2 id="cors-heading">3. CORS Preflight 預檢與憑證陷阱診斷</h2>
+          </div>
+          <p class="panel-desc">
+            觀察瀏覽器如何根據請求方法與自訂標頭決定是否先送出 <code>OPTIONS</code> 預檢，以及為何
+            <code>credentials: 'include'</code> 禁止搭配 <code>Access-Control-Allow-Origin: *</code>。
+          </p>
+          <div class="cors-buttons">
+            <button type="button" id="btn-cors-simple" class="btn btn-ghost">
+              1️⃣ Simple Request (無 Preflight)
+            </button>
+            <button type="button" id="btn-cors-preflight" class="btn btn-secondary">
+              2️⃣ Preflight OPTIONS (含 JSON + 自訂標頭)
+            </button>
+            <button type="button" id="btn-cors-pitfall" class="btn btn-danger">
+              3️⃣ 模擬 Credentials + * 失敗案例
+            </button>
+          </div>
+          <h3 id="cors-log-label" class="sub-heading">CORS 握手追蹤紀錄</h3>
+          <pre id="cors-log" class="code-viewer code-compact" role="region"
+            aria-labelledby="cors-log-label" tabindex="0"><code>// 點擊上方按鈕以檢視請求/回應標頭握手流程</code></pre>
+        </section>
+
+        <section class="panel" aria-labelledby="sse-heading">
+          <div class="panel-head">
+            <h2 id="sse-heading">4. 即時 SSE (<code>EventSource</code>) 事件串流</h2>
+          </div>
+          <div class="sse-controls">
+            <button type="button" id="btn-sse-connect" class="btn btn-primary">▶ 連線 SSE</button>
+            <button type="button" id="btn-sse-disconnect" class="btn btn-ghost" disabled>⏹ 中斷</button>
+            <button type="button" id="btn-sse-reconnect" class="btn btn-secondary">
+              🔁 帶 Last-Event-ID 重連
+            </button>
+          </div>
+
+          <form id="announce-form" class="announce-form">
+            <label for="input-announce">發布即時校園公告（推播給所有 SSE 訂閱者）</label>
+            <div class="announce-row">
+              <input type="text" id="input-announce" placeholder="例如：CS301 加開 5 個旁聽名額！" required>
+              <button type="submit" class="btn btn-primary">📢 推播</button>
+            </div>
+          </form>
+
+          <h3 class="sub-heading">即時事件流 (<code>announcement</code> / <code>seat-update</code>)</h3>
+          <ul id="sse-feed" class="sse-feed" aria-live="polite"></ul>
+
+          <h3 id="sse-wire-label" class="sub-heading">原始 SSE Wire Format (<code>text/event-stream</code>)</h3>
+          <pre id="sse-wire" class="code-viewer code-compact" role="region"
+            aria-labelledby="sse-wire-label" tabindex="0"><code>// 連線後將顯示 id: / event: / data: 原始訊框</code></pre>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>逢甲大學資訊工程學系 · 網頁程式設計 (Web Programming) · Lab 06</span>
+      <span>本機伺服器啟動指令：<code>node LabDemo/u06_api/server.mjs</code></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

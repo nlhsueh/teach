@@ -1,0 +1,420 @@
+openapi: 3.1.0
+info:
+  title: Campus Course Enrollment & Live Announcements API
+  version: 1.0.0
+  summary: Contract-first REST + SSE API for Web Programming Lab 06
+  description: >
+    Demonstrates resource-oriented REST design, ETag conditional caching,
+    cursor pagination, RFC 9457 Problem Details errors, idempotent POST
+    enrollments, CORS preflight headers, and Server-Sent Events (SSE).
+  contact:
+    name: Prof. Nien-Lin Hsueh (Feng Chia University IECS)
+servers:
+  - url: http://localhost:3060
+    description: Local zero-dependency Node.js Lab 06 server
+
+tags:
+  - name: Courses
+    description: Paginated course catalog with ETag conditional caching
+  - name: Enrollments
+    description: Course add/drop with conflict detection and idempotency
+  - name: Events
+    description: Real-time Server-Sent Events (SSE) stream and announcements
+
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Server liveness probe
+      responses:
+        '200':
+          description: Server is healthy and ready
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, time]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  version:
+                    type: string
+                  time:
+                    type: string
+                    format: date-time
+
+  /api/courses:
+    get:
+      operationId: listCourses
+      tags: [Courses]
+      summary: List courses with cursor or offset pagination and ETag caching
+      parameters:
+        - name: dept
+          in: query
+          description: Optional department filter (e.g., IECS, AI, SE)
+          schema:
+            type: string
+            enum: [ALL, IECS, AI, SE]
+            default: ALL
+        - name: mode
+          in: query
+          description: Pagination mode for educational comparison
+          schema:
+            type: string
+            enum: [cursor, offset]
+            default: cursor
+        - name: cursor
+          in: query
+          description: Opaque cursor token returned by the previous page
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: 1-based page index used when mode=offset
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          description: Page size (1 to 10)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 4
+        - name: If-None-Match
+          in: header
+          description: Previously received ETag for conditional revalidation
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated list of courses
+          headers:
+            ETag:
+              description: Strong SHA-256 validator for the serialized page
+              schema:
+                type: string
+            Cache-Control:
+              description: Caching directive enforcing revalidation
+              schema:
+                type: string
+                example: public, max-age=5, must-revalidate
+            Vary:
+              description: Ensures proxies partition cache by Origin
+              schema:
+                type: string
+                example: Origin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CoursePage'
+        '304':
+          description: Not Modified — client cached copy matches current ETag
+
+  /api/enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [Enrollments]
+      summary: List current student enrollments
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: string
+            default: D1234567
+      responses:
+        '200':
+          description: Active enrollment records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [studentId, items]
+                properties:
+                  studentId:
+                    type: string
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Enrollment'
+
+    post:
+      operationId: createEnrollment
+      tags: [Enrollments]
+      summary: Enroll a student in a course (triggers CORS Preflight)
+      description: >
+        Accepts application/json and optional Idempotency-Key / X-Client-Lab
+        headers. Detects schedule conflicts, duplicate enrollment, and full
+        capacity using RFC 9457 Problem Details (409 Conflict).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Client-generated UUID preventing duplicate enrollment on retry
+          schema:
+            type: string
+        - name: X-Client-Lab
+          in: header
+          required: false
+          description: Custom header demonstrating CORS Preflight OPTIONS
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentRequest'
+      responses:
+        '201':
+          description: Enrollment created successfully
+          headers:
+            Location:
+              description: URI of the newly created enrollment resource
+              schema:
+                type: string
+                example: /api/enrollments/enr-1001
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '409':
+          $ref: '#/components/responses/ProblemConflict'
+        '429':
+          $ref: '#/components/responses/ProblemTooManyRequests'
+
+  /api/enrollments/{enrollmentId}:
+    delete:
+      operationId: dropEnrollment
+      tags: [Enrollments]
+      summary: Drop an existing course enrollment (idempotent DELETE)
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Enrollment removed (no response body)
+        '404':
+          $ref: '#/components/responses/ProblemNotFound'
+
+  /api/events:
+    get:
+      operationId: streamEvents
+      tags: [Events]
+      summary: Subscribe to live announcements and seat updates via SSE
+      parameters:
+        - name: Last-Event-ID
+          in: header
+          required: false
+          description: Last event ID received before reconnect for replay
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Continuous text/event-stream Server-Sent Events feed
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  id: 42
+                  event: seat-update
+                  data: {"courseCode":"CS301","seatsLeft":2}
+
+  /api/announcements:
+    post:
+      operationId: publishAnnouncement
+      tags: [Events]
+      summary: Broadcast a live announcement to all SSE subscribers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                title:
+                  type: string
+                  maxLength: 80
+                message:
+                  type: string
+                  minLength: 1
+                  maxLength: 240
+      responses:
+        '201':
+          description: Announcement accepted and pushed over SSE
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [eventId, title, message, publishedAt]
+                properties:
+                  eventId:
+                    type: integer
+                  title:
+                    type: string
+                  message:
+                    type: string
+                  publishedAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+
+components:
+  schemas:
+    Course:
+      type: object
+      required: [code, title, dept, slot, capacity, enrolled, seatsLeft]
+      properties:
+        code:
+          type: string
+          examples: [CS301]
+        title:
+          type: string
+          examples: [Web Programming]
+        dept:
+          type: string
+          enum: [IECS, AI, SE]
+        slot:
+          type: string
+          description: Weekly schedule slot used for conflict detection
+          examples: [Tue-02-04]
+        credits:
+          type: integer
+          minimum: 1
+          maximum: 4
+        capacity:
+          type: integer
+        enrolled:
+          type: integer
+        seatsLeft:
+          type: integer
+
+    CoursePage:
+      type: object
+      required: [mode, items, total, pageInfo]
+      properties:
+        mode:
+          type: string
+          enum: [cursor, offset]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+        total:
+          type: integer
+        pageInfo:
+          type: object
+          properties:
+            limit:
+              type: integer
+            nextCursor:
+              type: [string, 'null']
+            page:
+              type: [integer, 'null']
+            totalPages:
+              type: [integer, 'null']
+
+    EnrollmentRequest:
+      type: object
+      required: [studentId, courseCode]
+      properties:
+        studentId:
+          type: string
+          pattern: '^[A-Z]\d{7}$'
+          examples: [D1234567]
+        courseCode:
+          type: string
+          examples: [CS301]
+
+    Enrollment:
+      type: object
+      required: [id, studentId, courseCode, slot, createdAt]
+      properties:
+        id:
+          type: string
+          examples: [enr-1001]
+        studentId:
+          type: string
+        courseCode:
+          type: string
+        courseTitle:
+          type: string
+        slot:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        replayed:
+          type: boolean
+          description: True when returned from an Idempotency-Key cache hit
+
+    ProblemDetails:
+      type: object
+      description: RFC 9457 Problem Details for HTTP APIs
+      required: [type, title, status, detail]
+      properties:
+        type:
+          type: string
+          format: uri
+          examples: [https://api.fcu.edu.tw/problems/schedule-conflict]
+        title:
+          type: string
+          examples: [Course Schedule Conflict]
+        status:
+          type: integer
+          examples: [409]
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              reason:
+                type: string
+
+  responses:
+    ProblemBadRequest:
+      description: Validation failure (RFC 9457)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemNotFound:
+      description: Target resource does not exist (RFC 9457)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemConflict:
+      description: Domain state conflict such as time clash or full seats
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemTooManyRequests:
+      description: Rate limit exceeded (RFC 9457)
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'

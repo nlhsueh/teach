@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 07 — 雙後端一鍵切換客戶端 (Express ⇄ FastAPI)</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="badge-unit">Web Ch07 LabDemo</span>
+        <h1>雙後端契約一鍵切換工作台</h1>
+        <p class="subtitle">
+          前端零修改，在 <strong>Node.js Express (:3001)</strong>、<strong>Python FastAPI (:8000)</strong> 與瀏覽器內建模擬器之間無縫切換
+        </p>
+      </div>
+      <div class="header-status">
+        <span id="engine-pill" class="pill pill-sim">引擎：瀏覽器模擬後端</span>
+        <span id="latency-pill" class="pill pill-neutral">X-Response-Time: —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 1. One-Click Backend Switcher -->
+    <section class="panel switcher-panel" aria-labelledby="switcher-heading">
+      <div class="panel-head">
+        <h2 id="switcher-heading">1. 一鍵抽換後端引擎 (One-Click Backend Switcher)</h2>
+        <button type="button" id="btn-health" class="btn btn-secondary">
+          🩺 測試 /api/health
+        </button>
+      </div>
+
+      <fieldset class="backend-fieldset">
+        <legend>選擇 API 目標端點（共用同一份 OpenAPI 契約）</legend>
+        <div class="radio-grid">
+          <label class="radio-card" for="target-sim">
+            <input type="radio" id="target-sim" name="backendTarget" value="simulated" checked>
+            <span class="radio-body">
+              <strong>🧪 瀏覽器內建模擬器 (Zero-Setup)</strong>
+              <small>免啟動伺服器，適合 GitHub Pages 直接體驗 Auth + RBAC</small>
+            </span>
+          </label>
+          <label class="radio-card" for="target-node">
+            <input type="radio" id="target-node" name="backendTarget" value="http://127.0.0.1:3001">
+            <span class="radio-body">
+              <strong>🟢 Node.js Express (<code>:3001</code>)</strong>
+              <small><code>cd demo-node &amp;&amp; npm install &amp;&amp; npm start</code></small>
+            </span>
+          </label>
+          <label class="radio-card" for="target-python">
+            <input type="radio" id="target-python" name="backendTarget" value="http://127.0.0.1:8000">
+            <span class="radio-body">
+              <strong>🐍 Python FastAPI (<code>:8000</code>)</strong>
+              <small><code>cd demo-python &amp;&amp; uvicorn main:app --port 8000</code></small>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="live-status" class="status-banner" role="status" aria-live="polite">
+        已就緒：目前使用瀏覽器內建模擬器（與 Express / FastAPI 實作 100% 相同 API 契約）。
+      </div>
+    </section>
+
+    <div class="two-col-grid">
+      <!-- 2. Authentication & Session Panel -->
+      <section class="panel auth-panel" aria-labelledby="auth-heading">
+        <div class="panel-head">
+          <h2 id="auth-heading">2. 身分驗證與工作階段 (AuthN &amp; RBAC)</h2>
+          <div class="tab-bar" role="tablist" aria-label="登入或註冊切換">
+            <button type="button" id="tab-login" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="form-login">登入</button>
+            <button type="button" id="tab-register" class="tab-btn" role="tab" aria-selected="false" aria-controls="form-register">註冊</button>
+          </div>
+        </div>
+
+        <!-- Logged-in Session Summary -->
+        <div id="session-card" class="session-card" hidden>
+          <div class="session-meta">
+            <p class="session-user">
+              目前身分：<strong id="whoami-name">—</strong>
+              <span id="whoami-role" class="role-badge">student</span>
+            </p>
+            <p class="session-email" id="whoami-email">—</p>
+          </div>
+          <div class="session-actions">
+            <button type="button" id="btn-me" class="btn btn-secondary">驗證 /api/auth/me</button>
+            <button type="button" id="btn-audit" class="btn btn-accent">🔒 存取 /api/admin/audit</button>
+            <button type="button" id="btn-logout" class="btn btn-danger">登出（立即撤銷 Session）</button>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="stack-form" aria-labelledby="tab-login" novalidate>
+          <div class="quick-fill">
+            <span>示範帳號快速填入：</span>
+            <button type="button" id="fill-alice" class="chip-btn">👩‍🎓 alice (student)</button>
+            <button type="button" id="fill-admin" class="chip-btn">🛡️ admin (admin)</button>
+          </div>
+
+          <div class="field">
+            <label for="login-username">帳號 (Username) <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="login-username"
+              name="username"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              required
+              minlength="3"
+              aria-describedby="login-user-err"
+            >
+            <span id="login-user-err" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="login-password">密碼 (Password) <span aria-hidden="true">*</span></label>
+              <button
+                type="button"
+                id="toggle-login-pw"
+                class="text-toggle"
+                aria-pressed="false"
+                aria-controls="login-password"
+                aria-describedby="pw-warn"
+              >顯示密碼</button>
+            </div>
+            <span id="pw-warn" class="visually-hidden">注意：這會將密碼以明文顯示於螢幕上。</span>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              required
+              minlength="8"
+              aria-describedby="login-pw-err"
+            >
+            <span id="login-pw-err" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-primary">登入並取得憑證</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" class="stack-form" aria-labelledby="tab-register" hidden novalidate>
+          <div class="field">
+            <label for="reg-username">新帳號 (3–24 碼英數) <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="reg-username"
+              name="username"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              minlength="3"
+              maxlength="24"
+              pattern="[a-zA-Z0-9_.\-]+"
+              aria-describedby="reg-user-help"
+            >
+            <span id="reg-user-help" class="field-hint">僅允許英數字、點號、底線與連字號。</span>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">電子郵件 (Email) <span aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="reg-password">設定密碼（至少 8 字元）<span aria-hidden="true">*</span></label>
+            <input
+              type="password"
+              id="reg-password"
+              name="password"
+              autocomplete="new-password"
+              required
+              minlength="8"
+            >
+          </div>
+
+          <button type="submit" id="btn-reg-submit" class="btn btn-primary">建立學生帳號 (POST /api/auth/register)</button>
+        </form>
+      </section>
+
+      <!-- 3. Task CRUD & Authorization Panel -->
+      <section class="panel tasks-panel" aria-labelledby="tasks-heading">
+        <div class="panel-head">
+          <h2 id="tasks-heading">3. 受保護資源操作 (Tasks CRUD + 所有權檢查)</h2>
+          <button type="button" id="btn-refresh-tasks" class="btn btn-secondary">🔄 重新載入</button>
+        </div>
+
+        <form id="form-task" class="inline-form" aria-label="新增後端任務" novalidate>
+          <div class="field field-grow">
+            <label for="task-title">任務標題 <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="task-title"
+              name="title"
+              required
+              maxlength="120"
+              placeholder="例如：撰寫參數化 SQL 查詢與索引壓測"
+            >
+          </div>
+          <div class="field field-compact">
+            <label for="task-priority">優先權</label>
+            <select id="task-priority" name="priority">
+              <option value="5">P5 最高</option>
+              <option value="4">P4 高</option>
+              <option value="3" selected>P3 中</option>
+              <option value="2">P2 低</option>
+              <option value="1">P1 最低</option>
+            </select>
+          </div>
+          <button type="submit" id="btn-add-task" class="btn btn-primary">＋ 新增任務</button>
+        </form>
+
+        <search class="filter-bar">
+          <form id="form-filter" class="filter-form" aria-label="篩選任務清單">
+            <div class="field field-grow">
+              <label for="filter-q" class="visually-hidden">搜尋任務關鍵字</label>
+              <input
+                type="search"
+                id="filter-q"
+                name="q"
+                placeholder="輸入關鍵字篩選任務..."
+                autocorrect="off"
+                spellcheck="false"
+              >
+            </div>
+            <div class="field field-compact">
+              <label for="filter-status" class="visually-hidden">篩選狀態</label>
+              <select id="filter-status" name="status">
+                <option value="">全部狀態</option>
+                <option value="todo">進行中 (todo)</option>
+                <option value="done">已完成 (done)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-secondary">套用篩選</button>
+          </form>
+        </search>
+
+        <ul id="task-list" class="task-list" aria-live="polite">
+          <li class="empty-item">請先登入左側帳號（alice 或 admin），即可讀寫受保護的 <code>/api/tasks</code> 資源。</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 4. Live API Contract Inspector -->
+    <section class="panel inspector-panel" aria-labelledby="inspector-heading">
+      <div class="panel-head">
+        <h2 id="inspector-heading">4. 即時 API 契約觀測器 (HTTP Status · Headers · JSON Schema)</h2>
+        <button type="button" id="btn-clear-log" class="btn btn-secondary">清除紀錄</button>
+      </div>
+      <div id="inspector-meta" class="inspector-meta">尚無請求紀錄。請點選「測試 /api/health」或登入示範帳號。</div>
+      <pre id="inspector-json" class="inspector-code" tabindex="0"><code>{ "hint": "切換 Express (:3001) 與 FastAPI (:8000) 觀察完全一致的狀態碼與 JSON 欄位" }</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>逢甲大學資訊工程學系 · 網頁程式設計 (Web Programming) · Ch07 後端架構典範與雙語言契約實戰</p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

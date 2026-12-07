@@ -636,6 +636,36 @@
           { title: 'Lab 04：事件委派、安全 DOM 渲染與 Fetch', file: 'LabDemo/u04_js/lab04_modern_js_dom.md', kind: 'Lab' },
           { title: 'Ch04 課程講義：現代 JavaScript 與事件驅動介面', file: 'Lecture/source/ch04t_js.md', kind: 'Lecture' }
         ]
+      },
+      {
+        id: 'unit-05',
+        tag: 'Unit 05',
+        title: '前端架構演進與現代框架（React ⇄ Vue 3）',
+        demo: 'LabDemo/u05_framework/demo-react/index.html',
+        docs: [
+          { title: 'Lab 05：React ⇄ Vue 3 雙框架對照與 AI 遷移', file: 'LabDemo/u05_framework/lab05_react_vue_dual.md', kind: 'Lab' },
+          { title: 'Ch05 課程講義：前端架構與雙框架實戰', file: 'Lecture/source/ch05t_framework.md', kind: 'Lecture' }
+        ]
+      },
+      {
+        id: 'unit-06',
+        tag: 'Unit 06',
+        title: 'Web API、OpenAPI 契約、CORS 與即時通訊',
+        demo: 'LabDemo/u06_api/demo/index.html',
+        docs: [
+          { title: 'Lab 06：OpenAPI、CORS、ETag 與 SSE 實習', file: 'LabDemo/u06_api/lab06_rest_cors_sse.md', kind: 'Lab' },
+          { title: 'Ch06 課程講義：Web API 與即時通訊協定', file: 'Lecture/source/ch06t_api.md', kind: 'Lecture' }
+        ]
+      },
+      {
+        id: 'unit-07',
+        tag: 'Unit 07',
+        title: '後端架構典範、雙語言 API 與身分驗證',
+        demo: 'LabDemo/u07_backend/demo-client/index.html',
+        docs: [
+          { title: 'Lab 07：Express ⇄ FastAPI 雙後端契約與驗證', file: 'LabDemo/u07_backend/lab07_dual_backend_auth.md', kind: 'Lab' },
+          { title: 'Ch07 課程講義：Django 全端、雙後端與 Auth', file: 'Lecture/source/ch07t_backend.md', kind: 'Lecture' }
+        ]
       }
     ];
 
@@ -705,7 +735,7 @@
       contentArea.innerHTML = `
         <div class="portal-hero">
           <h1>🧪 Web 網頁程式設計 — 上機實習與講義總覽</h1>
-          <p>收錄 Ch01–Ch04 完整實習手冊（LabDemo）、互動實作網頁與詳盡章節講義，支援程式碼一鍵複製與大綱快速跳轉。</p>
+          <p>收錄 Ch01–Ch07 完整實習手冊（LabDemo）、互動實作網頁與詳盡章節講義，支援程式碼一鍵複製與大綱快速跳轉。</p>
           <div class="portal-search-row">
             <input type="search" id="portalSearchInput" class="portal-search-input" placeholder="🔍 輸入關鍵字即時篩選（例如：HTTP、HTML5、dialog、Grid、Flexbox、DOM、fetch）..." />
             <span class="portal-stat-badge" id="portalStatBadge">共 ${LAB_CATALOG.length} 個單元 / ${allDocs.length} 份文件</span>

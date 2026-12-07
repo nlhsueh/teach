@@ -1,0 +1,1159 @@
+<!DOCTYPE html><html lang="zh-TW"><head><title>Ch07 後端架構典範、雙語言 API 實戰與身分驗證</title><meta property="og:title" content="Ch07 後端架構典範、雙語言 API 實戰與身分驗證"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1.0"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="X-UA-Compatible" content="ie=edge"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>@media screen{body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button{appearance:none;background-color:initial;border:0;color:inherit;cursor:pointer;font-size:inherit;opacity:.8;outline:none;padding:0;transition:opacity .2s linear;-webkit-tap-highlight-color:transparent}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:disabled,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:disabled,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:disabled,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:disabled{cursor:not-allowed;opacity:.15!important}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover{opacity:1}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:active,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:active,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover:active,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover:active{opacity:.6}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:not(:disabled),body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button:hover:not(:disabled),body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button:hover:not(:disabled),body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button:hover:not(:disabled){transition:none}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev],body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button.bespoke-marp-presenter-info-page-prev{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNNjggOTAgMjggNTBsNDAtNDAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button.bespoke-marp-presenter-info-page-next{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJtMzIgOTAgNDAtNDAtNDAtNDAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen]{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48c3R5bGU+LmF7ZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NXB4fTwvc3R5bGU+PC9kZWZzPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCIgeD0iMTAiIHk9IjIwIiBjbGFzcz0iYSIgcng9IjUuNjciLz48cGF0aCBkPSJNNDAgNzBIMjBWNTBtMjAgMEwyMCA3MG00MC00MGgyMHYyMG0tMjAgMCAyMC0yMCIgY2xhc3M9ImEiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button.exit[data-bespoke-marp-osc=fullscreen],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button.exit[data-bespoke-marp-osc=fullscreen]{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48c3R5bGU+LmF7ZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS1saW5lY2FwOnJvdW5kO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2Utd2lkdGg6NXB4fTwvc3R5bGU+PC9kZWZzPjxyZWN0IHdpZHRoPSI4MCIgaGVpZ2h0PSI2MCIgeD0iMTAiIHk9IjIwIiBjbGFzcz0iYSIgcng9IjUuNjciLz48cGF0aCBkPSJNMjAgNTBoMjB2MjBtLTIwIDAgMjAtMjBtNDAgMEg2MFYzMG0yMCAwTDYwIDUwIiBjbGFzcz0iYSIvPjwvc3ZnPg==")}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter]{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNODcuOCA0Ny41Qzg5IDUwIDg3LjcgNTIgODUgNTJIMzVhOC43IDguNyAwIDAgMS03LjItNC41bC0xNS42LTMxQzExIDE0IDEyLjIgMTIgMTUgMTJoNTBhOC44IDguOCAwIDAgMSA3LjIgNC41ek02MCA1MnYzNm0tMTAgMGgyME00NSA0MmgyMCIvPjwvc3ZnPg==") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button.bespoke-marp-presenter-note-bigger{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNMTIgNTBoODBNNTIgOTBWMTAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button.bespoke-marp-presenter-note-smaller{background:#0000 url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1IiBkPSJNMTIgNTBoODAiLz48L3N2Zz4=") no-repeat 50%;background-size:contain;overflow:hidden;text-indent:100%;white-space:nowrap}}@keyframes __bespoke_marp_transition_reduced_outgoing__{0%{opacity:1}to{opacity:0}}@keyframes __bespoke_marp_transition_reduced_incoming__{0%{mix-blend-mode:plus-lighter;opacity:0}to{mix-blend-mode:plus-lighter;opacity:1}}.bespoke-marp-note,.bespoke-marp-osc,.bespoke-progress-parent{display:none;transition:none}@media screen{::view-transition-group(*){animation-duration:var(--marp-bespoke-transition-animation-duration,.5s);animation-timing-function:ease}::view-transition-new(*),::view-transition-old(*){animation-delay:0s;animation-direction:var(--marp-bespoke-transition-animation-direction,normal);animation-duration:var(--marp-bespoke-transition-animation-duration,.5s);animation-fill-mode:both;animation-name:var(--marp-bespoke-transition-animation-name,var(--marp-bespoke-transition-animation-name-fallback,__bespoke_marp_transition_no_animation__));mix-blend-mode:normal}::view-transition-old(*){--marp-bespoke-transition-animation-name-fallback:__bespoke_marp_transition_reduced_outgoing__;animation-timing-function:ease}::view-transition-new(*){--marp-bespoke-transition-animation-name-fallback:__bespoke_marp_transition_reduced_incoming__;animation-timing-function:ease}::view-transition-new(root),::view-transition-old(root){animation-timing-function:linear}::view-transition-new(__bespoke_marp_transition_osc__),::view-transition-old(__bespoke_marp_transition_osc__){animation-duration:0s!important;animation-name:__bespoke_marp_transition_osc__!important}::view-transition-new(__bespoke_marp_transition_osc__){opacity:0!important}.bespoke-marp-transition-warming-up::view-transition-group(*),.bespoke-marp-transition-warming-up::view-transition-new(*),.bespoke-marp-transition-warming-up::view-transition-old(*){animation-play-state:paused!important}body,html{height:100%;margin:0}body{background:#000;overflow:hidden}svg.bespoke-marp-slide{content-visibility:hidden;opacity:0;pointer-events:none;z-index:-1}svg.bespoke-marp-slide:not(.bespoke-marp-active) *{view-transition-name:none!important}svg.bespoke-marp-slide.bespoke-marp-active{content-visibility:visible;opacity:1;pointer-events:auto;z-index:0}svg.bespoke-marp-slide.bespoke-marp-active.bespoke-marp-active-ready *{animation-name:__bespoke_marp__!important}@supports not (content-visibility:hidden){svg.bespoke-marp-slide[data-bespoke-marp-load=hideable]{display:none}svg.bespoke-marp-slide[data-bespoke-marp-load=hideable].bespoke-marp-active{display:block}}}@media screen and (prefers-reduced-motion:reduce){svg.bespoke-marp-slide *{view-transition-name:none!important}}@media screen{[data-bespoke-marp-fragment=inactive]{visibility:hidden}body[data-bespoke-view=""] .bespoke-marp-parent,body[data-bespoke-view=next] .bespoke-marp-parent{inset:0;position:absolute}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc{background:#000000a6;border-radius:7px;bottom:50px;color:#fff;contain:paint;display:block;font-family:Helvetica,Arial,sans-serif;font-size:16px;left:50%;line-height:0;opacity:1;padding:12px;position:absolute;touch-action:manipulation;transform:translateX(-50%);transition:opacity .2s linear;-webkit-user-select:none;user-select:none;white-space:nowrap;will-change:transform;z-index:1;view-transition-name:__bespoke_marp_transition_osc__}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>*,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>*{margin-left:6px}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>:first-child,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>:first-child{margin-left:0}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>span,body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>span{opacity:.8}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>span[data-bespoke-marp-osc=page],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>span[data-bespoke-marp-osc=page]{display:inline-block;min-width:140px;text-align:center}body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen],body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter],body[data-bespoke-view=""] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=fullscreen],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=next],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=presenter],body[data-bespoke-view=next] .bespoke-marp-parent>.bespoke-marp-osc>button[data-bespoke-marp-osc=prev]{height:32px;line-height:32px;width:32px}body[data-bespoke-view=""] .bespoke-marp-parent.bespoke-marp-inactive,body[data-bespoke-view=next] .bespoke-marp-parent.bespoke-marp-inactive{cursor:none}body[data-bespoke-view=""] .bespoke-marp-parent.bespoke-marp-inactive>.bespoke-marp-osc,body[data-bespoke-view=next] .bespoke-marp-parent.bespoke-marp-inactive>.bespoke-marp-osc{opacity:0;pointer-events:none}body[data-bespoke-view=""] svg.bespoke-marp-slide,body[data-bespoke-view=next] svg.bespoke-marp-slide{height:100%;left:0;position:absolute;top:0;width:100%}body[data-bespoke-view=""] .bespoke-progress-parent{background:#222;display:flex;height:5px;width:100%}body[data-bespoke-view=""] .bespoke-progress-parent+.bespoke-marp-parent{top:5px}body[data-bespoke-view=""] .bespoke-progress-parent .bespoke-progress-bar{background:#0288d1;flex:0 0 0;transition:flex-basis .2s cubic-bezier(0,1,1,1)}body[data-bespoke-view=next]{background:#0000}body[data-bespoke-view=presenter]{background:#161616}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container{display:grid;font-family:Helvetica,Arial,sans-serif;grid-template:"current dragbar next" minmax(140px,1fr) "current dragbar note" 2fr "info    dragbar note" 3em;grid-template-columns:minmax(3px,var(--bespoke-marp-presenter-split-ratio,66%)) 0 minmax(3px,1fr);height:100%;left:0;position:absolute;top:0;width:100%}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-parent{grid-area:current;overflow:hidden;position:relative}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-parent svg.bespoke-marp-slide{height:calc(100% - 40px);left:20px;pointer-events:none;position:absolute;top:20px;-webkit-user-select:none;user-select:none;width:calc(100% - 40px)}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-parent svg.bespoke-marp-slide.bespoke-marp-active{filter:drop-shadow(0 3px 10px rgba(0,0,0,.5))}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container{background:#0288d1;cursor:col-resize;grid-area:dragbar;margin-left:-3px;opacity:0;position:relative;transition:opacity .4s linear .1s;width:6px;z-index:10}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container:hover{opacity:1}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-dragbar-container.active{opacity:1;transition-delay:0s}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container{background:#222;cursor:pointer;display:none;grid-area:next;overflow:hidden;position:relative}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container.active{display:block}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-next-container iframe.bespoke-marp-presenter-next{background:#0000;border:0;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,.5));height:calc(100% - 40px);left:20px;pointer-events:none;position:absolute;top:20px;-webkit-user-select:none;user-select:none;width:calc(100% - 40px)}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container{background:#222;color:#eee;grid-area:note;position:relative;z-index:1}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container button{height:1.5em;line-height:1.5em;width:1.5em}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-wrapper{display:block;inset:0;position:absolute}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-buttons{background:#000000a6;border-radius:4px;bottom:0;display:flex;gap:4px;margin:12px;opacity:0;padding:6px;pointer-events:none;position:absolute;right:0;transition:opacity .2s linear}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-buttons:focus-within,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-presenter-note-wrapper:focus-within+.bespoke-marp-presenter-note-buttons,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container:hover .bespoke-marp-presenter-note-buttons{opacity:1;pointer-events:auto}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note{box-sizing:border-box;font-size:calc(1.1em*var(--bespoke-marp-note-font-scale, 1));height:calc(100% - 40px);margin:20px;overflow:auto;padding-right:3px;white-space:pre-wrap;width:calc(100% - 40px);word-wrap:break-word;scrollbar-color:#eeeeee80 #0000;scrollbar-width:thin}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar{width:6px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar-track{background:#0000}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note::-webkit-scrollbar-thumb{background:#eeeeee80;border-radius:6px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note:empty{pointer-events:none}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note.active{display:block}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note p:first-child{margin-top:0}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-note-container .bespoke-marp-note p:last-child{margin-bottom:0}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container{align-items:center;box-sizing:border-box;color:#eee;display:flex;flex-wrap:nowrap;grid-area:info;justify-content:center;overflow:hidden;padding:0 10px}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-time,body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-timer{box-sizing:border-box;display:block;padding:0 10px;white-space:nowrap;width:100%}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container button{height:1.5em;line-height:1.5em;width:1.5em}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page{order:2;text-align:center}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-page .bespoke-marp-presenter-info-page-text{display:inline-block;min-width:120px;text-align:center}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-time{color:#999;order:1;text-align:left}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-timer{color:#999;order:3;text-align:right}body[data-bespoke-view=presenter] .bespoke-marp-presenter-container .bespoke-marp-presenter-info-container .bespoke-marp-presenter-info-timer:hover{cursor:pointer}}@media print{.bespoke-marp-presenter-info-container,.bespoke-marp-presenter-next-container,.bespoke-marp-presenter-note-container{display:none}}</style><style>@charset "UTF-8";@import "https://fonts.bunny.net/css?family=Lato:400,900|Roboto+Mono:400,700&display=swap";div#\:\$p > svg > foreignObject > section{width:1280px;height:720px;box-sizing:border-box;overflow:hidden;position:relative;scroll-snap-align:center center;-webkit-text-size-adjust:100%;text-size-adjust:100%}div#\:\$p > svg > foreignObject > section::after{bottom:0;content:attr(data-marpit-pagination);padding:inherit;pointer-events:none;position:absolute;right:0}div#\:\$p > svg > foreignObject > section:not([data-marpit-pagination])::after{display:none}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){font-size:2em;margin-block:0.67em}div#\:\$p > svg > foreignObject > section video::-webkit-media-controls{will-change:transform}@page {size:1280px 720px;margin:0}@media print{html, body{background-color:#fff;margin:0;page-break-inside:avoid;break-inside:avoid-page}div#\:\$p > svg > foreignObject > section{page-break-before:always;break-before:page}div#\:\$p > svg > foreignObject > section, div#\:\$p > svg > foreignObject > section *{-webkit-print-color-adjust:exact!important;animation-delay:0s!important;animation-duration:0s!important;color-adjust:exact!important;print-color-adjust:exact!important;transition:none!important}div#\:\$p > svg[data-marpit-svg]{display:block;height:100vh;width:100vw}}/*!
+ * Marp / Marpit Gaia theme.
+ *
+ * @theme gaia
+ * @author Yuki Hattori
+ *
+ * @auto-scaling true
+ * @size 16:9 1280px 720px
+ * @size 4:3 960px 720px
+ */div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code.hljs{display:block;overflow-x:auto;padding:1em}div#\:\$p > svg > foreignObject > section code.hljs{padding:3px 5px}div#\:\$p > svg > foreignObject > section .hljs{background:#000;color:#f8f8f8}div#\:\$p > svg > foreignObject > section .hljs-comment,div#\:\$p > svg > foreignObject > section .hljs-quote{color:#aeaeae;font-style:italic}div#\:\$p > svg > foreignObject > section .hljs-keyword,div#\:\$p > svg > foreignObject > section .hljs-selector-tag,div#\:\$p > svg > foreignObject > section .hljs-type{color:#e28964}div#\:\$p > svg > foreignObject > section .hljs-string{color:#65b042}div#\:\$p > svg > foreignObject > section .hljs-subst{color:#daefa3}div#\:\$p > svg > foreignObject > section .hljs-link,div#\:\$p > svg > foreignObject > section .hljs-regexp{color:#e9c062}div#\:\$p > svg > foreignObject > section .hljs-name,div#\:\$p > svg > foreignObject > section .hljs-section,div#\:\$p > svg > foreignObject > section .hljs-tag,div#\:\$p > svg > foreignObject > section .hljs-title{color:#89bdff}div#\:\$p > svg > foreignObject > section .hljs-class .hljs-title,div#\:\$p > svg > foreignObject > section .hljs-doctag,div#\:\$p > svg > foreignObject > section .hljs-title.class_{text-decoration:underline}div#\:\$p > svg > foreignObject > section .hljs-bullet,div#\:\$p > svg > foreignObject > section .hljs-number,div#\:\$p > svg > foreignObject > section .hljs-symbol{color:#3387cc}div#\:\$p > svg > foreignObject > section .hljs-params,div#\:\$p > svg > foreignObject > section .hljs-template-variable,div#\:\$p > svg > foreignObject > section .hljs-variable{color:#3e87e3}div#\:\$p > svg > foreignObject > section .hljs-attribute{color:#cda869}div#\:\$p > svg > foreignObject > section .hljs-meta{color:#8996a8}div#\:\$p > svg > foreignObject > section .hljs-formula{background-color:#0e2231;color:#f8f8f8;font-style:italic}div#\:\$p > svg > foreignObject > section .hljs-addition{background-color:#253b22;color:#f8f8f8}div#\:\$p > svg > foreignObject > section .hljs-deletion{background-color:#420e09;color:#f8f8f8}div#\:\$p > svg > foreignObject > section .hljs-selector-class{color:#9b703f}div#\:\$p > svg > foreignObject > section .hljs-selector-id{color:#8b98ab}div#\:\$p > svg > foreignObject > section .hljs-emphasis{font-style:italic}div#\:\$p > svg > foreignObject > section .hljs-strong{font-weight:700}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section :is(h3, marp-h3),div#\:\$p > svg > foreignObject > section :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section :is(h5, marp-h5),div#\:\$p > svg > foreignObject > section :is(h6, marp-h6){margin:.5em 0 0}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) strong,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) strong,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) strong,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) strong,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) strong,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) strong{font-weight:inherit}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h2, marp-h2)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h3, marp-h3)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h4, marp-h4)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h5, marp-h5)::part(auto-scaling),div#\:\$p > svg > foreignObject > section :is(h6, marp-h6)::part(auto-scaling){max-height:580px}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){font-size:1.8em}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2){font-size:1.5em}div#\:\$p > svg > foreignObject > section :is(h3, marp-h3){font-size:1.3em}div#\:\$p > svg > foreignObject > section :is(h4, marp-h4){font-size:1.1em}div#\:\$p > svg > foreignObject > section :is(h5, marp-h5){font-size:1em}div#\:\$p > svg > foreignObject > section :is(h6, marp-h6){font-size:.9em}div#\:\$p > svg > foreignObject > section blockquote,div#\:\$p > svg > foreignObject > section p{margin:1em 0 0}div#\:\$p > svg > foreignObject > section ol>li,div#\:\$p > svg > foreignObject > section ul>li{margin:.3em 0 0}div#\:\$p > svg > foreignObject > section ol>li>p,div#\:\$p > svg > foreignObject > section ul>li>p{margin:.6em 0 0}div#\:\$p > svg > foreignObject > section code{display:inline-block;font-family:Roboto Mono,monospace;font-size:.8em;letter-spacing:0;margin:-.1em .15em;padding:.1em .2em;vertical-align:baseline}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){display:block;margin:1em 0 0;overflow:visible}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code{box-sizing:border-box;font-size:.7em;margin:0;min-width:100%;padding:.5em}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre)::part(auto-scaling){max-height:calc(580px - 1em)}div#\:\$p > svg > foreignObject > section blockquote{margin:1em 0 0;padding:0 1em;position:relative}div#\:\$p > svg > foreignObject > section blockquote:after,div#\:\$p > svg > foreignObject > section blockquote:before{content:"“";display:block;font-family:Times New Roman,serif;font-weight:700;position:absolute}div#\:\$p > svg > foreignObject > section blockquote:before{left:0;top:0}div#\:\$p > svg > foreignObject > section blockquote:after{bottom:0;right:0;transform:rotate(180deg)}div#\:\$p > svg > foreignObject > section blockquote>:first-child{margin-top:0}div#\:\$p > svg > foreignObject > section mark{background:transparent}div#\:\$p > svg > foreignObject > section table{border-collapse:collapse;border-spacing:0;margin:1em 0 0}div#\:\$p > svg > foreignObject > section table td,div#\:\$p > svg > foreignObject > section table th{border-style:solid;border-width:1px;padding:.2em .4em}div#\:\$p > svg > foreignObject > section footer,div#\:\$p > svg > foreignObject > section header,div#\:\$p > svg > foreignObject > section:after{box-sizing:border-box;font-size:66%;height:70px;line-height:50px;overflow:hidden;padding:10px 25px;position:absolute}div#\:\$p > svg > foreignObject > section:after{--marpit-root-font-size:66%;}div#\:\$p > svg > foreignObject > section header{top:0}div#\:\$p > svg > foreignObject > section footer,div#\:\$p > svg > foreignObject > section header{left:0;right:0}div#\:\$p > svg > foreignObject > section footer{bottom:0}div#\:\$p > svg > foreignObject > section{background-color:var(--color-background);background-image:linear-gradient(135deg, hsla(0,0%,53%,0), hsla(0,0%,53%,.02) 50%, hsla(0,0%,100%,0) 0, hsla(0,0%,100%,.05));color:var(--color-foreground);font-family:Lato,Avenir Next,Avenir,Trebuchet MS,Segoe UI,sans-serif;font-size:35px;height:720px;letter-spacing:1.25px;line-height:1.35;padding:70px;width:1280px;word-wrap:break-word;--color-background:#fff8e1;--color-background-stripe:rgba(69,90,100,.1);--color-foreground:#455a64;--color-dimmed:#6a7a7d;--color-highlight:#0288d1;}div#\:\$p > svg > foreignObject > section{--marpit-root-font-size:35px;}div#\:\$p > svg > foreignObject > section:after{bottom:0;font-size:80%;right:0}div#\:\$p > svg > foreignObject > section:after{--marpit-root-font-size:80%;}div#\:\$p > svg > foreignObject > section a,div#\:\$p > svg > foreignObject > section mark{color:var(--color-highlight)}div#\:\$p > svg > foreignObject > section code{background:var(--color-dimmed);color:var(--color-background)}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1) strong,div#\:\$p > svg > foreignObject > section :is(h2, marp-h2) strong,div#\:\$p > svg > foreignObject > section :is(h3, marp-h3) strong,div#\:\$p > svg > foreignObject > section :is(h4, marp-h4) strong,div#\:\$p > svg > foreignObject > section :is(h5, marp-h5) strong,div#\:\$p > svg > foreignObject > section :is(h6, marp-h6) strong{color:var(--color-highlight)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){background:var(--color-foreground)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre)>code{background:transparent}div#\:\$p > svg > foreignObject > section blockquote:after,div#\:\$p > svg > foreignObject > section blockquote:before,div#\:\$p > svg > foreignObject > section footer,div#\:\$p > svg > foreignObject > section header,div#\:\$p > svg > foreignObject > section section:after{color:var(--color-dimmed)}div#\:\$p > svg > foreignObject > section table td,div#\:\$p > svg > foreignObject > section table th{border-color:var(--color-foreground)}div#\:\$p > svg > foreignObject > section table thead th{background:var(--color-foreground);color:var(--color-background)}div#\:\$p > svg > foreignObject > section table tbody>tr:nth-child(odd) td,div#\:\$p > svg > foreignObject > section table tbody>tr:nth-child(odd) th{background:var(--color-background-stripe, transparent)}div#\:\$p > svg > foreignObject > section>:first-child,div#\:\$p > svg > foreignObject > section>header:first-child+*{margin-top:0}div#\:\$p > svg > foreignObject > section:where(.invert){--color-background:#455a64;--color-background-stripe:rgba(255,248,225,.1);--color-foreground:#fff8e1;--color-dimmed:#dad8c8;--color-highlight:#81d4fa;}div#\:\$p > svg > foreignObject > section:where(.gaia){--color-background:#0288d1;--color-background-stripe:rgba(255,248,225,.1);--color-foreground:#fff8e1;--color-dimmed:#cce2de;--color-highlight:#81d4fa;}div#\:\$p > svg > foreignObject > section:where(.lead){align-items:stretch;flex-flow:column nowrap;place-content:safe center center}div#\:\$p > svg > foreignObject > section:where(.lead) :is(h1, marp-h1),div#\:\$p > svg > foreignObject > section:where(.lead) :is(h2, marp-h2),div#\:\$p > svg > foreignObject > section:where(.lead) :is(h3, marp-h3),div#\:\$p > svg > foreignObject > section:where(.lead) :is(h4, marp-h4),div#\:\$p > svg > foreignObject > section:where(.lead) :is(h5, marp-h5),div#\:\$p > svg > foreignObject > section:where(.lead) :is(h6, marp-h6){text-align:center}div#\:\$p > svg > foreignObject > section:where(.lead) p{text-align:center}div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h1, marp-h1),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h2, marp-h2),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h3, marp-h3),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h4, marp-h4),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h5, marp-h5),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>:is(h6, marp-h6),div#\:\$p > svg > foreignObject > section:where(.lead) blockquote>p{text-align:left}div#\:\$p > svg > foreignObject > section:where(.lead) ol>li>p,div#\:\$p > svg > foreignObject > section:where(.lead) ul>li>p{text-align:left}div#\:\$p > svg > foreignObject > section:where(.lead) table{margin-left:auto;margin-right:auto}div#\:\$p > svg > foreignObject > :where(section){container-type:size}div#\:\$p > svg > foreignObject > section img[data-marp-twemoji]{background:transparent;height:1em;margin:0 .05em 0 .1em;vertical-align:-.1em;width:1em}div#\:\$p > svg > foreignObject > section{font-family:'PingFang TC', 'Noto Sans TC', 'Heiti TC', 'Microsoft JhengHei', 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif;padding:40px;font-size:23px;line-height:1.6;display:flex;flex-direction:column;justify-content:flex-start;color:#1e293b;background-color:#ffffff}div#\:\$p > svg > foreignObject > section{--marpit-root-font-size: 23px;}div#\:\$p > svg > foreignObject > section ul, div#\:\$p > svg > foreignObject > section ol{margin-top:10px;margin-bottom:10px}div#\:\$p > svg > foreignObject > section li{margin-bottom:10px;line-height:1.5}div#\:\$p > svg > foreignObject > section li > ul, div#\:\$p > svg > foreignObject > section li > ol{margin-top:6px;margin-bottom:6px}div#\:\$p > svg > foreignObject > section li > ul > li, div#\:\$p > svg > foreignObject > section li > ol > li{margin-bottom:5px;font-size:0.9em}div#\:\$p > svg > foreignObject > section :is(h1, marp-h1){color:#134e4a}div#\:\$p > svg > foreignObject > section :is(h2, marp-h2), div#\:\$p > svg > foreignObject > section > :is(h3, marp-h3){color:#0f766e;font-size:32px;margin-top:0;margin-bottom:20px;border-bottom:2px solid #5eead4;padding-bottom:8px;line-height:1.3;text-align:left}div#\:\$p > svg > foreignObject > section .card-deck{display:flex;flex-direction:column;width:100%;box-sizing:border-box;margin-top:auto!important;margin-bottom:auto!important;gap:16px}div#\:\$p > svg > foreignObject > section .card-deck > *{margin:0!important}div#\:\$p > svg > foreignObject > section .card-deck > ul, div#\:\$p > svg > foreignObject > section .card-deck > ul > li{list-style:none!important;margin:0!important;padding:0!important;width:100%}div#\:\$p > svg > foreignObject > section .two-columns, div#\:\$p > svg > foreignObject > section .two-columns-64, div#\:\$p > svg > foreignObject > section .two-columns-73{display:grid;gap:20px;align-items:stretch;width:100%;box-sizing:border-box}div#\:\$p > svg > foreignObject > section .two-columns{grid-template-columns:1fr 1fr}div#\:\$p > svg > foreignObject > section .two-columns-64{grid-template-columns:6fr 4fr}div#\:\$p > svg > foreignObject > section .two-columns-73{grid-template-columns:7fr 3fr}div#\:\$p > svg > foreignObject > section .three-columns{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;align-items:stretch;width:100%;box-sizing:border-box}div#\:\$p > svg > foreignObject > section .card{background:#ffffff;padding:18px 22px;border-radius:10px;box-shadow:0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);border:1px solid #cbd5e1;border-top:3px solid #0d9488;font-size:18px;line-height:1.5;text-align:left!important;box-sizing:border-box;position:relative}div#\:\$p > svg > foreignObject > section section.card{--marpit-root-font-size: 18px;}div#\:\$p > svg > foreignObject > section .card:hover{z-index:50}div#\:\$p > svg > foreignObject > section .card :is(h3, marp-h3){font-size:21px;margin-top:0;margin-bottom:10px;color:#134e4a;border-bottom:2px solid #e2e8f0;padding-bottom:7px;text-align:left!important}div#\:\$p > svg > foreignObject > section .card :is(h4, marp-h4){font-size:18.5px;margin-top:0;margin-bottom:6px;color:#0d9488;text-align:left!important}div#\:\$p > svg > foreignObject > section .card ul, div#\:\$p > svg > foreignObject > section .card ol{margin-top:6px!important;margin-bottom:6px!important;padding-left:20px!important;text-align:left!important;list-style-position:outside!important}div#\:\$p > svg > foreignObject > section .card li{margin-bottom:7px!important;line-height:1.48!important;text-align:left!important;font-size:17.5px!important}div#\:\$p > svg > foreignObject > section .card p{margin-top:0;margin-bottom:8px;text-align:left!important}div#\:\$p > svg > foreignObject > section .card img:not(.emoji){display:block;max-width:100%;max-height:225px;width:auto;height:auto;margin:6px auto;object-fit:contain;border-radius:6px;cursor:zoom-in;position:relative;z-index:1;transform-origin:right bottom;transition:transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease}div#\:\$p > svg > foreignObject > section :is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child img:not(.emoji){transform-origin:left bottom}div#\:\$p > svg > foreignObject > section :is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:last-child img:not(.emoji){transform-origin:right bottom}div#\:\$p > svg > foreignObject > section .card:has(img:not(.emoji):hover), div#\:\$p > svg > foreignObject > section .card:has(:is(pre, marp-pre):hover){position:relative;z-index:1000}div#\:\$p > svg > foreignObject > section .card img:not(.emoji):hover{transform:scale(var(--zoom-scale, 1.55));z-index:9999;background:#ffffff;box-shadow:0 16px 40px rgba(15, 23, 42, 0.35)}div#\:\$p > svg > foreignObject > section .three-columns .card{padding:14px 16px;font-size:16.5px}div#\:\$p > svg > foreignObject > section .three-columns div#\:\$p > svg > foreignObject > section section.card{--marpit-root-font-size: 16.5px;}div#\:\$p > svg > foreignObject > section .three-columns .card :is(h3, marp-h3){font-size:19px;margin-bottom:8px;padding-bottom:6px}div#\:\$p > svg > foreignObject > section .three-columns .card li{font-size:15.5px!important;margin-bottom:6px!important}div#\:\$p > svg > foreignObject > section .callout{background:#f0fdfa;border:1px solid #99f6e4;border-left:5px solid #0d9488;border-radius:8px;padding:12px 18px;font-size:18px;line-height:1.5;color:#134e4a}div#\:\$p > svg > foreignObject > section section.callout{--marpit-root-font-size: 18px;}div#\:\$p > svg > foreignObject > section .callout-warn{background:#fffbeb;border-color:#fde68a;border-left-color:#d97706;color:#78350f}div#\:\$p > svg > foreignObject > section header{position:absolute;left:auto!important;right:40px!important;top:18px;height:auto!important;min-height:0!important;overflow:visible!important;padding:0!important;font-size:14px;line-height:1.4;color:#64748b;text-align:right;z-index:1000;display:inline-flex;align-items:center;gap:4px}div#\:\$p > svg > foreignObject > section header a.header-nav-arrow{display:none!important}div#\:\$p > svg > foreignObject > section .header-lang-switch{display:inline-flex;align-items:center;gap:3px;cursor:pointer;padding:2px 9px;margin-right:4px;border-radius:6px;font-size:12px;font-weight:700;color:#0f766e!important;background:rgba(204, 251, 241, 0.88)!important;border:1px solid #99f6e4!important;text-decoration:none!important;vertical-align:middle;transition:all 0.15s ease}div#\:\$p > svg > foreignObject > section section.header-lang-switch{--marpit-root-font-size: 12px;}div#\:\$p > svg > foreignObject > section .header-lang-switch:hover{background:#0d9488!important;color:#ffffff!important;border-color:#0d9488!important;transform:translateY(-1px)}div#\:\$p > svg > foreignObject > section .header-nav-wrapper{position:relative;display:inline-block}div#\:\$p > svg > foreignObject > section .header-nav-title{display:inline-flex;align-items:center;cursor:pointer;padding:3px 8px;border-radius:6px;font-weight:500;color:#475569;transition:background 0.15s ease, color 0.15s ease}div#\:\$p > svg > foreignObject > section .header-nav-wrapper:hover .header-nav-title, div#\:\$p > svg > foreignObject > section .header-nav-wrapper.is-open .header-nav-title{background:#ccfbf1;color:#0f766e}div#\:\$p > svg > foreignObject > section .nav-caret{font-size:10px;margin-left:4px;opacity:0.6;transition:transform 0.2s ease;display:inline-block}div#\:\$p > svg > foreignObject > section section.nav-caret{--marpit-root-font-size: 10px;}div#\:\$p > svg > foreignObject > section .header-nav-wrapper:hover .nav-caret, div#\:\$p > svg > foreignObject > section .header-nav-wrapper.is-open .nav-caret{transform:rotate(180deg);opacity:1}div#\:\$p > svg > foreignObject > section .nav-dropdown{display:none;position:absolute;right:0;top:100%;margin-top:4px;width:480px;max-height:480px;background:rgba(255, 255, 255, 0.98);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 16px 36px -4px rgba(15, 23, 42, 0.18), 0 6px 12px -2px rgba(15, 23, 42, 0.08);padding:12px 14px;text-align:left;z-index:99999;overflow-y:auto;box-sizing:border-box}div#\:\$p > svg > foreignObject > section .nav-dropdown::before{content:"";position:absolute;top:-14px;left:0;right:0;height:14px;background:transparent}div#\:\$p > svg > foreignObject > section .header-nav-wrapper:hover .nav-dropdown, div#\:\$p > svg > foreignObject > section .header-nav-wrapper.is-open .nav-dropdown{display:block;animation:navFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1)}@keyframes navFadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}div#\:\$p > svg > foreignObject > section .nav-dropdown-header{font-size:13px;font-weight:700;color:#134e4a;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}div#\:\$p > svg > foreignObject > section section.nav-dropdown-header{--marpit-root-font-size: 13px;}div#\:\$p > svg > foreignObject > section .nav-dropdown-grid{display:grid;grid-template-columns:1fr;gap:4px}div#\:\$p > svg > foreignObject > section .nav-dropdown-item{display:flex;align-items:center;padding:6px 8px;border-radius:6px;text-decoration:none!important;color:#334155!important;font-size:12.5px;line-height:1.3;transition:all 0.12s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}div#\:\$p > svg > foreignObject > section section.nav-dropdown-item{--marpit-root-font-size: 12.5px;}div#\:\$p > svg > foreignObject > section .nav-dropdown-item:hover{background:#f0fdfa!important;color:#0f766e!important;font-weight:600;transform:translateX(2px)}div#\:\$p > svg > foreignObject > section .nav-dropdown-item.active{background:#ccfbf1!important;color:#134e4a!important;font-weight:700}div#\:\$p > svg > foreignObject > section .nav-dropdown-item .badge{display:inline-block;font-size:11px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;font-weight:600;color:#64748b;background:#f1f5f9;padding:1px 5px;border-radius:4px;margin-right:6px;flex-shrink:0}div#\:\$p > svg > foreignObject > section .nav-dropdown-item div#\:\$p > svg > foreignObject > section section.badge{--marpit-root-font-size: 11px;}div#\:\$p > svg > foreignObject > section .nav-dropdown-item:hover .badge{background:#99f6e4;color:#0f766e}div#\:\$p > svg > foreignObject > section .nav-dropdown-item.active .badge{background:#0d9488;color:#ffffff}div#\:\$p > svg > foreignObject > section .nav-dropdown-item .item-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}div#\:\$p > svg > foreignObject > section script{display:none!important}@media print{div#\:\$p > svg > foreignObject > section .nav-dropdown, div#\:\$p > svg > foreignObject > section .nav-caret, div#\:\$p > svg > foreignObject > section script, div#\:\$p > svg > foreignObject > section .header-lang-switch, div#\:\$p > svg > foreignObject > section #slide-quick-jump-hud{display:none!important}div#\:\$p > svg > foreignObject > section header{z-index:auto!important}}div#\:\$p > svg > foreignObject > section footer, div#\:\$p > svg > foreignObject > section::after{position:absolute;bottom:20px;font-size:0.5em;line-height:1;height:auto;margin:0;padding:0}div#\:\$p > svg > foreignObject > section::after{--marpit-root-font-size: 0.5em;}div#\:\$p > svg > foreignObject > section footer{left:40px;text-align:left;color:#64748b;z-index:25;pointer-events:auto}div#\:\$p > svg > foreignObject > section::after{right:40px;text-align:right;color:#64748b}div#\:\$p > svg > foreignObject > section blockquote{background:rgba(13, 148, 136, 0.06);border-left:4px solid #0d9488;margin:4px 0 12px 0!important;padding:8px 16px!important;font-size:20.5px!important;line-height:1.5!important;color:#1e293b!important;border-radius:0 6px 6px 0;font-style:normal!important}div#\:\$p > svg > foreignObject > section blockquote p{margin:0!important}div#\:\$p > svg > foreignObject > section blockquote::before, div#\:\$p > svg > foreignObject > section blockquote::after{content:none!important}div#\:\$p > svg > foreignObject > section table{margin:8px auto 12px auto;border-collapse:collapse;font-size:0.78em;width:100%}div#\:\$p > svg > foreignObject > section th{border-bottom:2px solid #0f766e;padding:6px 10px;text-align:left;background-color:#f0fdfa;color:#134e4a}div#\:\$p > svg > foreignObject > section td{padding:5px 10px;border-bottom:1px solid #e2e8f0;line-height:1.4}div#\:\$p > svg > foreignObject > section .card table{margin:6px 0 8px 0;font-size:14px;width:100%}div#\:\$p > svg > foreignObject > section .card th{padding:5px 8px;font-size:14px;font-weight:700}div#\:\$p > svg > foreignObject > section .card td{padding:5px 8px;font-size:14px;line-height:1.35}div#\:\$p > svg > foreignObject > section :not(:is(pre, marp-pre), marp-pre) > code{display:inline!important;font-family:'Fira Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;font-size:0.9em;font-weight:600;background:transparent!important;color:#475569!important;border:none!important;padding:0!important;margin:0!important;vertical-align:baseline}div#\:\$p > svg > foreignObject > section :is(:is(h1, marp-h1), :is(h2, marp-h2), :is(h3, marp-h3), :is(h4, marp-h4)) :not(:is(pre, marp-pre), marp-pre) > code{background:transparent!important;color:#0b3c5d!important;border:none!important}div#\:\$p > svg > foreignObject > section a:not(.nav-dropdown-item):not(.header-lang-switch):not(:has(> img)), div#\:\$p > svg > foreignObject > section a:not(.nav-dropdown-item):not(.header-lang-switch) > code{color:#0d9488!important;text-decoration:underline!important;text-underline-offset:3px!important;text-decoration-thickness:1.5px!important;text-decoration-color:#5eead4!important;cursor:pointer;transition:color 0.15s ease, background-color 0.15s ease, text-decoration-color 0.15s ease}div#\:\$p > svg > foreignObject > section a:not(.nav-dropdown-item):not(.header-lang-switch):not(:has(> img)):hover, div#\:\$p > svg > foreignObject > section a:not(.nav-dropdown-item):not(.header-lang-switch):hover > code{color:#0f766e!important;text-decoration-color:#0f766e!important;background-color:#ccfbf1!important;border-radius:3px}div#\:\$p > svg > foreignObject > section footer a:not(.nav-dropdown-item):not(.footer-ch-nav):not(:has(> img)){color:#64748b!important;text-decoration:none!important;border-bottom:1px dashed #94a3b8!important;padding-bottom:1px;background-color:transparent!important;transition:color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease}div#\:\$p > svg > foreignObject > section footer a:not(.nav-dropdown-item):not(.footer-ch-nav):not(:has(> img)):hover{color:#0f766e!important;text-decoration:none!important;border-bottom:1px solid #0d9488!important;background-color:rgba(204, 251, 241, 0.65)!important;border-radius:3px}div#\:\$p > svg > foreignObject > section .footer-nav-group{display:inline-flex;align-items:center;gap:5px;margin-left:10px;vertical-align:middle}div#\:\$p > svg > foreignObject > section footer a.footer-ch-nav:not(.nav-dropdown-item):not(:has(> img)){display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:1px solid #cbd5e1!important;color:#64748b!important;background-color:rgba(248, 250, 252, 0.7)!important;text-decoration:none!important;font-size:1.15em;line-height:1;transition:color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease}div#\:\$p > svg > foreignObject > section footer a.footer-ch-nav:not(.nav-dropdown-item):not(:has(> img)):hover{color:#0f766e!important;border-color:#0d9488!important;background-color:#ccfbf1!important}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre){margin-top:8px;margin-bottom:8px;font-size:0.85em;line-height:1.42;background:#f8fafc!important;color:#0f172a!important;border:1px solid #cbd5e1!important;border-left:4px solid #0d9488!important;border-radius:8px!important;box-shadow:0 2px 6px rgba(15, 23, 42, 0.05)}div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code, div#\:\$p > svg > foreignObject > section :is(pre, marp-pre) code.hljs, div#\:\$p > svg > foreignObject > section .hljs{font-family:'Fira Code', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;font-size:1em;background:transparent!important;color:#0f172a!important;border:none!important;padding:0.55em 0.75em!important}div#\:\$p > svg > foreignObject > section section.hljs{--marpit-root-font-size: 1em;}div#\:\$p > svg > foreignObject > section .hljs-comment, div#\:\$p > svg > foreignObject > section .hljs-quote{color:#64748b!important;font-style:italic}div#\:\$p > svg > foreignObject > section .hljs-keyword, div#\:\$p > svg > foreignObject > section .hljs-selector-tag, div#\:\$p > svg > foreignObject > section .hljs-type{color:#cf222e!important;font-weight:600}div#\:\$p > svg > foreignObject > section .hljs-string, div#\:\$p > svg > foreignObject > section .hljs-regexp, div#\:\$p > svg > foreignObject > section .hljs-addition{color:#15803d!important;background:transparent!important}div#\:\$p > svg > foreignObject > section .hljs-title, div#\:\$p > svg > foreignObject > section .hljs-section, div#\:\$p > svg > foreignObject > section .hljs-name, div#\:\$p > svg > foreignObject > section .hljs-class .hljs-title, div#\:\$p > svg > foreignObject > section .hljs-title.class_, div#\:\$p > svg > foreignObject > section .hljs-title.function_{color:#0f766e!important;font-weight:700;text-decoration:none!important}div#\:\$p > svg > foreignObject > section .hljs-meta, div#\:\$p > svg > foreignObject > section .hljs-doctag{color:#b45309!important;font-weight:600;text-decoration:none!important}div#\:\$p > svg > foreignObject > section .hljs-number, div#\:\$p > svg > foreignObject > section .hljs-literal, div#\:\$p > svg > foreignObject > section .hljs-symbol, div#\:\$p > svg > foreignObject > section .hljs-bullet{color:#0550ae!important;font-weight:600}div#\:\$p > svg > foreignObject > section .hljs-variable, div#\:\$p > svg > foreignObject > section .hljs-params, div#\:\$p > svg > foreignObject > section .hljs-template-variable, div#\:\$p > svg > foreignObject > section .hljs-attribute, div#\:\$p > svg > foreignObject > section .hljs-attr{color:#0369a1!important}div#\:\$p > svg > foreignObject > section .card :is(pre, marp-pre), div#\:\$p > svg > foreignObject > section .card :is(pre, marp-pre) code{font-size:14.5px}div#\:\$p > svg > foreignObject > section .card :is(pre, marp-pre){cursor:zoom-in;position:relative;z-index:1;transform-origin:right bottom;transition:transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease}div#\:\$p > svg > foreignObject > section :is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child :is(pre, marp-pre){transform-origin:left bottom}div#\:\$p > svg > foreignObject > section :is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:last-child :is(pre, marp-pre){transform-origin:right bottom}div#\:\$p > svg > foreignObject > section .card :is(pre, marp-pre):hover{transform:scale(var(--zoom-scale, 1.35));z-index:9999;background:#ffffff!important;box-shadow:0 16px 38px rgba(15, 23, 42, 0.28)}div#\:\$p > svg > foreignObject > section:has(div.ccq-columns), div#\:\$p > svg > foreignObject > section:has(div.discussion-columns), div#\:\$p > svg > foreignObject > section:has(div.exercise-box){display:flex;flex-direction:column;background-color:#eaf2f8!important;background-image:linear-gradient(135deg, #eef6fb 0%, #e4eff7 100%)!important;box-shadow:inset 0 6px 0 0 #0d9488}div#\:\$p > svg > foreignObject > section div.ccq-columns{display:flex;align-items:center;gap:28px;margin-top:auto;margin-bottom:auto}div#\:\$p > svg > foreignObject > section div.ccq-text{flex:74%;font-size:0.94em;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #0d9488;border-radius:12px;padding:20px 26px;box-shadow:0 4px 12px rgba(15, 23, 42, 0.06)}div#\:\$p > svg > foreignObject > section div.ccq-logo{flex:26%;text-align:center}div#\:\$p > svg > foreignObject > section div.ccq-badge-card{background:#ffffff;border:1px solid #99f6e4;border-radius:14px;padding:20px 16px;box-shadow:0 6px 18px rgba(15, 118, 110, 0.1);color:#134e4a;font-size:16px;line-height:1.5}div#\:\$p > svg > foreignObject > section div.ccq-badge-icon{font-size:46px;line-height:1.1;margin-bottom:8px}div#\:\$p > svg > foreignObject > section div.discussion-columns{display:flex;align-items:center;gap:28px;margin-top:auto;margin-bottom:auto}div#\:\$p > svg > foreignObject > section div.discussion-text{flex:74%;font-size:0.94em;line-height:1.5;background:#ffffff;border:1px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:12px;padding:20px 26px;box-shadow:0 4px 12px rgba(15, 23, 42, 0.06)}div#\:\$p > svg > foreignObject > section div.discussion-logo{flex:26%;text-align:center}div#\:\$p > svg > foreignObject > section div.content-columns{display:flex;align-items:center;gap:32px;width:100%;margin-top:auto!important;margin-bottom:auto!important;box-sizing:border-box}div#\:\$p > svg > foreignObject > section div.content-text{flex:66%;font-size:21px;line-height:1.55}div#\:\$p > svg > foreignObject > section div.content-figure{flex:34%;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}div#\:\$p > svg > foreignObject > section div.content-figure img{max-width:360px;max-height:460px;object-fit:contain;cursor:zoom-in;transform-origin:right bottom;transition:transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease}div#\:\$p > svg > foreignObject > section div.content-figure img:not(.emoji):hover{transform:scale(var(--zoom-scale, 1.55));z-index:9999;background:rgba(255, 255, 255, 0.98)!important;border-radius:8px!important;box-shadow:0 16px 40px rgba(15, 23, 42, 0.28)!important}div#\:\$p > svg > foreignObject > section div.split64, div#\:\$p > svg > foreignObject > section div.split46, div#\:\$p > svg > foreignObject > section div.split55{display:flex;align-items:center;gap:20px;width:100%;margin-top:auto;margin-bottom:auto}div#\:\$p > svg > foreignObject > section div.split64 > div.left{flex:60%}div#\:\$p > svg > foreignObject > section div.split64 > div.right{flex:40%}div#\:\$p > svg > foreignObject > section div.split46 > div.left{flex:40%}div#\:\$p > svg > foreignObject > section div.split46 > div.right{flex:60%}div#\:\$p > svg > foreignObject > section div.split55 > div.left{flex:50%}div#\:\$p > svg > foreignObject > section div.split55 > div.right{flex:50%}div#\:\$p > svg > foreignObject > section.full-image-slide{padding:0!important}div#\:\$p > svg > foreignObject > section.full-image-slide::after{display:block!important;position:absolute;bottom:16px;right:24px;z-index:100;background:rgba(15, 23, 42, 0.65);color:#ffffff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;backdrop-filter:blur(4px)}div#\:\$p > svg > foreignObject > section.full-image-slide::after{--marpit-root-font-size: 13px;}div#\:\$p > svg > foreignObject > section.full-image-slide header{display:inline-flex!important;align-items:center;gap:4px;position:absolute;top:16px;right:24px!important;z-index:1000;background:rgba(255, 255, 255, 0.88);backdrop-filter:blur(8px);padding:3px 10px!important;border-radius:14px;box-shadow:0 2px 8px rgba(0, 0, 0, 0.12);border:1px solid rgba(203, 213, 225, 0.7)}div#\:\$p > svg > foreignObject > section.full-image-slide footer{display:none!important}div#\:\$p > svg > foreignObject > section.outline-slide{display:flex;flex-direction:column;justify-content:flex-start}div#\:\$p > svg > foreignObject > section.outline-slide a, div#\:\$p > svg > foreignObject > section.outline a, div#\:\$p > svg > foreignObject > section[id="2"] .outline-columns a, div#\:\$p > svg > foreignObject > section[id="2"] .card a{color:#0b3c5d!important;text-decoration:none!important;border-bottom:1.5px dashed #328cc1!important;padding-bottom:1px;transition:color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;border-radius:3px}div#\:\$p > svg > foreignObject > section.outline-slide a:hover, div#\:\$p > svg > foreignObject > section.outline a:hover, div#\:\$p > svg > foreignObject > section[id="2"] .outline-columns a:hover, div#\:\$p > svg > foreignObject > section[id="2"] .card a:hover{color:#0284c7!important;background-color:#e0f2fe!important;border-bottom-style:solid!important;border-bottom-color:#0284c7!important}div#\:\$p > svg > foreignObject > section.lead{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(155deg, #ffffff 0%, #f0fdfa 60%, #ccfbf1 100%)}div#\:\$p > svg > foreignObject > section.lead :is(h1, marp-h1){margin:0 0 14px 0;color:#134e4a}div#\:\$p > svg > foreignObject > section.lead :is(h2, marp-h2), div#\:\$p > svg > foreignObject > section.lead :is(h3, marp-h3){border-bottom:none;color:#0f766e;text-align:center;margin:0 0 14px 0}div#\:\$p > svg > foreignObject > section.lead p{margin:0 0 8px 0;font-size:0.8em;line-height:1.5;color:#334155}div#\:\$p > svg > foreignObject > section.lead blockquote{font-size:0.95em!important;line-height:1.55!important;margin-top:18px!important;padding:12px 24px!important;text-align:left;display:inline-block;max-width:960px;background:rgba(255, 255, 255, 0.85)}div#\:\$p > svg > foreignObject > section.lead header{display:inline-flex!important}div#\:\$p > svg > foreignObject > section .flow-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:8px 0}div#\:\$p > svg > foreignObject > section .flow-node{flex:1;background:#ffffff;border:1.5px solid #99f6e4;border-top:4px solid #0d9488;border-radius:10px;padding:12px 14px;text-align:center;font-size:16px;box-shadow:0 3px 8px rgba(15, 23, 42, 0.06)}div#\:\$p > svg > foreignObject > section section.flow-node{--marpit-root-font-size: 16px;}div#\:\$p > svg > foreignObject > section .flow-node strong{display:block;color:#134e4a;font-size:17px;margin-bottom:4px}div#\:\$p > svg > foreignObject > section .flow-arrow{font-size:22px;font-weight:800;color:#0d9488;flex-shrink:0}div#\:\$p > svg > foreignObject > section section.flow-arrow{--marpit-root-font-size: 22px;}div#\:\$p > svg > foreignObject > section .box-model-demo{background:#fef3c7;border:2px dashed #d97706;border-radius:10px;padding:12px 16px;text-align:center;font-size:14px;font-weight:700;color:#92400e}div#\:\$p > svg > foreignObject > section section.box-model-demo{--marpit-root-font-size: 14px;}div#\:\$p > svg > foreignObject > section .box-model-border{background:#fed7aa;border:3px solid #ea580c;border-radius:8px;padding:10px 14px;margin-top:6px;color:#9a3412}div#\:\$p > svg > foreignObject > section .box-model-padding{background:#ccfbf1;border:2px dashed #0d9488;border-radius:6px;padding:10px 14px;margin-top:6px;color:#115e59}div#\:\$p > svg > foreignObject > section .box-model-content{background:#e0f2fe;border:2px solid #0284c7;border-radius:6px;padding:12px;margin-top:6px;color:#0c4a6e}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]{columns:initial!important;display:block!important;padding:0!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]::before, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"]::after, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"]::before, div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"]::after{display:none!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container]{all:initial;display:flex;flex-direction:row;height:100%;overflow:hidden;width:100%}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container][data-marpit-advanced-background-direction="vertical"]{flex-direction:column}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split] > div[data-marpit-advanced-background-container]{width:var(--marpit-advanced-background-split, 50%)}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"][data-marpit-advanced-background-split="right"] > div[data-marpit-advanced-background-container]{margin-left:calc(100% - var(--marpit-advanced-background-split, 50%))}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure{all:initial;background-position:center;background-repeat:no-repeat;background-size:cover;flex:auto;margin:0}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="background"] > div[data-marpit-advanced-background-container] > figure > figcaption{position:absolute;border:0;clip:rect(0, 0, 0, 0);height:1px;margin:-1px;overflow:hidden;padding:0;white-space:nowrap;width:1px}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="content"], div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="pseudo"]{background:transparent!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background="pseudo"], div#\:\$p > svg[data-marpit-svg] > foreignObject[data-marpit-advanced-background="pseudo"]{pointer-events:none!important}div#\:\$p > svg > foreignObject > section[data-marpit-advanced-background-split]{width:100%;height:100%}
+</style></head><body><div class="bespoke-marp-osc"><button data-bespoke-marp-osc="prev" tabindex="-1" title="Previous slide">Previous slide</button><span data-bespoke-marp-osc="page"></span><button data-bespoke-marp-osc="next" tabindex="-1" title="Next slide">Next slide</button><button data-bespoke-marp-osc="fullscreen" tabindex="-1" title="Toggle fullscreen (f)">Toggle fullscreen</button><button data-bespoke-marp-osc="presenter" tabindex="-1" title="Open presenter view (p)">Open presenter view</button></div><div id=":$p"><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="1" data-paginate="true" data-header="網頁程式設計 (Web) | Ch07 後端架構" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-class="lead" data-theme="web-theme" lang="zh-TW" class="lead" data-marpit-pagination="1" style="--paginate:true;--header:網頁程式設計 (Web) | Ch07 後端架構;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--class:lead;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>網頁程式設計 (Web) | Ch07 後端架構</header>
+
+<h1 id="ch07-%E5%BE%8C%E7%AB%AF%E6%9E%B6%E6%A7%8B%E5%85%B8%E7%AF%84%E9%9B%99%E8%AA%9E%E8%A8%80-api-%E5%AF%A6%E6%88%B0%E8%88%87%E8%BA%AB%E5%88%86%E9%A9%97%E8%AD%89">Ch07 後端架構典範、雙語言 API 實戰與身分驗證</h1>
+<h3 id="backend-paradigms-dual-apis-express--fastapi--auth">Backend Paradigms, Dual APIs (Express &amp; FastAPI) &amp; Auth</h3>
+<p>薛念林 教授 (Professor Nien-Lin Hsueh)<br />
+逢甲大學資訊工程學系 · Department of Information Engineering and Computer Science, Feng Chia University</p>
+<blockquote>
+<p>本章建立資工系全端視角的後端工程心智模型：先剖析全端單體（Django）與 API 分離微框架的架構光譜，再透過 <strong>Node.js (Express) ⇄ Python (FastAPI)</strong> 雙語言同契約對照實作潔淨分層，最後深入資料庫索引、N+1 陷阱、Session 與 JWT 權衡，以及 OAuth 2.0 + OIDC 授權協定。</p>
+</blockquote>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-paginate="true" data-header="本章重點導讀" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-class="outline-slide" data-theme="web-theme" lang="zh-TW" class="outline-slide" data-marpit-pagination="2" style="--paginate:true;--header:本章重點導讀;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--class:outline-slide;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>本章重點導讀</header>
+
+<h2 id="%E6%9C%AC%E7%AB%A0%E9%87%8D%E9%BB%9E%E5%B0%8E%E8%AE%80-chapter-outline">本章重點導讀 (Chapter Outline)</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E6%9E%B6%E6%A7%8B%E5%85%B8%E7%AF%84%E8%88%87%E9%9B%99%E8%AA%9E%E8%A8%80%E5%A5%91%E7%B4%84%E5%AF%A6%E4%BD%9C">架構典範與雙語言契約實作</h3>
+<ul>
+<li><a href="#3"><strong>7.1 後端架構光譜與全端單體解析</strong></a>：多元語言生態、Django MVT 電池全含架構、單體效率優勢與選型矩陣</li>
+<li><a href="#7"><strong>7.2 Express ⇄ FastAPI 雙後端對照</strong></a>：潔淨三層架構、Middleware vs <code>Depends()</code>、Zod vs Pydantic <code>/docs</code> 與並發模型</li>
+<li><a href="#12"><strong>7.3 資料持久化、索引與 N+1 陷阱</strong></a>：SQL vs NoSQL 選型、參數化查詢防 SQLi、ORM 權衡與 <code>EXPLAIN QUERY PLAN</code></li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%E8%BA%AB%E5%88%86%E9%A9%97%E8%AD%89%E6%8E%88%E6%AC%8A%E5%8D%94%E5%AE%9A%E8%88%87%E5%AF%A6%E4%BD%9C%E9%A9%97%E6%94%B6">身分驗證、授權協定與實作驗收</h3>
+<ul>
+<li><a href="#15"><strong>7.4 認證、授權與狀態保存權衡</strong></a>：AuthN vs AuthZ (RBAC / 所有權)、加鹽雜湊、<code>HttpOnly</code> Session vs 無狀態 JWT</li>
+<li><a href="#18"><strong>7.5 聯邦授權：OAuth 2.0 與 OIDC</strong></a>：Authorization Code + PKCE 完整流程、ID Token vs Access Token 與資安守則</li>
+<li><a href="#20"><strong>7.6 課堂思辨、Lab 07 與解答總結</strong></a>：雙語契約實戰、一鍵抽換後端展示、索引基準測試與測驗詳解</li>
+</ul>
+</div>
+</div>
+<div class="callout">
+🎯 <strong>學習主軸：</strong>後端的核心不是背誦特定框架語法，而是掌握「<strong>架構選型權衡 + 潔淨分層解耦 + 安全資料存取 + 可驗證之認證授權邊界</strong>」。
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-paginate="true" data-header="7.1 後端架構光譜與全端單體解析" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="3" style="--paginate:true;--header:7.1 後端架構光譜與全端單體解析;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.1 後端架構光譜與全端單體解析</header>
+
+<h2 id="71-%E7%82%BA%E4%BB%80%E9%BA%BC%E5%BE%8C%E7%AB%AF%E6%98%AF%E5%A4%9A%E5%85%83%E8%AA%9E%E8%A8%80%E7%94%9F%E6%85%8B%E5%9B%9B%E5%A4%A7%E6%9E%B6%E6%A7%8B%E5%85%B8%E7%AF%84">7.1 為什麼後端是多元語言生態？四大架構典範</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E5%89%8D%E7%AB%AF%E5%94%AF%E4%B8%80%E6%A8%99%E6%BA%96-vs-%E5%BE%8C%E7%AB%AF%E5%A4%9A%E5%85%83%E4%B8%A6%E5%AD%98">前端唯一標準 vs 後端多元並存</h3>
+<ul>
+<li><strong>前端受制於瀏覽器</strong>：所有瀏覽器僅原生執行 HTML / CSS / JavaScript (與 WebAssembly)，語言選擇高度收斂。</li>
+<li><strong>後端運行於自家伺服器</strong>：只要能透過 TCP/HTTP 說同一套標準協定（JSON / HTML / gRPC），伺服器可用任何語言撰寫。</li>
+<li><strong>核心職責不隨語言改變</strong>：
+<ol>
+<li>路由分派與請求驗證（Input Validation）</li>
+<li>商業規則執行與交易一致性（ACID）</li>
+<li>身分認證、權限控管與機密金鑰保護</li>
+<li>資料庫讀寫、快取與外部服務整合</li>
+</ol>
+</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%E7%95%B6%E4%BB%A3-web-%E5%BE%8C%E7%AB%AF%E5%9B%9B%E5%A4%A7%E6%9E%B6%E6%A7%8B%E5%85%B8%E7%AF%84">當代 Web 後端四大架構典範</h3>
+<ol>
+<li><strong>經典全端單體 (Batteries-Included Monolith)</strong>
+<ul>
+<li>代表：<strong>Python Django</strong>、Ruby on Rails、PHP Laravel</li>
+<li>單一專案涵蓋 ORM、伺服器端模板、Admin 後台與表單資安。</li>
+</ul>
+</li>
+<li><strong>API 優先微框架 (API-First Micro-Framework)</strong>
+<ul>
+<li>代表：<strong>Node.js Express</strong>、<strong>Python FastAPI</strong>、Go Gin</li>
+<li>輕量靈活、專注 JSON/REST API，與 React/Vue SPA 或行動 App 解耦。</li>
+</ul>
+</li>
+<li><strong>企業級強型別架構 (Enterprise DI Container)</strong>
+<ul>
+<li>代表：Java <strong>Spring Boot</strong>、TypeScript <strong>NestJS</strong>、C# ASP.NET Core</li>
+<li>高度模組化與依賴注入，利於大型團隊長期治理。</li>
+</ul>
+</li>
+<li><strong>現代 JS 全端框架 (Modern JS Full-Stack)</strong>
+<ul>
+<li>代表：<strong>Next.js</strong>、<strong>Nuxt</strong>、SvelteKit（SSR + Server Actions 回歸整合）。</li>
+</ul>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-paginate="true" data-header="7.1 後端架構光譜與全端單體解析" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="4" style="--paginate:true;--header:7.1 後端架構光譜與全端單體解析;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.1 後端架構光譜與全端單體解析</header>
+
+<h2 id="71-%E6%B7%B1%E5%BA%A6%E5%89%96%E6%9E%90%E7%B6%93%E5%85%B8%E5%85%A8%E7%AB%AF%E5%96%AE%E9%AB%94-python-django-mvt">7.1 深度剖析：經典全端單體 (Python Django MVT)</h2>
+<div class="card-deck">
+<div class="flow-strip">
+<div class="flow-node"><strong>URLs 路由</strong>比對路徑分派請求</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>View 視圖</strong>商業邏輯與權限檢查</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>Model (ORM)</strong>資料表映射與遷移</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>Template 模板</strong>伺服器渲染 HTML</div>
+</div>
+<div class="two-columns">
+<div class="card">
+<h3 id="batteries-included%E9%9B%BB%E6%B1%A0%E5%85%A8%E5%90%AB%E5%85%A7%E5%BB%BA%E6%AD%A6%E5%99%A8">Batteries-Included（電池全含）內建武器</h3>
+<ul>
+<li><strong>ORM ＋ 自動遷移 (Migrations)</strong>：以 Python 類別宣告資料表，自動生成跨資料庫 SQL 變更腳本。</li>
+<li><strong>零程式碼後台 (<code>django.contrib.admin</code>)</strong>：定義 Model 後立即自動產生具備搜尋、篩選與權限管理的後台介面。</li>
+<li><strong>開箱即用資安防線</strong>：內建加鹽密碼雜湊（PBKDF2 / Argon2）、Session Cookie、模板自動跳脫（防 XSS）與內建 <strong>CSRF Token</strong> 驗證。</li>
+<li>同類典範：<strong>Ruby on Rails</strong>（慣例優於設定）與 <strong>PHP Laravel</strong>（Eloquent ORM ＋ Blade 模板）。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="django-%E7%B2%BE%E7%B0%A1%E5%85%A8%E7%AB%AF%E7%89%87%E6%AE%B5%E7%A4%BA%E6%84%8F">Django 精簡全端片段示意</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-python"><span class="hljs-comment"># models.py — 資料模型即資料庫結構與 Admin 規格</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Course</span>(models.Model):
+    code = models.CharField(max_length=<span class="hljs-number">16</span>, unique=<span class="hljs-literal">True</span>)
+    title = models.CharField(max_length=<span class="hljs-number">120</span>)
+
+<span class="hljs-comment"># views.py — 查詢資料庫並直接由伺服器渲染 HTML</span>
+<span class="hljs-meta">@login_required</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">course_list</span>(<span class="hljs-params">request</span>):
+    courses = Course.objects.order_by(<span class="hljs-string">&quot;code&quot;</span>)
+    <span class="hljs-keyword">return</span> render(request, <span class="hljs-string">&quot;courses.html&quot;</span>, {<span class="hljs-string">&quot;courses&quot;</span>: courses})
+</code></pre>
+<ul>
+<li>瀏覽器直接收到完整 HTML，無需撰寫第二套前端狀態管理、API Client 或 CORS 設定。</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-paginate="true" data-header="7.1 後端架構光譜與全端單體解析" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="5" style="--paginate:true;--header:7.1 後端架構光譜與全端單體解析;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.1 後端架構光譜與全端單體解析</header>
+
+<h2 id="71-%E4%BD%95%E6%99%82%E5%85%A8%E7%AB%AF%E5%96%AE%E9%AB%94%E9%81%A0%E5%8B%9D%E5%89%8D%E5%BE%8C%E7%AB%AF%E5%88%86%E9%9B%A2%E9%8A%9C%E6%8E%A5-ch08">7.1 何時「全端單體」遠勝「前後端分離」？（銜接 Ch08）</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E5%96%AE%E9%AB%94%E6%9E%B6%E6%A7%8B%E7%9A%84%E4%BA%94%E5%A4%A7%E5%B7%A5%E7%A8%8B%E7%B4%85%E5%88%A9">單體架構的五大工程紅利</h3>
+<ol>
+<li><strong>零 CORS 與跨源憑證折騰</strong>：HTML 與 API 同源（Same-Origin），Session Cookie 天然運作，免除預檢請求（Preflight <code>OPTIONS</code>）。</li>
+<li><strong>單一程式庫、單次部署</strong>：沒有前後端版本漂移（API 版本不同步）問題，一個 Git Commit 同時改好資料表與畫面。</li>
+<li><strong>極致交付速度</strong>：2–5 人新創或校園系統團隊，用 Django / Rails / Laravel 數天即可上線含後台之完整 MVP。</li>
+<li><strong>首屏 SEO 與效能友善</strong>：伺服器直接輸出語意 HTML，免下載龐大 JS Bundle。</li>
+<li><strong>型別與驗證不重複寫</strong>：表單規則與資料庫約束集中於同一處。</li>
+</ol>
+</div>
+<div class="card">
+<h3 id="%E4%BD%95%E6%99%82%E6%89%8D%E8%A9%B2%E5%88%87%E7%82%BA-api-%E5%88%86%E9%9B%A2%E6%9E%B6%E6%A7%8B">何時才該切為 API 分離架構？</h3>
+<ul>
+<li><strong>多端點共享後端</strong>：同一套核心 API 必須同時服務 Web SPA、iOS/Android 原生 App、外部合作夥伴或 CLI。</li>
+<li><strong>高度互動桌面級 Web 介面</strong>：如 Figma、Google Docs、即時協作看板，需要複雜前端本地狀態與樂觀更新。</li>
+<li><strong>獨立擴展與多語言分工</strong>：前端團隊專精 React/Vue，後端則需串接 Python AI 推論引擎或高併發微服務。</li>
+<li><img class="emoji" draggable="false" alt="🔗" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f517.svg" data-marp-twemoji=""/> <strong>銜接 Ch08 預告</strong>：多數成功系統皆是「<strong>從模組化單體起步 ➔ 依流量瓶頸演進為負載平衡與分散式架構</strong>」，而非一開始就過度設計！</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-warn">
+⚠️ <strong>資工系架構思維（YAGNI 原則）：</strong>前後端分離不是唯一政治正確！它帶來雙倍部署管線、CORS 複雜度與網路序列化成本，務必依「團隊規模與多端需求」務實取捨。
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-paginate="true" data-header="7.1 後端架構光譜與全端單體解析" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="6" style="--paginate:true;--header:7.1 後端架構光譜與全端單體解析;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.1 後端架構光譜與全端單體解析</header>
+
+<h2 id="71-%E5%BE%8C%E7%AB%AF%E4%B8%BB%E6%B5%81%E6%A1%86%E6%9E%B6%E9%81%B8%E5%9E%8B%E6%AF%94%E8%BC%83%E7%9F%A9%E9%99%A3">7.1 後端主流框架選型比較矩陣</h2>
+<div class="card-deck">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">比較構面</th>
+<th style="text-align:left"><strong>Django / Rails / Laravel</strong></th>
+<th style="text-align:left"><strong>Node.js (Express)</strong></th>
+<th style="text-align:left"><strong>Python (FastAPI)</strong></th>
+<th style="text-align:left"><strong>Spring Boot / NestJS</strong></th>
+<th style="text-align:left"><strong>Next.js / Nuxt</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>架構典範</strong></td>
+<td style="text-align:left">經典全端單體</td>
+<td style="text-align:left">API 優先微框架</td>
+<td style="text-align:left">現代非同步 API 框架</td>
+<td style="text-align:left">企業級強型別 DI</td>
+<td style="text-align:left">現代 JS 全端元框架</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>主要語言</strong></td>
+<td style="text-align:left">Python / Ruby / PHP</td>
+<td style="text-align:left">JavaScript / TS</td>
+<td style="text-align:left">Python 3.10+ (型別標註)</td>
+<td style="text-align:left">Java / TypeScript</td>
+<td style="text-align:left">TypeScript / JS</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>預設渲染</strong></td>
+<td style="text-align:left">伺服器 HTML 模板</td>
+<td style="text-align:left">JSON API（無預設 UI）</td>
+<td style="text-align:left">JSON API ＋ 自動 <code>/docs</code></td>
+<td style="text-align:left">JSON API / 企業服務</td>
+<td style="text-align:left">SSR + Hydration + API</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>內建基礎設施</strong></td>
+<td style="text-align:left">ORM、Admin、Auth、CSRF</td>
+<td style="text-align:left">極簡核心，自由挑選外掛</td>
+<td style="text-align:left">Pydantic 驗證、OpenAPI、DI</td>
+<td style="text-align:left">DI 容器、安全、交易管理</td>
+<td style="text-align:left">檔案路由、快取、Server Actions</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>最佳適用場景</strong></td>
+<td style="text-align:left">小團隊 MVP、後台系統、內容站</td>
+<td style="text-align:left">輕量微服務、JS 全端整合</td>
+<td style="text-align:left">AI/資料科學 API、高速開發</td>
+<td style="text-align:left">大型跨團隊金融/電商核心</td>
+<td style="text-align:left">SEO 電商、現代 React/Vue 全端</td>
+</tr>
+</tbody>
+</table>
+<div class="callout">
+🧭 <strong>Ch07 方案 C 教學策略：</strong>先看懂全端單體（Django）的整合威力，再以 <strong>Express ⇄ FastAPI</strong> 雙微框架並排實作，讓你同時精通兩種語言與「契約優先」解耦思維！
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-paginate="true" data-header="7.2 Express ⇄ FastAPI 雙後端對照" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="7" style="--paginate:true;--header:7.2 Express ⇄ FastAPI 雙後端對照;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.2 Express ⇄ FastAPI 雙後端對照</header>
+
+<h2 id="72-%E8%B7%A8%E8%AA%9E%E8%A8%80%E5%85%B1%E9%80%9A%E5%9F%BA%E7%9F%B3%E6%BD%94%E6%B7%A8%E4%B8%89%E5%B1%A4%E6%9E%B6%E6%A7%8B-clean-layering">7.2 跨語言共通基石：潔淨三層架構 (Clean Layering)</h2>
+<div class="card-deck">
+<div class="flow-strip">
+<div class="flow-node"><strong>HTTP Client</strong>瀏覽器 / App / 測試</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>1. Router / Controller</strong>解析 HTTP、驗證與回傳狀態碼</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>2. Service 層</strong>純商業規則、RBAC 與交易協調</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>3. Repository / DAO</strong>參數化 SQL 與資料庫存取</div>
+</div>
+<div class="two-columns">
+<div class="card">
+<h3 id="%E2%9D%8C-%E5%8F%8D%E6%A8%A1%E5%BC%8F%E6%8A%8A%E6%89%80%E6%9C%89%E9%82%8F%E8%BC%AF%E5%A1%9E%E9%80%B2-route-handler"><img class="emoji" draggable="false" alt="❌" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/274c.svg" data-marp-twemoji=""/> 反模式：把所有邏輯塞進 Route Handler</h3>
+<ul>
+<li>在單一路由函式內同時解析 <code>req.body</code>、算商業規則、組 SQL 字串、寫 <code>res.status(200)</code>。</li>
+<li><strong>後果</strong>：商業邏輯無法脫離 HTTP 單獨單元測試；換資料庫或加 CLI 任務時被迫整段重寫；權限檢查容易漏寫。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%E2%9C%85-%E6%BD%94%E6%B7%A8%E5%88%86%E5%B1%A4%E4%B8%89%E5%A4%A7%E7%B4%80%E5%BE%8B%E8%B7%A8%E8%AA%9E%E8%A8%80%E9%80%9A%E7%94%A8"><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> 潔淨分層三大紀律（跨語言通用）</h3>
+<ol>
+<li><strong>Controller 只懂 HTTP</strong>：負責拆封標頭、查詢參數與請求體，呼叫 Service 後轉成 JSON 與狀態碼。</li>
+<li><strong>Service 不碰 <code>req</code>/<code>res</code> 也不寫 SQL</strong>：專注「使用者能否刪除這筆任務？」等純領域規則。</li>
+<li><strong>Repository 只管持久化</strong>：封裝參數化查詢，上層無需知道底層是 SQLite 還是 PostgreSQL。</li>
+</ol>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-paginate="true" data-header="7.2 Express ⇄ FastAPI 雙後端對照" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="8" style="--paginate:true;--header:7.2 Express ⇄ FastAPI 雙後端對照;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.2 Express ⇄ FastAPI 雙後端對照</header>
+
+<h2 id="72-%E8%AB%8B%E6%B1%82%E7%AE%A1%E7%B7%9A%E4%B8%A6%E6%8E%92express-middleware-vs-fastapi-depends">7.2 請求管線並排：Express Middleware vs FastAPI <code>Depends()</code></h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%9F%A2-nodejs-expressappuse-%E8%B2%AC%E4%BB%BB%E9%8F%88"><img class="emoji" draggable="false" alt="🟢" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f7e2.svg" data-marp-twemoji=""/> Node.js Express：<code>app.use()</code> 責任鏈</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-javascript"><span class="hljs-comment">// 全域中介層：量測每次請求耗時並寫入標頭</span>
+app.<span class="hljs-title function_">use</span>(<span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> start = process.<span class="hljs-property">hrtime</span>.<span class="hljs-title function_">bigint</span>();
+  <span class="hljs-keyword">const</span> origEnd = res.<span class="hljs-property">end</span>.<span class="hljs-title function_">bind</span>(res);
+  res.<span class="hljs-property">end</span> = <span class="hljs-function">(<span class="hljs-params">...args</span>) =&gt;</span> {
+    <span class="hljs-keyword">const</span> ms = <span class="hljs-title class_">Number</span>(process.<span class="hljs-property">hrtime</span>.<span class="hljs-title function_">bigint</span>() - start) / <span class="hljs-number">1e6</span>;
+    <span class="hljs-keyword">if</span> (!res.<span class="hljs-property">headersSent</span>) res.<span class="hljs-title function_">setHeader</span>(<span class="hljs-string">&#x27;X-Response-Time&#x27;</span>, <span class="hljs-string">`<span class="hljs-subst">${ms.toFixed(<span class="hljs-number">2</span>)}</span>ms`</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">origEnd</span>(...args);
+  };
+  <span class="hljs-title function_">next</span>(); <span class="hljs-comment">// 交棒給下一個中介層或路由</span>
+});
+
+<span class="hljs-comment">// 路由層串接驗證與角色守衛</span>
+app.<span class="hljs-title function_">get</span>(<span class="hljs-string">&#x27;/api/admin/audit&#x27;</span>, requireAuth, <span class="hljs-title function_">requireRole</span>(<span class="hljs-string">&#x27;admin&#x27;</span>), handler);
+</code></pre>
+<ul>
+<li>採<strong>線性責任鏈 (Chain of Responsibility)</strong>，透過呼叫 <code>next()</code> 往下傳遞，或呼叫 <code>next(err)</code> 跳至集中錯誤處理器。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%90%8D-python-fastapimiddleware-%EF%BC%8B-depends-%E4%BE%9D%E8%B3%B4%E6%B3%A8%E5%85%A5"><img class="emoji" draggable="false" alt="🐍" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f40d.svg" data-marp-twemoji=""/> Python FastAPI：Middleware ＋ <code>Depends()</code> 依賴注入</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-python"><span class="hljs-meta">@app.middleware(<span class="hljs-params"><span class="hljs-string">&quot;http&quot;</span></span>)</span>
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">def</span> <span class="hljs-title function_">add_timing</span>(<span class="hljs-params">request: Request, call_next</span>):
+    t0 = time.perf_counter()
+    response = <span class="hljs-keyword">await</span> call_next(request)
+    response.headers[<span class="hljs-string">&quot;X-Response-Time&quot;</span>] = <span class="hljs-string">f&quot;<span class="hljs-subst">{(time.perf_counter()-t0)*<span class="hljs-number">1000</span>:<span class="hljs-number">.2</span>f}</span>ms&quot;</span>
+    <span class="hljs-keyword">return</span> response
+
+<span class="hljs-comment"># 宣告式依賴注入：自動解析、可巢狀組合、自動納入 OpenAPI</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">require_admin</span>(<span class="hljs-params">auth=Depends(<span class="hljs-params">get_current_auth</span>)</span>) -&gt; <span class="hljs-built_in">dict</span>:
+    _, user = auth
+    <span class="hljs-keyword">if</span> user[<span class="hljs-string">&quot;role&quot;</span>] != <span class="hljs-string">&quot;admin&quot;</span>:
+        <span class="hljs-keyword">raise</span> HTTPException(status_code=<span class="hljs-number">403</span>, detail=<span class="hljs-string">&quot;Admin role required&quot;</span>)
+    <span class="hljs-keyword">return</span> user
+
+<span class="hljs-meta">@app.get(<span class="hljs-params"><span class="hljs-string">&quot;/api/admin/audit&quot;</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">admin_audit</span>(<span class="hljs-params">admin: <span class="hljs-built_in">dict</span> = Depends(<span class="hljs-params">require_admin</span>)</span>): ...
+</code></pre>
+<ul>
+<li><code>Depends()</code> 具<strong>強型別簽章與依賴樹組合</strong>能力，且自動反映在 <code>/docs</code> 安全規格中。</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-paginate="true" data-header="7.2 Express ⇄ FastAPI 雙後端對照" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="9" style="--paginate:true;--header:7.2 Express ⇄ FastAPI 雙後端對照;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.2 Express ⇄ FastAPI 雙後端對照</header>
+
+<h2 id="72-%E8%BC%B8%E5%85%A5%E9%A9%97%E8%AD%89%E4%B8%A6%E6%8E%92express--zod-vs-fastapi--pydantic-v2">7.2 輸入驗證並排：Express + Zod vs FastAPI + Pydantic v2</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%9F%A2-express%E9%9C%80%E9%A1%AF%E5%BC%8F%E5%BC%95%E5%85%A5-schema-%E9%A9%97%E8%AD%89%E5%A6%82-zod"><img class="emoji" draggable="false" alt="🟢" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f7e2.svg" data-marp-twemoji=""/> Express：需顯式引入 Schema 驗證（如 Zod）</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-javascript"><span class="hljs-keyword">import</span> { z } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;zod&#x27;</span>;
+
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">CreateTaskSchema</span> = z.<span class="hljs-title function_">object</span>({
+  <span class="hljs-attr">title</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">1</span>).<span class="hljs-title function_">max</span>(<span class="hljs-number">120</span>),
+  <span class="hljs-attr">priority</span>: z.<span class="hljs-title function_">number</span>().<span class="hljs-title function_">int</span>().<span class="hljs-title function_">min</span>(<span class="hljs-number">1</span>).<span class="hljs-title function_">max</span>(<span class="hljs-number">5</span>).<span class="hljs-title function_">default</span>(<span class="hljs-number">3</span>),
+});
+
+app.<span class="hljs-title function_">post</span>(<span class="hljs-string">&#x27;/api/tasks&#x27;</span>, requireAuth, <span class="hljs-function">(<span class="hljs-params">req, res, next</span>) =&gt;</span> {
+  <span class="hljs-keyword">const</span> parsed = <span class="hljs-title class_">CreateTaskSchema</span>.<span class="hljs-title function_">safeParse</span>(req.<span class="hljs-property">body</span>);
+  <span class="hljs-keyword">if</span> (!parsed.<span class="hljs-property">success</span>) {
+    <span class="hljs-keyword">return</span> res.<span class="hljs-title function_">status</span>(<span class="hljs-number">422</span>).<span class="hljs-title function_">json</span>({ <span class="hljs-attr">error</span>: <span class="hljs-string">&#x27;Validation Error&#x27;</span> });
+  }
+  res.<span class="hljs-title function_">status</span>(<span class="hljs-number">201</span>).<span class="hljs-title function_">json</span>(service.<span class="hljs-title function_">createTask</span>(req.<span class="hljs-property">user</span>, parsed.<span class="hljs-property">data</span>));
+});
+</code></pre>
+<ul>
+<li>Express 核心本身不做型別驗證，須手動搭配 <strong>Zod / Valibot</strong> 並另裝外掛才能生成 OpenAPI 文件。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%90%8D-fastapipydantic-v2%E5%9E%8B%E5%88%A5%E5%8D%B3%E9%A9%97%E8%AD%89-%EF%BC%8B-%E8%87%AA%E5%8B%95-docs"><img class="emoji" draggable="false" alt="🐍" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f40d.svg" data-marp-twemoji=""/> FastAPI：Pydantic v2「型別即驗證 ＋ 自動 <code>/docs</code>」</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-python"><span class="hljs-keyword">from</span> pydantic <span class="hljs-keyword">import</span> BaseModel, Field
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CreateTaskRequest</span>(<span class="hljs-title class_ inherited__">BaseModel</span>):
+    title: <span class="hljs-built_in">str</span> = Field(min_length=<span class="hljs-number">1</span>, max_length=<span class="hljs-number">120</span>)
+    priority: <span class="hljs-built_in">int</span> = Field(default=<span class="hljs-number">3</span>, ge=<span class="hljs-number">1</span>, le=<span class="hljs-number">5</span>)
+
+<span class="hljs-meta">@app.post(<span class="hljs-params"><span class="hljs-string">&quot;/api/tasks&quot;</span>, status_code=<span class="hljs-number">201</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">create_task</span>(<span class="hljs-params">
+    payload: CreateTaskRequest,
+    auth=Depends(<span class="hljs-params">get_current_auth</span>),
+</span>):
+    <span class="hljs-keyword">return</span> service.create_task(auth[<span class="hljs-number">1</span>], payload.title, payload.priority)
+</code></pre>
+<ul>
+<li><strong>單一真相來源 (Single Source of Truth)</strong>：一份 Python 類別同時完成① 執行期驗證（失敗自動回 <code>422</code>）、② IDE 自動補完、③ 自動產出 <strong><code>/docs</code> Swagger UI</strong>！</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-paginate="true" data-header="7.2 Express ⇄ FastAPI 雙後端對照" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="10" style="--paginate:true;--header:7.2 Express ⇄ FastAPI 雙後端對照;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.2 Express ⇄ FastAPI 雙後端對照</header>
+
+<h2 id="72-%E5%9F%B7%E8%A1%8C%E6%9C%9F%E4%B8%A6%E7%99%BC%E6%A8%A1%E5%9E%8Bnodejs-event-loop-vs-python-asgi">7.2 執行期並發模型：Node.js Event Loop vs Python ASGI</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%9F%A2-nodejs%E5%96%AE%E5%9F%B7%E8%A1%8C%E7%B7%92-event-loop--libuv"><img class="emoji" draggable="false" alt="🟢" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f7e2.svg" data-marp-twemoji=""/> Node.js：單執行緒 Event Loop + <code>libuv</code></h3>
+<ul>
+<li>主執行緒單一 Event Loop 搭配非阻塞 I/O（資料庫、網路、檔案由 OS / <code>libuv</code> 執行緒池完成）。</li>
+<li><strong>強項</strong>：高併發 I/O 密集型連線（REST API、SSE、WebSocket）記憶體佔用極低。</li>
+<li><strong>致命地雷</strong>：在主執行緒執行同步重運算（如巨大迴圈、同步加密或影像轉碼）會<strong>凍結所有其他使用者的請求</strong>！</li>
+<li><strong>解法</strong>：使用非同步版本（如 <code>crypto.scrypt</code> async）、<code>Worker Threads</code> 或獨立背景佇列。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%90%8D-python-fastapi-asgiasync-def-%E5%8D%94%E7%A8%8B-%EF%BC%8B-%E5%9F%B7%E8%A1%8C%E7%B7%92%E6%B1%A0"><img class="emoji" draggable="false" alt="🐍" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f40d.svg" data-marp-twemoji=""/> Python FastAPI (ASGI)：<code>async def</code> 協程 ＋ 執行緒池</h3>
+<ul>
+<li>透過 <strong>Uvicorn (ASGI)</strong> 執行 <code>asyncio</code> 事件迴圈，與 Node.js 具備同等非阻塞 I/O 能力。</li>
+<li><strong>FastAPI 獨特的雙軌分派機制</strong>：
+<ul>
+<li><code>async def</code> 路由：直接跑在主 Event Loop（須搭配 <code>async</code> 驅動如 <code>httpx</code>/<code>asyncpg</code>，<strong>嚴禁呼叫阻塞式 <code>time.sleep</code> 或同步 DB</strong>！）。</li>
+<li>一般 <code>def</code> 路由：FastAPI 自動丟入<strong>背景執行緒池 (Threadpool)</strong> 執行，因此安全相容同步 <code>sqlite3</code>！</li>
+</ul>
+</li>
+<li><strong>CPU 密集運算</strong>：受限 Python GIL，需以多進程（<code>--workers N</code>）或獨立 Worker 擴展。</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-warn">
+⚡ <strong>資工系必知陷阱：</strong>在 FastAPI 中，若端點呼叫同步 <code>sqlite3</code> 卻誤寫成 <code>async def</code>，反而會阻塞整個事件迴圈！同步 I/O 請宣告為標準 <code>def</code> 交由執行緒池處理。
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-paginate="true" data-header="7.2 Express ⇄ FastAPI 雙後端對照" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="11" style="--paginate:true;--header:7.2 Express ⇄ FastAPI 雙後端對照;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.2 Express ⇄ FastAPI 雙後端對照</header>
+
+<h2 id="72-%E5%A5%91%E7%B4%84%E5%84%AA%E5%85%88%E7%9A%84%E5%A8%81%E5%8A%9B%E5%89%8D%E7%AB%AF%E9%9B%B6%E4%BF%AE%E6%94%B9%E4%B8%80%E9%8D%B5%E6%8A%BD%E6%8F%9B%E5%BE%8C%E7%AB%AF">7.2 契約優先的威力：前端零修改，一鍵抽換後端</h2>
+<div class="card-deck">
+<div class="flow-strip">
+<div class="flow-node"><strong>單一前端 Client</strong><code>demo-client/app.js</code><br />僅改一行 <code>API_BASE_URL</code></div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>同一份 API 契約</strong>Status <code>200/201/401/403/404/422</code><br />＋ 統一 JSON Schema</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>可抽換後端實作</strong>🟢 Express (<code>:3001</code>)<br />🐍 FastAPI (<code>:8000</code>)</div>
+</div>
+<div class="two-columns">
+<div class="card">
+<h3 id="%E7%82%BA%E4%BB%80%E9%BA%BC%E5%A5%91%E7%B4%84%E6%AF%94%E8%AA%9E%E8%A8%80%E6%9B%B4%E9%87%8D%E8%A6%81">為什麼契約比語言更重要？</h3>
+<ul>
+<li>依循軟體工程<strong>依賴反轉原則 (DIP)</strong>：前端與後端共同依賴抽象的 HTTP/OpenAPI 契約，而非彼此內部實作細節。</li>
+<li>實務遷移案例：初期以 Express 打造 MVP，後期因導入 PyTorch AI 模型改寫部分服務為 FastAPI——只要契約維持一致，Web 與 App 端完全無感！</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%E8%87%AA%E5%8B%95%E5%8C%96%E5%A5%91%E7%B4%84%E6%B8%AC%E8%A9%A6-contract_testmjs">自動化契約測試 (<code>contract_test.mjs</code>)</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-bash"><span class="hljs-comment"># 同一支零依賴測試腳本，無差別驗收兩套語言後端！</span>
+node contract_test.mjs http://127.0.0.1:3001  <span class="hljs-comment"># ➔ 15/15 PASS</span>
+node contract_test.mjs http://127.0.0.1:8000  <span class="hljs-comment"># ➔ 15/15 PASS</span>
+</code></pre>
+<ul>
+<li>驗證清單：<code>X-Response-Time</code> 標頭、<code>HttpOnly</code> Cookie、密碼雜湊不外洩、RBAC <code>403</code>、所有權越權 <code>403</code> 與登出即時撤銷 <code>401</code>。</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-paginate="true" data-header="7.3 資料持久化、索引與 N+1 陷阱" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="12" style="--paginate:true;--header:7.3 資料持久化、索引與 N+1 陷阱;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.3 資料持久化、索引與 N+1 陷阱</header>
+
+<h2 id="73-%E8%B3%87%E6%96%99%E5%BA%AB%E9%81%B8%E5%9E%8B%E6%8C%87%E5%8D%97%E9%97%9C%E8%81%AF%E5%BC%8F-sql-vs-%E9%9D%9E%E9%97%9C%E8%81%AF%E5%BC%8F-nosql">7.3 資料庫選型指南：關聯式 SQL vs 非關聯式 NoSQL</h2>
+<div class="card-deck">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">比較維度</th>
+<th style="text-align:left"><strong>關聯式 SQL（PostgreSQL / SQLite）</strong></th>
+<th style="text-align:left"><strong>鍵值 NoSQL（Redis）</strong></th>
+<th style="text-align:left"><strong>文件型 NoSQL（MongoDB）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>資料結構</strong></td>
+<td style="text-align:left">嚴格 Schema 資料表 ＋ 外鍵關聯 (<code>JOIN</code>)</td>
+<td style="text-align:left">記憶體 Key-Value、Hash、Sorted Set</td>
+<td style="text-align:left">彈性 JSON/BSON 文件（巢狀內嵌）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>交易一致性</strong></td>
+<td style="text-align:left">完整 <strong>ACID</strong>（原子、一致、隔離、持久）</td>
+<td style="text-align:left">單執行緒原子指令、可設定 TTL 自動過期</td>
+<td style="text-align:left">單文件原子性、多文件交易成本較高</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>典型應用</strong></td>
+<td style="text-align:left">帳號、選課、訂單、金流帳務等核心主資料</td>
+<td style="text-align:left">Session 儲存、熱門快取、限流計數器、排行榜</td>
+<td style="text-align:left">結構多變之商品目錄、日誌事件、內容草稿</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>核心優勢</strong></td>
+<td style="text-align:left">強資料完整性、複雜關聯查詢能力最強</td>
+<td style="text-align:left">亞毫秒 (<code>&lt; 1ms</code>) 極速讀寫</td>
+<td style="text-align:left">欄位彈性高、易於水平分片</td>
+</tr>
+</tbody>
+</table>
+<div class="callout">
+🧭 <strong>實務黃金法則（預設選 PostgreSQL / SQLite）：</strong>系統 90% 的核心業務都具明確關聯與一致性需求，應優先以<strong>關聯式資料庫為主資料來源 (Source of Truth)</strong>，再依需求搭配 <strong>Redis</strong> 承擔 Session 與高速快取（詳見 Ch08）。
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-paginate="true" data-header="7.3 資料持久化、索引與 N+1 陷阱" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="13" style="--paginate:true;--header:7.3 資料持久化、索引與 N+1 陷阱;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.3 資料持久化、索引與 N+1 陷阱</header>
+
+<h2 id="73-%E5%8F%83%E6%95%B8%E5%8C%96%E6%9F%A5%E8%A9%A2%E9%98%B2-sql-%E6%B3%A8%E5%85%A5%E8%88%87-orm-%E5%B7%A5%E7%A8%8B%E6%AC%8A%E8%A1%A1">7.3 參數化查詢防 SQL 注入與 ORM 工程權衡</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%9B%A1%EF%B8%8F-%E5%8F%83%E6%95%B8%E5%8C%96%E6%9F%A5%E8%A9%A2-prepared-statements"><img class="emoji" draggable="false" alt="🛡️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f6e1.svg" data-marp-twemoji=""/> 參數化查詢 (Prepared Statements)</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-python"><span class="hljs-comment"># <img class="emoji" draggable="false" alt="❌" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/274c.svg" data-marp-twemoji=""/> 致命漏洞：字串拼接讓攻擊者輸入 &quot;&#x27; OR 1=1 --&quot; 篡改語意</span>
+sql = <span class="hljs-string">f&quot;SELECT * FROM users WHERE username = &#x27;<span class="hljs-subst">{user}</span>&#x27;&quot;</span>
+
+<span class="hljs-comment"># <img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> 絕對防線：指令骨架與資料參數徹底分離</span>
+row = conn.execute(
+    <span class="hljs-string">&quot;SELECT id, username, password_hash FROM users WHERE username = ?&quot;</span>,
+    (user,),
+).fetchone()
+</code></pre>
+<ul>
+<li>資料庫引擎會先將 SQL 結構編譯為語法樹，再把參數當作<strong>純資料值</strong>代入，攻擊字串永遠無法變成 SQL 指令。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%E8%B3%87%E6%96%99%E5%AD%98%E5%8F%96%E4%B8%89%E5%B1%A4%E6%8A%BD%E8%B1%A1%E6%AC%8A%E8%A1%A1">資料存取三層抽象權衡</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">抽象層級</th>
+<th style="text-align:left">代表工具</th>
+<th style="text-align:left">優點</th>
+<th style="text-align:left">潛在代價</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Raw SQL</strong></td>
+<td style="text-align:left"><code>sqlite3</code>, <code>pg</code></td>
+<td style="text-align:left">完全掌控查詢與效能</td>
+<td style="text-align:left">樣板程式多、須自管映射</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Query Builder</strong></td>
+<td style="text-align:left">Knex, Kysely</td>
+<td style="text-align:left">兼具 SQL 掌控與型別安全</td>
+<td style="text-align:left">複雜關聯仍須手寫組裝</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ORM</strong></td>
+<td style="text-align:left">Prisma, SQLAlchemy, Django ORM</td>
+<td style="text-align:left">開發極快、內建遷移與關聯映射</td>
+<td style="text-align:left">易掩蓋低效查詢（如 N+1）</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><img class="emoji" draggable="false" alt="⚠️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" data-marp-twemoji=""/> <strong>原則</strong>：用 ORM 加速開發，但<strong>必須能讀懂 ORM 底層產出的實際 SQL</strong>！</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-paginate="true" data-header="7.3 資料持久化、索引與 N+1 陷阱" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="14" style="--paginate:true;--header:7.3 資料持久化、索引與 N+1 陷阱;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.3 資料持久化、索引與 N+1 陷阱</header>
+
+<h2 id="73-%E8%B3%87%E6%96%99%E5%BA%AB%E7%B4%A2%E5%BC%95-explain-query-plan-%E8%88%87-n1-%E6%9F%A5%E8%A9%A2%E9%99%B7%E9%98%B1">7.3 資料庫索引 (<code>EXPLAIN QUERY PLAN</code>) 與 N+1 查詢陷阱</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%8C%B2-b-tree-%E7%B4%A2%E5%BC%95on-%E2%9E%94-olog-n"><img class="emoji" draggable="false" alt="🌲" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f332.svg" data-marp-twemoji=""/> B-Tree 索引：<code>O(N)</code> ➔ <code>O(log N)</code></h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-sql"><span class="hljs-comment">-- 1. 建立複合索引（符合查詢條件 owner_id + status）</span>
+<span class="hljs-keyword">CREATE</span> INDEX idx_tasks_owner_status
+  <span class="hljs-keyword">ON</span> tasks(owner_id, status);
+
+<span class="hljs-comment">-- 2. 檢視執行計畫驗證是否命中索引</span>
+EXPLAIN QUERY PLAN
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> tasks <span class="hljs-keyword">WHERE</span> owner_id <span class="hljs-operator">=</span> <span class="hljs-number">42</span> <span class="hljs-keyword">AND</span> status <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;todo&#x27;</span>;
+</code></pre>
+<ul>
+<li><strong>無索引</strong>：<code>SCAN tasks</code>（全表掃描 10 萬筆 ➔ 數百 ms）。</li>
+<li><strong>有索引</strong>：<code>SEARCH tasks USING INDEX idx_tasks_owner_status</code>（對數搜尋 ➔ <code>&lt; 1ms</code>）。</li>
+<li><strong>權衡</strong>：索引加速 <code>SELECT</code>，但每次 <code>INSERT</code>/<code>UPDATE</code> 須同步維護 B-Tree，不可盲目對所有欄位建索引。</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%94%A5-%E7%B6%93%E5%85%B8%E6%95%88%E8%83%BD%E6%AE%BA%E6%89%8Bn1-%E6%9F%A5%E8%A9%A2%E5%95%8F%E9%A1%8C"><img class="emoji" draggable="false" alt="🔥" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f525.svg" data-marp-twemoji=""/> 經典效能殺手：N+1 查詢問題</h3>
+<pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-python"><span class="hljs-comment"># <img class="emoji" draggable="false" alt="❌" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/274c.svg" data-marp-twemoji=""/> N+1 陷阱：1 次查所有使用者 + N 次迴圈查各自任務！</span>
+users = repo.find_all_users()          <span class="hljs-comment"># 1 次 SQL（假設 500 人）</span>
+<span class="hljs-keyword">for</span> u <span class="hljs-keyword">in</span> users:
+    u[<span class="hljs-string">&quot;tasks&quot;</span>] = repo.find_tasks(u[<span class="hljs-string">&quot;id&quot;</span>])  <span class="hljs-comment"># 執行 500 次 SQL！</span>
+
+<span class="hljs-comment"># <img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> 單次 JOIN 或批次 IN 查詢（恆定 1~2 次往返）</span>
+sql = <span class="hljs-string">&quot;&quot;&quot;
+SELECT u.id, u.username, COUNT(t.id) AS task_count
+FROM users u LEFT JOIN tasks t ON t.owner_id = u.id
+GROUP BY u.id;
+&quot;&quot;&quot;</span>
+</code></pre>
+<ul>
+<li>在 ORM 中存取延遲載入關聯（Lazy Loading）最容易在不知不覺間引爆 <strong>N+1 往返延遲</strong>，應改用 <code>JOIN</code> 或 Eager Loading（如 Django <code>select_related</code> / <code>prefetch_related</code>）。</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-paginate="true" data-header="7.4 認證、授權與狀態保存權衡" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="15" style="--paginate:true;--header:7.4 認證、授權與狀態保存權衡;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.4 認證、授權與狀態保存權衡</header>
+
+<h2 id="74-authn-vs-authz-%E8%88%87%E5%AE%89%E5%85%A8%E5%AF%86%E7%A2%BC%E9%9B%9C%E6%B9%8A%E8%A8%AD%E8%A8%88">7.4 AuthN vs AuthZ 與安全密碼雜湊設計</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E5%85%A9%E5%A4%A7%E5%AE%89%E5%85%A8%E6%A6%82%E5%BF%B5%E5%88%87%E5%8B%BF%E6%B7%B7%E6%B7%86">兩大安全概念切勿混淆</h3>
+<ul>
+<li><strong>身分認證 (Authentication, AuthN)</strong>：<strong>「你是誰？」</strong>
+<ul>
+<li>驗證憑證（帳密、Passkey、OAuth 權杖）。</li>
+<li>失敗一律回傳 <strong><code>HTTP 401 Unauthorized</code></strong>。</li>
+</ul>
+</li>
+<li><strong>權限授權 (Authorization, AuthZ)</strong>：<strong>「你能做什麼？」</strong>
+<ul>
+<li><strong>RBAC（角色存取控制）</strong>：例如僅 <code>admin</code> 可讀 <code>/api/admin/audit</code>。</li>
+<li><strong>物件所有權 (Ownership / ABAC)</strong>：一般學生只能修改 <code>task.ownerId === req.user.id</code> 的資料（防 IDOR 越權，詳見 Ch09）。</li>
+<li>失敗一律回傳 <strong><code>HTTP 403 Forbidden</code></strong>。</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%94%90-%E5%AF%86%E7%A2%BC%E5%84%B2%E5%AD%98%E9%90%B5%E5%BE%8B%E6%85%A2%E9%80%9F%E5%8A%A0%E9%B9%BD%E9%9B%9C%E6%B9%8A"><img class="emoji" draggable="false" alt="🔐" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f510.svg" data-marp-twemoji=""/> 密碼儲存鐵律：慢速加鹽雜湊</h3>
+<ul>
+<li><img class="emoji" draggable="false" alt="❌" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/274c.svg" data-marp-twemoji=""/> <strong>嚴禁明文儲存</strong>，亦<strong>嚴禁使用快速雜湊</strong>（MD5、SHA-1、單純 SHA-256）：現代 GPU 每秒可暴力窮舉數十億次 SHA-256！</li>
+<li><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> <strong>必須使用抗暴力破解的 KDF</strong>：<strong><code>Argon2id</code></strong>（首選）、<strong><code>scrypt</code></strong>（Node/Python 內建免外掛）或 <strong><code>bcrypt</code></strong>。</li>
+<li><strong>三大保護機制</strong>：
+<ol>
+<li><strong>隨機鹽值 (Per-User Salt)</strong>：16 bytes 隨機鹽，相同密碼產出完全不同雜湊，徹底失效彩虹表。</li>
+<li><strong>刻意調慢 (Work Factor / Memory-Hard)</strong>：拉高單次計算成本。</li>
+<li><strong>常數時間比對 (<code>timingSafeEqual</code> / <code>hmac.compare_digest</code>)</strong>：防時序側通道攻擊。</li>
+</ol>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-paginate="true" data-header="7.4 認證、授權與狀態保存權衡" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="16" style="--paginate:true;--header:7.4 認證、授權與狀態保存權衡;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.4 認證、授權與狀態保存權衡</header>
+
+<h2 id="74-%E7%8B%80%E6%85%8B%E7%AE%A1%E7%90%86%E5%85%A9%E5%A4%A7%E8%B7%AF%E7%B7%9Asession-cookie-vs-%E7%84%A1%E7%8B%80%E6%85%8B-jwt">7.4 狀態管理兩大路線：Session Cookie vs 無狀態 JWT</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%F0%9F%8D%AA-%E8%B7%AF%E7%B7%9A-a%E4%BC%BA%E6%9C%8D%E5%99%A8%E7%AB%AF-session--httponly-cookie"><img class="emoji" draggable="false" alt="🍪" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f36a.svg" data-marp-twemoji=""/> 路線 A：伺服器端 Session + <code>HttpOnly</code> Cookie</h3>
+<ol>
+<li>登入成功後，後端產生高熵隨機不透明識別碼 <code>sid</code>，寫入 DB 或 <strong>Redis</strong>（綁定 <code>userId</code> 與過期時間）。</li>
+<li>透過標頭下發安全 Cookie：<br />
+<code>Set-Cookie: __Host-sid=...; HttpOnly; Secure; SameSite=Lax; Path=/</code></li>
+<li>後續同站請求由瀏覽器自動附帶 Cookie，後端查表還原使用者。</li>
+<li><strong>最大亮點</strong>：<strong>天然支援即時登出與停權</strong>（刪除儲存紀錄，舊 <code>sid</code> 瞬間失效！）。</li>
+</ol>
+</div>
+<div class="card">
+<h3 id="%F0%9F%8E%AB-%E8%B7%AF%E7%B7%9A-b%E7%84%A1%E7%8B%80%E6%85%8B-jwt-json-web-token"><img class="emoji" draggable="false" alt="🎫" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f3ab.svg" data-marp-twemoji=""/> 路線 B：無狀態 JWT (JSON Web Token)</h3>
+<ul>
+<li>三段 Base64URL 結構：<code>Header.Payload.Signature</code>
+<ul>
+<li>Payload 內含 <code>sub</code>、<code>role</code>、<code>exp</code>（<strong>僅簽章未加密！切勿放入密碼或個資</strong>）。</li>
+<li>後端僅憑密鑰／公鑰驗證簽章即可信任，無需每次查資料庫。</li>
+</ul>
+</li>
+<li><strong>短效 Access + Refresh 輪替 (Token Rotation)</strong>：
+<ul>
+<li><strong>Access Token</strong>：短效（5–15 分鐘），降低外洩衝擊窗口。</li>
+<li><strong>Refresh Token</strong>：長效且存於 <code>HttpOnly</code> Cookie，每次換發立即作廢舊 Refresh Token 並偵測重放攻擊。</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-warn">
+⚠️ <strong>常見誤解澄清：</strong>JWT 的 Payload 只是 Base64URL 編碼而非加密，任何人都能解碼看見內容；簽章保護的是「<strong>不可竄改性 (Integrity)</strong>」，不是機密性！
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-paginate="true" data-header="7.4 認證、授權與狀態保存權衡" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="17" style="--paginate:true;--header:7.4 認證、授權與狀態保存權衡;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.4 認證、授權與狀態保存權衡</header>
+
+<h2 id="74-session-cookie-vs-%E7%84%A1%E7%8B%80%E6%85%8B-jwt-%E5%B7%A5%E7%A8%8B%E6%AC%8A%E8%A1%A1%E7%9F%A9%E9%99%A3">7.4 Session Cookie vs 無狀態 JWT 工程權衡矩陣</h2>
+<div class="card-deck">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">評估構面</th>
+<th style="text-align:left"><strong>伺服器端 Session (Redis + <code>HttpOnly</code> Cookie)</strong></th>
+<th style="text-align:left"><strong>無狀態 JWT (Bearer Access + Refresh)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>即時登出與強制停權</strong></td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> <strong>極佳</strong>（刪除 Redis/DB 鍵值瞬間失效）</td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="⚠️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/26a0.svg" data-marp-twemoji=""/> <strong>困難</strong>（Access Token 過期前仍有效，須靠短效期或黑名單）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>水平擴展能力</strong></td>
+<td style="text-align:left">須共用集中式 Session Store（如 Redis，切忌放單機記憶體）</td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> <strong>原生友善</strong>（任一節點用公鑰／密鑰即可離線驗簽）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>XSS 竊取憑證風險</strong></td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> <strong><code>HttpOnly</code> 阻擋 JS 讀取</strong></td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="❌" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/274c.svg" data-marp-twemoji=""/> 若誤存 <code>localStorage</code>，一遭 XSS 即遭完整竊取</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CSRF 跨站偽造風險</strong></td>
+<td style="text-align:left">須搭配 <code>SameSite=Lax/Strict</code>（必要時加 CSRF Token）</td>
+<td style="text-align:left"><img class="emoji" draggable="false" alt="✅" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/2705.svg" data-marp-twemoji=""/> 放 <code>Authorization: Bearer</code> 標頭不自動隨跨站表單送出</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>最佳適用架構</strong></td>
+<td style="text-align:left">傳統網頁、全端單體、對即時撤銷要求嚴格之系統</td>
+<td style="text-align:left">行動 App、跨網域微服務 API、聯邦認證 (OAuth / OIDC)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout">
+💡 <strong>黃金建議：</strong>一般 Web 應用首選「<strong>Redis Session + <code>HttpOnly; Secure; SameSite=Lax</code> Cookie</strong>」；若採 JWT，Access Token 放記憶體、Refresh Token 放 <code>HttpOnly</code> Cookie，<strong>嚴禁將長效憑證存入 <code>localStorage</code></strong>！
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-paginate="true" data-header="7.5 聯邦授權：OAuth 2.0 與 OIDC" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="18" style="--paginate:true;--header:7.5 聯邦授權：OAuth 2.0 與 OIDC;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.5 聯邦授權：OAuth 2.0 與 OIDC</header>
+
+<h2 id="75-%E7%AC%AC%E4%B8%89%E6%96%B9%E6%8E%88%E6%AC%8A%E5%8D%94%E5%AE%9Aoauth-20-authorization-code--pkce">7.5 第三方授權協定：OAuth 2.0 (Authorization Code + PKCE)</h2>
+<div class="card-deck">
+<div class="flow-strip">
+<div class="flow-node"><strong>1. 導向授權頁</strong>攜帶 <code>state</code> 與<br /><code>code_challenge</code></div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>2. 使用者同意</strong>於 Google/GitHub<br />登入並確認權限範圍</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>3. 回傳短效 Code</strong>重導向回 Client<br />（僅授權碼，非權杖）</div>
+<div class="flow-arrow">➔</div>
+<div class="flow-node"><strong>4. 後端換取 Token</strong>帶 <code>code_verifier</code><br />直接向 Auth Server 換權杖</div>
+</div>
+<div class="two-columns">
+<div class="card">
+<h3 id="oauth-20-%E5%9B%9B%E5%A4%A7%E6%A8%99%E6%BA%96%E8%A7%92%E8%89%B2">OAuth 2.0 四大標準角色</h3>
+<ol>
+<li><strong>Resource Owner</strong>：終端使用者（帳號擁有者）。</li>
+<li><strong>Client</strong>：請求存取權限的應用程式（你的 Web App）。</li>
+<li><strong>Authorization Server</strong>：驗證身分並核發權杖（如 Google / GitHub）。</li>
+<li><strong>Resource Server</strong>：保管受保護 API 的伺服器（如 Google Calendar API）。</li>
+</ol>
+</div>
+<div class="card">
+<h3 id="%E7%82%BA%E4%BB%80%E9%BA%BC%E5%BF%85%E9%A0%88%E4%BD%BF%E7%94%A8-pkce-rfc-7636">為什麼必須使用 PKCE (RFC 7636)？</h3>
+<ul>
+<li>步驟 1 前，Client 先產生高熵亂數 <strong><code>code_verifier</code></strong>，並計算其 SHA-256 雜湊 <strong><code>code_challenge</code></strong> 送給授權伺服器。</li>
+<li>步驟 4 用授權碼換權杖時，必須繳出原始 <strong><code>code_verifier</code></strong> 驗證雜湊相符。</li>
+<li><strong>防禦效果</strong>：就算惡意程式在中途攔截了網址列上的 <code>code</code>，因拿不到 <code>code_verifier</code>，依然無法冒換 Access Token！</li>
+</ul>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-paginate="true" data-header="7.5 聯邦授權：OAuth 2.0 與 OIDC" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="19" style="--paginate:true;--header:7.5 聯邦授權：OAuth 2.0 與 OIDC;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.5 聯邦授權：OAuth 2.0 與 OIDC</header>
+
+<h2 id="75-openid-connect-oidc-%E8%BA%AB%E5%88%86%E5%B1%A4%E8%88%87%E8%81%AF%E9%82%A6%E8%AA%8D%E8%AD%89%E8%B3%87%E5%AE%89%E5%AE%88%E5%89%87">7.5 OpenID Connect (OIDC) 身分層與聯邦認證資安守則</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="oauth-20-vs-openid-connect-oidc">OAuth 2.0 vs OpenID Connect (OIDC)</h3>
+<ul>
+<li><strong>OAuth 2.0 本質是「授權 (AuthZ)」</strong>：核發給資源伺服器的 <strong>Access Token</strong>，重點是「允許呼叫哪些 API（Scope）」，規範本身不保證使用者是誰。</li>
+<li><strong>OIDC 建立於 OAuth 2.0 之上，補齊「認證 (AuthN)」</strong>：
+<ul>
+<li>請求時加入 <code>scope=openid profile email</code>。</li>
+<li>授權伺服器除了 Access Token，額外核發標準化簽章 JWT——<strong><code>ID Token</code></strong>（內含 <code>iss</code>、<code>sub</code>、<code>aud</code>、<code>exp</code>、<code>nonce</code>）。</li>
+<li>你的後端以 IdP 的公開 <strong>JWKS</strong> 驗證 <code>ID Token</code> 簽章後，即可安全建立本機登入 Session！</li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="%F0%9F%9B%A1%EF%B8%8F-%E8%81%AF%E9%82%A6%E7%99%BB%E5%85%A5%E4%BA%94%E5%A4%A7%E5%BC%B7%E5%88%B6%E8%B3%87%E5%AE%89%E5%AE%88%E5%89%87"><img class="emoji" draggable="false" alt="🛡️" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f6e1.svg" data-marp-twemoji=""/> 聯邦登入五大強制資安守則</h3>
+<ol>
+<li><strong>全面淘汰舊式 Implicit Flow (<code>response_type=token</code>)</strong>：絕不讓 Access Token 出現在瀏覽器網址列 <code>#hash</code>（會外洩至歷史紀錄與 Referrer）。</li>
+<li><strong>強制驗證 <code>state</code> 參數</strong>：隨機不可預測字串，防止登入型 <strong>CSRF</strong>（強迫受害者綁定攻擊者帳號）。</li>
+<li><strong>強制啟用 PKCE (<code>S256</code>)</strong>：不論公開 SPA 或機密後端（BFF）皆建議啟用。</li>
+<li><strong>嚴格比對 <code>redirect_uri</code></strong>：授權伺服器必須使用完整精確字串比對，防開放重導向竊取授權碼。</li>
+<li><strong>驗證 <code>ID Token</code> 全部關鍵聲明</strong>：簽章 (<code>JWKS</code>)、<code>iss</code>、<code>aud</code>、<code>exp</code> 與 <code>nonce</code>。</li>
+</ol>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-paginate="true" data-header="7.6 課堂思辨、Lab 07 與解答總結" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="20" style="--paginate:true;--header:7.6 課堂思辨、Lab 07 與解答總結;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.6 課堂思辨、Lab 07 與解答總結</header>
+
+<h2 id="%E6%A6%82%E5%BF%B5%E6%A0%B8%E5%B0%8D%E5%95%8F%E7%AD%94-ccq-1">概念核對問答 (CCQ 1)</h2>
+<div class="ccq-columns">
+<div class="ccq-text">
+<p>某三人新創團隊須於六週內推出具備管理後台與關聯式帳務表的校園服務，且上線後發現「清單頁先查 200 位會員，再於迴圈內逐筆查每位會員訂單」導致延遲飆升。下列哪一組架構選型與效能對策最為恰當？</p>
+<ul>
+<li><strong>A.</strong> 採用全端單體框架（如 Django）整合 ORM、模板與 Admin 加速交付，並改用 <code>JOIN</code> 或批次 <code>IN</code> 查詢消除 N+1 瓶頸。</li>
+<li><strong>B.</strong> 拆分多組微服務與獨立前端 SPA 降低初期開發成本，並把迴圈內逐筆 SQL 查詢改為 <code>async/await</code> 循序等待消除瓶頸。</li>
+<li><strong>C.</strong> 採用純無資料庫架構將會員與訂單改存於 <code>localStorage</code>，並於每次迴圈查詢前手動建立重複複合索引以加速讀取。</li>
+<li><strong>D.</strong> 採用前後端分離搭配無結構純文字檔儲存帳務資料，並於每個 HTTP 請求中關閉連線池與外鍵約束來消除查詢延遲。</li>
+</ul>
+</div>
+<div class="ccq-logo">
+<div class="ccq-badge-card">
+<div class="ccq-badge-icon">🏗️</div>
+<strong>CCQ 1</strong><br />
+架構典範選型<br />
+Django 全端單體<br />
+消除 N+1 查詢
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-paginate="true" data-header="7.6 課堂思辨、Lab 07 與解答總結" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="21" style="--paginate:true;--header:7.6 課堂思辨、Lab 07 與解答總結;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.6 課堂思辨、Lab 07 與解答總結</header>
+
+<h2 id="%E6%A6%82%E5%BF%B5%E6%A0%B8%E5%B0%8D%E5%95%8F%E7%AD%94-ccq-2">概念核對問答 (CCQ 2)</h2>
+<div class="ccq-columns">
+<div class="ccq-text">
+<p>某金融課程入口系統要求「帳號被停權或使用者按下全部裝置登出時，既有憑證必須在 1 秒內立即失效」，且未來計畫部署多台後端實例做水平擴展。下列哪一種狀態與驗證設計最符合需求？</p>
+<ul>
+<li><strong>A.</strong> 簽發 7 天效期的無狀態 JWT 並存入 <code>localStorage</code>，登出時僅刪除前端儲存值即可讓所有伺服器立即拒絕舊憑證。</li>
+<li><strong>B.</strong> 採用集中式 Redis 保存伺服器端 Session 搭配 <code>HttpOnly</code> Cookie，登出或停權時刪除 Redis 鍵值即可跨實例即時撤銷。</li>
+<li><strong>C.</strong> 將伺服器端 Session 存放於各台後端進程的本機記憶體雜湊表，無需共用儲存即可讓負載平衡器隨機導流至任意節點。</li>
+<li><strong>D.</strong> 將使用者帳號與明文密碼以 Base64 編碼後寫入一般 Cookie，每次請求時由後端直接解碼比對即可兼顧擴展與撤銷。</li>
+</ul>
+</div>
+<div class="ccq-logo">
+<div class="ccq-badge-card">
+<div class="ccq-badge-icon">🔐</div>
+<strong>CCQ 2</strong><br />
+Session vs JWT<br />
+即時撤銷機制<br />
+多節點水平擴展
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-paginate="true" data-header="7.6 課堂思辨、Lab 07 與解答總結" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="22" style="--paginate:true;--header:7.6 課堂思辨、Lab 07 與解答總結;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.6 課堂思辨、Lab 07 與解答總結</header>
+
+<h2 id="%E8%AA%B2%E5%A0%82%E5%AF%A6%E4%BD%9C%E6%80%9D%E8%BE%A8middleware-%E7%AE%A1%E7%B7%9A%E8%88%87%E7%B4%A2%E5%BC%95%E5%A3%93%E6%B8%AC%E8%A8%AD%E8%A8%88">課堂實作思辨：Middleware 管線與索引壓測設計</h2>
+<div class="discussion-columns">
+<div class="discussion-text">
+<p>請兩人一組，於 <strong>5 分鐘</strong>內完成以下兩項後端架構設計推演：</p>
+<ol>
+<li><strong>Middleware &amp; RBAC 管線順序設計</strong>：
+<ul>
+<li>你有四個處理單元：<code>[A] X-Response-Time 耗時追蹤</code>、<code>[B] requireAuth 驗證憑證</code>、<code>[C] requireRole('admin') 角色檢查</code>、<code>[D] CORS 預檢處理</code>。</li>
+<li><strong>思考</strong>：這四個單元的正確註冊順序為何？若把 <code>[B]</code> 排在 <code>[D]</code> 之前，瀏覽器跨源請求會發生什麼故障？</li>
+</ul>
+</li>
+<li><strong>索引與查詢診斷實測</strong>：
+<ul>
+<li>資料表 <code>tasks(id, owner_id, status, priority, created_at)</code> 存有 10 萬筆資料，高頻查詢為 <code>WHERE owner_id = ? AND status = 'todo' ORDER BY priority DESC</code>。</li>
+<li><strong>思考</strong>：應如何設計複合索引欄位順序？如何透過 <code>EXPLAIN QUERY PLAN</code> 確認已從 <code>SCAN</code> 轉為 <code>SEARCH USING INDEX</code>？</li>
+</ul>
+</li>
+</ol>
+</div>
+<div class="discussion-logo">
+<div class="ccq-badge-card">
+<div class="ccq-badge-icon">⚙️</div>
+<strong>Pair Design</strong><br />
+限時 5 分鐘<br />
+管線執行順序<br />
+複合索引推演
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-paginate="true" data-header="7.6 課堂思辨、Lab 07 與解答總結" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="23" style="--paginate:true;--header:7.6 課堂思辨、Lab 07 與解答總結;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.6 課堂思辨、Lab 07 與解答總結</header>
+
+<h2 id="lab-07-%E5%AF%A6%E4%BD%9C%E9%A0%90%E8%A6%BDexpress-%E2%87%84-fastapi-%E9%9B%99%E5%BE%8C%E7%AB%AF%E5%A5%91%E7%B4%84%E5%AF%A6%E6%88%B0">Lab 07 實作預覽：Express ⇄ FastAPI 雙後端契約實戰</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E9%9B%99%E5%BE%8C%E7%AB%AF%E5%AF%A6%E4%BD%9C%E5%B0%88%E6%A1%88%E8%88%87%E5%85%A5%E5%8F%A3%E9%80%A3%E7%B5%90">雙後端實作專案與入口連結</h3>
+<ul>
+<li><img class="emoji" draggable="false" alt="📖" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f4d6.svg" data-marp-twemoji=""/> <strong>實習手冊</strong>：<a href="../../lab.html?file=LabDemo/u07_backend/lab07_dual_backend_auth.md">Lab 07 雙語言後端與身分驗證實戰</a></li>
+<li><img class="emoji" draggable="false" alt="🚀" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f680.svg" data-marp-twemoji=""/> <strong>一鍵抽換展示</strong>：<a href="../../LabDemo/u07_backend/demo-client/index.html">One-Click Backend Switcher Client</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">元件目錄</th>
+<th style="text-align:left">技術棧與執行指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>demo-node/</code></strong></td>
+<td style="text-align:left">Express (<code>:3001</code>) + <code>node:sqlite</code> + <code>scrypt</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>demo-python/</code></strong></td>
+<td style="text-align:left">FastAPI (<code>:8000</code>) + Pydantic <code>/docs</code> + <code>sqlite3</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>contract_test.mjs</code></strong></td>
+<td style="text-align:left">零依賴自動化測試（15 項契約驗收）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>demo-client/</code></strong></td>
+<td style="text-align:left">支援模擬器 / <code>:3001</code> / <code>:8000</code> 一鍵切換</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3 id="%E6%A0%B8%E5%BF%83%E9%A9%97%E6%94%B6%E6%AD%A5%E9%A9%9F%E8%88%87-%F0%9F%A4%96-ai-%E9%81%B7%E7%A7%BB%E6%BC%94%E7%B7%B4">核心驗收步驟與 <img class="emoji" draggable="false" alt="🤖" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f916.svg" data-marp-twemoji=""/> AI 遷移演練</h3>
+<ol>
+<li><strong>同步驗收雙後端</strong>：執行 <code>node contract_test.mjs http://127.0.0.1:3001</code> 與 <code>:8000</code>，雙雙達成 <code>15/15 PASS</code>。</li>
+<li><strong>一鍵抽換展示</strong>：開啟 <code>demo-client</code>，不改任何前端程式碼，現場切換 Express 與 FastAPI 驗證 <code>alice</code> (<code>403</code>) 與 <code>admin</code> (<code>200</code>)。</li>
+<li><strong>10 萬筆索引實測</strong>：以 SQLite <code>EXPLAIN QUERY PLAN</code> 記錄有無索引之耗時倍率。</li>
+<li><strong><img class="emoji" draggable="false" alt="🤖" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f916.svg" data-marp-twemoji=""/> Antigravity 實戰</strong>：以 <code>.agents/rules/backend-clean.md</code> 鎖定三層架構與參數化 SQL 紅線，請 AI 跨語言遷移新端點並以契約測試驗收！</li>
+</ol>
+</div>
+</div>
+</div>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-paginate="true" data-header="7.6 課堂思辨、Lab 07 與解答總結" data-footer="[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;" data-theme="web-theme" lang="zh-TW" data-marpit-pagination="24" style="--paginate:true;--header:7.6 課堂思辨、Lab 07 與解答總結;--footer:[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (Web)](../../index.html) &lt;span class=&quot;footer-nav-group&quot;&gt;&lt;a class=&quot;footer-ch-nav&quot; href=&quot;slide06t_api.html&quot; title=&quot;上一章：Ch06 Web API&quot; aria-label=&quot;上一章：Ch06 Web API&quot;&gt;‹&lt;/a&gt;&lt;/span&gt;;--theme:web-theme;" data-marpit-pagination-total="24">
+<header>7.6 課堂思辨、Lab 07 與解答總結</header>
+
+<h2 id="%E6%9C%AC%E7%AB%A0%E5%8F%83%E8%80%83%E8%A7%A3%E7%AD%94%E8%88%87%E6%A0%B8%E5%BF%83%E7%B8%BD%E7%B5%90-reference-answers--summary">本章參考解答與核心總結 (Reference Answers &amp; Summary)</h2>
+<div class="card-deck">
+<div class="two-columns">
+<div class="card">
+<h3 id="%E9%9A%A8%E5%A0%82%E6%B8%AC%E9%A9%97%E8%88%87%E6%80%9D%E8%BE%A8%E5%8F%83%E8%80%83%E8%A7%A3%E7%AD%94">隨堂測驗與思辨參考解答</h3>
+<ul>
+<li><strong>CCQ 1 正解：A</strong>
+<ul>
+<li>小團隊限期交付含後台與關聯帳務系統首選全端單體（Django），並以 <code>JOIN</code> 或批次 <code>IN</code> 消除迴圈 N+1 查詢。</li>
+</ul>
+</li>
+<li><strong>CCQ 2 正解：B</strong>
+<ul>
+<li>集中式 Redis Session ＋ <code>HttpOnly</code> Cookie 同時滿足跨節點水平擴展、防 XSS 讀取與 1 秒內強制撤銷。</li>
+</ul>
+</li>
+<li><strong>Pair Design 重點解</strong>
+<ol>
+<li>正確管線順序：<code>[A] Timing</code> ➔ <code>[D] CORS</code> ➔ <code>[B] AuthN</code> ➔ <code>[C] RBAC</code>（若 AuthN 在 CORS 前會擋掉無憑證的 <code>OPTIONS</code> 預檢）。</li>
+<li>複合索引建議：<code>CREATE INDEX idx_tasks ON tasks(owner_id, status, priority DESC)</code>。</li>
+</ol>
+</li>
+</ul>
+</div>
+<div class="card">
+<h3 id="ch07-%E5%BE%8C%E7%AB%AF%E6%9E%B6%E6%A7%8B%E5%B7%A5%E7%A8%8B%E5%BF%83%E6%B3%95%E7%B8%BD%E7%B5%90">Ch07 後端架構工程心法總結</h3>
+<ul>
+<li><strong>架構務實選型</strong>：小團隊與內容後台善用全端單體（Django/Rails）；多端點與異質服務則以契約驅動 API 分離。</li>
+<li><strong>潔淨三層解耦</strong>：Router 只管 HTTP、Service 管規則、Repository 管參數化 SQL；用自動化契約測試保護跨語言演進。</li>
+<li><strong>效能與資料防線</strong>：預設關聯式 SQL 搭配 Redis；永遠用參數化查詢防 SQLi、善用 <code>EXPLAIN</code> 驗證索引、杜絕 N+1 查詢。</li>
+<li><strong>可驗證的信任邊界</strong>：密碼必用加鹽 <code>Argon2id</code>/<code>scrypt</code>；理解 Session vs JWT 權衡，第三方登入一律採 <strong>OAuth 2.0 PKCE + OIDC</strong>。</li>
+</ul>
+</div>
+</div>
+</div>
+<script>
+(function() {
+  function initWebSlides() {
+    var sections = [];
+    var seenTitles = new Set();
+    var slideSections = document.querySelectorAll('section[id]');
+
+    slideSections.forEach(function(sec) {
+      var header = sec.querySelector('header');
+      if (!header) return;
+      var title = header.textContent.trim().replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
+      if (!title || seenTitles.has(title)) return;
+      seenTitles.add(title);
+      sections.push({ id: sec.id, title: title });
+    });
+
+    if (sections.length === 0) return;
+
+    var allTitles = sections.map(function(s) { return s.title; }).join('');
+    var isEn = !/[\u4e00-\u9fa5]/.test(allTitles);
+    var txtOutline = isEn ? '📑 Sections' : '📑 快速跳轉章節目錄';
+    var txtCount = isEn ? (sections.length + ' sections') : ('共 ' + sections.length + ' 個章節');
+    var txtTip = isEn ? 'Click to pin or hover to jump' : '點擊固定或懸停查看所有章節快速跳轉';
+
+    function createLangSwitchBtn(secId) {
+      var btn = document.createElement('a');
+      btn.className = 'header-lang-switch';
+      btn.textContent = isEn ? '🌐 繁' : '🌐 EN';
+      btn.title = isEn ? '切換至繁體中文版 (同頁碼)' : 'Switch to English version (same slide)';
+      btn.href = '#';
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var loc = window.location;
+        var hash = loc.hash || ('#' + (secId || '1'));
+        var swapped = loc.pathname.replace(/(slide\d+)([et])(_[^/]*\.html)$/i, function(_, p1, lang, p3) {
+          return p1 + (lang.toLowerCase() === 't' ? 'e' : 't') + p3;
+        });
+        if (swapped !== loc.pathname) {
+          window.location.href = swapped + (loc.search || '') + hash;
+        }
+      });
+      return btn;
+    }
+
+    function createDropdownWrapper(currentTitle) {
+      var wrapper = document.createElement('span');
+      wrapper.className = 'header-nav-wrapper';
+
+      var titleSpan = document.createElement('span');
+      titleSpan.className = 'header-nav-title';
+      titleSpan.title = txtTip;
+      titleSpan.appendChild(document.createTextNode(currentTitle));
+      var caret = document.createElement('span');
+      caret.className = 'nav-caret';
+      caret.textContent = ' ▾';
+      titleSpan.appendChild(caret);
+
+      titleSpan.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var wasOpen = wrapper.classList.contains('is-open');
+        document.querySelectorAll('.header-nav-wrapper.is-open').forEach(function(w) { w.classList.remove('is-open'); });
+        if (!wasOpen) wrapper.classList.add('is-open');
+      });
+
+      var dropdown = document.createElement('div');
+      dropdown.className = 'nav-dropdown';
+      dropdown.addEventListener('click', function(e) { e.stopPropagation(); });
+
+      var dropHeader = document.createElement('div');
+      dropHeader.className = 'nav-dropdown-header';
+      var tPart = document.createElement('span');
+      tPart.textContent = txtOutline;
+      var cPart = document.createElement('span');
+      cPart.style.fontSize = '11px';
+      cPart.style.fontWeight = 'normal';
+      cPart.style.color = '#64748b';
+      cPart.textContent = txtCount;
+      dropHeader.appendChild(tPart);
+      dropHeader.appendChild(cPart);
+      dropdown.appendChild(dropHeader);
+
+      var grid = document.createElement('div');
+      grid.className = 'nav-dropdown-grid';
+      sections.forEach(function(s) {
+        var item = document.createElement('a');
+        item.className = 'nav-dropdown-item' + (s.title === currentTitle ? ' active' : '');
+        item.href = '#' + s.id;
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = '#' + s.id.padStart(2, '0');
+        var itemText = document.createElement('span');
+        itemText.className = 'item-text';
+        itemText.title = s.title;
+        itemText.textContent = s.title;
+        item.appendChild(badge);
+        item.appendChild(itemText);
+        item.addEventListener('click', function() {
+          wrapper.classList.remove('is-open');
+          dropdown.style.display = 'none';
+          window.location.hash = '#' + s.id;
+          setTimeout(function() { dropdown.style.display = ''; }, 350);
+        });
+        grid.appendChild(item);
+      });
+      dropdown.appendChild(grid);
+      wrapper.appendChild(titleSpan);
+      wrapper.appendChild(dropdown);
+      return wrapper;
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.header-nav-wrapper')) {
+        document.querySelectorAll('.header-nav-wrapper.is-open').forEach(function(w) { w.classList.remove('is-open'); });
+      }
+    });
+
+    slideSections.forEach(function(sec) {
+      var header = sec.querySelector('header');
+      if (!header || header.dataset.navEnhanced) return;
+      header.dataset.navEnhanced = 'true';
+      var title = header.textContent.trim().replace(/^[◄◀]\s*/, '').replace(/\s*[►▶]$/, '').trim();
+      if (!title) return;
+      header.replaceChildren(createLangSwitchBtn(sec.id), createDropdownWrapper(title));
+    });
+
+    var secByNum = {};
+    sections.forEach(function(s) {
+      var m = s.title.match(/^(\d+\.\d+)\b/);
+      if (m && !secByNum[m[1]]) secByNum[m[1]] = s.id;
+    });
+    var outlineSlide = document.querySelector('section.outline-slide, section[id="2"]');
+    if (outlineSlide) {
+      outlineSlide.querySelectorAll('li').forEach(function(li) {
+        var link = li.querySelector(':scope > a, :scope > strong > a');
+        if (link) {
+          var m = link.textContent.trim().match(/^(\d+\.\d+)\b/);
+          if (m && secByNum[m[1]]) link.href = '#' + secByNum[m[1]];
+        }
+      });
+    }
+
+    function updateZoomScale(el) {
+      var sec = el.closest('section');
+      if (!sec) return;
+      var w = el.offsetWidth, h = el.offsetHeight;
+      if (!w || !h) return;
+      var x = 0, y = 0, cur = el;
+      while (cur && cur !== sec && sec.contains(cur)) {
+        x += cur.offsetLeft; y += cur.offsetTop; cur = cur.offsetParent;
+      }
+      var secW = sec.offsetWidth || 1280, secH = sec.offsetHeight || 720;
+      var isLeft = el.closest(':is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child');
+      var availW = isLeft ? (secW - 36 - x) : ((x + w) - 36);
+      var availH = (y + h) - 30;
+      var tag = (el.tagName || '').toLowerCase();
+      var cap = (tag === 'pre' || tag === 'marp-pre') ? 1.38 : 2.0;
+      var maxS = Math.max(1.0, Math.min(cap, availW / w, availH / h, (secH - 60) / h));
+      el.style.setProperty('--zoom-scale', maxS.toFixed(3));
+    }
+    document.querySelectorAll('.card img:not(.emoji), div.content-figure img:not(.emoji), .card pre, .card marp-pre').forEach(function(el) {
+      if (el.dataset.zoomBound) return;
+      el.dataset.zoomBound = 'true';
+      el.addEventListener('mouseenter', function() { updateZoomScale(el); });
+      updateZoomScale(el);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWebSlides);
+  } else {
+    initWebSlides();
+  }
+  setTimeout(initWebSlides, 400);
+})();
+</script>
+<footer><a href="https://nlhsueh.github.io/teach/">nlh·teach</a> · <a href="../../index.html">網頁程式設計 (Web)</a> <span class="footer-nav-group"><a class="footer-ch-nav" href="slide06t_api.html" title="上一章：Ch06 Web API" aria-label="上一章：Ch06 Web API">‹</a></span></footer>
+</section>
+<script>!function(){"use strict";const t={h1:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"1"},style:"display: block; font-size: 2em; margin-block-start: 0.67em; margin-block-end: 0.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h2:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"2"},style:"display: block; font-size: 1.5em; margin-block-start: 0.83em; margin-block-end: 0.83em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h3:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"3"},style:"display: block; font-size: 1.17em; margin-block-start: 1em; margin-block-end: 1em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h4:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"4"},style:"display: block; margin-block-start: 1.33em; margin-block-end: 1.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h5:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"5"},style:"display: block; font-size: 0.83em; margin-block-start: 1.67em; margin-block-end: 1.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h6:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"6"},style:"display: block; font-size: 0.67em; margin-block-start: 2.33em; margin-block-end: 2.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},span:{proto:()=>HTMLSpanElement},pre:{proto:()=>HTMLElement,style:"display: block; font-family: monospace; white-space: pre; margin: 1em 0; --marp-auto-scaling-white-space: pre;"}},e="data-marp-auto-scaling-wrapper",i="data-marp-auto-scaling-svg",n="data-marp-auto-scaling-container";class s extends HTMLElement{container;containerSize;containerObserver;svg;svgComputedStyle;svgPreserveAspectRatio="xMinYMid meet";wrapper;wrapperSize;wrapperObserver;constructor(){super();const t=t=>([e])=>{const{width:i,height:n}=e.contentRect;this[t]={width:i,height:n},this.updateSVGRect()};this.attachShadow({mode:"open"}),this.containerObserver=new ResizeObserver(t("containerSize")),this.wrapperObserver=new ResizeObserver(((...e)=>{t("wrapperSize")(...e),this.flushSvgDisplay()}))}static get observedAttributes(){return["data-downscale-only"]}connectedCallback(){this.shadowRoot.innerHTML=`\n<style>\n  svg[${i}] { display: block; width: 100%; height: auto; vertical-align: top; }\n  span[${n}] { display: table; white-space: var(--marp-auto-scaling-white-space, nowrap); width: max-content; }\n</style>\n<div ${e}>\n  <svg part="svg" ${i}>\n    <foreignObject><span ${n}><slot></slot></span></foreignObject>\n  </svg>\n</div>\n    `.split(/\n\s*/).join(""),this.wrapper=this.shadowRoot.querySelector(`div[${e}]`)??void 0;const t=this.svg;this.svg=this.wrapper?.querySelector(`svg[${i}]`)??void 0,this.svg!==t&&(this.svgComputedStyle=this.svg?window.getComputedStyle(this.svg):void 0),this.container=this.svg?.querySelector(`span[${n}]`)??void 0,this.observe()}disconnectedCallback(){this.svg=void 0,this.svgComputedStyle=void 0,this.wrapper=void 0,this.container=void 0,this.observe()}attributeChangedCallback(){this.observe()}flushSvgDisplay(){const{svg:t}=this;t&&(t.style.display="inline",requestAnimationFrame((()=>{t.style.display=""})))}observe(){this.containerObserver.disconnect(),this.wrapperObserver.disconnect(),this.wrapper&&this.wrapperObserver.observe(this.wrapper),this.container&&this.containerObserver.observe(this.container),this.svgComputedStyle&&this.observeSVGStyle(this.svgComputedStyle)}observeSVGStyle(t){const e=()=>{const i=(()=>{const e=t.getPropertyValue("--preserve-aspect-ratio");if(e)return e.trim();return`x${(({textAlign:t,direction:e})=>{if(t.endsWith("left"))return"Min";if(t.endsWith("right"))return"Max";if("start"===t||"end"===t){let i="rtl"===e;return"end"===t&&(i=!i),i?"Max":"Min"}return"Mid"})(t)}YMid meet`})();i!==this.svgPreserveAspectRatio&&(this.svgPreserveAspectRatio=i,this.updateSVGRect()),t===this.svgComputedStyle&&requestAnimationFrame(e)};e()}updateSVGRect(){let t=Math.ceil(this.containerSize?.width??0);const e=Math.ceil(this.containerSize?.height??0);void 0!==this.dataset.downscaleOnly&&(t=Math.max(t,this.wrapperSize?.width??0));const i=this.svg?.querySelector(":scope > foreignObject");if(i?.setAttribute("width",`${t}`),i?.setAttribute("height",`${e}`),this.svg&&(this.svg.setAttribute("viewBox",`0 0 ${t} ${e}`),this.svg.setAttribute("preserveAspectRatio",this.svgPreserveAspectRatio),this.svg.style.height=t<=0||e<=0?"0":""),this.container){const t=this.svgPreserveAspectRatio.toLowerCase();this.container.style.marginLeft=t.startsWith("xmid")||t.startsWith("xmax")?"auto":"0",this.container.style.marginRight=t.startsWith("xmi")?"auto":"0"}}}const r=(t,{attrs:e={},style:i})=>class extends t{constructor(...t){super(...t);for(const[t,i]of Object.entries(e))this.hasAttribute(t)||this.setAttribute(t,i);this._shadow()}static get observedAttributes(){return["data-auto-scaling"]}connectedCallback(){this._update()}attributeChangedCallback(){this._update()}_shadow(){if(!this.shadowRoot)try{this.attachShadow({mode:"open"})}catch(t){if(!(t instanceof Error&&"NotSupportedError"===t.name))throw t}return this.shadowRoot}_update(){const t=this._shadow();if(t){const e=i?`<style>:host { ${i} }</style>`:"";let n="<slot></slot>";const{autoScaling:s}=this.dataset;if(void 0!==s){n=`<marp-auto-scaling exportparts="svg:auto-scaling" ${"downscale-only"===s?"data-downscale-only":""}>${n}</marp-auto-scaling>`}t.innerHTML=e+n}}};let o;const a=Symbol();let l;const c="marpitSVGPolyfill:setZoomFactor,",d=Symbol(),h=Symbol();const g=()=>{const t="Apple Computer, Inc."===navigator.vendor,e=t?[u]:[],i={then:e=>(t?(async()=>{if(void 0===l){const t=document.createElement("canvas");t.width=10,t.height=10;const e=t.getContext("2d"),i=new Image(10,10),n=new Promise((t=>{i.addEventListener("load",(()=>t()))}));i.crossOrigin="anonymous",i.src="data:image/svg+xml;charset=utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%20viewBox%3D%220%200%201%201%22%3E%3CforeignObject%20width%3D%221%22%20height%3D%221%22%20requiredExtensions%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%3E%3Cdiv%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%20style%3D%22width%3A%201px%3B%20height%3A%201px%3B%20background%3A%20red%3B%20position%3A%20relative%22%3E%3C%2Fdiv%3E%3C%2FforeignObject%3E%3C%2Fsvg%3E",await n,e.drawImage(i,0,0),l=e.getImageData(5,5,1,1).data[3]<128}return l})().then((t=>{null==e||e(t?[u]:[])})):null==e||e([]),i)};return Object.assign(e,i)};let p,m;function u(t){const e="object"==typeof t&&t.target||document,i="object"==typeof t?t.zoom:t;window[h]||(Object.defineProperty(window,h,{configurable:!0,value:!0}),document.body.style.zoom=1.0001,document.body.offsetHeight,document.body.style.zoom=1,window.addEventListener("message",(({data:t,origin:e})=>{if(e===window.origin)try{if(t&&"string"==typeof t&&t.startsWith(c)){const[,e]=t.split(","),i=Number.parseFloat(e);Number.isNaN(i)||(m=i)}}catch(t){console.error(t)}})));let n=!1;Array.from(e.querySelectorAll("svg[data-marpit-svg]"),(t=>{var e,s,r,o;t.style.transform||(t.style.transform="translateZ(0)");const a=i||m||t.currentScale||1;p!==a&&(p=a,n=a);const l=t.getBoundingClientRect(),{length:c}=t.children;for(let i=0;i<c;i+=1){const n=t.children[i];if(n.getScreenCTM){const t=n.getScreenCTM();if(t){const i=null!==(s=null===(e=n.x)||void 0===e?void 0:e.baseVal.value)&&void 0!==s?s:0,c=null!==(o=null===(r=n.y)||void 0===r?void 0:r.baseVal.value)&&void 0!==o?o:0,d=n.children.length;for(let e=0;e<d;e+=1){const s=n.children[e];if("SECTION"===s.tagName){const{style:e}=s;e.transformOrigin||(e.transformOrigin=`${-i}px ${-c}px`),e.transform=`scale(${a}) matrix(${t.a}, ${t.b}, ${t.c}, ${t.d}, ${t.e-l.left}, ${t.f-l.top}) translateZ(0.0001px)`;break}}}}}})),!1!==n&&Array.from(e.querySelectorAll("iframe"),(({contentWindow:t})=>{null==t||t.postMessage(`${c}${n}`,"null"===window.origin?"*":window.origin)}))}function v({once:t=!1,target:e=document}={}){const i=function(t=document){if(t[d])return t[d];let e=!0;const i=()=>{e=!1,delete t[d]};Object.defineProperty(t,d,{configurable:!0,value:i});let n=[],s=!1;(async()=>{try{n=await g()}finally{s=!0}})();const r=()=>{for(const e of n)e({target:t});s&&0===n.length||e&&window.requestAnimationFrame(r)};return r(),i}(e);return t?(i(),()=>{}):i}p=1,m=void 0;const w=Symbol(),b=(e=document)=>{if("undefined"==typeof window)throw new Error("Marp Core's browser script is valid only in browser context.");if(((e=document)=>{const i=window[a];i||customElements.define("marp-auto-scaling",s);for(const n of Object.keys(t)){const s=`marp-${n}`,a=t[n].proto();(o??(o=!!document.createElement("div",{is:"marp-auto-scaling"}).outerHTML.startsWith("<div is"),o))&&a!==HTMLElement?i||customElements.define(s,r(a,{style:t[n].style}),{extends:n}):(i||customElements.define(s,r(HTMLElement,t[n])),e.querySelectorAll(`${n}[is="${s}"]`).forEach((t=>{t.outerHTML=t.outerHTML.replace(new RegExp(`^<${n}`,"i"),`<${s}`).replace(new RegExp(`</${n}>$`,"i"),`</${s}>`)})))}window[a]=!0})(e),e[w])return e[w];const i=v({target:e}),n=()=>{i(),delete e[w]},l=Object.assign(n,{cleanup:n,update:()=>b(e)});return Object.defineProperty(e,w,{configurable:!0,value:l}),l},y=document.currentScript;b(y?y.getRootNode():document)}();
+</script></foreignObject></svg></div><div class="bespoke-marp-note" data-index="0" tabindex="0"><p>本章為「網頁程式設計」課程第七章，承接 Ch05 前端框架與 Ch06 Web API 契約設計，正式進入伺服器端架構與資料持久化領域。課程不綁定單一程式語言，而是先從軟體架構光譜出發，系統性比較全端電池全含單體 (Full-Stack Batteries-Included Monolith，以 Python Django 為核心案例)、API 優先微框架 (Express、FastAPI)、企業級強型別容器 (Spring Boot、NestJS) 與現代全端框架 (Next.js、Nuxt)；隨後以同一份 OpenAPI 契約並排實作 Express 與 FastAPI 雙後端，具象化介面解耦、分層架構、密碼學加鹽雜湊、授權邊界與聯邦認證 (OAuth 2.0 PKCE 與 OIDC)。</p></div><div class="bespoke-marp-note" data-index="1" tabindex="0"><p>本章共分六節循序展開。上半部（7.1 至 7.3 節）聚焦系統架構與資料層：先打破「後端只能用一種語言或一律前後端分離」的迷思，深入解析經典全端單體 Django 的工程價值，再透過 Express 與 FastAPI 左右並排展示共通的分層與契約抽象，並切入關聯式與非關聯式資料庫效能瓶頸。下半部（7.4 至 7.6 節）聚焦信任邊界與狀態管理：釐清密碼儲存、Session 與 JWT 在水平擴展與即時撤銷間的結構性張力，剖析 OAuth 2.0 PKCE 與 OIDC，最終於 Lab 07 親手驗證「前端零修改、一鍵切換 Express 與 FastAPI」。</p></div><div class="bespoke-marp-note" data-index="2" tabindex="0"><p>瀏覽器端因歷史與開放標準演進，由 JavaScript 成為事實上的單一主宰語言；相對地，伺服器端屬於開發團隊完全可控的執行環境，因此演化出百花齊放的多元語言生態 (Polyglot Ecosystem)。在軟體工程視角下，選擇後端技術棧時不應只看語法偏好，而應優先區分四種截然不同的架構典範：電池全含的全端單體重視開發慣例與交付速度；API 優先微框架強調最小核心與高自由度組裝；企業級框架著重強型別契約、控制反轉 (IoC) 與多團隊協作一致性；現代 JS 全端元框架則試圖在前後端同構語言的基礎上，重新結合伺服器渲染與元件化開發體驗。</p></div><div class="bespoke-marp-note" data-index="3" tabindex="0"><p>Python Django 是經典全端單體架構 (Full-Stack Monolith) 的代表典範，採用 MVT (Model-View-Template) 分層模式，與傳統 MVC 的對應關係為：Django 的 Model 負責資料與 ORM，Template 負責呈現層 HTML，View 則扮演類似 Controller 的請求協調與商業邏輯角色。Django 秉持 Batteries-Included 哲學，將專案開發最容易出錯且重複的基礎設施——資料庫結構遷移 (Schema Migrations)、使用者認證、角色權限群組、後台管理介面 (Admin) 以及 CSRF 與 XSS 預設防禦——全部整合為經過長期實戰檢驗的官方模組。Rails 與 Laravel 亦共享相同的整合設計理念。</p></div><div class="bespoke-marp-note" data-index="4" tabindex="0"><p>許多學生在接觸 SPA 框架後，容易產生「現代系統一律必須前後端完全分離」的盲點。從軟體工程與系統架構的總體擁有成本 (Total Cost of Ownership) 評估，前後端分離引入了額外的網路邊界、CORS 安全組態、雙份型別驗證、跨服務部署同步與狀態快取一致性的維護開銷。對於小型團隊、內部管理系統、內容型網站或初期驗證商業模式的 MVP，以 Django、Rails 或 Laravel 打造的模組化單體往往能在開發速度與維護穩定度上大幅勝出。這也直接鋪陳第八章的主軸：架構設計應遵循 YAGNI (You Aren't Gonna Need It) 原則，隨真實負載與組織邊界漸進演進。</p></div><div class="bespoke-marp-note" data-index="5" tabindex="0"><p>本比較矩陣整合了當前業界最常出現的五大後端開發路徑。觀察表格可以發現兩個核心維度：一是「慣例整合度 vs 自由組裝度」（Django、Spring Boot 提供高度一致的開發規範，Express 則將幾乎所有元件選擇交由團隊決定），二是「語言生態紅利」（Node.js 享有前後端同語與龐大 npm 生態；Python FastAPI 則無縫對接 PyTorch、pandas、LLM 推論等人工智慧與資料科學函式庫；Java Spring Boot 在大型企業的高穩定度與工具鏈成熟度仍具強大優勢）。工程師應依團隊專長、生態依賴與系統生命週期選擇工具。</p></div><div class="bespoke-marp-note" data-index="6" tabindex="0"><p>無論使用 Node.js、Python、Java 或 Go，可維護的後端系統幾乎皆遵循分層架構 (Layered Architecture) 與關注點分離原則。Router/Controller 層屬於介面適配器，僅處理傳輸層協定（HTTP 方法、路徑參數、Cookie、狀態碼轉換）；Service 層承載領域商業邏輯（例如判斷帳號是否重複、驗證操作者是否為任務擁有者或管理員），因為它不依賴 Express 的 req/res 物件或 FastAPI 的 Request 物件，所以極易撰寫高速單元測試；Repository/DAO 層隔離資料存取細節，使 SQLite 遷移至 PostgreSQL 時 Service 層幾乎零修改。Lab 07 的 demo-node 與 demo-python 皆嚴格落實此三層邊界。</p></div><div class="bespoke-marp-note" data-index="7" tabindex="0"><p>本頁左右對比兩個框架處理橫切關注點 (Cross-Cutting Concerns，如日誌、耗時量測、身分認證與角色權限檢查) 的核心機制。Express 採用經典的線性中介層管線，開發者透過將欄位動態掛載於 req 物件（例如 req.user）並呼叫 next() 傳遞狀態，語法直覺但在大型專案中若未搭配 TypeScript 容易遺漏隱含依賴順序。FastAPI 除了支援標準 ASGI HTTP Middleware 外，更引入宣告式依賴注入系統 Depends()：每個端點明確在函式參數宣告所需依賴（如 require_admin 依賴 get_current_auth），框架自動解析有向無環依賴圖 (DAG)、提供靜態型別推論，且在測試時可直接透過 app.dependency_overrides 替換模擬實作。</p></div><div class="bespoke-marp-note" data-index="8" tabindex="0"><p>輸入驗證是後端安全與契約穩定性的第一道防線，切忌假設前端已驗證表單就省略後端檢核（攻擊者可直接以 curl 或程式送出任意畸形 JSON）。在 Node.js Express 生態中，因框架定位為極簡路由核心，團隊通常引入 Zod 或 Valibot 撰寫執行期驗證器並從 Schema 推導 TypeScript 型別。Python FastAPI 則將驗證原生內建於架構核心：透過 Python Type Hints 搭配底層以 Rust 加速的 Pydantic v2，同一份資料模型宣告既能在請求進入路由前自動執行反序列化與邊界檢查（不合規自動回應 HTTP 422 Unprocessable Entity），又能即時編譯出標準 OpenAPI 3.1 JSON 與互動式 /docs 文件，大幅降低文件與程式碼脫節的風險。</p></div><div class="bespoke-marp-note" data-index="9" tabindex="0"><p>理解伺服器執行期的並發模型 (Concurrency Model) 是後端效能除錯的關鍵。Node.js 基於 V8 引擎與 libuv 實現單執行緒事件迴圈，對 I/O 等待極具效率，但任何超過數十毫秒的同步 CPU 運算都會阻塞事件迴圈並拉高所有並發請求的尾端延遲 (Tail Latency)。Python 早期 WSGI 框架（如傳統 Flask/Django 同步模式）採多執行緒或多進程阻塞模型，而現代 FastAPI 建立於 ASGI (Asynchronous Server Gateway Interface) 之上：當路由宣告為 async def 時直接於事件迴圈執行協程，但若在其中誤用阻塞式函式庫將凍結整個工作進程；反之若宣告為一般同步 def，Starlette/FastAPI 會自動將其委派至 AnyIO 外部執行緒池，這正是 Lab 07 的 demo-python 採用 def 搭配同步 sqlite3 的工程原因。</p></div><div class="bespoke-marp-note" data-index="10" tabindex="0"><p>介面契約 (Interface Contract) 是前後端真正解耦的核心。在 Lab 07 的示範系統中，前端 demo-client 僅透過修改目標 URL（從 http://127.0.0.1:3001 切換至 http://127.0.0.1:8000），即可在完全不修改任何一行前端渲染與業務程式碼的情況下，無縫對接 Node.js Express 與 Python FastAPI 兩套異質後端。更重要的是，透過獨立於實作語言的黑箱自動化契約測試腳本 contract_test.mjs，我們能以可重複驗證的方式證明兩套後端在正常路徑與所有異常邊界（401、403、404、409、422）皆呈現 100% 行為等價，這也是 AI 輔助跨語言遷移時最重要的自動化驗收防線。</p></div><div class="bespoke-marp-note" data-index="11" tabindex="0"><p>資料庫選型最常見的誤區，是以為 NoSQL 必然比 SQL 更現代或更快。事實上，關聯式資料庫（特別是 PostgreSQL，以及單機輕量開發與邊緣部署首選的 SQLite）憑藉嚴格的關聯約束 (Foreign Key)、成熟的查詢最佳化器與完整的 ACID 交易保證，能夠在資料庫層即杜絕孤兒資料與帳務超賣等嚴重缺陷。相對地，NoSQL 家族各司其職：Redis 作為記憶體資料結構伺服器，極度適合儲存具時效性 (TTL) 的 Session、API 限流計數與熱點快取；MongoDB 則適合欄位頻繁異動且查詢以單一聚合文件為主的場景。多數成熟 Web 系統採用 Polyglot Persistence，以 SQL 為主、Redis 為輔。</p></div><div class="bespoke-marp-note" data-index="12" tabindex="0"><p>SQL Injection (SQLi) 長年名列 OWASP 高危弱點，其成因在於程式將未信任輸入直接拼接進 SQL 字串，使資料跨越邊界成為可執行語法。參數化查詢 (Parameterized Queries / Prepared Statements) 透過在資料庫協定層將 SQL 語法模板與綁定參數完全分開傳送，從根本上消除了語法注入的可能。在工程抽象層級上，Raw SQL、Query Builder 與 ORM 各有適用情境：ORM（如 Django ORM、SQLAlchemy、Prisma）能將資料列自動映射為程式物件並管理資料庫遷移，大幅提升生產力，但過度依賴黑箱 ORM 容易在不知情下觸發全表掃描或 N+1 查詢風暴，因此資工系學生必須同時具備閱讀實際執行計畫的能力。</p></div><div class="bespoke-marp-note" data-index="13" tabindex="0"><p>資料庫效能調校有兩大必考基礎：索引設計與消除 N+1 查詢。多數關聯式資料庫預設採用 B+Tree / B-Tree 索引，能將等值查詢與範圍查詢的時間複雜度從線性全表掃描 O(N) 壓低至 O(log N)；設計複合索引 (Composite Index) 時須遵守最左前綴原則 (Leftmost Prefix Rule)，將等值過濾欄位放於前方、範圍或排序欄位放於後方，並以 EXPLAIN QUERY PLAN（PostgreSQL 為 EXPLAIN ANALYZE）實證而非憑感覺猜測。另一方面，N+1 查詢問題發生於應用程式先以 1 次查詢取回 N 筆父資源，隨後於迴圈內逐一對資料庫發出 N 次子查詢，網路往返次數隨資料量線性爆炸；正確做法是以單次 JOIN 或 WHERE owner_id IN (...) 批次撈取並於記憶體映射。</p></div><div class="bespoke-marp-note" data-index="14" tabindex="0"><p>身分認證 (AuthN) 與授權 (AuthZ) 對應截然不同的安全問題與 HTTP 狀態碼：當請求缺乏有效憑證或憑證過期時應回應 401 Unauthorized；當系統已確認使用者身分，但該身分不具備目標角色 (RBAC) 或並非該資源的合法擁有者 (Object-Level Authorization) 時，則應回應 403 Forbidden。在密碼學儲存實務上，密碼絕不可加密後還原，而應採不可逆之單向金鑰衍生函式 (Password-Based Key Derivation Function)。相較於為資料完整性設計的高速 SHA-256，Argon2id 與 scrypt 兼具計算困難與記憶體困難 (Memory-Hard) 特性，能有效抵禦 GPU/ASIC 大規模離線破解；而每人獨立的隨機鹽值確保兩位使用相同密碼的帳號在資料庫中呈現完全不同的雜湊字串。</p></div><div class="bespoke-marp-note" data-index="15" tabindex="0"><p>HTTP 本身屬於無狀態 (Stateless) 協定，後端必須透過憑證機制在連續請求之間維持使用者登入狀態。伺服器端 Session 搭配 HttpOnly Cookie 是最成熟且安全的傳統方案：Cookie 內僅攜帶毫無語意的隨機識別碼 (Opaque Token)，真實工作階段狀態掌握於伺服器端資料庫或集中式 Redis，不僅前端 JavaScript 無法透過 document.cookie 竊取 (防禦 XSS 偷憑證)，更能做到毫秒級的強制登出與封鎖帳號。無狀態 JWT (RFC 7519) 則將身分宣告與過期時間直接簽章後交由用戶端保管，免除每次請求查詢工作階段儲存，極利於跨微服務驗簽與行動 App 串接，但因其簽發後在過期前天生無法直接作廢，實務上必須縮短 Access Token 壽命並結合具撤銷機制的 Refresh Token Rotation。</p></div><div class="bespoke-marp-note" data-index="16" tabindex="0"><p>本對照表總結了 Session 與 JWT 在實務架構設計中的核心取捨。切記「Session 無法水平擴展」是過時的誤解——只要將工作階段從單機進程記憶體外移至集中式 Redis，Session 同樣可輕鬆支撐數十台無狀態應用節點（將在 Ch08 實測），同時保有即時撤銷與 HttpOnly 抗 XSS 竊取的優勢。相反地，若專案包含原生行動 App、多個不同網域的微服務或第三方授權生態，無狀態 JWT 搭配公私鑰非對稱簽章 (RS256/ES256) 可讓下游資源伺服器免查授權中心即可獨立驗簽。安全儲存方面，瀏覽器端絕不應將高權限長期 JWT 放入 localStorage。</p></div><div class="bespoke-marp-note" data-index="17" tabindex="0"><p>OAuth 2.0 (RFC 6749) 是一套「委派授權 (Delegated Authorization)」框架，讓使用者無需將自己的 Google 或 GitHub 帳號密碼交給第三方應用程式，就能授予該應用程式限定範圍 (Scope，例如僅讀取行事曆或基本個人資料) 的存取權杖。現代 Web 與行動裝置應一律採用 Authorization Code Flow 搭配 PKCE (Proof Key for Code Exchange, RFC 7636)：瀏覽器端僅經手一次性且極短效的授權碼 (Authorization Code)，真正的高權限 Access Token 則透過點對點 HTTPS 請求並驗證動態生成的 code_verifier 後才核發，徹底防禦授權碼攔截攻擊。</p></div><div class="bespoke-marp-note" data-index="18" tabindex="0"><p>業界常誤將「使用 Google 登入」籠統稱為 OAuth 2.0，但精確而言，純 OAuth 2.0 解決的是 API 資源存取授權，而 OpenID Connect (OIDC) 才是建立在其上的標準身分認證層。OIDC 定義了標準化的 ID Token（JWT 格式）、UserInfo 端點以及自動化探索文件 (.well-known/openid-configuration 與 JWKS 公鑰集)。在安全設計上，OAuth 2.1 草案已正式廢除 Implicit Flow 與 Resource Owner Password Credentials Flow，統一要求採用 Authorization Code + PKCE，並強制驗證 state 防禦登入 CSRF、精確核對 redirect_uri，以及在驗證 ID Token 時務必檢查 aud (Audience) 與 iss (Issuer) 避免跨應用權杖混淆攻擊 (Confused Deputy Attack)。</p></div><div class="bespoke-marp-note" data-index="19" tabindex="0"><p>本題整合評量第 7.1 節的架構選型判斷與第 7.3 節的資料庫效能瓶頸診斷。針對三人團隊、六週時程、具備後台與關聯式帳務表的需求，採用電池全含的全端單體（如 Django）可免除 CORS、雙套專案同步與手刻後台成本，交付效率遠高於過早拆分微服務（選項 B 的過度設計且 async 循序等待仍會發出 201 次往返查詢）。選項 C 違反伺服器端持久化與安全邊界，選項 D 破壞 ACID 帳務一致性並惡化連線開銷。將迴圈內逐筆查詢改寫為單次 SQL JOIN 或批次 IN 查詢（ORM 的 prefetch/select_related）才是根治 N+1 查詢風暴的標準工程解。正確答案為 A。</p></div><div class="bespoke-marp-note" data-index="20" tabindex="0"><p>本題評量第 7.4 節狀態管理在「即時撤銷 (Immediate Revocation)」與「多實例水平擴展 (Horizontal Scaling)」兩項架構約束下的權衡能力。選項 A 的 7 天長效無狀態 JWT 即使前端刪除了 localStorage，攻擊者若已側錄該 Token 仍可持續呼叫後端長達 7 天，且 localStorage 易遭 XSS 竊取。選項 C 將 Session 存於單機記憶體會造成水平擴展失效：當使用者下一次請求被負載平衡器導向另一台實例時，將因查無 Session 而被迫登出。選項 D 將明文帳密以可逆編碼存入 Cookie 屬嚴重資安缺陷。唯獨選項 B 透過集中式 Redis 共享伺服器端工作階段搭配 HttpOnly Cookie，能同時滿足跨節點水平擴展、防 XSS 讀取與毫秒級強制撤銷。正確答案為 B。</p></div><div class="bespoke-marp-note" data-index="21" tabindex="0"><p>本頁課堂思辨旨在訓練學生對請求生命週期順序與資料庫執行計畫的敏感度。第一題的關鍵在於瀏覽器發送 CORS Preflight (OPTIONS) 請求時「不會攜帶 Authorization 標頭或使用者認證資訊」：若開發者誤將 requireAuth 掛在 CORS 中介層之前，OPTIONS 預檢請求會直接被回傳 401 Unauthorized，導致所有前端跨源呼叫全面癱瘓；正確順序應為 X-Response-Time（最外層才能量測完整時間）➔ CORS 處理 ➔ requireAuth ➔ requireRole('admin')。第二題引導學生思考等值條件 (owner_id, status) 置於索引前導、排序欄位 (priority) 接續其後的複合索引結構，以同時消除全表掃描與額外暫存排序 (TEMP B-TREE)。</p></div><div class="bespoke-marp-note" data-index="22" tabindex="0"><p>Lab 07 是本章最核心的綜合實作實驗，完整實踐了本課程「方案 C」的教學藍圖。專案中提供結構完全對稱的 demo-node (Node.js Express) 與 demo-python (Python FastAPI)，兩者皆落實 Router/Service/Repository 三層分離、加鹽 scrypt 密碼雜湊、HttpOnly Cookie 搭配 Bearer Token 雙軌驗證、RBAC 管理員審計守衛、所有權越權防禦與登出即時撤銷。互動前端 demo-client 亦內建瀏覽器模擬器模式，讓學生即便在 GitHub Pages 靜態網頁也能立刻操作完整 API 契約，回到本機後再啟動真實雙後端執行 contract_test.mjs 與 Antigravity 跨語言遷移練習。</p></div><div class="bespoke-marp-note" data-index="23" tabindex="0"><p>本頁匯整 Ch07 兩題概念核對問答、課堂管線與索引思辨之參考解答，以及全章四大工程心法。從下週第八章開始，我們將延續本章對單體架構、Redis 集中式狀態與無狀態服務的基礎認識，將視角從「單台後端應用程式」拉升至「整體 Web 系統架構演進」，深入剖析系統如何從小型單體逐步擴展為具備負載平衡、快取策略、讀寫分離與非同步佇列的中大型分散式系統。</p></div><script>/*!! License: https://unpkg.com/@marp-team/marp-cli@4.2.0/lib/bespoke.js.LICENSE.txt */
+!function(){"use strict";function e(e){return e&&e.__esModule&&Object.prototype.hasOwnProperty.call(e,"default")?e.default:e}var t,n,r=(n||(n=1,t={from:function(e,t){var n,r=1===(e.parent||e).nodeType?e.parent||e:document.querySelector(e.parent||e),o=[].filter.call("string"==typeof e.slides?r.querySelectorAll(e.slides):e.slides||r.children,(function(e){return"SCRIPT"!==e.nodeName})),a={},i=function(e,t){return(t=t||{}).index=o.indexOf(e),t.slide=e,t},s=function(e,t){a[e]=(a[e]||[]).filter((function(e){return e!==t}))},c=function(e,t){return(a[e]||[]).reduce((function(e,n){return e&&!1!==n(t)}),!0)},l=function(e,t){o[e]&&(n&&c("deactivate",i(n,t)),n=o[e],c("activate",i(n,t)))},d=function(e,t){var r=o.indexOf(n)+e;c(e>0?"next":"prev",i(n,t))&&l(r,t)},u={off:s,on:function(e,t){return(a[e]||(a[e]=[])).push(t),s.bind(null,e,t)},fire:c,slide:function(e,t){if(!arguments.length)return o.indexOf(n);c("slide",i(o[e],t))&&l(e,t)},next:d.bind(null,1),prev:d.bind(null,-1),parent:r,slides:o,destroy:function(e){c("destroy",i(n,e)),a={}}};return(t||[]).forEach((function(e){e(u)})),n||l(0),u}}),t),o=e(r);const a=document.body,i=(...e)=>history.replaceState(...e),s="",c="presenter",l="next",d=["",c,l],u="bespoke-marp-",f=`data-${u}`,m=(e,{protocol:t,host:n,pathname:r,hash:o}=location)=>{const a=e.toString();return`${t}//${n}${r}${a?"?":""}${a}${o}`},g=()=>a.dataset.bespokeView,p=e=>new URLSearchParams(location.search).get(e),v=(e,t={})=>{const n={location,setter:i,...t},r=new URLSearchParams(n.location.search);for(const t of Object.keys(e)){const n=e[t];"string"==typeof n?r.set(t,n):r.delete(t)}try{n.setter({...window.history.state??{}},"",m(r,n.location))}catch(e){console.error(e)}},h=(()=>{const e="bespoke-marp";try{return localStorage.setItem(e,e),localStorage.removeItem(e),!0}catch{return!1}})(),y=e=>{try{return localStorage.getItem(e)}catch{return null}},b=(e,t)=>{try{return localStorage.setItem(e,t),!0}catch{return!1}},w=e=>{try{return localStorage.removeItem(e),!0}catch{return!1}},x=(e,t)=>{const n="aria-hidden";t?e.setAttribute(n,"true"):e.removeAttribute(n)},k=e=>{e.parent.classList.add(`${u}parent`),e.slides.forEach((e=>e.classList.add(`${u}slide`))),e.on("activate",(t=>{const n=`${u}active`,r=t.slide,o=r.classList,a=!o.contains(n);if(e.slides.forEach((e=>{e.classList.remove(n),x(e,!0)})),o.add(n),x(r,!1),a){const e=`${n}-ready`;o.add(e),document.body.clientHeight,o.remove(e)}}))},$=e=>{let t=0,n=0;Object.defineProperty(e,"fragments",{enumerable:!0,value:e.slides.map((e=>[null,...e.querySelectorAll("[data-marpit-fragment]")]))});const r=r=>void 0!==e.fragments[t][n+r],o=(r,o)=>{t=r,n=o,e.fragments.forEach(((e,t)=>{e.forEach(((e,n)=>{if(null==e)return;const a=t<r||t===r&&n<=o;e.setAttribute(`${f}fragment`,(a?"":"in")+"active");const i=`${f}current-fragment`;t===r&&n===o?e.setAttribute(i,"current"):e.removeAttribute(i)}))})),e.fragmentIndex=o;const a={slide:e.slides[r],index:r,fragments:e.fragments[r],fragmentIndex:o};e.fire("fragment",a)};e.on("next",(({fragment:a=!0})=>{if(a){if(r(1))return o(t,n+1),!1;const a=t+1;e.fragments[a]&&o(a,0)}else{const r=e.fragments[t].length;if(n+1<r)return o(t,r-1),!1;const a=e.fragments[t+1];a&&o(t+1,a.length-1)}})),e.on("prev",(({fragment:a=!0})=>{if(r(-1)&&a)return o(t,n-1),!1;const i=t-1;e.fragments[i]&&o(i,e.fragments[i].length-1)})),e.on("slide",(({index:t,fragment:n})=>{let r=0;if(void 0!==n){const o=e.fragments[t];if(o){const{length:e}=o;r=-1===n?e-1:Math.min(Math.max(n,0),e-1)}}o(t,r)})),o(0,0)},E=document,L=()=>!(!E.fullscreenEnabled&&!E.webkitFullscreenEnabled),S=()=>!(!E.fullscreenElement&&!E.webkitFullscreenElement),P=e=>{e.fullscreen=()=>{L()&&(async()=>{S()?(E.exitFullscreen||E.webkitExitFullscreen)?.call(E):((e=E.body)=>{(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e)})()})()},document.addEventListener("keydown",(t=>{"f"!==t.key&&"F11"!==t.key||t.altKey||t.ctrlKey||t.metaKey||!L()||(e.fullscreen(),t.preventDefault())}))},_=`${u}inactive`,T=(e=2e3)=>({parent:t,fire:n})=>{const r=t.classList,o=e=>n(`marp-${e?"":"in"}active`);let a;const i=()=>{a&&clearTimeout(a),a=setTimeout((()=>{r.add(_),o()}),e),r.contains(_)&&(r.remove(_),o(!0))};for(const e of["mousedown","mousemove","touchend"])document.addEventListener(e,i);setTimeout(i,0)},I=["AUDIO","BUTTON","INPUT","SELECT","TEXTAREA","VIDEO"],M=e=>{e.parent.addEventListener("keydown",(e=>{if(!e.target)return;const t=e.target;(I.includes(t.nodeName)||"true"===t.contentEditable)&&e.stopPropagation()}))},O=e=>{window.addEventListener("load",(()=>{for(const t of e.slides){const e=t.querySelector("marp-auto-scaling, [data-auto-scaling], [data-marp-fitting]");t.setAttribute(`${f}load`,e?"":"hideable")}}))},A=({interval:e=250}={})=>t=>{document.addEventListener("keydown",(e=>{if(" "===e.key&&e.shiftKey)t.prev();else if("ArrowLeft"===e.key||"ArrowUp"===e.key||"PageUp"===e.key)t.prev({fragment:!e.shiftKey});else if(" "!==e.key||e.shiftKey)if("ArrowRight"===e.key||"ArrowDown"===e.key||"PageDown"===e.key)t.next({fragment:!e.shiftKey});else if("End"===e.key)t.slide(t.slides.length-1,{fragment:-1});else{if("Home"!==e.key)return;t.slide(0)}else t.next();e.preventDefault()}));let n,r,o=0;t.parent.addEventListener("wheel",(a=>{let i=!1;const s=(e,t)=>{e&&(i=i||((e,t)=>((e,t)=>{const n="X"===t?"Width":"Height";return e[`client${n}`]<e[`scroll${n}`]})(e,t)&&((e,t)=>{const{overflow:n}=e,r=e[`overflow${t}`];return"auto"===n||"scroll"===n||"auto"===r||"scroll"===r})(getComputedStyle(e),t))(e,t)),e?.parentElement&&s(e.parentElement,t)};if(0!==a.deltaX&&s(a.target,"X"),0!==a.deltaY&&s(a.target,"Y"),i)return;a.preventDefault();const c=Math.sqrt(a.deltaX**2+a.deltaY**2);if(void 0!==a.wheelDelta){if(void 0===a.webkitForce&&Math.abs(a.wheelDelta)<40)return;if(a.deltaMode===a.DOM_DELTA_PIXEL&&c<4)return}else if(a.deltaMode===a.DOM_DELTA_PIXEL&&c<12)return;r&&clearTimeout(r),r=setTimeout((()=>{n=0}),e);const l=Date.now()-o<e,d=c<=n;if(n=c,l||d)return;let u;(a.deltaX>0||a.deltaY>0)&&(u="next"),(a.deltaX<0||a.deltaY<0)&&(u="prev"),u&&(t[u](),o=Date.now())}))},C=(e=`.${u}osc`)=>{const t=document.querySelector(e);if(!t)return()=>{};const n=(e,n)=>{t.querySelectorAll(`[${f}osc=${JSON.stringify(e)}]`).forEach(n)};return L()||n("fullscreen",(e=>e.style.display="none")),h||n("presenter",(e=>{e.disabled=!0,e.title="Presenter view is disabled due to restricted localStorage."})),e=>{t.addEventListener("click",(t=>{if(t.target instanceof HTMLElement){const{bespokeMarpOsc:n}=t.target.dataset;n&&t.target.blur();const r={fragment:!t.shiftKey};"next"===n?e.next(r):"prev"===n?e.prev(r):"fullscreen"===n?e?.fullscreen():"presenter"===n&&e.openPresenterView()}})),e.parent.appendChild(t),e.on("activate",(({index:t})=>{n("page",(n=>n.textContent=`Page ${t+1} of ${e.slides.length}`))})),e.on("fragment",(({index:t,fragments:r,fragmentIndex:o})=>{n("prev",(e=>e.disabled=0===t&&0===o)),n("next",(n=>n.disabled=t===e.slides.length-1&&o===r.length-1))})),e.on("marp-active",(()=>x(t,!1))),e.on("marp-inactive",(()=>x(t,!0))),L()&&(e=>{for(const t of["","webkit"])E.addEventListener(t+"fullscreenchange",e)})((()=>n("fullscreen",(e=>e.classList.toggle("exit",L()&&S())))))}},D=e=>{window.addEventListener("message",(t=>{if(t.origin!==window.origin)return;const[n,r]=t.data.split(":");if("navigate"===n){const[t,n]=r.split(",");let o=Number.parseInt(t,10),a=Number.parseInt(n,10)+1;a>=e.fragments[o].length&&(o+=1,a=0),e.slide(o,{fragment:a})}}))};var N,B,q,K,F,j,V,U={exports:{}},X=(N||(N=1,U.exports=(B=["area","base","br","col","command","embed","hr","img","input","keygen","link","meta","param","source","track","wbr"],q=function(e){return String(e).replace(/[&<>"']/g,(function(e){return"&"+K[e]+";"}))},K={"&":"amp","<":"lt",">":"gt",'"':"quot","'":"apos"},F="dangerouslySetInnerHTML",j={className:"class",htmlFor:"for"},V={},function(e,t){var n=[],r="";t=t||{};for(var o=arguments.length;o-- >2;)n.push(arguments[o]);if("function"==typeof e)return t.children=n.reverse(),e(t);if(e){if(r+="<"+e,t)for(var a in t)!1!==t[a]&&null!=t[a]&&a!==F&&(r+=" "+(j[a]?j[a]:q(a))+'="'+q(t[a])+'"');r+=">"}if(-1===B.indexOf(e)){if(t[F])r+=t[F].__html;else for(;n.length;){var i=n.pop();if(i)if(i.pop)for(var s=i.length;s--;)n.push(i[s]);else r+=!0===V[i]?i:q(i)}r+=e?"</"+e+">":""}return V[r]=!0,r})),U.exports),H=e(X);const R=({children:e})=>H(null,null,...e),W=`${u}presenter-`,J={container:`${W}container`,dragbar:`${W}dragbar-container`,next:`${W}next`,nextContainer:`${W}next-container`,noteContainer:`${W}note-container`,noteWrapper:`${W}note-wrapper`,noteButtons:`${W}note-buttons`,infoContainer:`${W}info-container`,infoPage:`${W}info-page`,infoPageText:`${W}info-page-text`,infoPagePrev:`${W}info-page-prev`,infoPageNext:`${W}info-page-next`,noteButtonsBigger:`${W}note-bigger`,noteButtonsSmaller:`${W}note-smaller`,infoTime:`${W}info-time`,infoTimer:`${W}info-timer`},Y=e=>{const{title:t}=document;document.title="[Presenter view]"+(t?` - ${t}`:"");const n={},r=e=>(n[e]=n[e]||document.querySelector(`.${e}`),n[e]);document.body.appendChild((e=>{const t=document.createElement("div");return t.className=J.container,t.appendChild(e),t.insertAdjacentHTML("beforeend",H(R,null,H("div",{class:J.nextContainer},H("iframe",{class:J.next,src:"?view=next"})),H("div",{class:J.dragbar}),H("div",{class:J.noteContainer},H("div",{class:J.noteWrapper}),H("div",{class:J.noteButtons},H("button",{class:J.noteButtonsSmaller,tabindex:"-1",title:"Smaller notes font size"},"Smaller notes font size"),H("button",{class:J.noteButtonsBigger,tabindex:"-1",title:"Bigger notes font size"},"Bigger notes font size"))),H("div",{class:J.infoContainer},H("div",{class:J.infoPage},H("button",{class:J.infoPagePrev,tabindex:"-1",title:"Previous"},"Previous"),H("span",{class:J.infoPageText}),H("button",{class:J.infoPageNext,tabindex:"-1",title:"Next"},"Next")),H("time",{class:J.infoTime,title:"Current time"}),H("time",{class:J.infoTimer,title:"Timer"})))),t})(e.parent)),(e=>{let t=!1;r(J.dragbar).addEventListener("mousedown",(()=>{t=!0,r(J.dragbar).classList.add("active")})),window.addEventListener("mouseup",(()=>{t=!1,r(J.dragbar).classList.remove("active")})),window.addEventListener("mousemove",(e=>{if(!t)return;const n=e.clientX/document.documentElement.clientWidth*100;r(J.container).style.setProperty("--bespoke-marp-presenter-split-ratio",`${Math.max(0,Math.min(100,n))}%`)})),r(J.nextContainer).addEventListener("click",(()=>e.next()));const n=r(J.next),o=(a=n,(e,t)=>a.contentWindow?.postMessage(`navigate:${e},${t}`,"null"===window.origin?"*":window.origin));var a;n.addEventListener("load",(()=>{r(J.nextContainer).classList.add("active"),o(e.slide(),e.fragmentIndex),e.on("fragment",(({index:e,fragmentIndex:t})=>o(e,t)))}));const i=document.querySelectorAll(".bespoke-marp-note");i.forEach((e=>{e.addEventListener("keydown",(e=>e.stopPropagation())),r(J.noteWrapper).appendChild(e)})),e.on("activate",(()=>i.forEach((t=>t.classList.toggle("active",t.dataset.index==e.slide())))));let s=0;const c=e=>{s=Math.max(-5,s+e),r(J.noteContainer).style.setProperty("--bespoke-marp-note-font-scale",(1.2**s).toFixed(4))},l=()=>c(1),d=()=>c(-1),u=r(J.noteButtonsBigger),f=r(J.noteButtonsSmaller);u.addEventListener("click",(()=>{u.blur(),l()})),f.addEventListener("click",(()=>{f.blur(),d()})),document.addEventListener("keydown",(e=>{"+"===e.key&&l(),"-"===e.key&&d()}),!0),e.on("activate",(({index:t})=>{r(J.infoPageText).textContent=`${t+1} / ${e.slides.length}`}));const m=r(J.infoPagePrev),g=r(J.infoPageNext);m.addEventListener("click",(t=>{m.blur(),e.prev({fragment:!t.shiftKey})})),g.addEventListener("click",(t=>{g.blur(),e.next({fragment:!t.shiftKey})})),e.on("fragment",(({index:t,fragments:n,fragmentIndex:r})=>{m.disabled=0===t&&0===r,g.disabled=t===e.slides.length-1&&r===n.length-1}));let p=new Date;const v=()=>{const e=new Date,t=e=>`${Math.floor(e)}`.padStart(2,"0"),n=e.getTime()-p.getTime(),o=t(n/1e3%60),a=t(n/1e3/60%60),i=t(n/36e5%24);r(J.infoTime).textContent=e.toLocaleTimeString(),r(J.infoTimer).textContent=`${i}:${a}:${o}`};v(),setInterval(v,250),r(J.infoTimer).addEventListener("click",(()=>{p=new Date}))})(e)},z=e=>{if(!(e=>e.syncKey&&"string"==typeof e.syncKey)(e))throw new Error("The current instance of Bespoke.js is invalid for Marp bespoke presenter plugin.");Object.defineProperties(e,{openPresenterView:{enumerable:!0,value:G},presenterUrl:{enumerable:!0,get:Q}}),h&&document.addEventListener("keydown",(t=>{"p"!==t.key||t.altKey||t.ctrlKey||t.metaKey||(t.preventDefault(),e.openPresenterView())}))};function G(){const{max:e,floor:t}=Math,n=e(t(.85*window.innerWidth),640),r=e(t(.85*window.innerHeight),360);return window.open(this.presenterUrl,W+this.syncKey,`width=${n},height=${r},menubar=no,toolbar=no`)}function Q(){const e=new URLSearchParams(location.search);return e.set("view","presenter"),e.set("sync",this.syncKey),m(e)}const Z=e=>{const t=g();return t===l&&e.appendChild(document.createElement("span")),{[s]:z,[c]:Y,[l]:D}[t]},ee=e=>{e.on("activate",(t=>{document.querySelectorAll(".bespoke-progress-parent > .bespoke-progress-bar").forEach((n=>{n.style.flexBasis=100*t.index/(e.slides.length-1)+"%"}))}))},te=e=>{const t=Number.parseInt(e,10);return Number.isNaN(t)?null:t},ne=(e={})=>{const t={history:!0,...e};return e=>{let n=!0;const r=e=>{const t=n;try{return n=!0,e()}finally{n=t}},o=(t={fragment:!0})=>{let n=t.fragment?te(p("f")||""):null;((t,n)=>{const{min:r,max:o}=Math,{fragments:a,slides:i}=e,s=o(0,r(t,i.length-1)),c=o(0,r(n||0,a[s].length-1));s===e.slide()&&c===e.fragmentIndex||e.slide(s,{fragment:c})})((()=>{if(location.hash){const[t]=location.hash.slice(1).split(":~:");if(/^\d+$/.test(t))return(te(t)??1)-1;const r=document.getElementById(t)||document.querySelector(`a[name="${CSS.escape(t)}"]`);if(r){const{length:t}=e.slides;for(let o=0;o<t;o+=1)if(e.slides[o].contains(r)){const t=e.fragments?.[o],a=r.closest("[data-marpit-fragment]");if(t&&a){const e=t.indexOf(a);e>=0&&(n=e)}return o}}}return 0})(),n)};e.on("fragment",(({index:e,fragmentIndex:r})=>{n||v({f:0===r||r.toString()},{location:{...location,hash:`#${e+1}`},setter:(...e)=>t.history?history.pushState(...e):history.replaceState(...e)})})),setTimeout((()=>{o(),window.addEventListener("hashchange",(()=>r((()=>{o({fragment:!1}),v({f:void 0})})))),window.addEventListener("popstate",(()=>{n||r((()=>o()))})),n=!1}),0)}},re=(e={})=>{const t=e.key||window.history.state?.marpBespokeSyncKey||Math.random().toString(36).slice(2),n=`bespoke-marp-sync-${t}`;var r;r={marpBespokeSyncKey:t},v({},{setter:(e,...t)=>i({...e,...r},...t)});const o=()=>{const e=y(n);return e?JSON.parse(e):Object.create(null)},a=e=>{const t=o(),r={...t,...e(t)};return b(n,JSON.stringify(r)),r},s=()=>{window.removeEventListener("pageshow",s),a((e=>({reference:(e.reference||0)+1})))};return e=>{s(),Object.defineProperty(e,"syncKey",{value:t,enumerable:!0});let r=!0;setTimeout((()=>{e.on("fragment",(e=>{r&&a((()=>({index:e.index,fragmentIndex:e.fragmentIndex})))}))}),0),window.addEventListener("storage",(t=>{if(t.key===n&&t.oldValue&&t.newValue){const n=JSON.parse(t.oldValue),o=JSON.parse(t.newValue);if(n.index!==o.index||n.fragmentIndex!==o.fragmentIndex)try{r=!1,e.slide(o.index,{fragment:o.fragmentIndex,forSync:!0})}finally{r=!0}}}));const i=()=>{const{reference:e}=o();void 0===e||e<=1?w(n):a((()=>({reference:e-1})))};window.addEventListener("pagehide",(e=>{e.persisted&&window.addEventListener("pageshow",s),i()})),e.on("destroy",i)}},{PI:oe,abs:ae,sqrt:ie,atan2:se}=Math,ce={passive:!0},le=({slope:e=-.7,swipeThreshold:t=30}={})=>n=>{let r;const o=n.parent,a=e=>{const t=o.getBoundingClientRect();return{x:e.pageX-(t.left+t.right)/2,y:e.pageY-(t.top+t.bottom)/2}};o.addEventListener("touchstart",(({touches:e})=>{r=1===e.length?a(e[0]):void 0}),ce),o.addEventListener("touchmove",(e=>{if(r)if(1===e.touches.length){e.preventDefault();const t=a(e.touches[0]),n=t.x-r.x,o=t.y-r.y;r.delta=ie(ae(n)**2+ae(o)**2),r.radian=se(n,o)}else r=void 0})),o.addEventListener("touchend",(o=>{if(r){if(r.delta&&r.delta>=t&&r.radian){const t=(r.radian-e+oe)%(2*oe)-oe;n[t<0?"next":"prev"](),o.stopPropagation()}r=void 0}}),ce)},de=new Map;de.clear(),de.set("none",{backward:{both:void 0,incoming:void 0,outgoing:void 0},forward:{both:void 0,incoming:void 0,outgoing:void 0}});const ue={both:"",outgoing:"outgoing-",incoming:"incoming-"},fe={forward:"",backward:"-backward"},me=e=>`--marp-bespoke-transition-animation-${e}`,ge=e=>`--marp-transition-${e}`,pe=me("name"),ve=me("duration"),he=e=>new Promise((t=>{const n={},r=document.createElement("div"),o=e=>{r.remove(),t(e)};r.addEventListener("animationstart",(()=>o(n))),Object.assign(r.style,{animationName:e,animationDuration:"1s",animationFillMode:"both",animationPlayState:"paused",position:"absolute",pointerEvents:"none"}),document.body.appendChild(r);const a=getComputedStyle(r).getPropertyValue(ge("duration"));a&&Number.parseFloat(a)>=0&&(n.defaultDuration=a),((e,t)=>{requestAnimationFrame((()=>{e.style.animationPlayState="running",requestAnimationFrame((()=>t(void 0)))}))})(r,o)})),ye=async e=>de.has(e)?de.get(e):(e=>{const t={},n=[];for(const[r,o]of Object.entries(ue))for(const[a,i]of Object.entries(fe)){const s=`marp-${o}transition${i}-${e}`;n.push(he(s).then((e=>{t[a]=t[a]||{},t[a][r]=e?{...e,name:s}:void 0})))}return Promise.all(n).then((()=>t))})(e).then((t=>(de.set(e,t),t))),be=e=>Object.values(e).flatMap(Object.values).every((e=>!e)),we=(e,{type:t,backward:n})=>{const r=e[n?"backward":"forward"],o=(()=>{const e=r[t],n=e=>({[pe]:e.name});if(e)return n(e);if(r.both){const e=n(r.both);return"incoming"===t&&(e[me("direction")]="reverse"),e}})();return!o&&n?we(e,{type:t,backward:!1}):o||{[pe]:"__bespoke_marp_transition_no_animation__"}},xe=e=>{if(e)try{const t=JSON.parse(e);if((e=>{if("object"!=typeof e)return!1;const t=e;return"string"==typeof t.name&&(void 0===t.duration||"string"==typeof t.duration)})(t))return t}catch{}},ke="_tSId",$e="_tA",Ee="bespoke-marp-transition-warming-up",Le=window.matchMedia("(prefers-reduced-motion: reduce)"),Se="__bespoke_marp_transition_reduced_outgoing__",Pe="__bespoke_marp_transition_reduced_incoming__",_e={forward:{both:void 0,incoming:{name:Pe},outgoing:{name:Se}},backward:{both:void 0,incoming:{name:Pe},outgoing:{name:Se}}},Te=e=>{if(!document.startViewTransition)return;const t=t=>(void 0!==t&&(e._tD=t),e._tD);let n;t(!1),((...e)=>{CSS.registerProperty({name:ge("duration"),syntax:"<time>",inherits:!0,initialValue:"-1s"});const t=[...new Set(e).values()];return Promise.all(t.map((e=>ye(e)))).then()})(...Array.from(document.querySelectorAll("section[data-transition], section[data-transition-back]")).flatMap((e=>[e.dataset.transition,e.dataset.transitionBack].flatMap((e=>{const t=xe(e);return[t?.name,t?.builtinFallback?`__builtin__${t.name}`:void 0]})).filter((e=>!!e))))).then((()=>{document.querySelectorAll("style").forEach((e=>{e.innerHTML=e.innerHTML.replace(/--marp-transition-duration:[^;}]*[;}]/g,(e=>e.slice(0,-1)+"!important"+e.slice(-1)))}))}));const r=(n,{back:r,cond:o})=>a=>{const i=t();if(i)return!!a[$e]||!("object"!=typeof i||(i.skipTransition(),!a.forSync));if(!o(a))return!0;const s=e.slides[e.slide()],c=()=>a.back??r,l="data-transition"+(c()?"-back":""),d=s.querySelector(`section[${l}]`);if(!d)return!0;const u=xe(d.getAttribute(l)??void 0);return!u||((async(e,{builtinFallback:t=!0}={})=>{let n=await ye(e);if(be(n)){if(!t)return;return n=await ye(`__builtin__${e}`),be(n)?void 0:n}return n})(u.name,{builtinFallback:u.builtinFallback}).then((e=>{if(!e){t(!0);try{n(a)}finally{t(!1)}return}let r=e;Le.matches&&(console.warn("Use a constant animation to transition because preferring reduced motion by viewer has detected."),r=_e);const o=document.getElementById(ke);o&&o.remove();const i=document.createElement("style");i.id=ke,document.head.appendChild(i),((e,t)=>{const n=[`:root{${ge("direction")}:${t.backward?-1:1};}`,":root:has(.bespoke-marp-inactive){cursor:none;}"],r=t=>{const n=e[t].both?.defaultDuration||e[t].outgoing?.defaultDuration||e[t].incoming?.defaultDuration;return"forward"===t?n:n||r("forward")},o=t.duration||r(t.backward?"backward":"forward");void 0!==o&&n.push(`::view-transition-group(*){${ve}:${o};}`);const a=e=>Object.entries(e).map((([e,t])=>`${e}:${t};`)).join("");return n.push(`::view-transition-old(root){${a(we(e,{...t,type:"outgoing"}))}}`,`::view-transition-new(root){${a(we(e,{...t,type:"incoming"}))}}`),n})(r,{backward:c(),duration:u.duration}).forEach((e=>i.sheet?.insertRule(e)));const s=document.documentElement.classList;s.add(Ee);let l=!1;const d=()=>{l||(n(a),l=!0,s.remove(Ee))},f=()=>{t(!1),i.remove(),s.remove(Ee)};try{t(!0);const e=document.startViewTransition(d);t(e),e.finished.finally(f)}catch(e){console.error(e),d(),f()}})),!1)};e.on("prev",r((t=>e.prev({...t,[$e]:!0})),{back:!0,cond:e=>e.index>0&&!((e.fragment??1)&&n.fragmentIndex>0)})),e.on("next",r((t=>e.next({...t,[$e]:!0})),{cond:t=>t.index+1<e.slides.length&&!(n.fragmentIndex+1<n.fragments.length)})),setTimeout((()=>{e.on("slide",r((t=>e.slide(t.index,{...t,[$e]:!0})),{cond:t=>{const n=e.slide();return t.index!==n&&(t.back=t.index<n,!0)}}))}),0),e.on("fragment",(e=>{n=e}))};let Ie;const Me=()=>(void 0===Ie&&(Ie="wakeLock"in navigator&&navigator.wakeLock),Ie),Oe=async()=>{const e=Me();if(e)try{return await e.request("screen")}catch(e){console.warn(e)}return null},Ae=async()=>{if(!Me())return;let e;const t=()=>{e&&"visible"===document.visibilityState&&Oe()};for(const e of["visibilitychange","fullscreenchange"])document.addEventListener(e,t);return e=await Oe(),e};((e=document.getElementById(":$p"))=>{(()=>{const e=p("view");a.dataset.bespokeView=e===l||e===c?e:""})();const t=(e=>{const t=p(e);return v({[e]:void 0}),t})("sync")||void 0;o.from(e,((...e)=>{const t=d.findIndex((e=>g()===e));return e.map((([e,n])=>e[t]&&n)).filter((e=>e))})([[1,1,0],re({key:t})],[[1,1,1],Z(e)],[[1,1,0],M],[[1,1,1],k],[[1,0,0],T()],[[1,1,1],O],[[1,1,1],ne({history:!1})],[[1,1,0],A()],[[1,1,0],P],[[1,0,0],ee],[[1,1,0],le()],[[1,0,0],C()],[[1,0,0],Te],[[1,1,1],$],[[1,1,0],Ae]))})()}();</script></body></html>

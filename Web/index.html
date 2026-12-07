@@ -586,7 +586,7 @@
     <a href="../" class="hero-home-pill" title="返回 nlh·teach 首頁">nlh&middot;teach</a>
     <span class="hero-badge">前端與現代 Web 平台 · 中英雙語教材</span>
     <h1>網頁程式設計 (Web Programming)</h1>
-    <p>從網際網路與 HTTP 協定出發，循序掌握語意化 HTML5、現代 CSS3 響應式版面與 ES6+ JavaScript DOM 事件驅動開發</p>
+    <p>從 HTTP 協定、語意化 HTML5、現代 CSS3 與 ES6+ DOM 出發，進階至 React ⇄ Vue 3 雙框架、OpenAPI 即時通訊與 Express ⇄ FastAPI 雙後端全端開發</p>
     <div class="hero-actions">
       <a href="lab.html" class="hero-btn-ghost">
         <span>🧪</span>
@@ -602,8 +602,8 @@
   <main class="container">
     <div class="view-toolbar">
       <div class="view-toolbar-title">
-        <span>📚 課程單元、雙語簡報與實作範例（Ch01–Ch04）</span>
-        <span class="view-toolbar-count">共 4 個核心單元</span>
+        <span>📚 課程單元、雙語簡報與實作範例（Ch01–Ch07）</span>
+        <span class="view-toolbar-count">共 7 個核心單元</span>
       </div>
       <div class="view-toggle" role="group" aria-label="切換顯示模式">
         <button type="button" class="view-btn active" id="btnGridView" data-view="grid" aria-pressed="true">
@@ -763,6 +763,121 @@
               <a href="lab.html?file=Lecture/source/ch04t_js.md" class="dropdown-item" target="_blank">
                 <span class="item-icon">📖</span>
                 <div><div class="item-title">Ch04 課程講義閱讀 (Markdown)</div><div class="item-desc">Event Loop 機制、不可變陣列與防禦性 DOM 開發</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 05 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 05 · 中英雙語 · 雙框架對照</div>
+          <h2>前端架構演進與現代框架（React ⇄ Vue 3）</h2>
+          <div class="card-en-sub">Frontend Architectures &amp; Modern Frameworks (React &amp; Vue 3)</div>
+          <p>MPA / SPA / SSR-Hydration / Islands 四大渲染架構與四大框架更新引擎，並以同一規格左右對照 React 18+ 與 Vue 3 Composition API 及 AI 跨框架遷移審查。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide05t_framework.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide05e_framework.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 雙框架實習與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 05 學習資源</span><span>React ⇄ Vue 3</span></div>
+              <a href="lab.html?file=LabDemo/u05_framework/lab05_react_vue_dual.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 05：React ⇄ Vue 3 雙框架對照手冊</div><div class="item-desc">20 行 Proxy 響應式、元件切分與 AI 遷移審查</div></div>
+              </a>
+              <a href="LabDemo/u05_framework/demo-react/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">⚛️</span>
+                <div><div class="item-title">開啟 Live Demo (React 18+ 版)</div><div class="item-desc">免建置 ESM React 元件化 Task Tracker</div></div>
+              </a>
+              <a href="LabDemo/u05_framework/demo-vue/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">💚</span>
+                <div><div class="item-title">開啟 Live Demo (Vue 3 版)</div><div class="item-desc">免建置 ESM Vue 3 Composition API 同規格實作</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch05t_framework.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch05 課程講義閱讀 (Markdown)</div><div class="item-desc">四大渲染架構、更新引擎與雙框架完整對照</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 06 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 06 · 中英雙語</div>
+          <h2>Web API、前後端契約與即時通訊</h2>
+          <div class="card-en-sub">Web APIs, OpenAPI Contracts, CORS &amp; Real-Time Web</div>
+          <p>RESTful 冪等性與 RFC 9457 錯誤格式、OpenAPI 3.1 契約優先與 Spec-Driven AI 開發、SOP/CORS 預檢、ETag 304 快取、Cursor 分頁，以及 GraphQL、SSE 與 WebSocket 比較。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide06t_api.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide06e_api.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 實習、Live Demo 與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 06 學習資源</span><span>API / CORS / SSE</span></div>
+              <a href="lab.html?file=LabDemo/u06_api/lab06_rest_cors_sse.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 06：OpenAPI、CORS 與 SSE 實習手冊</div><div class="item-desc">ETag 304 快取、Preflight 除錯與即時串流推播</div></div>
+              </a>
+              <a href="LabDemo/u06_api/demo/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🚀</span>
+                <div><div class="item-title">開啟 Live Demo：API &amp; SSE 互動儀表板</div><div class="item-desc">支援連線本機 server.mjs 與瀏覽器內建模擬模式</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch06t_api.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch06 課程講義閱讀 (Markdown)</div><div class="item-desc">REST/OpenAPI、CORS 機制、快取與即時通訊詳解</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Unit 07 -->
+      <article class="module-card">
+        <div class="card-top">
+          <div class="card-tag">Unit 07 · 中英雙語 · 雙後端對照</div>
+          <h2>後端架構典範、雙語言 API 與身分驗證</h2>
+          <div class="card-en-sub">Backend Paradigms (Django), Express ⇄ FastAPI &amp; Auth</div>
+          <p>深入解析 Django 全端單體 vs. API 分離架構，左右對照 Node.js Express 與 Python FastAPI 分層後端、SQLite 索引與 N+1 優化、Session Cookie vs. JWT 及 OAuth 2.0 PKCE。</p>
+        </div>
+        <div class="card-actions">
+          <div class="slide-btn-row">
+            <a href="Slide/html/slide07t_backend.html" class="btn btn-primary" target="_blank">🖥️ 繁中簡報 (HTML)</a>
+            <a href="Slide/html/slide07e_backend.html" class="btn btn-en" target="_blank">🌐 English Slides</a>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🛠️ LabDemo 雙後端實習與講義</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header"><span>Unit 07 學習資源</span><span>Express ⇄ FastAPI</span></div>
+              <a href="lab.html?file=LabDemo/u07_backend/lab07_dual_backend_auth.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">🧪</span>
+                <div><div class="item-title">Lab 07：雙後端契約實作與驗證手冊</div><div class="item-desc">Express + FastAPI 雙伺服器、契約測試與索引實測</div></div>
+              </a>
+              <a href="LabDemo/u07_backend/demo-client/index.html" class="dropdown-item" target="_blank">
+                <span class="item-icon">🔁</span>
+                <div><div class="item-title">開啟 Live Demo：一鍵切換雙後端前端</div><div class="item-desc">零修改前端切換 :3001 Express / :8000 FastAPI / 模擬器</div></div>
+              </a>
+              <a href="lab.html?file=Lecture/source/ch07t_backend.md" class="dropdown-item" target="_blank">
+                <span class="item-icon">📖</span>
+                <div><div class="item-title">Ch07 課程講義閱讀 (Markdown)</div><div class="item-desc">Django 全端架構、雙後端分層、持久化與 OAuth 2.0</div></div>
               </a>
             </div>
           </div>

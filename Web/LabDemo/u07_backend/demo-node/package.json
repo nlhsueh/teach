@@ -1,0 +1,16 @@
+{
+  "name": "web-lab07-node-express",
+  "version": "1.0.0",
+  "description": "Ch07 Dual-Backend Lab: Clean Layered Node.js Express API with SQLite & Scrypt Auth",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

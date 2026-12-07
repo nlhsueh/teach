@@ -11,7 +11,7 @@
 本課程針對**資訊工程學系學生**設計，跳脫單純切版與背誦單一框架語法的訓練，改以**系統思維、底層協定、架構演進、資安防禦與軟體工程治理**為主軸，貫穿 4 大階段共 10 個章節：
 
 1. **階段一｜Web 平台與原生前端基石（Ch01–Ch04，✅ 已建置）**：從 HTTP/HTTPS、瀏覽器渲染管線出發，扎實掌握語意化 HTML5、現代 CSS3 與 ES6+ DOM 互動。
-2. **階段二｜現代框架與全端通訊契約（Ch05–Ch07，📋 規劃中）**：由控制反轉與狀態同步剖析前端框架原理，銜接 REST/即時通訊 API 契約與分層後端資料持久化。
+2. **階段二｜現代框架與全端通訊契約（Ch05–Ch07，✅ 已建置）**：由控制反轉與狀態同步剖析前端框架原理，銜接 REST/即時通訊 API 契約與分層後端資料持久化。
 3. **階段三｜系統規模化與架構演進（Ch08，📋 規劃中）**：系統化比較**小型單體 ➔ 中型負載平衡與快取 ➔ 大型分散式微服務**之工程權衡。
 4. **階段四｜Web 資安攻防與軟體工程（Ch09–Ch10，📋 規劃中）**：落實 OWASP Top 10 攻防實作、自動化測試金字塔、效能指標（Core Web Vitals）與 CI/CD 流水線。
 
@@ -25,10 +25,10 @@
 | W02–03 | **Ch02** | 語意化 HTML5 與現代文件結構<br>*Semantic HTML5 & Modern Document Architecture* | ✅ 已完成 | `u02_html`：校園科技論壇報名頁 | CCQ ×2、無障礙地標審查、`div`-soup 重構作業 |
 | W04–05 | **Ch03** | 現代 CSS3 樣式、版面配置與響應式設計<br>*Modern CSS3 Styling, Layout & RWD* | ✅ 已完成 | `u03_css`：零 JS 純 CSS 響應式展間 | CCQ ×2、權重計算練習、Flex/Grid 卡片重構 |
 | W06–07 | **Ch04** | 現代 JavaScript (ES6+)、DOM 與事件驅動<br>*Modern JavaScript, DOM & Event-Driven UI* | ✅ 已完成 | `u04_js`：Study Sprint Task Tracker | CCQ ×2、XSS/Event Loop 除錯、事件委派實作 |
-| W08 | **Ch05** | 前端架構演進與現代框架雙語實戰（React ⇄ Vue 3）<br>*Frontend Architectures & Modern Frameworks (React & Vue 3)* | 📋 規劃中 | `u05_framework`：React & Vue 3 雙實作任務看板 | CCQ ×2、Proxy 響應式實驗、AI 跨框架遷移與審查 |
+| W08 | **Ch05** | 前端架構演進與現代框架雙語實戰（React ⇄ Vue 3）<br>*Frontend Architectures & Modern Frameworks (React & Vue 3)* | ✅ 已完成 | `u05_framework`：React & Vue 3 雙實作任務看板 | CCQ ×2、Proxy 響應式實驗、AI 跨框架遷移與審查 |
 | W09 | — | **期中評量與階段整合檢核（Ch01–Ch05）** | — | 期中實作小專題（前端互動 SPA） | 筆試／上機實作評量 |
-| W10–11 | **Ch06** | Web API、前後端契約與即時通訊<br>*Web APIs, Contracts & Real-Time Web* | 📋 規劃中 | `u06_api`：OpenAPI 串接與 SSE 即時看板 | CCQ ×2、CORS 除錯診斷、API 契約設計題 |
-| W12–13 | **Ch07** | 後端架構典範、雙語言 API 實戰與身分驗證<br>*Backend Paradigms, Dual APIs (Express & FastAPI) & Auth* | 📋 規劃中 | `u07_backend`：Express & FastAPI 雙後端契約實作 | CCQ ×2、N+1 索引實測、AI 跨語言遷移與契約驗證 |
+| W10–11 | **Ch06** | Web API、前後端契約與即時通訊<br>*Web APIs, Contracts & Real-Time Web* | ✅ 已完成 | `u06_api`：OpenAPI 串接與 SSE 即時看板 | CCQ ×2、CORS 除錯診斷、API 契約設計題 |
+| W12–13 | **Ch07** | 後端架構典範、雙語言 API 實戰與身分驗證<br>*Backend Paradigms, Dual APIs (Express & FastAPI) & Auth* | ✅ 已完成 | `u07_backend`：Express & FastAPI 雙後端契約實作 | CCQ ×2、N+1 索引實測、AI 跨語言遷移與契約驗證 |
 | W14 | **Ch08** | Web 系統架構演進：小型、中型到大型<br>*Web System Architecture: Small to Large Scale* | 📋 規劃中 | `u08_architecture`：Docker Compose 快取壓測 | CCQ ×2、架構評審工作坊、瓶頸分析計算題 |
 | W15 | **Ch09** | Web 資安攻防與 OWASP Top 10<br>*Web Security & Secure-by-Design* | 📋 規劃中 | `u09_security`：Break & Fix 弱點修補沙盒 | CCQ ×2、紅藍隊滲透演練、程式碼弱點修補 |
 | W16 | **Ch10** | Web 軟體工程、測試自動化、效能與 CI/CD<br>*Web SE, Automated Testing, Perf & CI/CD* | 📋 規劃中 | `u10_se_devops`：Vitest + Playwright + CI | CCQ ×2、Core Web Vitals 調校、CI 流水線實作 |
@@ -64,7 +64,7 @@
 
 ### Unit 02｜語意化 HTML5 與現代文件結構（✅ 已建置）
 
-- **簡報與講義**：`Slide/md-tw/slide02t_html.md`、`Slide/md-en/slide02e_html.md`（22 頁對齊）、`Lecture/source/ch02t_html.md`
+- **簡報與講義**：`Slide/md-tw/slide02t_html.md`、`Slide/md-en/slide02e_html.md`（54 頁對齊，含 DOM 樹狀 SVG ＋ 3 組互動實驗室 ＋ 5 題 CCQ）、`Lecture/source/ch02t_html.md`
 - **核心涵蓋主題**：
   - 2.1 HTML5 文件骨架、DOM 樹與布林屬性規範
   - 2.2 語意地標（`<header>`、`<nav>`、`<main>`、`<search>`、`<article>`、`<aside>`、`<footer>`）與標題階層
@@ -87,7 +87,7 @@
 
 ### Unit 03｜現代 CSS3 樣式、版面配置與響應式設計（✅ 已建置）
 
-- **簡報與講義**：`Slide/md-tw/slide03t_css.md`、`Slide/md-en/slide03e_css.md`（25 頁對齊）、`Lecture/source/ch03t_css.md`
+- **簡報與講義**：`Slide/md-tw/slide03t_css.md`、`Slide/md-en/slide03e_css.md`（60 頁對齊，含 7 大類選擇器全解析 ＋ 4 組互動實驗室 ＋ 6 題 CCQ）、`Lecture/source/ch03t_css.md`
 - **核心涵蓋主題**：
   - 3.1 串接演算法、權重計算 `(ID, Class, Element)` 與 Cascade Layers（`@layer`）、現代選擇器（`:is()`、`:where()`、`:not()`、`:has()`）
   - 3.2 盒模型（`border-box` vs `content-box`）、邏輯屬性（`padding-inline` / `margin-block`）與設計權杖（Custom Properties）
@@ -111,7 +111,7 @@
 
 ### Unit 04｜現代 JavaScript (ES6+)、DOM 與事件驅動介面（✅ 已建置）
 
-- **簡報與講義**：`Slide/md-tw/slide04t_js.md`、`Slide/md-en/slide04e_js.md`（22 頁對齊）、`Lecture/source/ch04t_js.md`
+- **簡報與講義**：`Slide/md-tw/slide04t_js.md`、`Slide/md-en/slide04e_js.md`（56 頁對齊，含 6 組架構 SVG ＋ 3 組互動實驗室 ＋ 6 題 CCQ）、`Lecture/source/ch04t_js.md`
 - **核心涵蓋主題**：
   - 4.1 ES6+ 現代語法（`const`/`let` 區塊作用域、`===`、解構、展開、箭頭函式、ES Modules）
   - 4.2 函數式資料轉換與現代內建原語（`.toSorted()`、`.with()`、`structuredClone()`、`Object.groupBy()`、`URLSearchParams`）
@@ -132,9 +132,9 @@
 
 ---
 
-### Unit 05｜前端架構演進與現代框架雙語實戰：React ⇄ Vue 3（📋 規劃中）
+### Unit 05｜前端架構演進與現代框架雙語實戰：React ⇄ Vue 3（✅ 已建置）
 
-- **預計檔案**：`Slide/md-tw/slide05t_framework.md`、`Slide/md-en/slide05e_framework.md`（24–26 頁）、`Lecture/source/ch05t_framework.md`
+- **簡報與講義**：`Slide/md-tw/slide05t_framework.md`、`Slide/md-en/slide05e_framework.md`（24 頁對齊）、`Lecture/source/ch05t_framework.md`
 - **核心涵蓋主題（「先講架構演進，再雙框架並排對照」）**：
   - 5.1 頁面與渲染架構演進：**MPA / 傳統 SSR ➔ SPA / CSR ➔ 混合式 Meta-Framework（SSR + Hydration + SSG，如 Next.js / Nuxt）➔ Islands 群島架構（Astro）**
   - 5.2 四大前端框架底層更新引擎全景：從 Ch04 命令式 DOM 到**宣告式 UI（`UI = f(State)`）**與控制反轉（IoC），以同一計數器範例並排比較 **React（Virtual DOM）**、**Vue 3（ES6 Proxy）**、**Angular（DI 容器＋Signals）** 與 **Svelte 5（編譯期無 VDOM）**
@@ -155,9 +155,9 @@
 
 ---
 
-### Unit 06｜Web API、前後端契約設計與即時通訊（📋 規劃中）
+### Unit 06｜Web API、前後端契約設計與即時通訊（✅ 已建置）
 
-- **預計檔案**：`Slide/md-tw/slide06t_api.md`、`Slide/md-en/slide06e_api.md`（22–24 頁）、`Lecture/source/ch06t_api.md`
+- **簡報與講義**：`Slide/md-tw/slide06t_api.md`、`Slide/md-en/slide06e_api.md`（24 頁對齊）、`Lecture/source/ch06t_api.md`
 - **核心涵蓋主題**：
   - 6.1 RESTful API 設計原則：資源導向 URI、HTTP 語意、冪等性（Idempotency）與標準錯誤格式（RFC 9457 Problem Details）
   - 6.2 契約優先開發（Contract-First）：**OpenAPI 3.1 / Swagger** 規格、Mock Server 與前後端並行開發
@@ -178,9 +178,9 @@
 
 ---
 
-### Unit 07｜後端架構典範、雙語言 API 實戰與身分驗證（📋 規劃中）
+### Unit 07｜後端架構典範、雙語言 API 實戰與身分驗證（✅ 已建置）
 
-- **預計檔案**：`Slide/md-tw/slide07t_backend.md`、`Slide/md-en/slide07e_backend.md`（24–26 頁）、`Lecture/source/ch07t_backend.md`
+- **簡報與講義**：`Slide/md-tw/slide07t_backend.md`、`Slide/md-en/slide07e_backend.md`（24 頁對齊）、`Lecture/source/ch07t_backend.md`
 - **核心涵蓋主題（「先剖析全端單體 vs. API 分離架構光譜，再以 Express ⇄ FastAPI 雙後端對照實作」）**：
   - 7.1 **後端框架架構光譜與全端單體解析**：
     - **經典全端單體（Full-Stack / Batteries-Included）**：以 **Python Django**（對照 Rails / Laravel）深入解析「ORM ＋ MVT 伺服器端 HTML 模板 ＋ Admin 後台 ＋ 內建 Session/CSRF 防護」的全端整合架構，說明何時單體開發效率遠勝前後端分離（銜接 Ch08 單體架構）。
@@ -341,8 +341,8 @@ Web/
 │   └── source/                        # ch01t_*.md ~ ch10t_*.md（講義手冊，無 ASCII 框線圖）
 └── LabDemo/
     ├── README.md                      # 實習專案總索引
-    ├── u01_intro/   ... u04_js/       # ✅ Ch01–Ch04（已建置）
-    └── u05_framework/ ... u10_se_devops/ # 📋 Ch05–Ch10（依序建置）
+    ├── u01_intro/   ... u07_backend/  # ✅ Ch01–Ch07（已建置）
+    └── u08_architecture/ ... u10_se_devops/ # 📋 Ch08–Ch10（待建置）
 ```
 
 ### 品質檢核標準（每章交付必檢）
