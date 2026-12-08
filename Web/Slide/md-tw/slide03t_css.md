@@ -161,6 +161,14 @@ button.btn.is-active {
 - **地雷 2：粗暴全域 `*` 重置**
   `* { margin: 0; padding: 0; }` 會破壞表單控制項與列表原生間距，應針對特定標籤重置
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 畫面成品預覽</span><span>Compound Selector</span></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button type="button" style="padding:5px 11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:12px;">button.btn (一般)</button>
+  <button type="button" style="padding:5px 11px;border-radius:6px;border:1px solid #0f766e;background:#0d9488;color:#fff;font-weight:700;font-size:12px;">button.btn.is-active ✅</button>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -272,6 +280,14 @@ a[href$=".pdf" i]::after {
 
 - **工程優勢**：直接運用既有 HTML 語意屬性（`type`、`href`、`aria-expanded`、`data-*`），減少無意義輔助類別
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 畫面成品預覽</span><span>[href$=".pdf"] &amp; [data-status="error"]</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+  <span style="color:#0f766e;font-weight:600;text-decoration:underline;">課程講義.pdf <strong style="color:#dc2626;font-size:11px;">[PDF]</strong></span>
+  <span style="background:#fef2f2;border-inline-start:4px solid #dc2626;padding:3px 8px;color:#991b1b;font-size:12px;border-radius:4px;">data-status="error" 警告框</span>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -315,6 +331,19 @@ input:user-invalid { border-color: #dc2626; }
 .field:focus-within { background: #f0fdfa; }
 ```
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 互動狀態視覺成品</span><span>:focus-within / :user-invalid / :focus-visible</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+  <div style="background:#f0fdfa;border:1.5px solid #0d9488;border-radius:6px;padding:5px 8px;">
+    <div style="font-size:11px;font-weight:700;color:#0f766e;">.field:focus-within</div>
+    <div style="background:#fff;border:1.5px solid #dc2626;border-radius:4px;padding:2px 6px;font-size:11.5px;color:#991b1b;margin-top:2px;">bad-email <strong>(:user-invalid)</strong></div>
+  </div>
+  <div style="text-align:center;">
+    <span style="display:inline-block;padding:5px 12px;background:#0d9488;color:#fff;border-radius:6px;font-size:12px;font-weight:700;outline:3px solid #0284c7;outline-offset:2px;">Tab 焦點鈕 (:focus-visible)</span>
+  </div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -357,6 +386,15 @@ input:user-invalid { border-color: #dc2626; }
 - `p:nth-child(2)` ➔ 命中<strong>「第一則公告」</strong>（在所有兄弟中排第 2 且剛好是 `p`）
 - `p:nth-of-type(2)` ➔ 命中<strong>「第二則公告」</strong>（在所有 `p` 標籤中排第 2）
 - `p:first-child` ➔ **什麼都沒命中**（因第 1 個子元素是 `h2`！）
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ DOM 子序號與斑馬紋成品對照</span><span>nth-child vs nth-of-type</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px;text-align:center;">
+  <div style="background:#e2e8f0;padding:4px 6px;border-radius:5px;color:#334155;">#1 &lt;h2&gt; 公告列表</div>
+  <div style="background:#ccfbf1;border:1.5px solid #0d9488;padding:4px 6px;border-radius:5px;color:#134e4a;font-weight:700;">#2 &lt;p&gt; 第一則 ➔ nth-child(2)</div>
+  <div style="background:#dbeafe;border:1.5px solid #0284c7;padding:4px 6px;border-radius:5px;color:#1e40af;font-weight:700;">#3 &lt;p&gt; 第二則 ➔ nth-of-type(2)</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -408,6 +446,14 @@ dialog::backdrop {
 - **語法規範**：偽類用單冒號 `:`、偽元素用雙冒號 `::`（計入特異度 C 欄）
 - **無障礙**：`content: "/" / ""` 可避免螢幕報讀器唸出裝飾斜線
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 偽元素渲染成品</span><span>::before &amp; ::backdrop</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+  <div style="font-size:12px;color:#334155;">首頁 <span style="color:#64748b;margin:0 4px;">/</span> CSS3 <span style="color:#64748b;margin:0 4px;">/</span> <strong style="color:#0f766e;">偽元素</strong></div>
+  <div style="background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:6px;"><span style="background:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;color:#0f172a;">&lt;dialog&gt; 浮於遮罩上</span></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -457,6 +503,14 @@ h2:has(+ .subtitle) { margin-block-end: 0.25rem; }
 ```
 
 - **效能原則**：將 `:has()` 錨定於最小範圍容器（如 `.card`），避免掛在 `body` 造成大範圍重算
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ :has() 零 JS 狀態成品</span><span>Checked vs Unchecked</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+  <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:6px;padding:4px 8px;color:#64748b;">☐ 未勾選：灰框卡片</div>
+  <div style="background:#f0fdfa;border:2px solid #0d9488;border-radius:6px;padding:4px 8px;color:#134e4a;font-weight:700;">☑ :has(:checked) 自動亮邊框！</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -511,6 +565,14 @@ Selectors Level 4 的四大功能型偽類大幅提升了樣式表的表達力�
 ```
 
 - **解決經典難題**：當 `.dark` 包著 `.light` 時，傳統層疊無法靠原始碼順序判斷誰在外層；`@scope` 依據**DOM 距離最近者勝出**，並支援 `to (...)` 排除內嵌插槽
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 甜甜圈作用域示意圖</span><span>@scope (.card) to (.slot)</span></div>
+<div style="background:#ccfbf1;border:1.5px solid #0d9488;border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;">
+  <span style="color:#134e4a;font-weight:700;">.card（@scope 套用區 ✅）</span>
+  <span style="background:#ffffff;border:1.5px dashed #94a3b8;border-radius:5px;padding:2px 8px;color:#475569;">.slot（to 邊界隔離 ❌ 不受影響）</span>
+</div>
+</div>
 
 </div>
 </div>
@@ -792,6 +854,17 @@ W3C CSS 層疊規範將衝突屬性裁決劃分為決定性的多階段管線。
 
 - **DevTools 檢視**：Chrome Styles 面板會依 `@layer` 名稱清楚分組顯示覆寫來源
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 層疊優先權階梯圖</span><span>由低 ➔ 高覆寫順序</span></div>
+<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;font-weight:700;">
+  <span style="background:#f1f5f9;color:#64748b;padding:3px 6px;border-radius:4px;">1. reset</span><span>➔</span>
+  <span style="background:#e2e8f0;color:#475569;padding:3px 6px;border-radius:4px;">2. base</span><span>➔</span>
+  <span style="background:#ccfbf1;color:#0f766e;padding:3px 6px;border-radius:4px;border:1px solid #0d9488;">3. components 勝!</span><span>➔</span>
+  <span style="background:#fef3c7;color:#92400e;padding:3px 6px;border-radius:4px;">4. utilities</span><span>➔</span>
+  <span style="background:#fee2e2;color:#991b1b;padding:3px 6px;border-radius:4px;">5. 未分層最高</span>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -911,6 +984,16 @@ CSS Values and Units Level 4 大幅擴充了相對單位家族。rem (Root em) �
   - 一般內文：**≥ 4.5 : 1**
   - 大字標題（≥ 24px 或粗體 ≥ 18.6px）與 UI 邊框：**≥ 3 : 1**
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 實際色彩與對比度渲染成品</span><span>oklch() + color-mix()</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center;font-weight:700;">
+  <div style="background:#f0fdfa;color:#134e4a;padding:5px 4px;border-radius:5px;border:1px solid #99f6e4;">15% Soft ✅</div>
+  <div style="background:#0d9488;color:#ffffff;padding:5px 4px;border-radius:5px;">--brand ✅</div>
+  <div style="background:#0f766e;color:#ffffff;padding:5px 4px;border-radius:5px;">80% Dark ✅</div>
+  <div style="background:#ccfbf1;color:#ffffff;padding:5px 4px;border-radius:5px;border:1px solid #fca5a5;">對比不足 ❌</div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -962,6 +1045,18 @@ h1, h2 {
 
 - **`max-inline-size: 65ch`**：避免寬螢幕單行文字過長導致眼球回掃疲勞
 - **`text-wrap: balance` / `pretty`**：零 JS 解決標題斷行難看與段落孤字問題
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 排版前後成品對照</span><span>Normal vs Balance/Pretty</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+  <div style="background:#fff5f5;border:1px solid #fecaca;padding:5px 7px;border-radius:5px;line-height:1.15;">
+    <strong style="color:#991b1b;">❌ 固定行高+孤字：</strong>行距壓迫難閱讀，標題最後一行孤單剩<strong>字</strong>
+  </div>
+  <div style="background:#f0fdfa;border:1px solid #99f6e4;padding:5px 7px;border-radius:5px;line-height:1.55;">
+    <strong style="color:#0f766e;">✅ line-height: 1.6</strong>：字行呼吸寬裕，標題左右斷行視覺均衡
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1064,6 +1159,16 @@ CSS Custom Properties 是建構可擴充設計系統的核心原語。採用「�
 ```
 
 - **效能留意**：大面積連續動畫化 `backdrop-filter` 會消耗 GPU 繪製預算，宜用於靜態浮層或導覽列
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 四種視覺修飾渲染成品</span><span>Shadow / Gradient / Glass / Outline</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center;">
+  <div style="background:#fff;padding:6px 4px;border-radius:6px;box-shadow:0 1px 2px rgba(15,23,42,.08),0 6px 14px rgba(15,23,42,.14);font-weight:700;">多層陰影</div>
+  <div style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;padding:6px 4px;border-radius:6px;font-weight:700;">線性漸層</div>
+  <div style="background:linear-gradient(45deg,#14b8a6,#f59e0b);padding:3px;border-radius:6px;"><div style="background:rgba(255,255,255,0.72);backdrop-filter:blur(6px);padding:3px;border-radius:4px;font-weight:700;color:#0f172a;">毛玻璃</div></div>
+  <div style="background:#fff;padding:6px 4px;border-radius:6px;outline:2px solid #0d9488;outline-offset:2px;font-weight:700;color:#0f766e;">Outline</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1245,6 +1350,15 @@ Total Rendered Box Width = 220px (Locked) | With Margin = 244px</div>
 
 - **徹底避開折疊**：改用 **Flex / Grid 容器搭配 `gap`**，或於父容器宣告 `display: flow-root` 建立獨立 BFC
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 垂直外距折疊視覺示意</span><span>24px vs 16px ➔ 合併為 24px</span></div>
+<div style="display:flex;flex-direction:column;font-size:11.5px;text-align:center;">
+  <div style="background:#dbeafe;border:1px solid #0284c7;padding:3px 6px;border-radius:4px;font-weight:700;color:#0c4a6e;">上段落 Block A (margin-bottom: 24px)</div>
+  <div style="background:repeating-linear-gradient(45deg,#fef3c7,#fef3c7 5px,#fde68a 5px,#fde68a 10px);border-inline:1px dashed #d97706;padding:3px;color:#92400e;font-weight:700;">↕ 合併間距 = max(24px, 16px) = 24px</div>
+  <div style="background:#ccfbf1;border:1px solid #0d9488;padding:3px 6px;border-radius:4px;font-weight:700;color:#134e4a;">下段落 Block B (margin-top: 16px)</div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1344,6 +1458,15 @@ CSS Logical Properties and Values 規範將傳統綁定螢幕物理方位的 top
 - **動畫要訣**：需淡出動畫時常搭配 `opacity: 0; pointer-events: none;`，避免隱形按鈕誤觸
 - **純視覺隱藏但保留報讀**：使用標準 `.sr-only` 工具類別
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 三種隱藏方式佔位成品</span><span>1 號、2 號(隱藏)、3 號方盒</span></div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">display:none</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3 (補位)</span></div>
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">visibility:hidden</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="border:1.5px dashed #cbd5e1;padding:2px 8px;border-radius:4px;color:#cbd5e1;">空白佔位</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3</span></div>
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">opacity:0</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="border:1.5px dashed #fca5a5;padding:2px 8px;border-radius:4px;color:#991b1b;">透明仍可點擊!</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3</span></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -1386,6 +1509,17 @@ CSS Display Module Level 3 將 display 語意釐清為外部顯示類型（元�
 - **原因 1**：忘記設定 `top` / `inset-block-start` 吸附閾值
 - **原因 2（頭號元凶）**：任一祖先設了 `overflow: hidden` 或 `auto`，導致捲動參照被鎖死！請改用 **`overflow: clip`**
 - **原因 3**：父容器高度跟自己一樣高，沒有剩餘滑動軌道
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ relative + absolute + sticky 視覺架構</span><span>定位參照示意</span></div>
+<div style="position:relative;background:#fff;border:1.5px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;">
+  <div style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;font-weight:700;margin-bottom:5px;">📌 sticky 頂欄 (top: 0，外層禁設 overflow: hidden)</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="color:#475569;">父卡片設 <code>position: relative</code></span>
+    <span style="background:#fef3c7;border:1px solid #d97706;color:#92400e;padding:1px 7px;border-radius:999px;font-weight:700;font-size:11px;">右上角 absolute 徽章</span>
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1433,6 +1567,20 @@ CSS Display Module Level 3 將 display 語意釐清為外部顯示類型（元�
 ```
 
 - **原生捷徑**：原生 `<dialog>` 搭配 `showModal()` 會直接升至瀏覽器 **Top Layer**，無條件高於一切 `z-index`！
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 堆疊上下文階層圖</span><span>父層決定跨組勝負</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+  <div style="background:#f1f5f9;border:1.5px solid #94a3b8;border-radius:6px;padding:5px 7px;">
+    <strong>父層 A (z-index: 1)</strong>
+    <div style="background:#fee2e2;border:1px solid #dc2626;color:#991b1b;padding:2px 6px;border-radius:4px;margin-top:3px;font-weight:700;">子層 A1 (z: 9999 仍被 B 蓋!)</div>
+  </div>
+  <div style="background:#ccfbf1;border:2px solid #0d9488;border-radius:6px;padding:5px 7px;">
+    <strong>父層 B (z-index: 2) 勝!</strong>
+    <div style="background:#0d9488;color:#fff;padding:2px 6px;border-radius:4px;margin-top:3px;font-weight:700;">子層 B1 (z: 1 蓋過 A1)</div>
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1617,6 +1765,14 @@ Flexbox 空間分配演算法先以 flex-basis 決定每個項目在主軸上的
 
 <code>auto</code> 外距推開選單；<code>li + li::before</code> 自動補斜線。
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 成品預覽</span><span>Navbar</span></div>
+<div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;font-size:11px;">
+  <strong style="color:#0f766e;">Logo</strong>
+  <span style="margin-inline-start:auto;color:#475569;">首頁 / 課程</span>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1637,6 +1793,14 @@ Flexbox 空間分配演算法先以 flex-basis 決定每個項目在主軸上的
 
 圖示鎖定絕不壓扁，右側文字區安全截斷與換行。
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 成品預覽</span><span>Media Object</span></div>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;font-size:11px;">
+  <span style="flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#0d9488;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">JS</span>
+  <span style="flex:1;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#334155;">超長標題安全省略不撐破欄位</span>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1655,6 +1819,14 @@ Flexbox 空間分配演算法先以 flex-basis 決定每個項目在主軸上的
 ```
 
 不論摘要字數長短，所有並排卡片按鈕列一律齊底對齊。
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 成品預覽</span><span>Pinned Footer</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;height:52px;font-size:10.5px;">
+  <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;"><span>短文</span><span style="margin-top:auto;background:#0d9488;color:#fff;border-radius:3px;text-align:center;">查看</span></div>
+  <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;"><span>多行說明文字…</span><span style="margin-top:auto;background:#0d9488;color:#fff;border-radius:3px;text-align:center;">查看</span></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1745,6 +1917,14 @@ Flexbox 空間分配演算法先以 flex-basis 決定每個項目在主軸上的
   - **`auto-fit`**：收合空白軌道為 `0px`，讓現有卡片拉寬填滿整列
   - **`auto-fill`**：保留空白軌道佔位，維持既定欄寬不拉扯卡片
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 僅 2 張卡片時的畫面差異</span><span>auto-fit vs auto-fill</span></div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-align:center;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div style="background:#ccfbf1;color:#134e4a;padding:3px;border-radius:4px;border:1px solid #0d9488;">auto-fit #1 (填滿)</div><div style="background:#ccfbf1;color:#134e4a;padding:3px;border-radius:4px;border:1px solid #0d9488;">auto-fit #2 (填滿)</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"><div style="background:#dbeafe;color:#1e40af;padding:3px;border-radius:4px;">fill #1</div><div style="background:#dbeafe;color:#1e40af;padding:3px;border-radius:4px;">fill #2</div><div style="border:1px dashed #94a3b8;color:#94a3b8;padding:3px;border-radius:4px;">空軌</div><div style="border:1px dashed #94a3b8;color:#94a3b8;padding:3px;border-radius:4px;">空軌</div></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -1779,6 +1959,16 @@ CSS Grid Layout 提供原生的二維欄列同步控管能力。分數單位 fr 
 
 - **極簡置中**：`place-items: center` 一行同時垂直與水平置中（`align-items` + `justify-items` 縮寫）
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ grid-template-areas 渲染骨架</span><span>Dashboard</span></div>
+<div style="display:grid;grid-template-columns:64px 1fr;gap:4px;font-size:10.5px;font-weight:700;text-align:center;">
+  <div style="grid-column:1/-1;background:#134e4a;color:#fff;padding:3px;border-radius:3px;">header (跨兩欄)</div>
+  <div style="background:#fef3c7;color:#92400e;padding:6px 2px;border-radius:3px;">sidebar</div>
+  <div style="background:#ccfbf1;color:#134e4a;padding:6px;border-radius:3px;">main 主內容區</div>
+  <div style="grid-column:1/-1;background:#e2e8f0;color:#334155;padding:3px;border-radius:3px;">footer</div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1797,7 +1987,15 @@ CSS Grid Layout 提供原生的二維欄列同步控管能力。分數單位 fr 
 }
 ```
 
-- **解決多年痛點**：即使三張並排卡片的標題行數不同（1 行 vs. 3 行），**標題底線、摘要起點與底部按鈕**仍能跨卡片完美橫向齊平！
+- **解決多年痛點**：即使標題行數不同（1 行 vs. 3 行），**標題底線與摘要起點**仍能跨卡片橫向齊平！
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ subgrid 跨卡片齊平成品</span><span>橫向基線對齊</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;">
+  <div style="background:#fff;border:1px solid #0d9488;border-radius:4px;padding:4px 6px;"><strong style="display:block;border-bottom:1px solid #5eead4;padding-bottom:8px;">單行標題</strong><span style="color:#475569;">摘要從同一線起</span></div>
+  <div style="background:#fff;border:1px solid #0d9488;border-radius:4px;padding:4px 6px;"><strong style="display:block;border-bottom:1px solid #5eead4;padding-bottom:2px;">兩行較長標題<br>自動拉齊底線</strong><span style="color:#475569;">摘要從同一線起</span></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1966,6 +2164,14 @@ Flexbox 與 CSS Grid 在 CSS 排版體系中屬於互補關係而非取代關係
 ```
 
 - **核心限制**：**容器不可查詢自身**（否則引發循環計算），`@container` 樣式必須作用於容器的子孫元素
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ 同元件隨容器寬度自動變形</span><span>&lt; 30rem 直排 vs ≥ 30rem 橫排</span></div>
+<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;font-size:11px;">
+  <div style="background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 6px;text-align:center;"><div style="background:#ccfbf1;height:14px;border-radius:3px;margin-bottom:3px;"></div><strong>窄側欄直排</strong></div>
+  <div style="background:#fff;border:1.5px solid #0d9488;border-radius:5px;padding:4px 6px;display:flex;align-items:center;gap:6px;"><div style="background:#0d9488;width:28px;height:24px;border-radius:3px;flex-shrink:0;"></div><div><strong>寬主欄自動變橫排</strong><br><span style="color:#64748b;">零 JS 修改 class</span></div></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -2153,6 +2359,14 @@ input, select { font-size: 1rem; } /* ≥ 16px */
 
 - 宣告 **`color-scheme: light dark`** 可讓瀏覽器原生捲軸、日期選擇器與核取方塊自動切換深色外觀
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Light vs Dark 主題雙態成品</span><span>Tokens 連動</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+  <div style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:5px;padding:5px 8px;"><strong>☀️ Light Mode</strong><br><span style="color:#475569;">表面白 / 文字深藍灰</span></div>
+  <div style="background:#132028;color:#f1f5f9;border:1px solid #0d9488;border-radius:5px;padding:5px 8px;"><strong>🌙 Dark Mode</strong><br><span style="color:#94a3b8;">表面深青灰 / 高可讀淺字</span></div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -2247,6 +2461,11 @@ input, select { font-size: 1rem; } /* ≥ 16px */
 - **痛點**：靜態多頁無元件抽離時，HTML class 字串容易重複
 
 </div>
+</div>
+
+<div class="ui-preview" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px;padding:7px 14px;">
+  <div><strong>🖥️ 上方兩段程式碼之統一畫面成品：</strong><span style="font-size:14px;font-weight:700;color:#134e4a;margin-left:6px;">課程公告</span> — <span style="color:#64748b;">本週實習已上線</span></div>
+  <span style="background:#0d9488;color:#fff;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12.5px;white-space:nowrap;">前往查看</span>
 </div>
 
 <div class="callout">

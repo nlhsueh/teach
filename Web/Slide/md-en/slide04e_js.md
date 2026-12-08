@@ -49,12 +49,12 @@ This chapter delivers a full-depth two-week university computer science lecture 
 </div>
 </div>
 <div class="callout">
-🎯 <strong>Core Engineering Theme (3 Interactive Labs + 6 CCQs):</strong> Modern vanilla JavaScript architecture rests on <strong>immutable data flow + XSS-safe DOM rendering + O(1) event delegation + timeout-guarded async I/O</strong>.
+🎯 <strong>Core Engineering Theme (7 Interactive Labs + 6 CCQs):</strong> Modern vanilla JavaScript architecture rests on <strong>immutable data flow + XSS-safe DOM rendering + O(1) event delegation + timeout-guarded async I/O</strong>.
 </div>
 </div>
 
 <!--
-This 56-slide curriculum progresses systematically from engine-level memory and language semantics to browser DOM interfaces and non-blocking network concurrency. Sections 4.1 through 4.3 establish ECMAScript foundations, lexical closures, prototype delegation, and immutable data transformations; Sections 4.4 through 4.6 explore browser host APIs reinforced by three embedded interactive simulators (DOM XSS Defense, Event Propagation, and Event Loop Step-Through). Section 4.7 synthesizes every concept into Lab 04 and establishes the architectural motivation for declarative frameworks in Chapter 05.
+This 62-slide curriculum progresses systematically from engine-level memory and language semantics to browser DOM interfaces and non-blocking network concurrency. Sections 4.1 through 4.3 establish ECMAScript foundations, visual closure & prototype-chain diagrams, and immutable data transformations; Sections 4.4 through 4.6 explore browser host APIs reinforced by seven embedded interactive simulators (Pipeline, DOM State Sync, DOM XSS Defense, Event Propagation, Debounce/Throttle, Event Loop Step-Through, and Async Combinators). Section 4.7 synthesizes every concept into Lab 04's clean architecture and establishes the motivation for declarative frameworks in Chapter 05.
 -->
 
 ---
@@ -613,6 +613,79 @@ A closure is the natural consequence of lexical scoping combined with first-clas
 ---
 <!-- header: '4.2 Functions, Closures, Modules & Prototypes' -->
 
+## 4.2 Visual Anatomy: Closure Heap Capture & `[[Prototype]]` Chain
+
+<div class="card-deck">
+<div class="two-columns">
+<div class="card" style="padding:14px 16px;">
+
+### Closure `[[Environment]]` Heap Capture Diagram
+
+<div class="web-svg-box" style="padding:8px;">
+<svg viewBox="0 0 460 218" width="100%" role="img" aria-label="Closure heap environment capture diagram" style="max-height:220px;display:block;">
+  <rect x="10" y="10" width="204" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="112" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Call Stack (Popped on return)</text>
+  <rect x="26" y="42" width="172" height="36" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="112" y="65" text-anchor="middle" font-size="11.5" fill="#7f1d1d">createCounter() frame freed</text>
+  <rect x="234" y="10" width="216" height="196" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="342" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#134e4a">Memory Heap (Stays Alive)</text>
+  <rect x="250" y="44" width="184" height="58" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="342" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">Lexical Environment</text>
+  <text x="342" y="86" text-anchor="middle" font-size="12" font-family="Fira Code, monospace" fill="#0f766e">count: 0 ➔ 1 ➔ 2</text>
+  <rect x="250" y="128" width="184" height="62" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="342" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">inc() Function Instance</text>
+  <text x="342" y="171" text-anchor="middle" font-size="11" font-family="Fira Code, monospace" fill="#334155">[[Environment]] ⬆</text>
+  <path d="M342 128 L342 106" stroke="#0284c7" stroke-width="2.2" fill="none"/>
+  <polygon points="342,102 337,110 347,110" fill="#0284c7"/>
+  <rect x="10" y="128" width="204" height="78" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="112" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">const inc = createCounter()</text>
+  <text x="112" y="172" text-anchor="middle" font-size="11.5" fill="#78350f">Outside code cannot touch count</text>
+  <text x="112" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">Only inc() mutates it safely</text>
+  <path d="M214 160 L246 160" stroke="#d97706" stroke-width="2" fill="none"/>
+  <polygon points="250,160 242,155 242,165" fill="#d97706"/>
+</svg>
+</div>
+
+</div>
+<div class="card" style="padding:14px 16px;">
+
+### Prototype Lookup Chain (`[[Prototype]]`) Diagram
+
+<div class="web-svg-box" style="padding:8px;">
+<svg viewBox="0 0 460 218" width="100%" role="img" aria-label="Prototype chain lookup diagram" style="max-height:220px;display:block;">
+  <rect x="20" y="14" width="420" height="44" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+  <text x="230" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#134e4a">task instance: own { id: 1, title: 'Ch04' }</text>
+  <text x="230" y="50" text-anchor="middle" font-size="10.5" fill="#0f766e">toggle() missing ➔ walks up [[Prototype]]</text>
+  <path d="M230 58 L230 76" stroke="#0d9488" stroke-width="2" fill="none"/>
+  <polygon points="230,80 225,72 235,72" fill="#0d9488"/>
+  <rect x="20" y="80" width="420" height="44" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="230" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">Task.prototype: toggle(), summary()</text>
+  <text x="230" y="116" text-anchor="middle" font-size="10.5" fill="#0369a1">✅ Methods live here — shared across ALL instances!</text>
+  <path d="M230 124 L230 142" stroke="#0284c7" stroke-width="2" fill="none"/>
+  <polygon points="230,146 225,138 235,138" fill="#0284c7"/>
+  <rect x="20" y="146" width="260" height="40" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="150" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Object.prototype (.toString)</text>
+  <path d="M280 166 L332 166" stroke="#64748b" stroke-width="2" fill="none"/>
+  <polygon points="336,166 328,161 328,171" fill="#64748b"/>
+  <rect x="336" y="146" width="104" height="40" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="388" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">null (end)</text>
+</svg>
+</div>
+
+</div>
+</div>
+<div class="callout">
+🔍 <strong>Visual Intuition:</strong> Closures keep birth-time outer variables alive safely on the Heap; prototype chains let thousands of instances share <code>Class.prototype</code> methods without duplicating functions!
+</div>
+</div>
+
+<!--
+These two diagrams make JavaScript's two foundational Heap-linkage mechanisms concrete. On the left, although createCounter() has finished and popped off the Call Stack, its lexical variable count stays alive on the Heap because the returned inner function preserves a hidden [[Environment]] reference. On the right, calling task.toggle() walks upward from the instance's own properties to Task.prototype (sharing one function copy across all instances), then Object.prototype, terminating at null.
+-->
+
+---
+<!-- header: '4.2 Functions, Closures, Modules & Prototypes' -->
+
 ## 4.2 Native ES Modules (`import` / `export`) & Static Analysis
 
 <div class="card-deck">
@@ -974,6 +1047,47 @@ const latestDone = tasks.findLast((t) => t.done); // id: 3
 
 <!--
 Declarative higher-order array methods express transformation intent directly—filtering, mapping, flattening, and folding—without manual loop counters or external mutable accumulators. ES2019 flatMap() fuses map and one-level flattening into a single pass, while ES2023 findLast() and findLastIndex() scan from the end without cloning or reversing the array. Always pass an explicit initial accumulator to reduce() to avoid TypeErrors on empty arrays, and prefer Object.groupBy() over complex reduce() buckets for improved clarity and prototype safety.
+-->
+
+---
+<!-- header: '4.3 Functional Pipelines & Modern Primitives' -->
+
+## Interactive Lab: Immutable Data Pipeline (`filter` ➔ `map` ➔ `reduce`)
+
+<div class="web-lab-stage" id="ch04-pipe-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-pipe-filter="all">All Categories (4)</button>
+  <button type="button" class="web-lab-btn" data-pipe-filter="todo">Todo Only</button>
+  <button type="button" class="web-lab-btn" data-pipe-filter="done">Done Only</button>
+  <button type="button" class="web-lab-btn" data-pipe-bonus="0">+0 Bonus</button>
+  <button type="button" class="web-lab-btn is-active" data-pipe-bonus="10">⚡ map +10 Bonus</button>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel">
+  <h3>1. Immutable Source vs. Live Pipeline Stages</h3>
+  <div style="font-size:12.5px;font-weight:700;color:#475569;">🔒 Original <code>tasks</code> (never mutated by <code>.push()</code> / <code>.sort()</code>):</div>
+  <div class="web-lab-console" data-pipe-src style="min-height:66px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0f766e;">Step 1 <code>.filter(...)</code> Result:</div>
+  <div class="el-queue-box" data-pipe-filtered></div>
+  <div style="font-size:12.5px;font-weight:700;color:#6d28d9;">Step 2 <code>.map(...)</code> Projected Scores:</div>
+  <div class="el-queue-box" data-pipe-mapped></div>
+</div>
+<div class="web-lab-panel">
+  <h3>2. <code>reduce()</code> Output &amp; Live Executed Code</h3>
+  <div class="sel-meta-row" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="web-lab-badge" data-pipe-count>Matched: 4 items</span>
+    <span class="web-lab-badge is-warn" data-pipe-sum>reduce sum = 390</span>
+  </div>
+  <div class="web-lab-console" data-pipe-code style="min-height:142px;"></div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    💡 <strong>Observe:</strong> Every filter or bonus change computes a <strong>brand-new derived view</strong> while the original <code>tasks</code> array stays untouched!
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+This interactive pipeline simulator visualizes unidirectional, pure functional transformations over arrays. Students toggle filter predicates and map bonuses to watch intermediate elements flow through .filter(), .map(), and .reduce() while confirming that the original tasks source array remains completely immutable—directly foreshadowing React useMemo and Vue computed derived state in Chapter 05.
 -->
 
 ---
@@ -1606,6 +1720,48 @@ Modern web architecture narrows the JS-to-CSS boundary: discrete UI states toggl
 ---
 <!-- header: '4.4 Deep DOM, Safe Rendering & Styling' -->
 
+## Interactive Lab: <code>dataset</code>, <code>classList</code> &amp; CSS Variable Live Sync
+
+<div class="web-lab-stage" id="ch04-dom-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-dom-status="todo">data-status="todo"</button>
+  <button type="button" class="web-lab-btn" data-dom-status="active">data-status="active"</button>
+  <button type="button" class="web-lab-btn" data-dom-status="done">data-status="done"</button>
+  <span style="font-size:13px;font-weight:700;color:#134e4a;margin-left:8px;">Progress (--progress):</span>
+  <input id="dom-sl-rate" type="range" min="0" max="100" step="5" value="65" style="width:150px;accent-color:#0d9488;cursor:pointer;">
+  <span class="web-lab-badge" id="dom-val-rate">65%</span>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel">
+  <h3>🖥️ Live Rendered UI (Driven by <code>data-*</code> &amp; <code>--progress</code>)</h3>
+  <div id="dom-live-card" data-status="todo" style="border:2px solid #94a3b8;border-radius:10px;padding:12px 14px;background:#ffffff;transition:all 0.2s ease;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="dom-live-title" style="color:#0f172a;font-size:15px;">Study Sprint · Lab 04 Task Card</strong>
+      <span id="dom-live-pill" class="web-lab-badge">todo 📝 Pending</span>
+    </div>
+    <div style="background:#e2e8f0;height:14px;border-radius:999px;overflow:hidden;">
+      <div id="dom-live-fill" style="width:65%;height:100%;background:linear-gradient(90deg,#0d9488,#14b8a6);transition:width 0.2s ease;"></div>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-top:6px;" id="dom-live-caption">Width driven by style.setProperty('--progress', '65%')</div>
+  </div>
+</div>
+<div class="web-lab-panel">
+  <h3>⚙️ JS Mutates Semantic State Only (No Visual Hardcoding)</h3>
+  <div class="web-lab-console" id="dom-lab-console" style="min-height:112px;"></div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    💡 <strong>Clean Boundary:</strong> JS updates <code>dataset.status</code>, <code>classList</code>, and <code>--progress</code>; CSS owns border colors, badges, and smooth transitions.
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+This live preview simulator demonstrates the clean separation of concerns between JavaScript and CSS. Rather than imperatively mutating card.style.borderColor or backgroundColor inside JS, scripts update only semantic data-* attributes, classList toggles, and the --progress Custom Property; CSS attribute selectors and var(--progress) handle every visual rendering detail cleanly.
+-->
+
+---
+<!-- header: '4.4 Deep DOM, Safe Rendering & Styling' -->
+
 ## Concept Check Question (CCQ 4)
 
 <div class="ccq-columns">
@@ -1986,6 +2142,44 @@ This slide pairs two essential architectural patterns for scalable vanilla JavaS
 ---
 <!-- header: '4.5 Events, Forms & Performance' -->
 
+## Interactive Lab: <code>Debounce</code> vs <code>Throttle</code> Timing Simulator
+
+<div class="web-lab-stage" id="ch04-debounce-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" id="db-fire-btn">⚡ Rapid Click Event (Fire!)</button>
+  <button type="button" class="web-lab-btn" id="db-burst-btn">🔥 Auto-Burst 8× (every 90ms)</button>
+  <button type="button" class="web-lab-btn" id="db-reset-btn">↺ Reset Counters</button>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel" style="gap:7px;">
+  <h3>Three Live Execution Lanes</h3>
+  <div style="font-size:12.5px;font-weight:700;color:#dc2626;">1. Raw Listener (Every event hits API!): <span id="db-cnt-raw">0 calls</span></div>
+  <div class="el-queue-box" id="db-lane-raw" style="min-height:32px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0284c7;">2. Throttle 400ms (Steady cadence, ideal for Scroll): <span id="db-cnt-thr">0 calls</span></div>
+  <div class="el-queue-box" id="db-lane-thr" style="min-height:32px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0f766e;">3. Debounce 500ms (Wait for pause, ideal for Search): <span id="db-cnt-deb">0 calls</span></div>
+  <div class="el-queue-box" id="db-lane-deb" style="min-height:32px;"></div>
+</div>
+<div class="web-lab-panel">
+  <h3>Timing Algorithms &amp; When to Pick Each</h3>
+  <div class="web-lab-console" id="db-lab-console" style="min-height:112px;">// Click "🔥 Auto-Burst 8×" to compare lanes:
+// Raw: 8 immediate API calls (bandwidth waste &amp; race bugs)
+// Throttle(400ms): sampled evenly (~2 calls during burst)
+// Debounce(500ms): resets timer on each key, fires 1 call after pause!</div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    ⚡ <strong>Mental Model:</strong> <code>Debounce</code> = "wait until typing stops" (Search); <code>Throttle</code> = "run at most once every N ms" (Scroll/Resize).
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+High-frequency DOM events such as input, scroll, and resize can trigger dozens of callbacks per second. This timing simulator lets students trigger manual rapid clicks or an automated 8-event burst (90ms apart) across three live lanes—demonstrating how Raw hits the API 8 times, Throttle(400ms) samples at a steady interval, and Debounce(500ms) resets its timer on every event until the user pauses cleanly.
+-->
+
+---
+<!-- header: '4.5 Events, Forms & Performance' -->
+
 ## Concept Check Question (CCQ 5)
 
 <div class="ccq-columns">
@@ -2314,6 +2508,59 @@ While async/await makes asynchronous control flow read cleanly with standard try
 ---
 <!-- header: '4.6 Async, Event Loop, Fetch & Storage' -->
 
+## Interactive Lab + Timeline: <code>Promise</code> Combinators Race Simulator
+
+<div class="web-lab-stage" id="ch04-async-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-async-mode="all">Promise.all()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="allSettled">Promise.allSettled()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="race">Promise.race()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="any">Promise.any()</button>
+  <button type="button" class="web-lab-btn" id="async-fail-toggle">✅ API #2 Healthy (200 OK)</button>
+</div>
+<div class="web-lab-grid-46">
+<div class="web-lab-panel">
+  <h3>⏱️ Sequential Waterfall vs Parallel Gantt</h3>
+  <div class="web-svg-box" style="padding:6px;">
+  <svg viewBox="0 0 420 152" width="100%" role="img" aria-label="Sequential vs Parallel Fetch Timeline" style="max-height:155px;display:block;">
+    <text x="10" y="18" font-size="11.5" font-weight="700" fill="#991b1b">❌ Sequential await (~950ms sum):</text>
+    <rect x="10" y="26" width="120" height="22" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="70" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">API #1 (300ms)</text>
+    <rect x="134" y="26" width="160" height="22" rx="4" fill="#fecaca" stroke="#dc2626"/>
+    <text x="214" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7f1d1d">API #2 (400ms)</text>
+    <rect x="298" y="26" width="110" height="22" rx="4" fill="#fef3c7" stroke="#d97706"/>
+    <text x="353" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">API #3 (250ms)</text>
+    <text x="10" y="78" font-size="11.5" font-weight="700" fill="#0f766e">✅ Parallel Dispatch (max = 400ms):</text>
+    <rect x="10" y="86" width="120" height="18" rx="4" fill="#ccfbf1" stroke="#0d9488"/>
+    <text x="70" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#134e4a">API #1 · 300ms</text>
+    <rect x="10" y="108" width="160" height="18" rx="4" fill="#99f6e4" stroke="#0f766e"/>
+    <text x="90" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#134e4a">API #2 · 400ms</text>
+    <rect x="10" y="130" width="100" height="18" rx="4" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="60" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#0c4a6e">API #3 · 250ms</text>
+    <line x1="170" y1="82" x2="170" y2="150" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="178" y="120" font-size="11" font-weight="700" fill="#0f766e">400ms Done!</text>
+  </svg>
+  </div>
+</div>
+<div class="web-lab-panel">
+  <h3>Combinator Verdict Simulator (Toggle Fault Injection Above)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="web-lab-badge" id="async-status-badge">✅ Fulfilled</span>
+    <span class="web-lab-badge is-warn" id="async-time-badge">Total Time: 400ms</span>
+  </div>
+  <div class="web-lab-console" id="async-lab-console" style="min-height:112px;"></div>
+  <div class="callout" id="async-lab-explain" style="font-size:13.5px;padding:7px 11px;margin-top:auto;"></div>
+</div>
+</div>
+</div>
+
+<!--
+Combining a visual Gantt timeline with an interactive Promise combinator simulator, this slide contrasts sequential waterfall awaiting against concurrent Promise fan-outs. By toggling a simulated 500 error on API #2 (400ms), students immediately observe Promise.all()'s fail-fast rejection, Promise.allSettled()'s fault-tolerant partial degradation, Promise.race()'s fastest settlement, and Promise.any()'s fastest-success resolution at 250ms.
+-->
+
+---
+<!-- header: '4.6 Async, Event Loop, Fetch & Storage' -->
+
 ## 4.6 Modern `fetch()` Engineering: `res.ok`, `AbortSignal.timeout()` & Cancel
 
 <div class="card-deck">
@@ -2497,6 +2744,66 @@ Propose ES6+ Fixes
 
 <!--
 This peer review exercise mirrors an authentic Pull Request audit to sharpen engineering judgment across four recurring failure modes: (1) var scoping paired with in-place tasks.sort() silently mutates the caller's array (fix with const sorted = tasks.toSorted(...)); (2) repeated innerHTML += inside a loop opens DOM XSS while causing quadratic O(N squared) HTML re-parsing and destroying listeners (fix with createElement/template + textContent + replaceChildren()); (3) inline onclick violates strict CSP and couples deletions to post-sort array indices (fix with O(1) parent event delegation + closest() + data-id); and (4) the unguarded fetch() chain omits response.ok inspection, AbortSignal.timeout(), and try/catch error handling.
+-->
+
+---
+<!-- header: '4.7 Review, Lab 04 & Reference Answers' -->
+
+## Lab 04 Architecture Diagram: Immutable State ➔ Safe DOM ➔ Delegation
+
+<div class="card-deck">
+<div class="web-svg-box" style="padding:12px 16px;">
+<svg viewBox="0 0 920 265" width="100%" role="img" aria-label="Lab 04 Vanilla JS Architecture Diagram" style="max-height:265px;display:block;">
+  <defs>
+    <marker id="arr-j4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="16" y="24" width="188" height="106" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="110" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#134e4a">1. State &amp; Storage</text>
+  <text x="110" y="72" text-anchor="middle" font-size="11.5" fill="#334155">tasks[] + URLSearchParams</text>
+  <text x="110" y="92" text-anchor="middle" font-size="11.5" fill="#0f766e">structuredClone() Snapshot</text>
+  <text x="110" y="112" text-anchor="middle" font-size="11.5" fill="#475569">Resilient localStorage</text>
+
+  <line x1="204" y1="77" x2="246" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="250" y="24" width="194" height="106" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="347" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">2. Pure Pipeline</text>
+  <text x="347" y="72" text-anchor="middle" font-size="11.5" fill="#334155">.filter() ➔ .toSorted()</text>
+  <text x="347" y="92" text-anchor="middle" font-size="11.5" fill="#0369a1">Object.groupBy() Stats</text>
+  <text x="347" y="112" text-anchor="middle" font-size="11.5" fill="#475569">Zero State Mutation</text>
+
+  <line x1="444" y1="77" x2="486" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="490" y="24" width="198" height="106" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="589" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">3. Safe DOM Render</text>
+  <text x="589" y="72" text-anchor="middle" font-size="11.5" fill="#78350f">&lt;template&gt; + textContent</text>
+  <text x="589" y="92" text-anchor="middle" font-size="11.5" fill="#b45309">replaceChildren() Batch</text>
+  <text x="589" y="112" text-anchor="middle" font-size="11.5" fill="#78350f">setProperty('--progress')</text>
+
+  <line x1="688" y1="77" x2="726" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="730" y="24" width="174" height="106" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="817" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">4. Event Hub</text>
+  <text x="817" y="72" text-anchor="middle" font-size="11.5" fill="#334155">O(1) Delegation + closest()</text>
+  <text x="817" y="92" text-anchor="middle" font-size="11.5" fill="#6d28d9">Debounced Live Search</text>
+  <text x="817" y="112" text-anchor="middle" font-size="11.5" fill="#475569">&lt;dialog&gt; + CustomEvent</text>
+
+  <path d="M817 130 L817 195 L110 195 L110 136" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-j4)"/>
+  <rect x="295" y="176" width="330" height="36" rx="18" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="460" y="199" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">🔁 Unidirectional Loop: Action ➔ New State ➔ Re-Render</text>
+
+  <rect x="16" y="226" width="888" height="30" rx="6" fill="#e2e8f0"/>
+  <text x="460" y="246" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">🌐 Async Import Boundary: fetch() + res.ok + AbortSignal.timeout(4000) + offline fallback</text>
+</svg>
+</div>
+<div class="callout">
+🏗️ <strong>Architectural Panorama:</strong> This four-stage unidirectional loop is the vanilla blueprint behind <strong>React &amp; Vue 3</strong>—once you understand Ch04's data flow, Chapter 05 frameworks simply automate Step 3!
+</div>
+</div>
+
+<!--
+This architecture diagram unifies every Ch04 primitive into one cohesive unidirectional UI cycle: immutable state and URL/localStorage persistence feed pure array pipelines, which drive XSS-free DOM batch rendering via <template> and replaceChildren(), while O(1) event delegation, debounced search, and native <dialog> dispatch actions back to update state—bridging seamlessly into Chapter 05 declarative frameworks.
 -->
 
 ---
@@ -3351,6 +3658,263 @@ This closing slide both distills Chapter 04's 56 slides into four enduring engin
         });
       }
       renderStep(0);
+    }
+
+    /* --- Lab D: Functional Array Pipeline (filter -> map -> reduce) --- */
+    var pipeStage = document.getElementById('ch04-pipe-lab');
+    if (pipeStage && !pipeStage.dataset.labInit) {
+      pipeStage.dataset.labInit = 'true';
+      var PIPE_DATA = [
+        { id: 'T1', title: 'ES6+ Scope', status: 'done', score: 90 },
+        { id: 'T2', title: 'XSS Guard', status: 'todo', score: 80 },
+        { id: 'T3', title: 'Delegation', status: 'done', score: 95 },
+        { id: 'T4', title: 'Event Loop', status: 'todo', score: 85 }
+      ];
+      var pipeFilter = 'all';
+      var pipeBonus = 10;
+      var pipeSrc = pipeStage.querySelector('[data-pipe-src]');
+      var pipeFilteredBox = pipeStage.querySelector('[data-pipe-filtered]');
+      var pipeMappedBox = pipeStage.querySelector('[data-pipe-mapped]');
+      var pipeCount = pipeStage.querySelector('[data-pipe-count]');
+      var pipeSum = pipeStage.querySelector('[data-pipe-sum]');
+      var pipeCode = pipeStage.querySelector('[data-pipe-code]');
+      var fBtns = pipeStage.querySelectorAll('[data-pipe-filter]');
+      var bBtns = pipeStage.querySelectorAll('[data-pipe-bonus]');
+
+      function renderPipe() {
+        if (pipeSrc) {
+          pipeSrc.textContent = JSON.stringify(PIPE_DATA.map(function(x) { return x.id + ':' + x.status + '(' + x.score + ')'; }));
+        }
+        var filtered = PIPE_DATA.filter(function(t) { return pipeFilter === 'all' || t.status === pipeFilter; });
+        var mapped = filtered.map(function(t) { return t.score + pipeBonus; });
+        var total = mapped.reduce(function(acc, s) { return acc + s; }, 0);
+
+        fBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.pipeFilter === pipeFilter); });
+        bBtns.forEach(function(b) { b.classList.toggle('is-active', Number(b.dataset.pipeBonus) === pipeBonus); });
+
+        if (pipeFilteredBox) {
+          var fChips = filtered.map(function(t) {
+            var sp = document.createElement('span');
+            sp.className = 'el-chip';
+            sp.textContent = t.id + ' (' + t.status + ': ' + t.score + ')';
+            return sp;
+          });
+          pipeFilteredBox.replaceChildren.apply(pipeFilteredBox, fChips);
+        }
+        if (pipeMappedBox) {
+          var mChips = mapped.map(function(v, i) {
+            var sp = document.createElement('span');
+            sp.className = 'el-chip is-micro';
+            sp.textContent = filtered[i].id + ' ➔ ' + v;
+            return sp;
+          });
+          pipeMappedBox.replaceChildren.apply(pipeMappedBox, mChips);
+        }
+        if (pipeCount) pipeCount.textContent = (isEn ? 'Matched: ' : '命中 ') + filtered.length + (isEn ? ' items' : ' 筆');
+        if (pipeSum) pipeSum.textContent = 'reduce sum = ' + total;
+        if (pipeCode) {
+          pipeCode.textContent =
+            'const total = tasks\n' +
+            '  .filter(t => ' + (pipeFilter === 'all' ? 'true' : "t.status === '" + pipeFilter + "'") + ') // -> ' + filtered.length + ' items\n' +
+            '  .map(t => t.score + ' + pipeBonus + ')       // -> [' + mapped.join(', ') + ']\n' +
+            '  .reduce((acc, s) => acc + s, 0); // -> ' + total;
+        }
+      }
+      fBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); pipeFilter = btn.dataset.pipeFilter; renderPipe(); });
+      });
+      bBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); pipeBonus = Number(btn.dataset.pipeBonus); renderPipe(); });
+      });
+      renderPipe();
+    }
+
+    /* --- Lab E: dataset + classList + --progress Live Sync --- */
+    var domStage = document.getElementById('ch04-dom-lab');
+    if (domStage && !domStage.dataset.labInit) {
+      domStage.dataset.labInit = 'true';
+      var domStatus = 'todo';
+      var domRate = 65;
+      var domBtns = domStage.querySelectorAll('[data-dom-status]');
+      var domSlider = document.getElementById('dom-sl-rate');
+      var domVal = document.getElementById('dom-val-rate');
+      var liveCard = document.getElementById('dom-live-card');
+      var livePill = document.getElementById('dom-live-pill');
+      var liveFill = document.getElementById('dom-live-fill');
+      var liveCap = document.getElementById('dom-live-caption');
+      var domConsole = document.getElementById('dom-lab-console');
+
+      function renderDomLab() {
+        domBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.domStatus === domStatus); });
+        if (domVal) domVal.textContent = domRate + '%';
+        if (liveCard) {
+          liveCard.dataset.status = domStatus;
+          liveCard.style.borderColor = domStatus === 'done' ? '#0d9488' : (domStatus === 'active' ? '#0284c7' : '#94a3b8');
+          liveCard.style.background = domStatus === 'done' ? '#f0fdfa' : (domStatus === 'active' ? '#eff6ff' : '#ffffff');
+        }
+        if (livePill) {
+          livePill.className = 'web-lab-badge' + (domStatus === 'active' ? ' is-warn' : '');
+          livePill.textContent = domStatus === 'done'
+            ? (isEn ? 'done ✅ Completed' : 'done ✅ 已完成')
+            : (domStatus === 'active' ? (isEn ? 'active ⚡ In Progress' : 'active ⚡ 進行中') : (isEn ? 'todo 📝 Pending' : 'todo 📝 待辦中'));
+        }
+        if (liveFill) liveFill.style.width = domRate + '%';
+        if (liveCap) liveCap.textContent = (isEn ? "Width driven by style.setProperty('--progress', '" : "目前寬度由 style.setProperty('--progress', '") + domRate + "%')";
+        if (domConsole) {
+          domConsole.textContent =
+            "card.dataset.status = '" + domStatus + "';\n" +
+            "card.classList.toggle('is-done', " + (domStatus === 'done') + ");\n" +
+            "fill.style.setProperty('--progress', '" + domRate + "%');";
+        }
+      }
+      domBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); domStatus = btn.dataset.domStatus; renderDomLab(); });
+      });
+      if (domSlider) {
+        ['click', 'mousedown', 'keydown'].forEach(function(ev) { domSlider.addEventListener(ev, function(e) { e.stopPropagation(); }); });
+        domSlider.addEventListener('input', function() { domRate = Number(domSlider.value); renderDomLab(); });
+      }
+      renderDomLab();
+    }
+
+    /* --- Lab F: Debounce vs Throttle Timing Simulator --- */
+    var dbStage = document.getElementById('ch04-debounce-lab');
+    if (dbStage && !dbStage.dataset.labInit) {
+      dbStage.dataset.labInit = 'true';
+      var rawN = 0, thrN = 0, debN = 0, lastThr = 0, debTimer = null, burstTimer = null;
+      var fireBtn = document.getElementById('db-fire-btn');
+      var burstBtn = document.getElementById('db-burst-btn');
+      var resetBtn = document.getElementById('db-reset-btn');
+      var cntRaw = document.getElementById('db-cnt-raw');
+      var cntThr = document.getElementById('db-cnt-thr');
+      var cntDeb = document.getElementById('db-cnt-deb');
+      var laneRaw = document.getElementById('db-lane-raw');
+      var laneThr = document.getElementById('db-lane-thr');
+      var laneDeb = document.getElementById('db-lane-deb');
+
+      function pushDot(lane, label, cls) {
+        if (!lane) return;
+        if (lane.children.length >= 10) lane.removeChild(lane.firstChild);
+        var sp = document.createElement('span');
+        sp.className = 'el-chip' + (cls ? ' ' + cls : '');
+        sp.textContent = label;
+        lane.appendChild(sp);
+      }
+      function updateDbLabels() {
+        var unit = isEn ? ' calls' : ' 次';
+        if (cntRaw) cntRaw.textContent = rawN + unit;
+        if (cntThr) cntThr.textContent = thrN + unit;
+        if (cntDeb) cntDeb.textContent = debN + unit;
+      }
+      function fireOnce() {
+        var now = Date.now();
+        rawN++;
+        pushDot(laneRaw, '#' + rawN, 'is-macro');
+        if (now - lastThr >= 400) {
+          lastThr = now;
+          thrN++;
+          pushDot(laneThr, 'T#' + thrN, 'is-micro');
+        }
+        if (debTimer) clearTimeout(debTimer);
+        debTimer = setTimeout(function() {
+          debN++;
+          pushDot(laneDeb, 'D#' + debN, '');
+          updateDbLabels();
+        }, 500);
+        updateDbLabels();
+      }
+      if (fireBtn) fireBtn.addEventListener('click', function(e) { e.stopPropagation(); fireOnce(); });
+      if (burstBtn) {
+        burstBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (burstTimer) clearInterval(burstTimer);
+          var left = 8;
+          fireOnce();
+          left--;
+          burstTimer = setInterval(function() {
+            if (left <= 0) { clearInterval(burstTimer); burstTimer = null; return; }
+            fireOnce();
+            left--;
+          }, 90);
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (burstTimer) { clearInterval(burstTimer); burstTimer = null; }
+          if (debTimer) { clearTimeout(debTimer); debTimer = null; }
+          rawN = 0; thrN = 0; debN = 0; lastThr = 0;
+          [laneRaw, laneThr, laneDeb].forEach(function(ln) { if (ln) ln.replaceChildren(); });
+          updateDbLabels();
+        });
+      }
+      updateDbLabels();
+    }
+
+    /* --- Lab G: Promise Combinators Simulator --- */
+    var asyncStage = document.getElementById('ch04-async-lab');
+    if (asyncStage && !asyncStage.dataset.labInit) {
+      asyncStage.dataset.labInit = 'true';
+      var asyncMode = 'all';
+      var injectFail = false;
+      var aBtns = asyncStage.querySelectorAll('[data-async-mode]');
+      var failBtn = document.getElementById('async-fail-toggle');
+      var stBadge = document.getElementById('async-status-badge');
+      var tmBadge = document.getElementById('async-time-badge');
+      var aConsole = document.getElementById('async-lab-console');
+      var aExplain = document.getElementById('async-lab-explain');
+
+      function renderAsyncLab() {
+        aBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.asyncMode === asyncMode); });
+        if (failBtn) {
+          failBtn.classList.toggle('is-active', injectFail);
+          failBtn.textContent = injectFail
+            ? (isEn ? '💥 API #2 Injecting 500 Error' : '💥 API #2 模擬：500 錯誤')
+            : (isEn ? '✅ API #2 Healthy (200 OK)' : '✅ API #2 模擬：正常 200 OK');
+        }
+        var ok = true, time = 400, out = '', exp = '';
+        if (asyncMode === 'all') {
+          if (!injectFail) {
+            out = "Promise.all([api1(300ms), api2(400ms), api3(250ms)])\n➔ Fulfilled: [tasks, stats, tips]";
+            exp = isEn ? 'All 3 succeeded! Resolves at max(300,400,250) = 400ms.' : '三支 API 全數成功！僅等最慢的一支，總耗時 400ms。';
+          } else {
+            ok = false; time = 400;
+            out = "Promise.all([api1(300ms), api2_FAIL(400ms), api3(250ms)])\n➔ ❌ REJECTED immediately at 400ms (Fail-Fast): Error('500')";
+            exp = isEn ? 'Fail-Fast! One rejection rejects the entire Promise.all() result.' : 'Fail-Fast 機制！API #2 一失敗整包立刻 Reject，連同成功的結果也拿不到。';
+          }
+        } else if (asyncMode === 'allSettled') {
+          time = 400;
+          if (!injectFail) {
+            out = "Promise.allSettled([...]) ➔ All 3 { status: 'fulfilled', value }";
+            exp = isEn ? 'Never rejects; waits for all 3 and reports each status cleanly.' : '等待全部落定，三張儀表板卡片皆回報 fulfilled。';
+          } else {
+            out = "[\n  { status: 'fulfilled', value: tasks },\n  { status: 'rejected',  reason: '500' },\n  { status: 'fulfilled', value: tips }\n]";
+            exp = isEn ? 'Fault-tolerant! API #2 failed, yet UI still renders tasks & tips.' : '容錯首選！即使 API #2 失敗，仍保留其餘 2 筆成功資料局部渲染。';
+          }
+        } else if (asyncMode === 'race') {
+          time = 250;
+          out = "Promise.race([api1(300ms), api2(400ms), api3(250ms)])\n➔ Settled at 250ms with API #3 result (tips)!";
+          exp = isEn ? 'First settled wins (250ms); note if the fastest one rejects, race rejects.' : '最快落定者勝出 (250ms)：常用於搭配 AbortSignal.timeout 實作超時競速。';
+        } else {
+          time = 250;
+          out = "Promise.any([api1(300ms), api2(400ms), api3(250ms)])\n➔ Fulfilled at 250ms with first SUCCESS (API #3)!";
+          exp = isEn ? 'First fulfilled wins and ignores individual rejections unless ALL fail.' : '忽略單一失敗，只取最快成功回傳者（多節點備援首選）。';
+        }
+        if (stBadge) {
+          stBadge.className = 'web-lab-badge' + (ok ? '' : ' is-danger');
+          stBadge.textContent = ok ? (isEn ? '✅ Fulfilled / Settled' : '✅ 成功 / 落定回傳') : (isEn ? '❌ Rejected (Fail-Fast)' : '❌ 整批失敗 Rejected');
+        }
+        if (tmBadge) tmBadge.textContent = (isEn ? 'Total Time: ' : '總耗時：') + time + 'ms';
+        if (aConsole) aConsole.textContent = out;
+        if (aExplain) aExplain.textContent = exp;
+      }
+      aBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); asyncMode = btn.dataset.asyncMode; renderAsyncLab(); });
+      });
+      if (failBtn) {
+        failBtn.addEventListener('click', function(e) { e.stopPropagation(); injectFail = !injectFail; renderAsyncLab(); });
+      }
+      renderAsyncLab();
     }
   }
   if (document.readyState === 'loading') {

@@ -49,12 +49,12 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [網頁程式設計 (
 </div>
 </div>
 <div class="callout">
-🎯 <strong>學習主軸（含 3 座互動實驗室 + 6 題 CCQ）：</strong>現代原生 JavaScript 工程的核心支柱是「<strong>不可變資料流 + 安全無 XSS 渲染 + 事件委派解耦 + 具逾時防護的非同步存取</strong>」。
+🎯 <strong>學習主軸（含 7 座互動實驗室 + 6 題 CCQ）：</strong>現代原生 JavaScript 工程的核心支柱是「<strong>不可變資料流 + 安全無 XSS 渲染 + 事件委派解耦 + 具逾時防護的非同步存取</strong>」。
 </div>
 </div>
 
 <!--
-本章 56 頁教材採取由語言底層向瀏覽器介面與網路並發層層遞進的架構。上半部（4.1 至 4.3 節）聚焦 ECMAScript 語言核心與記憶體模型，釐清執行期堆疊、暫時性死區、詞彙閉包、原型繼承與現代無變異資料結構；下半部（4.4 至 4.6 節）深入瀏覽器宿主環境，透過三座內建互動模擬器（DOM XSS 攻防、事件三階段傳播、Event Loop 步進）將抽象執行期機制具象化，並於 4.7 節銜接 Lab 04 實習專題與下一章前端元件框架之設計動機。
+本章 62 頁教材採取由語言底層向瀏覽器介面與網路並發層層遞進的架構。上半部（4.1 至 4.3 節）聚焦 ECMAScript 語言核心與記憶體模型，釐清執行期堆疊、暫時性死區、詞彙閉包圖解、原型鏈與現代無變異資料管線；下半部（4.4 至 4.6 節）深入瀏覽器宿主環境，透過七座內建互動模擬器（陣列管線、DOM 狀態同步、DOM XSS 攻防、事件傳播、Debounce/Throttle 時序、Event Loop 步進、非同步並發競速）將抽象執行期機制具象化，並於 4.7 節銜接 Lab 04 架構圖與下一章前端元件框架之設計動機。
 -->
 
 ---
@@ -613,6 +613,79 @@ for (let j = 0; j < 3; j++) {
 ---
 <!-- header: '4.2 函式、閉包、模組與原型物件' -->
 
+## 4.2 視覺剖析：閉包環境捕獲與原型查找鏈
+
+<div class="card-deck">
+<div class="two-columns">
+<div class="card" style="padding:14px 16px;">
+
+### 閉包 `[[Environment]]` 堆記憶體捕獲示意圖
+
+<div class="web-svg-box" style="padding:8px;">
+<svg viewBox="0 0 460 218" width="100%" role="img" aria-label="Closure heap environment capture diagram" style="max-height:220px;display:block;">
+  <rect x="10" y="10" width="204" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="112" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">Call Stack（執行完即彈出）</text>
+  <rect x="26" y="42" width="172" height="36" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="112" y="65" text-anchor="middle" font-size="11.5" fill="#7f1d1d">createCounter() 幀已釋放</text>
+  <rect x="234" y="10" width="216" height="196" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="342" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#134e4a">Memory Heap（持續存活）</text>
+  <rect x="250" y="44" width="184" height="58" rx="6" fill="#ccfbf1" stroke="#0d9488"/>
+  <text x="342" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">Lexical Environment</text>
+  <text x="342" y="86" text-anchor="middle" font-size="12" font-family="Fira Code, monospace" fill="#0f766e">count: 0 ➔ 1 ➔ 2</text>
+  <rect x="250" y="128" width="184" height="62" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="342" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">inc() 函式實例</text>
+  <text x="342" y="171" text-anchor="middle" font-size="11" font-family="Fira Code, monospace" fill="#334155">[[Environment]] ⬆</text>
+  <path d="M342 128 L342 106" stroke="#0284c7" stroke-width="2.2" fill="none"/>
+  <polygon points="342,102 337,110 347,110" fill="#0284c7"/>
+  <rect x="10" y="128" width="204" height="78" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+  <text x="112" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">const inc = createCounter()</text>
+  <text x="112" y="172" text-anchor="middle" font-size="11.5" fill="#78350f">外界無法直接改 count</text>
+  <text x="112" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">只能呼叫 inc() 安全遞增</text>
+  <path d="M214 160 L246 160" stroke="#d97706" stroke-width="2" fill="none"/>
+  <polygon points="250,160 242,155 242,165" fill="#d97706"/>
+</svg>
+</div>
+
+</div>
+<div class="card" style="padding:14px 16px;">
+
+### 物件原型查找鏈 (`[[Prototype]]`) 視覺圖
+
+<div class="web-svg-box" style="padding:8px;">
+<svg viewBox="0 0 460 218" width="100%" role="img" aria-label="Prototype chain lookup diagram" style="max-height:220px;display:block;">
+  <rect x="20" y="14" width="420" height="44" rx="7" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+  <text x="230" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#134e4a">task實例：own property { id: 1, title: 'Ch04' }</text>
+  <text x="230" y="50" text-anchor="middle" font-size="10.5" fill="#0f766e">找不到 toggle() ➔ 沿 [[Prototype]] 向上查找</text>
+  <path d="M230 58 L230 76" stroke="#0d9488" stroke-width="2" fill="none"/>
+  <polygon points="230,80 225,72 235,72" fill="#0d9488"/>
+  <rect x="20" y="80" width="420" height="44" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="230" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0c4a6e">Task.prototype：toggle(), summary()</text>
+  <text x="230" y="116" text-anchor="middle" font-size="10.5" fill="#0369a1">✅ 方法定義於此，所有實例共享同一份函式！</text>
+  <path d="M230 124 L230 142" stroke="#0284c7" stroke-width="2" fill="none"/>
+  <polygon points="230,146 225,138 235,138" fill="#0284c7"/>
+  <rect x="20" y="146" width="260" height="40" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="150" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Object.prototype (.toString)</text>
+  <path d="M280 166 L332 166" stroke="#64748b" stroke-width="2" fill="none"/>
+  <polygon points="336,166 328,161 328,171" fill="#64748b"/>
+  <rect x="336" y="146" width="104" height="40" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="388" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#991b1b">null (終點)</text>
+</svg>
+</div>
+
+</div>
+</div>
+<div class="callout">
+🔍 <strong>視覺直覺：</strong>閉包把「函式出生時的外部變數」安全留在 Heap；原型鏈則讓上千個實例共享 <code>Class.prototype</code> 上的方法，免重複配置記憶體！
+</div>
+</div>
+
+<!--
+這兩張架構示意圖將 JavaScript 最抽象的兩大記憶體連結機制具象化。左側閉包圖呈現「雖然外層函式 createCounter() 已經執行完畢並從 Call Stack 彈出，但只要回傳的內層函式仍被外部變數參考，V8 便會透過 [[Environment]] 內部槽讓區域變數 count 持續存活於 Memory Heap」，形成純原生資料封裝。右側原型查找鏈則揭示呼叫 task.toggle() 時的解析路徑：引擎先搜尋實例自身屬性，找不到時沿 [[Prototype]] 向上命中 Task.prototype 共享方法，最遠止於 Object.prototype 與 null 終點，這正是現代 class 語法糖背後的真實運作機制。
+-->
+
+---
+<!-- header: '4.2 函式、閉包、模組與原型物件' -->
+
 ## 4.2 原生 ES Modules (`import` / `export`) 與靜態模組化
 
 <div class="card-deck">
@@ -974,6 +1047,47 @@ const latestDone = tasks.findLast((t) => t.done); // id: 3
 
 <!--
 函式程式設計 (Functional Programming) 風格已成為現代前端資料處理的主流典範。相較於命令式 for 迴圈需要手動維護索引、邊界條件與外部累加陣列，宣告式管線直接表達資料流的意圖（篩選、投影、攤平、摺疊）。ES2019 的 flatMap() 將 map 與單層 flat 合併為單次走訪；ES2023 的 findLast() 與 findLastIndex() 則免除開發者為了找最後一筆紀錄而先複製反轉整條陣列的浪費。使用 reduce() 時務必傳入明確初始值，避免空陣列呼叫時直接拋出 TypeError；若需求僅是依鍵值分組，現代標準已提供更清晰的 Object.groupBy()。
+-->
+
+---
+<!-- header: '4.3 函數式資料管線與現代原語' -->
+
+## 互動實驗室：不可變資料管線 (`filter` ➔ `map` ➔ `reduce`) 演練器
+
+<div class="web-lab-stage" id="ch04-pipe-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-pipe-filter="all">全部類別 (All 4)</button>
+  <button type="button" class="web-lab-btn" data-pipe-filter="todo">只留未完成 (Todo)</button>
+  <button type="button" class="web-lab-btn" data-pipe-filter="done">只留已完成 (Done)</button>
+  <button type="button" class="web-lab-btn" data-pipe-bonus="0">+0 分</button>
+  <button type="button" class="web-lab-btn is-active" data-pipe-bonus="10">⚡ map 加權 (+10 分)</button>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel">
+  <h3>1. 原始不可變陣列 vs. 即時資料流管線</h3>
+  <div style="font-size:12.5px;font-weight:700;color:#475569;">🔒 原始陣列 <code>tasks</code>（永遠不被 <code>.push()</code> / <code>.sort()</code> 變異）：</div>
+  <div class="web-lab-console" data-pipe-src style="min-height:66px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0f766e;">Step 1 <code>.filter(...)</code> 篩選結果：</div>
+  <div class="el-queue-box" data-pipe-filtered></div>
+  <div style="font-size:12.5px;font-weight:700;color:#6d28d9;">Step 2 <code>.map(...)</code> 投影分數陣列：</div>
+  <div class="el-queue-box" data-pipe-mapped></div>
+</div>
+<div class="web-lab-panel">
+  <h3>2. <code>reduce()</code> 彙總結果與實際執行程式碼</h3>
+  <div class="sel-meta-row" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="web-lab-badge" data-pipe-count>命中 4 筆</span>
+    <span class="web-lab-badge is-warn" data-pipe-sum>總分 reduce = 360</span>
+  </div>
+  <div class="web-lab-console" data-pipe-code style="min-height:142px;"></div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    💡 觀察重點：每次切換篩選或加權，<code>filter ➔ map ➔ reduce</code> 都產生<strong>全新資料視圖</strong>，原始 <code>tasks</code> 陣列元素與分數始終維持原樣不變！
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+本互動演練器直觀展示函數式資料管線「單向純運算、零副作用」的運作邏輯。學生可即時切換 filter 篩選條件（全部、未完成、已完成）與 map 加權分數轉換（+0 或 +10 分），同步檢視資料流依序通過 .filter() 過濾、.map() 一對一投影與 .reduce() 摺疊累加的每一階中間態輸出。更重要的是，上方原始 tasks 陣列始終保持不可變（Immutability），驗證這正是為 Ch05 React 衍生狀態推導與 Vue computed 屬性奠基的純函式思維。
 -->
 
 ---
@@ -1607,6 +1721,48 @@ mainContent.inert = drawerIsOpen;
 ---
 <!-- header: '4.4 DOM 深入操作、安全渲染與樣式' -->
 
+## 互動實驗室：<code>dataset</code>、<code>classList</code> 與 CSS 變數雙向同步成品
+
+<div class="web-lab-stage" id="ch04-dom-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-dom-status="todo">data-status="todo"</button>
+  <button type="button" class="web-lab-btn" data-dom-status="active">data-status="active"</button>
+  <button type="button" class="web-lab-btn" data-dom-status="done">data-status="done"</button>
+  <span style="font-size:13px;font-weight:700;color:#134e4a;margin-left:8px;">進度 (--progress)：</span>
+  <input id="dom-sl-rate" type="range" min="0" max="100" step="5" value="65" style="width:150px;accent-color:#0d9488;cursor:pointer;">
+  <span class="web-lab-badge" id="dom-val-rate">65%</span>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel">
+  <h3>🖥️ 即時畫面成品（CSS 依 <code>data-*</code> 與 <code>--progress</code> 自動變裝）</h3>
+  <div id="dom-live-card" data-status="todo" style="border:2px solid #94a3b8;border-radius:10px;padding:12px 14px;background:#ffffff;transition:all 0.2s ease;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="dom-live-title" style="color:#0f172a;font-size:15px;">Study Sprint · Lab 04 任務卡</strong>
+      <span id="dom-live-pill" class="web-lab-badge">todo 待辦中</span>
+    </div>
+    <div style="background:#e2e8f0;height:14px;border-radius:999px;overflow:hidden;">
+      <div id="dom-live-fill" style="width:65%;height:100%;background:linear-gradient(90deg,#0d9488,#14b8a6);transition:width 0.2s ease;"></div>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-top:6px;" id="dom-live-caption">目前寬度由 style.setProperty('--progress', '65%') 驅動</div>
+  </div>
+</div>
+<div class="web-lab-panel">
+  <h3>⚙️ JS 只改語意狀態，不硬寫樣式</h3>
+  <div class="web-lab-console" id="dom-lab-console" style="min-height:112px;"></div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    💡 <strong>關注點分離實證：</strong>JS 只需維護 <code>dataset.status</code>、<code>classList</code> 與 <code>--progress</code>；卡片框線色、徽章文字色與漸層全權留給 CSS 控制。
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+本互動實驗室示範乾淨的「JavaScript 與 CSS 雙向協作契約」。學習者點擊三種任務狀態鈕並拖曳進度條拉桿時，JavaScript 並未手動指派 card.style.borderColor 或 card.style.backgroundColor，而是僅透過 element.dataset.status 更新語意資料屬性、以 classList 同步狀態類別，並透過 style.setProperty('--progress', ...) 注入連續百分比數值；所有視覺呈現由 CSS 屬性選擇器與 var(--progress) 即時接手渲染，完美呈現低耦合、易維護且支援深色模式的工程介面邊界。
+-->
+
+---
+<!-- header: '4.4 DOM 深入操作、安全渲染與樣式' -->
+
 ## 概念核對問答 (CCQ 4)
 
 <div class="ccq-columns">
@@ -1987,6 +2143,44 @@ searchInput.addEventListener('input', debounce(fetchResults, 300));
 ---
 <!-- header: '4.5 事件驅動、表單與效能節流' -->
 
+## 互動實驗室：<code>Debounce</code> vs <code>Throttle</code> 時序脈衝模擬器
+
+<div class="web-lab-stage" id="ch04-debounce-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" id="db-fire-btn">⚡ 模擬快速連續觸發（連點測試！）</button>
+  <button type="button" class="web-lab-btn" id="db-burst-btn">🔥 自動連發 8 次 (每 90ms)</button>
+  <button type="button" class="web-lab-btn" id="db-reset-btn">↺ 重置計數</button>
+</div>
+<div class="web-lab-grid-55">
+<div class="web-lab-panel" style="gap:7px;">
+  <h3>三條處理軌道即時脈衝對照</h3>
+  <div style="font-size:12.5px;font-weight:700;color:#dc2626;">1. Raw 原始事件（每次觸發皆直打 API！）：<span id="db-cnt-raw">0 次</span></div>
+  <div class="el-queue-box" id="db-lane-raw" style="min-height:32px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0284c7;">2. Throttle 400ms（固定時間窗最多 1 次，適合 Scroll）：<span id="db-cnt-thr">0 次</span></div>
+  <div class="el-queue-box" id="db-lane-thr" style="min-height:32px;"></div>
+  <div style="font-size:12.5px;font-weight:700;color:#0f766e;">3. Debounce 500ms（停頓滿 500ms 才送最後 1 次，適合 Search）：<span id="db-cnt-deb">0 次</span></div>
+  <div class="el-queue-box" id="db-lane-deb" style="min-height:32px;"></div>
+</div>
+<div class="web-lab-panel">
+  <h3>時序演算法差異與工程選型</h3>
+  <div class="web-lab-console" id="db-lab-console" style="min-height:112px;">// 點擊左側「🔥 自動連發 8 次」觀察三條軌道差距：
+// Raw: 立即送出 8 次請求（浪費頻寬 + 競態風險）
+// Throttle(400ms): 穩定每 400ms 取樣執行約 2 次
+// Debounce(500ms): 連擊期間重置計時器，停頓後只送 1 次!</div>
+  <div class="callout" style="font-size:13.5px;padding:8px 12px;margin-top:auto;">
+    ⚡ <strong>一眼分清：</strong><code>Debounce</code> =「等你打完字才出發（搜尋欄）」；<code>Throttle</code> =「固定每 N 毫秒抽樣回報一次（捲動進度、拖曳）」。
+  </div>
+</div>
+</div>
+</div>
+
+<!--
+高頻瀏覽器事件（如 input 鍵入、scroll 捲動、resize 拖曳視窗）是前端常見的效能與後端 API 過載根源。本時序脈衝模擬器提供手動快速連點與自動連發 8 次（間隔 90ms）兩種測試模式，並列呈現三條即時執行軌道：原始監聽器無保護地觸發 8 次請求；Throttle(400ms) 在連發期間依據固定時間節流閥規律取樣；Debounce(500ms) 則於每次新事件到來時清除舊計時器並重新倒數，直到使用者真正停頓滿 500 毫秒才精準發動最後一次查詢，將 8 次爆發請求壓縮為單一乾淨請求。
+-->
+
+---
+<!-- header: '4.5 事件驅動、表單與效能節流' -->
+
 ## 概念核對問答 (CCQ 5)
 
 <div class="ccq-columns">
@@ -2315,6 +2509,59 @@ ES2017 引入的 async / await 以同步程式碼的線性閱讀體驗包裝 Pro
 ---
 <!-- header: '4.6 非同步、Event Loop、Fetch 與儲存' -->
 
+## 互動實驗室＋時序圖：<code>Promise</code> 並發組合器競速模擬
+
+<div class="web-lab-stage" id="ch04-async-lab">
+<div class="web-lab-toolbar">
+  <button type="button" class="web-lab-btn is-active" data-async-mode="all">Promise.all()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="allSettled">Promise.allSettled()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="race">Promise.race()</button>
+  <button type="button" class="web-lab-btn" data-async-mode="any">Promise.any()</button>
+  <button type="button" class="web-lab-btn" id="async-fail-toggle">✅ API #2 模擬：正常 200 OK</button>
+</div>
+<div class="web-lab-grid-46">
+<div class="web-lab-panel">
+  <h3>⏱️ 循序瀑布流 vs 並行請求耗時圖</h3>
+  <div class="web-svg-box" style="padding:6px;">
+  <svg viewBox="0 0 420 152" width="100%" role="img" aria-label="Sequential vs Parallel Fetch Timeline" style="max-height:155px;display:block;">
+    <text x="10" y="18" font-size="11.5" font-weight="700" fill="#991b1b">❌ Sequential await (~700ms 總和)：</text>
+    <rect x="10" y="26" width="120" height="22" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="70" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">API #1 (300ms)</text>
+    <rect x="134" y="26" width="160" height="22" rx="4" fill="#fecaca" stroke="#dc2626"/>
+    <text x="214" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7f1d1d">API #2 (400ms)</text>
+    <rect x="298" y="26" width="110" height="22" rx="4" fill="#fef3c7" stroke="#d97706"/>
+    <text x="353" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">API #3 (250ms)</text>
+    <text x="10" y="78" font-size="11.5" font-weight="700" fill="#0f766e">✅ Parallel 同時派發 (僅取最大 400ms)：</text>
+    <rect x="10" y="86" width="120" height="18" rx="4" fill="#ccfbf1" stroke="#0d9488"/>
+    <text x="70" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#134e4a">API #1 · 300ms</text>
+    <rect x="10" y="108" width="160" height="18" rx="4" fill="#99f6e4" stroke="#0f766e"/>
+    <text x="90" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#134e4a">API #2 · 400ms</text>
+    <rect x="10" y="130" width="100" height="18" rx="4" fill="#e0f2fe" stroke="#0284c7"/>
+    <text x="60" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#0c4a6e">API #3 · 250ms</text>
+    <line x1="170" y1="82" x2="170" y2="150" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="178" y="120" font-size="11" font-weight="700" fill="#0f766e">400ms 完成!</text>
+  </svg>
+  </div>
+</div>
+<div class="web-lab-panel">
+  <h3>組合器裁決模擬（點擊切換上方模式與故障注入）</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <span class="web-lab-badge" id="async-status-badge">✅ Fulfilled (全部成功)</span>
+    <span class="web-lab-badge is-warn" id="async-time-badge">總耗時：400ms</span>
+  </div>
+  <div class="web-lab-console" id="async-lab-console" style="min-height:112px;"></div>
+  <div class="callout" id="async-lab-explain" style="font-size:13.5px;padding:7px 11px;margin-top:auto;"></div>
+</div>
+</div>
+</div>
+
+<!--
+本頁結合效能時序圖與並發組合器互動模擬器，協助學習者精準區分四種 ECMAScript Promise 組合器在「全部成功」與「單一 API 失敗」情境下的行為差異。左側甘特時序圖對照了連續 await 導致延遲線性累加，以及同時啟動請求取最大值 max() 的效能差距。右側互動模擬器讓學生注入「API #2 (400ms) 發生 500 錯誤」故障：立即觀察出 Promise.all() 採 Fail-Fast 在 400ms 整批拒絕、Promise.allSettled() 完整保留第 1 與第 3 支成功結果，以及 Promise.race() 與 Promise.any() 因最快的 250ms 節點率先成功而照常完成回傳。
+-->
+
+---
+<!-- header: '4.6 非同步、Event Loop、Fetch 與儲存' -->
+
 ## 4.6 現代 `fetch()` 工程規範：`res.ok`、`AbortSignal.timeout()` 與取消
 
 <div class="card-deck">
@@ -2498,6 +2745,66 @@ function renderAndLoad(tasks, listEl) {
 
 <!--
 本頁課堂思辨模擬真實軟體團隊的 Pull Request 程式碼審查，檢驗學生能否迅速辨識四類高風險反模式：(1) 使用 var 搭配就地變異的 tasks.sort() 破壞了外部陣列狀態，應改用 const sorted = tasks.toSorted(...)；(2) 迴圈中反覆執行 innerHTML += 不僅暴露 DOM XSS 弱點，還會於每次迭代重編整棵子樹造成 O(N 平方) 效能衰退與子節點監聽器流失，應改用 createElement / template + textContent + replaceChildren()；(3) 行內 onclick 違反嚴格 CSP 且依賴排序後索引值，應改為父容器事件委派加上 data-id 與 data-action；(4) fetch() 鏈結完全缺少 response.ok 檢核、AbortSignal.timeout() 逾時防禦與 try/catch 例外處理。
+-->
+
+---
+<!-- header: '4.7 綜合演練、Lab 04 與解答' -->
+
+## Lab 04 工程架構圖：不可變資料流 ➔ 安全 DOM ➔ 事件委派
+
+<div class="card-deck">
+<div class="web-svg-box" style="padding:12px 16px;">
+<svg viewBox="0 0 920 265" width="100%" role="img" aria-label="Lab 04 Vanilla JS Architecture Diagram" style="max-height:265px;display:block;">
+  <defs>
+    <marker id="arr-j4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="16" y="24" width="188" height="106" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="110" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#134e4a">1. State &amp; Storage</text>
+  <text x="110" y="72" text-anchor="middle" font-size="11.5" fill="#334155">tasks[] + URLSearchParams</text>
+  <text x="110" y="92" text-anchor="middle" font-size="11.5" fill="#0f766e">structuredClone() 快照</text>
+  <text x="110" y="112" text-anchor="middle" font-size="11.5" fill="#475569">localStorage 容錯讀寫</text>
+
+  <line x1="204" y1="77" x2="246" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="250" y="24" width="194" height="106" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="347" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">2. Pure Pipeline</text>
+  <text x="347" y="72" text-anchor="middle" font-size="11.5" fill="#334155">.filter() ➔ .toSorted()</text>
+  <text x="347" y="92" text-anchor="middle" font-size="11.5" fill="#0369a1">Object.groupBy() 統計</text>
+  <text x="347" y="112" text-anchor="middle" font-size="11.5" fill="#475569">絕不變異原始 State</text>
+
+  <line x1="444" y1="77" x2="486" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="490" y="24" width="198" height="106" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="589" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">3. Safe DOM Render</text>
+  <text x="589" y="72" text-anchor="middle" font-size="11.5" fill="#78350f">&lt;template&gt; + textContent</text>
+  <text x="589" y="92" text-anchor="middle" font-size="11.5" fill="#b45309">replaceChildren() 批次掛載</text>
+  <text x="589" y="112" text-anchor="middle" font-size="11.5" fill="#78350f">style.setProperty('--progress')</text>
+
+  <line x1="688" y1="77" x2="726" y2="77" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arr-j4)"/>
+
+  <rect x="730" y="24" width="174" height="106" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="817" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">4. Event Hub</text>
+  <text x="817" y="72" text-anchor="middle" font-size="11.5" fill="#334155">O(1) 委派 + closest()</text>
+  <text x="817" y="92" text-anchor="middle" font-size="11.5" fill="#6d28d9">Debounce 搜尋節流</text>
+  <text x="817" y="112" text-anchor="middle" font-size="11.5" fill="#475569">&lt;dialog&gt; + CustomEvent</text>
+
+  <path d="M817 130 L817 195 L110 195 L110 136" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6,3" fill="none" marker-end="url(#arr-j4)"/>
+  <rect x="295" y="176" width="330" height="36" rx="18" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="460" y="199" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5b21b6">🔁 單向動作閉環：派發 Action ➔ 產生新 State ➔ 重繪</text>
+
+  <rect x="16" y="226" width="888" height="30" rx="6" fill="#e2e8f0"/>
+  <text x="460" y="246" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">🌐 外部非同步匯入模組：fetch() + res.ok + AbortSignal.timeout(4000) + offline fallback</text>
+</svg>
+</div>
+<div class="callout">
+🏗️ <strong>架構全景：</strong>這張四步驟單向循環正是 <strong>React / Vue 3 現代前端框架的原生原型</strong>——學會 Ch04 單向資料流，Ch05 框架只是幫你自動化 Step 3！
+</div>
+</div>
+
+<!--
+這張系統架構圖將 Ch04 全章零散語法整合為單一高內聚前端工程循環：第一層管理不可變狀態與 localStorage/URL 持久化；第二層以純函式管線產出篩選與統計視圖；第三層透過 <template>、textContent 與 replaceChildren() 零 XSS 安全渲染；第四層以 O(1) 事件委派、Debounce 與原生 <dialog> 接收互動事件並回饋新狀態，形成穩固的單向資料流。這套原生架構直接為 Ch05 介紹框架的「宣告式 UI = f(State)」建立最強大的直覺橋樑。
 -->
 
 ---
@@ -3351,6 +3658,263 @@ Lab 04 將第四章所有概念整合為一個零外部相依套件、可直接�
         });
       }
       renderStep(0);
+    }
+
+    /* --- Lab D: Functional Array Pipeline (filter -> map -> reduce) --- */
+    var pipeStage = document.getElementById('ch04-pipe-lab');
+    if (pipeStage && !pipeStage.dataset.labInit) {
+      pipeStage.dataset.labInit = 'true';
+      var PIPE_DATA = [
+        { id: 'T1', title: 'ES6+ Scope', status: 'done', score: 90 },
+        { id: 'T2', title: 'XSS Guard', status: 'todo', score: 80 },
+        { id: 'T3', title: 'Delegation', status: 'done', score: 95 },
+        { id: 'T4', title: 'Event Loop', status: 'todo', score: 85 }
+      ];
+      var pipeFilter = 'all';
+      var pipeBonus = 10;
+      var pipeSrc = pipeStage.querySelector('[data-pipe-src]');
+      var pipeFilteredBox = pipeStage.querySelector('[data-pipe-filtered]');
+      var pipeMappedBox = pipeStage.querySelector('[data-pipe-mapped]');
+      var pipeCount = pipeStage.querySelector('[data-pipe-count]');
+      var pipeSum = pipeStage.querySelector('[data-pipe-sum]');
+      var pipeCode = pipeStage.querySelector('[data-pipe-code]');
+      var fBtns = pipeStage.querySelectorAll('[data-pipe-filter]');
+      var bBtns = pipeStage.querySelectorAll('[data-pipe-bonus]');
+
+      function renderPipe() {
+        if (pipeSrc) {
+          pipeSrc.textContent = JSON.stringify(PIPE_DATA.map(function(x) { return x.id + ':' + x.status + '(' + x.score + ')'; }));
+        }
+        var filtered = PIPE_DATA.filter(function(t) { return pipeFilter === 'all' || t.status === pipeFilter; });
+        var mapped = filtered.map(function(t) { return t.score + pipeBonus; });
+        var total = mapped.reduce(function(acc, s) { return acc + s; }, 0);
+
+        fBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.pipeFilter === pipeFilter); });
+        bBtns.forEach(function(b) { b.classList.toggle('is-active', Number(b.dataset.pipeBonus) === pipeBonus); });
+
+        if (pipeFilteredBox) {
+          var fChips = filtered.map(function(t) {
+            var sp = document.createElement('span');
+            sp.className = 'el-chip';
+            sp.textContent = t.id + ' (' + t.status + ': ' + t.score + ')';
+            return sp;
+          });
+          pipeFilteredBox.replaceChildren.apply(pipeFilteredBox, fChips);
+        }
+        if (pipeMappedBox) {
+          var mChips = mapped.map(function(v, i) {
+            var sp = document.createElement('span');
+            sp.className = 'el-chip is-micro';
+            sp.textContent = filtered[i].id + ' ➔ ' + v;
+            return sp;
+          });
+          pipeMappedBox.replaceChildren.apply(pipeMappedBox, mChips);
+        }
+        if (pipeCount) pipeCount.textContent = (isEn ? 'Matched: ' : '命中 ') + filtered.length + (isEn ? ' items' : ' 筆');
+        if (pipeSum) pipeSum.textContent = 'reduce sum = ' + total;
+        if (pipeCode) {
+          pipeCode.textContent =
+            'const total = tasks\n' +
+            '  .filter(t => ' + (pipeFilter === 'all' ? 'true' : "t.status === '" + pipeFilter + "'") + ') // -> ' + filtered.length + ' items\n' +
+            '  .map(t => t.score + ' + pipeBonus + ')       // -> [' + mapped.join(', ') + ']\n' +
+            '  .reduce((acc, s) => acc + s, 0); // -> ' + total;
+        }
+      }
+      fBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); pipeFilter = btn.dataset.pipeFilter; renderPipe(); });
+      });
+      bBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); pipeBonus = Number(btn.dataset.pipeBonus); renderPipe(); });
+      });
+      renderPipe();
+    }
+
+    /* --- Lab E: dataset + classList + --progress Live Sync --- */
+    var domStage = document.getElementById('ch04-dom-lab');
+    if (domStage && !domStage.dataset.labInit) {
+      domStage.dataset.labInit = 'true';
+      var domStatus = 'todo';
+      var domRate = 65;
+      var domBtns = domStage.querySelectorAll('[data-dom-status]');
+      var domSlider = document.getElementById('dom-sl-rate');
+      var domVal = document.getElementById('dom-val-rate');
+      var liveCard = document.getElementById('dom-live-card');
+      var livePill = document.getElementById('dom-live-pill');
+      var liveFill = document.getElementById('dom-live-fill');
+      var liveCap = document.getElementById('dom-live-caption');
+      var domConsole = document.getElementById('dom-lab-console');
+
+      function renderDomLab() {
+        domBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.domStatus === domStatus); });
+        if (domVal) domVal.textContent = domRate + '%';
+        if (liveCard) {
+          liveCard.dataset.status = domStatus;
+          liveCard.style.borderColor = domStatus === 'done' ? '#0d9488' : (domStatus === 'active' ? '#0284c7' : '#94a3b8');
+          liveCard.style.background = domStatus === 'done' ? '#f0fdfa' : (domStatus === 'active' ? '#eff6ff' : '#ffffff');
+        }
+        if (livePill) {
+          livePill.className = 'web-lab-badge' + (domStatus === 'active' ? ' is-warn' : '');
+          livePill.textContent = domStatus === 'done'
+            ? (isEn ? 'done ✅ Completed' : 'done ✅ 已完成')
+            : (domStatus === 'active' ? (isEn ? 'active ⚡ In Progress' : 'active ⚡ 進行中') : (isEn ? 'todo 📝 Pending' : 'todo 📝 待辦中'));
+        }
+        if (liveFill) liveFill.style.width = domRate + '%';
+        if (liveCap) liveCap.textContent = (isEn ? "Width driven by style.setProperty('--progress', '" : "目前寬度由 style.setProperty('--progress', '") + domRate + "%')";
+        if (domConsole) {
+          domConsole.textContent =
+            "card.dataset.status = '" + domStatus + "';\n" +
+            "card.classList.toggle('is-done', " + (domStatus === 'done') + ");\n" +
+            "fill.style.setProperty('--progress', '" + domRate + "%');";
+        }
+      }
+      domBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); domStatus = btn.dataset.domStatus; renderDomLab(); });
+      });
+      if (domSlider) {
+        ['click', 'mousedown', 'keydown'].forEach(function(ev) { domSlider.addEventListener(ev, function(e) { e.stopPropagation(); }); });
+        domSlider.addEventListener('input', function() { domRate = Number(domSlider.value); renderDomLab(); });
+      }
+      renderDomLab();
+    }
+
+    /* --- Lab F: Debounce vs Throttle Timing Simulator --- */
+    var dbStage = document.getElementById('ch04-debounce-lab');
+    if (dbStage && !dbStage.dataset.labInit) {
+      dbStage.dataset.labInit = 'true';
+      var rawN = 0, thrN = 0, debN = 0, lastThr = 0, debTimer = null, burstTimer = null;
+      var fireBtn = document.getElementById('db-fire-btn');
+      var burstBtn = document.getElementById('db-burst-btn');
+      var resetBtn = document.getElementById('db-reset-btn');
+      var cntRaw = document.getElementById('db-cnt-raw');
+      var cntThr = document.getElementById('db-cnt-thr');
+      var cntDeb = document.getElementById('db-cnt-deb');
+      var laneRaw = document.getElementById('db-lane-raw');
+      var laneThr = document.getElementById('db-lane-thr');
+      var laneDeb = document.getElementById('db-lane-deb');
+
+      function pushDot(lane, label, cls) {
+        if (!lane) return;
+        if (lane.children.length >= 10) lane.removeChild(lane.firstChild);
+        var sp = document.createElement('span');
+        sp.className = 'el-chip' + (cls ? ' ' + cls : '');
+        sp.textContent = label;
+        lane.appendChild(sp);
+      }
+      function updateDbLabels() {
+        var unit = isEn ? ' calls' : ' 次';
+        if (cntRaw) cntRaw.textContent = rawN + unit;
+        if (cntThr) cntThr.textContent = thrN + unit;
+        if (cntDeb) cntDeb.textContent = debN + unit;
+      }
+      function fireOnce() {
+        var now = Date.now();
+        rawN++;
+        pushDot(laneRaw, '#' + rawN, 'is-macro');
+        if (now - lastThr >= 400) {
+          lastThr = now;
+          thrN++;
+          pushDot(laneThr, 'T#' + thrN, 'is-micro');
+        }
+        if (debTimer) clearTimeout(debTimer);
+        debTimer = setTimeout(function() {
+          debN++;
+          pushDot(laneDeb, 'D#' + debN, '');
+          updateDbLabels();
+        }, 500);
+        updateDbLabels();
+      }
+      if (fireBtn) fireBtn.addEventListener('click', function(e) { e.stopPropagation(); fireOnce(); });
+      if (burstBtn) {
+        burstBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (burstTimer) clearInterval(burstTimer);
+          var left = 8;
+          fireOnce();
+          left--;
+          burstTimer = setInterval(function() {
+            if (left <= 0) { clearInterval(burstTimer); burstTimer = null; return; }
+            fireOnce();
+            left--;
+          }, 90);
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          if (burstTimer) { clearInterval(burstTimer); burstTimer = null; }
+          if (debTimer) { clearTimeout(debTimer); debTimer = null; }
+          rawN = 0; thrN = 0; debN = 0; lastThr = 0;
+          [laneRaw, laneThr, laneDeb].forEach(function(ln) { if (ln) ln.replaceChildren(); });
+          updateDbLabels();
+        });
+      }
+      updateDbLabels();
+    }
+
+    /* --- Lab G: Promise Combinators Simulator --- */
+    var asyncStage = document.getElementById('ch04-async-lab');
+    if (asyncStage && !asyncStage.dataset.labInit) {
+      asyncStage.dataset.labInit = 'true';
+      var asyncMode = 'all';
+      var injectFail = false;
+      var aBtns = asyncStage.querySelectorAll('[data-async-mode]');
+      var failBtn = document.getElementById('async-fail-toggle');
+      var stBadge = document.getElementById('async-status-badge');
+      var tmBadge = document.getElementById('async-time-badge');
+      var aConsole = document.getElementById('async-lab-console');
+      var aExplain = document.getElementById('async-lab-explain');
+
+      function renderAsyncLab() {
+        aBtns.forEach(function(b) { b.classList.toggle('is-active', b.dataset.asyncMode === asyncMode); });
+        if (failBtn) {
+          failBtn.classList.toggle('is-active', injectFail);
+          failBtn.textContent = injectFail
+            ? (isEn ? '💥 API #2 Injecting 500 Error' : '💥 API #2 模擬：500 錯誤')
+            : (isEn ? '✅ API #2 Healthy (200 OK)' : '✅ API #2 模擬：正常 200 OK');
+        }
+        var ok = true, time = 400, out = '', exp = '';
+        if (asyncMode === 'all') {
+          if (!injectFail) {
+            out = "Promise.all([api1(300ms), api2(400ms), api3(250ms)])\n➔ Fulfilled: [tasks, stats, tips]";
+            exp = isEn ? 'All 3 succeeded! Resolves at max(300,400,250) = 400ms.' : '三支 API 全數成功！僅等最慢的一支，總耗時 400ms。';
+          } else {
+            ok = false; time = 400;
+            out = "Promise.all([api1(300ms), api2_FAIL(400ms), api3(250ms)])\n➔ ❌ REJECTED immediately at 400ms (Fail-Fast): Error('500')";
+            exp = isEn ? 'Fail-Fast! One rejection rejects the entire Promise.all() result.' : 'Fail-Fast 機制！API #2 一失敗整包立刻 Reject，連同成功的結果也拿不到。';
+          }
+        } else if (asyncMode === 'allSettled') {
+          time = 400;
+          if (!injectFail) {
+            out = "Promise.allSettled([...]) ➔ All 3 { status: 'fulfilled', value }";
+            exp = isEn ? 'Never rejects; waits for all 3 and reports each status cleanly.' : '等待全部落定，三張儀表板卡片皆回報 fulfilled。';
+          } else {
+            out = "[\n  { status: 'fulfilled', value: tasks },\n  { status: 'rejected',  reason: '500' },\n  { status: 'fulfilled', value: tips }\n]";
+            exp = isEn ? 'Fault-tolerant! API #2 failed, yet UI still renders tasks & tips.' : '容錯首選！即使 API #2 失敗，仍保留其餘 2 筆成功資料局部渲染。';
+          }
+        } else if (asyncMode === 'race') {
+          time = 250;
+          out = "Promise.race([api1(300ms), api2(400ms), api3(250ms)])\n➔ Settled at 250ms with API #3 result (tips)!";
+          exp = isEn ? 'First settled wins (250ms); note if the fastest one rejects, race rejects.' : '最快落定者勝出 (250ms)：常用於搭配 AbortSignal.timeout 實作超時競速。';
+        } else {
+          time = 250;
+          out = "Promise.any([api1(300ms), api2(400ms), api3(250ms)])\n➔ Fulfilled at 250ms with first SUCCESS (API #3)!";
+          exp = isEn ? 'First fulfilled wins and ignores individual rejections unless ALL fail.' : '忽略單一失敗，只取最快成功回傳者（多節點備援首選）。';
+        }
+        if (stBadge) {
+          stBadge.className = 'web-lab-badge' + (ok ? '' : ' is-danger');
+          stBadge.textContent = ok ? (isEn ? '✅ Fulfilled / Settled' : '✅ 成功 / 落定回傳') : (isEn ? '❌ Rejected (Fail-Fast)' : '❌ 整批失敗 Rejected');
+        }
+        if (tmBadge) tmBadge.textContent = (isEn ? 'Total Time: ' : '總耗時：') + time + 'ms';
+        if (aConsole) aConsole.textContent = out;
+        if (aExplain) aExplain.textContent = exp;
+      }
+      aBtns.forEach(function(btn) {
+        btn.addEventListener('click', function(e) { e.stopPropagation(); asyncMode = btn.dataset.asyncMode; renderAsyncLab(); });
+      });
+      if (failBtn) {
+        failBtn.addEventListener('click', function(e) { e.stopPropagation(); injectFail = !injectFail; renderAsyncLab(); });
+      }
+      renderAsyncLab();
     }
   }
   if (document.readyState === 'loading') {

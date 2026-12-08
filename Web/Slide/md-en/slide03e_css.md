@@ -161,6 +161,14 @@ button.btn.is-active {
 - **Pitfall 2: Blanket `*` Resets**
   `* { margin: 0; padding: 0; }` strips helpful native form-control and list spacing—reset targeted elements instead
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Output</span><span>Compound Selector</span></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+  <button type="button" style="padding:5px 11px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:12px;">button.btn (Default)</button>
+  <button type="button" style="padding:5px 11px;border-radius:6px;border:1px solid #0f766e;background:#0d9488;color:#fff;font-weight:700;font-size:12px;">button.btn.is-active ✅</button>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -272,6 +280,14 @@ a[href$=".pdf" i]::after {
 
 - **Engineering Win**: Styling native attributes (`type`, `href`, `aria-expanded`, `data-*`) enforces a single source of truth without duplicate CSS classes
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Output</span><span>[href$=".pdf"] &amp; [data-status="error"]</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+  <span style="color:#0f766e;font-weight:600;text-decoration:underline;">lecture-ch03.pdf <strong style="color:#dc2626;font-size:11px;">[PDF]</strong></span>
+  <span style="background:#fef2f2;border-inline-start:4px solid #dc2626;padding:3px 8px;color:#991b1b;font-size:12px;border-radius:4px;">data-status="error" Alert</span>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -315,6 +331,19 @@ input:user-invalid { border-color: #dc2626; }
 .field:focus-within { background: #f0fdfa; }
 ```
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Live State Output</span><span>:focus-within / :user-invalid / :focus-visible</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+  <div style="background:#f0fdfa;border:1.5px solid #0d9488;border-radius:6px;padding:5px 8px;">
+    <div style="font-size:11px;font-weight:700;color:#0f766e;">.field:focus-within</div>
+    <div style="background:#fff;border:1.5px solid #dc2626;border-radius:4px;padding:2px 6px;font-size:11.5px;color:#991b1b;margin-top:2px;">bad-email <strong>(:user-invalid)</strong></div>
+  </div>
+  <div style="text-align:center;">
+    <span style="display:inline-block;padding:5px 12px;background:#0d9488;color:#fff;border-radius:6px;font-size:12px;font-weight:700;outline:3px solid #0284c7;outline-offset:2px;">Tab Focus (:focus-visible)</span>
+  </div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -357,6 +386,15 @@ Dynamic pseudo-classes reflect live interaction and form validation states witho
 - `p:nth-child(2)` ➔ matches **"First notice"** (2nd child among ALL siblings AND is a `p`)
 - `p:nth-of-type(2)` ➔ matches **"Second notice"** (2nd `<p>` among `<p>` siblings only)
 - `p:first-child` ➔ **matches NOTHING** (because child #1 is `<h2>`!)
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ DOM Index Preview</span><span>nth-child vs nth-of-type</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11.5px;text-align:center;">
+  <div style="background:#e2e8f0;padding:4px 6px;border-radius:5px;color:#334155;">#1 &lt;h2&gt; Notices</div>
+  <div style="background:#ccfbf1;border:1.5px solid #0d9488;padding:4px 6px;border-radius:5px;color:#134e4a;font-weight:700;">#2 &lt;p&gt; 1st ➔ nth-child(2)</div>
+  <div style="background:#dbeafe;border:1.5px solid #0284c7;padding:4px 6px;border-radius:5px;color:#1e40af;font-weight:700;">#3 &lt;p&gt; 2nd ➔ nth-of-type(2)</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -408,6 +446,14 @@ dialog::backdrop {
 - **Notation**: Single `:` for pseudo-classes; double `::` for pseudo-elements (scored in specificity column C)
 - **A11y Tip**: `content: "/" / ""` hides purely decorative slashes from screen readers
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Pseudo-Elements</span><span>::before &amp; ::backdrop</span></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+  <div style="font-size:12px;color:#334155;">Home <span style="color:#64748b;margin:0 4px;">/</span> CSS3 <span style="color:#64748b;margin:0 4px;">/</span> <strong style="color:#0f766e;">Pseudo</strong></div>
+  <div style="background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:6px;"><span style="background:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;color:#0f172a;">&lt;dialog&gt; over Backdrop</span></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -457,6 +503,14 @@ h2:has(+ .subtitle) { margin-block-end: 0.25rem; }
 ```
 
 - **Performance Tip**: Anchor `:has()` to the narrowest enclosing container (e.g. `.card`) rather than `body`
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Zero-JS :has() Preview</span><span>Checked vs Unchecked</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+  <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:6px;padding:4px 8px;color:#64748b;">☐ Unchecked: Gray Border</div>
+  <div style="background:#f0fdfa;border:2px solid #0d9488;border-radius:6px;padding:4px 8px;color:#134e4a;font-weight:700;">☑ :has(:checked) Accented!</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -511,6 +565,14 @@ Selectors Level 4 functional pseudo-classes dramatically reduce stylesheet repet
 ```
 
 - **Solves `.dark .light` Ties**: When a `.light` widget sits inside a `.dark` panel, `@scope` chooses the rule whose scope root is **closer in the DOM tree**, and `to (...)` protects inner component slots
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Donut Scope Diagram</span><span>@scope (.card) to (.slot)</span></div>
+<div style="background:#ccfbf1;border:1.5px solid #0d9488;border-radius:6px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;">
+  <span style="color:#134e4a;font-weight:700;">.card (@scope active ✅)</span>
+  <span style="background:#ffffff;border:1.5px dashed #94a3b8;border-radius:5px;padding:2px 8px;color:#475569;">.slot (excluded ❌)</span>
+</div>
+</div>
 
 </div>
 </div>
@@ -792,6 +854,17 @@ When no declaration matches a property on an element, the browser checks whether
 
 - **DevTools Support**: Chrome Styles panel groups rules explicitly by `@layer` name
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Cascade Priority Ladder</span><span>Low ➔ High Override Order</span></div>
+<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;font-weight:700;">
+  <span style="background:#f1f5f9;color:#64748b;padding:3px 6px;border-radius:4px;">1. reset</span><span>➔</span>
+  <span style="background:#e2e8f0;color:#475569;padding:3px 6px;border-radius:4px;">2. base</span><span>➔</span>
+  <span style="background:#ccfbf1;color:#0f766e;padding:3px 6px;border-radius:4px;border:1px solid #0d9488;">3. components Wins!</span><span>➔</span>
+  <span style="background:#fef3c7;color:#92400e;padding:3px 6px;border-radius:4px;">4. utilities</span><span>➔</span>
+  <span style="background:#fee2e2;color:#991b1b;padding:3px 6px;border-radius:4px;">5. Unlayered Highest</span>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -911,6 +984,16 @@ CSS Values and Units Level 4 greatly expands responsive sizing precision. Root-r
   - Normal body text: **≥ 4.5 : 1**
   - Large headings (≥ 24px or bold ≥ 18.6px) &amp; UI controls: **≥ 3 : 1**
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Swatch &amp; Contrast Preview</span><span>oklch() + color-mix()</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center;font-weight:700;">
+  <div style="background:#f0fdfa;color:#134e4a;padding:5px 4px;border-radius:5px;border:1px solid #99f6e4;">15% Soft ✅</div>
+  <div style="background:#0d9488;color:#ffffff;padding:5px 4px;border-radius:5px;">--brand ✅</div>
+  <div style="background:#0f766e;color:#ffffff;padding:5px 4px;border-radius:5px;">80% Dark ✅</div>
+  <div style="background:#ccfbf1;color:#ffffff;padding:5px 4px;border-radius:5px;border:1px solid #fca5a5;">Low Contrast ❌</div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -962,6 +1045,18 @@ h1, h2 {
 
 - **`max-inline-size: 65ch`**: Stops ultra-wide lines that fatigue eye return sweeps
 - **`text-wrap: balance` / `pretty`**: Zero-JS typographic polish for headings and body copy
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Typography Comparison</span><span>Cramped vs Readable</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;">
+  <div style="background:#fff5f5;border:1px solid #fecaca;padding:5px 7px;border-radius:5px;line-height:1.15;">
+    <strong style="color:#991b1b;">❌ Cramped + Orphan:</strong> Tight lines collide &amp; leave a lone trailing <strong>word</strong>
+  </div>
+  <div style="background:#f0fdfa;border:1px solid #99f6e4;padding:5px 7px;border-radius:5px;line-height:1.55;">
+    <strong style="color:#0f766e;">✅ line-height: 1.6</strong> — Airy rhythm &amp; balanced heading line-breaks
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1064,6 +1159,16 @@ CSS Custom Properties form the runtime backbone of modern design systems. Organi
 ```
 
 - **GPU Caution**: Reserve `backdrop-filter` for static overlays or headers; animating blur over large areas taxes mobile GPUs
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Visual Effects Output</span><span>Shadow / Gradient / Glass / Outline</span></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center;">
+  <div style="background:#fff;padding:6px 4px;border-radius:6px;box-shadow:0 1px 2px rgba(15,23,42,.08),0 6px 14px rgba(15,23,42,.14);font-weight:700;">Elevation</div>
+  <div style="background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;padding:6px 4px;border-radius:6px;font-weight:700;">Gradient</div>
+  <div style="background:linear-gradient(45deg,#14b8a6,#f59e0b);padding:3px;border-radius:6px;"><div style="background:rgba(255,255,255,0.72);backdrop-filter:blur(6px);padding:3px;border-radius:4px;font-weight:700;color:#0f172a;">Glass</div></div>
+  <div style="background:#fff;padding:6px 4px;border-radius:6px;outline:2px solid #0d9488;outline-offset:2px;font-weight:700;color:#0f766e;">Outline</div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1245,6 +1350,15 @@ This interactive laboratory visually contrasts the two sizing algorithms defined
 
 - **Eliminate Surprises**: **Flex and Grid containers never collapse margins**—use `gap`, or add `display: flow-root` to establish a BFC
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Margin Collapse Preview</span><span>24px + 16px ➔ 24px</span></div>
+<div style="display:flex;flex-direction:column;font-size:11.5px;text-align:center;">
+  <div style="background:#dbeafe;border:1px solid #0284c7;padding:3px 6px;border-radius:4px;font-weight:700;color:#0c4a6e;">Upper Block A (margin-bottom: 24px)</div>
+  <div style="background:repeating-linear-gradient(45deg,#fef3c7,#fef3c7 5px,#fde68a 5px,#fde68a 10px);border-inline:1px dashed #d97706;padding:3px;color:#92400e;font-weight:700;">↕ Collapsed Gap = max(24px, 16px) = 24px</div>
+  <div style="background:#ccfbf1;border:1px solid #0d9488;padding:3px 6px;border-radius:4px;font-weight:700;color:#134e4a;">Lower Block B (margin-top: 16px)</div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1344,6 +1458,15 @@ CSS Logical Properties and Values decouple layout geometry from physical screen 
 - **Fade-Out Pattern**: Pair `opacity: 0` with `pointer-events: none` (or HTML `inert`) to block accidental clicks on invisible controls
 - **Screen-Reader Only**: Use a standard `.sr-only` clip class for visually hidden labels
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Hiding Layout Output</span><span>Boxes 1, 2 (Hidden), 3</span></div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">display:none</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3 (Shifts)</span></div>
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">visibility:hidden</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="border:1.5px dashed #cbd5e1;padding:2px 8px;border-radius:4px;color:#cbd5e1;">Empty Gap</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3</span></div>
+  <div style="display:flex;gap:6px;align-items:center;"><strong style="width:92px;">opacity:0</strong><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 1</span><span style="border:1.5px dashed #fca5a5;padding:2px 8px;border-radius:4px;color:#991b1b;">Clickable!</span><span style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;">Box 3</span></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -1386,6 +1509,17 @@ CSS Display Module Level 3 separates an element's outer display role (how it par
 - **Cause 1**: Missing threshold offset (`top` / `inset-block-start`)
 - **Cause 2 (#1 Culprit)**: An ancestor sets `overflow: hidden` or `auto`, hijacking the scroll container—switch to **`overflow: clip`**!
 - **Cause 3**: Parent container has no extra height to scroll through
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ relative + absolute + sticky Output</span><span>Position Anchors</span></div>
+<div style="position:relative;background:#fff;border:1.5px solid #cbd5e1;border-radius:6px;padding:6px 8px;font-size:11.5px;">
+  <div style="background:#0d9488;color:#fff;padding:2px 8px;border-radius:4px;font-weight:700;margin-bottom:5px;">📌 sticky bar (top: 0, avoid ancestor overflow: hidden)</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="color:#475569;">Parent card: <code>position: relative</code></span>
+    <span style="background:#fef3c7;border:1px solid #d97706;color:#92400e;padding:1px 7px;border-radius:999px;font-weight:700;font-size:11px;">absolute corner badge</span>
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1433,6 +1567,20 @@ CSS positioning controls how elements offset relative to normal flow or a design
 ```
 
 - **Top Layer Shortcut**: Native `<dialog>` via `showModal()` and Popover API render in the browser **Top Layer**, automatically above every `z-index`!
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Stacking Context Hierarchy</span><span>Parent Seals Child Rank</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+  <div style="background:#f1f5f9;border:1.5px solid #94a3b8;border-radius:6px;padding:5px 7px;">
+    <strong>Parent A (z-index: 1)</strong>
+    <div style="background:#fee2e2;border:1px solid #dc2626;color:#991b1b;padding:2px 6px;border-radius:4px;margin-top:3px;font-weight:700;">Child A1 (z: 9999 still loses!)</div>
+  </div>
+  <div style="background:#ccfbf1;border:2px solid #0d9488;border-radius:6px;padding:5px 7px;">
+    <strong>Parent B (z-index: 2) Wins!</strong>
+    <div style="background:#0d9488;color:#fff;padding:2px 6px;border-radius:4px;margin-top:3px;font-weight:700;">Child B1 (z: 1 overlaps A1)</div>
+  </div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1617,6 +1765,14 @@ The Flexbox sizing algorithm computes each item's hypothetical base size via fle
 
 Auto margin pushes trailing links; `li + li::before` inserts slashes.
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Output</span><span>Navbar</span></div>
+<div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;font-size:11px;">
+  <strong style="color:#0f766e;">Logo</strong>
+  <span style="margin-inline-start:auto;color:#475569;">Home / Ch03</span>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1637,6 +1793,14 @@ Auto margin pushes trailing links; `li + li::before` inserts slashes.
 
 Locks fixed icon dimensions while text wraps or truncates safely.
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Output</span><span>Media Object</span></div>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;font-size:11px;">
+  <span style="flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#0d9488;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">JS</span>
+  <span style="flex:1;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#334155;">Long title truncates safely without blowout</span>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1655,6 +1819,14 @@ Locks fixed icon dimensions while text wraps or truncates safely.
 ```
 
 Pins action bars cleanly to the bottom regardless of summary length.
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Output</span><span>Pinned Footer</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;height:52px;font-size:10.5px;">
+  <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;"><span>Short</span><span style="margin-top:auto;background:#0d9488;color:#fff;border-radius:3px;text-align:center;">Open</span></div>
+  <div style="display:flex;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;"><span>Longer summary…</span><span style="margin-top:auto;background:#0d9488;color:#fff;border-radius:3px;text-align:center;">Open</span></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1745,6 +1917,14 @@ This five-slide unit covers W3C CSS Grid Layout Level 1 and Level 2. We introduc
   - **`auto-fit`**: Collapses empty tracks to `0px` so existing cards stretch full width
   - **`auto-fill`**: Preserves empty track slots, keeping card widths consistent
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Result (2 Cards in 4-Col Grid)</span><span>auto-fit vs auto-fill</span></div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-align:center;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div style="background:#ccfbf1;color:#134e4a;padding:3px;border-radius:4px;border:1px solid #0d9488;">auto-fit #1 (Stretches)</div><div style="background:#ccfbf1;color:#134e4a;padding:3px;border-radius:4px;border:1px solid #0d9488;">auto-fit #2 (Stretches)</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;"><div style="background:#dbeafe;color:#1e40af;padding:3px;border-radius:4px;">fill #1</div><div style="background:#dbeafe;color:#1e40af;padding:3px;border-radius:4px;">fill #2</div><div style="border:1px dashed #94a3b8;color:#94a3b8;padding:3px;border-radius:4px;">Empty</div><div style="border:1px dashed #94a3b8;color:#94a3b8;padding:3px;border-radius:4px;">Empty</div></div>
+</div>
+</div>
+
 </div>
 </div>
 </div>
@@ -1779,6 +1959,16 @@ CSS Grid Layout provides native two-dimensional control over columns and rows si
 
 - **One-Line Centering**: `place-items: center` combines `align-items` + `justify-items` cleanly
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered Area Skeleton</span><span>Dashboard</span></div>
+<div style="display:grid;grid-template-columns:64px 1fr;gap:4px;font-size:10.5px;font-weight:700;text-align:center;">
+  <div style="grid-column:1/-1;background:#134e4a;color:#fff;padding:3px;border-radius:3px;">header (span 2)</div>
+  <div style="background:#fef3c7;color:#92400e;padding:6px 2px;border-radius:3px;">sidebar</div>
+  <div style="background:#ccfbf1;color:#134e4a;padding:6px 2px;border-radius:3px;">main content</div>
+  <div style="grid-column:1/-1;background:#e2e8f0;color:#334155;padding:3px;border-radius:3px;">footer</div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -1797,7 +1987,15 @@ CSS Grid Layout provides native two-dimensional control over columns and rows si
 }
 ```
 
-- **Cross-Card Baseline Sync**: Even when sibling card titles wrap to 1 vs. 3 lines, **heading baselines, summaries, and footers** align horizontally across every column!
+- **Cross-Card Baseline Sync**: Even when titles wrap to 1 vs. 3 lines, **heading baselines and summaries** align horizontally across every column!
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Rendered subgrid Alignment</span><span>Baseline Sync</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;">
+  <div style="background:#fff;border:1px solid #0d9488;border-radius:4px;padding:4px 6px;"><strong style="display:block;border-bottom:1px solid #5eead4;padding-bottom:8px;">Short Title</strong><span style="color:#475569;">Aligned summary</span></div>
+  <div style="background:#fff;border:1px solid #0d9488;border-radius:4px;padding:4px 6px;"><strong style="display:block;border-bottom:1px solid #5eead4;padding-bottom:2px;">Two-Line Title<br>Syncs Baseline</strong><span style="color:#475569;">Aligned summary</span></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -1966,6 +2164,14 @@ Mobile-First Responsive Web Design establishes a lean single-column baseline for
 ```
 
 - **Key Constraint**: **A container cannot query itself** (avoids circular layout loops); `@container` rules must target its **descendants**
+
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Same Card Adapts to Slot Width</span><span>Narrow vs Wide</span></div>
+<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;font-size:11px;">
+  <div style="background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:4px 6px;text-align:center;"><div style="background:#ccfbf1;height:14px;border-radius:3px;margin-bottom:3px;"></div><strong>Narrow Vertical</strong></div>
+  <div style="background:#fff;border:1.5px solid #0d9488;border-radius:5px;padding:4px 6px;display:flex;align-items:center;gap:6px;"><div style="background:#0d9488;width:28px;height:24px;border-radius:3px;flex-shrink:0;"></div><div><strong>Wide Horizontal Auto</strong><br><span style="color:#64748b;">Zero JS class hacks</span></div></div>
+</div>
+</div>
 
 </div>
 </div>
@@ -2153,6 +2359,14 @@ Within the browser Critical Rendering Path, each 60Hz frame allows roughly 16.6m
 
 - Declaring **`color-scheme: light dark`** automatically themes native scrollbars, date pickers, and checkboxes
 
+<div class="ui-preview">
+<div class="ui-preview-head"><span>🖥️ Light vs Dark Rendered Output</span><span>Token Swap</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+  <div style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:5px;padding:5px 8px;"><strong>☀️ Light Mode</strong><br><span style="color:#475569;">White surface / Slate text</span></div>
+  <div style="background:#132028;color:#f1f5f9;border:1px solid #0d9488;border-radius:5px;padding:5px 8px;"><strong>🌙 Dark Mode</strong><br><span style="color:#94a3b8;">Deep teal / Crisp contrast</span></div>
+</div>
+</div>
+
 </div>
 <div class="card">
 
@@ -2247,6 +2461,11 @@ During the 2012 to 2018 era, component CSS frameworks such as Bootstrap were ess
 - **Trade-off**: Repeated class lists in raw static HTML unless encapsulated in reusable components
 
 </div>
+</div>
+
+<div class="ui-preview" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px;padding:7px 14px;">
+  <div><strong>🖥️ Unified Rendered Result of Both Snippets Above:</strong><span style="font-size:14px;font-weight:700;color:#134e4a;margin-left:6px;">Course Notice</span> — <span style="color:#64748b;">Lab 03 is now live</span></div>
+  <span style="background:#0d9488;color:#fff;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12.5px;white-space:nowrap;">Open Lab</span>
 </div>
 
 <div class="callout">
