@@ -145,7 +145,7 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體測試與品�
 <div class="card">
 
 ##### 💥 單元測試全綠燈 vs. 真實整合大爆炸！
-- **1. A 做單元測試 ([CalculatorTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/calculator/CalculatorTest.java#L87))** — 🟩 **綠燈！**
+- **1. A 做單元測試 ([CalculatorTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/calculator/CalculatorTest.java#L37))** — 🟩 **綠燈！**
   ```java
   // A 用 Mock 假設底層除以 0 會乖乖拋出 IllegalArgumentException：
   when(calculatorService.divide(6, 0))
@@ -1400,11 +1400,11 @@ verify(mockedList, atMost(5)).add("3");
 1. **實驗 1：五大測試替身實戰 (`u07_mockito/doubles/`)**
    - 執行 [TestDoublesDemoTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesDemoTest.java)，並完成 [TestDoublesExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/doubles/TestDoublesExerciseTest.java)（Fake、`never()`、`thenThrow`）。
 2. **實驗 2：質數系統演進 (`u07_mockito/prime/`)**
-   - 對照 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java)、`PrimePlusTest`、`PrimeSpyTest`，完成 [PrimeExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeExerciseTest.java) 修正 `verify(isPrime(1))`。
+   - 對照 [PrimeTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java)、`PrimePlusTest` 與 `PrimeSpyTest`，觀察手寫 Stub ➔ `@Mock`/`@InjectMocks` ➔ `spy()` 與 `never()` 驗證差異。
 3. **實驗 3：計算機契約失配 (`u07_mockito/calculator/`)**
    - 實作 `divide(6, 0)` 真實整合測試，修復 [Calculator.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/calculator/Calculator.java) 除以零防呆。
 4. **實驗 4：股票外部隔離 (`u07_mockito/stock/`)**
-   - 完成 [MarketExerciseTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketExerciseTest.java)：新增聯發科、驗證 `times(1)` 與逾時例外。
+   - 執行 [MarketTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java)，觀察如何以 Stub 隔離外部即時股價 `StockService`、同時直接 `new` 領域實體 `Stock`。
 
 </div>
 <div class="card" style="font-size:0.86em; line-height:1.38;">

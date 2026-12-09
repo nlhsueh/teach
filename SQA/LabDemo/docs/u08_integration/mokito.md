@@ -13,11 +13,11 @@
 | 子套件 | Demo 檔案 | 對應 Exercise 練習檔 | 唯一核心教學目標（對應 Ch07 投影片） |
 | :--- | :--- | :--- | :--- |
 | `doubles/` | `TestDoublesDemoTest.java` | `TestDoublesExerciseTest.java` | **7.5 & 7.6**：一次完整對照 Dummy / Stub / Fake (`InMemoryUserRepository`) / Spy (側錄 `void` 日誌) / Mock (`times(1)` 防重複扣款、`never()` 防呆) |
-| `prime/` | `PrimeTest.java` | `PrimeExerciseTest.java` | **7.2 & 7.3 & 7.6**：四階段整合演進（手寫 Top-Down Stub ➔ Mockito Mock ➔ `thenThrow` 異常模擬 ➔ Bottom-Up 真實 `RealPrimeChecker`） |
-| `prime/` | `PrimePlusTest.java` | `PrimeExerciseTest.java` | **7.6**：`@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` 註解風格與 `verify()` 次數語法大全（`times`、`never`、`atLeastOnce`、`atMost`） |
-| `prime/` | `PrimeSpyTest.java` | `PrimeExerciseTest.java` | **7.6**：`spy()` 雙重實戰——對半成品 `MockPrimeChecker` 局部打補丁（`doReturn`）＋ 包裹真實 `RealPrimeChecker` 邊算邊側錄 |
+| `prime/` | `PrimeTest.java` | （課堂示範觀察） | **7.2 & 7.3 & 7.6**：四階段整合演進（手寫 Top-Down Stub ➔ Mockito Mock ➔ `thenThrow` 異常模擬 ➔ Bottom-Up 真實 `RealPrimeChecker`） |
+| `prime/` | `PrimePlusTest.java` | （課堂示範觀察） | **7.6**：`@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` 註解風格與 `verify()` 次數語法大全（`times`、`never`、`atLeastOnce`、`atMost`） |
+| `prime/` | `PrimeSpyTest.java` | （課堂示範觀察） | **7.6**：`spy()` 雙重實戰——對半成品 `MockPrimeChecker` 局部打補丁（`doReturn`）＋ 包裹真實 `RealPrimeChecker` 邊算邊側錄 |
 | `calculator/` | `CalculatorTest.java` & `RealCalculatorTest.java` | （於 `RealCalculatorTest` 實作） | **7.1**：揪出「兩邊單元測試都綠燈、真實組裝 `divide(6, 0)` 卻爆 `ArithmeticException`」的前後置條件契約失配 |
-| `stock/` | `MarketTest.java` | `MarketExerciseTest.java` | **7.5**：隔離不可控外部即時股價 API（`StockService` 用 Stub），同時堅持純領域資料實體（`Stock`）直接 `new` 不 Mock |
+| `stock/` | `MarketTest.java` | （課堂示範觀察） | **7.5**：隔離不可控外部即時股價 API（`StockService` 用 Stub），同時堅持純領域資料實體（`Stock`）直接 `new` 不 Mock |
 
 ---
 
@@ -42,12 +42,10 @@
 
 * **待測原始碼**：`Prime.java`、`PrimeChecker.java`、`MockPrimeChecker.java`、`RealPrimeChecker.java`
 * **示範測試**：`PrimeTest.java`、`PrimePlusTest.java`、`PrimeSpyTest.java`
-* **動手練習**：`src/test/java/u07_mockito/prime/PrimeExerciseTest.java`
 
-### 🧪 動手任務 2：
-1. 執行 `PrimeTest.java`，對照四階段演進（手寫 Stub ➔ Mockito `mock()` ➔ `thenThrow()` ➔ 真實 `RealPrimeChecker`）。
+### 🧪 動手觀察任務 2：
+1. 執行 `PrimeTest.java`，對照四階段演進（手寫 Stub ➔ Mockito `mock()` ➔ `thenThrow()` ➔ 真實 `RealPrimeChecker`），並思考為何 `isPrime(1)` 必須驗證為 `never()` 而非 `times(1)`。
 2. 執行 `PrimePlusTest.java` 與 `PrimeSpyTest.java`，比較 `@Mock`/`@InjectMocks`、`verify()` 次數語法大全，以及 `spy()` 局部打補丁 vs. 真實側錄的差異。
-3. 打開 `PrimeExerciseTest.java`，移除 `@Disabled` 並完成 3 個練習（修正 `verify(..., times(1)).isPrime(1)` 紅燈陷阱、`spy(new RealPrimeChecker())` 驗證、以及 `isPrime(101)` 例外模擬）。
 
 ---
 
@@ -67,11 +65,9 @@
 
 * **待測原始碼**：`Market.java`、`Stock.java`、`StockService.java`
 * **示範測試**：`MarketTest.java`
-* **動手練習**：`src/test/java/u07_mockito/stock/MarketExerciseTest.java`
 
-### 🧪 動手任務 4：
+### 🧪 動手觀察任務 4：
 1. 執行 `MarketTest.testMarketValue()`，理解為何外部網路股價 `StockService` 必須以 `mock()` 佈樁，而純資料實體 `Stock` 則直接 `new` 真實物件。
-2. 打開 `MarketExerciseTest.java`，移除 `@Disabled` 並完成 2 個練習（新增第 3 檔聯發科 `"2454"` 並用 `verify(..., times(1))` 確認不重複查 API、以及模擬證交所 API 逾時 `thenThrow`）。
 
 ---
 

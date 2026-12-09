@@ -34,42 +34,6 @@ public class CalculatorTest {
     }
 
     @Test
-    public void testSubtract() {
-        when(calculatorService.subtract(5, 3)).thenReturn(2);
-        // 模擬 subtract 方法的行為，返回值為 2。
-
-        assertEquals(2, calculator.subtract(5, 3));
-        // 測試 `calculator` 的 `subtract` 方法是否返回正確結果。
-
-        verify(calculatorService).subtract(5, 3);
-        // 驗證 `calculatorService.subtract(5, 3)` 是否被正確調用。
-    }
-
-    @Test
-    public void testMultiply() {
-        when(calculatorService.multiply(2, 3)).thenReturn(6);
-        // 模擬 multiply 方法的行為，返回值為 6。
-
-        assertEquals(6, calculator.multiply(2, 3));
-        // 測試 `calculator` 的 `multiply` 方法是否返回正確結果。
-
-        verify(calculatorService).multiply(2, 3);
-        // 驗證 `calculatorService.multiply(2, 3)` 是否被正確調用。
-    }
-
-    @Test
-    public void testDivide() {
-        when(calculatorService.divide(6, 3)).thenReturn(2);
-        // 模擬 divide 方法的行為，返回值為 2。
-
-        assertEquals(2, calculator.divide(6, 3));
-        // 測試 `calculator` 的 `divide` 方法是否返回正確結果。
-
-        verify(calculatorService).divide(6, 3);
-        // 驗證 `calculatorService.divide(6, 3)` 是否被正確調用。
-    }
-
-    @Test
     public void testDivideByZeroThrowsException() {
         when(calculatorService.divide(6, 0)).thenThrow(IllegalArgumentException.class);
 

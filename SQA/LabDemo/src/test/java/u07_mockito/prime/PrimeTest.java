@@ -40,7 +40,7 @@ public class PrimeTest {
         int[] result = prime.allPrime(10);
         assertArrayEquals(new int[]{2, 3, 5, 7}, result);
 
-        // Prime.allPrime(n) 迴圈從 i = 2 開始，故 isPrime(1) 從未被呼叫（若寫 times(1) 會紅燈！見 PrimeExerciseTest）
+        // Prime.allPrime(n) 迴圈從 i = 2 開始，故 isPrime(1) 從未被呼叫（若寫 times(1) 會紅燈！）
         verify(mockChecker, never()).isPrime(1);
         verify(mockChecker, times(1)).isPrime(2);
         verify(mockChecker, times(1)).isPrime(3);

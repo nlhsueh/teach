@@ -173,7 +173,7 @@
 <div class="card">
 <h5 id="%F0%9F%92%A5-%E5%96%AE%E5%85%83%E6%B8%AC%E8%A9%A6%E5%85%A8%E7%B6%A0%E7%87%88-vs-%E7%9C%9F%E5%AF%A6%E6%95%B4%E5%90%88%E5%A4%A7%E7%88%86%E7%82%B8"><img class="emoji" draggable="false" alt="💥" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4a5.svg" data-marp-twemoji=""/> 單元測試全綠燈 vs. 真實整合大爆炸！</h5>
 <ul>
-<li><strong>1. A 做單元測試 (<a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/calculator/CalculatorTest.java#L87">CalculatorTest.java</a>)</strong> — <img class="emoji" draggable="false" alt="🟩" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f7e9.svg" data-marp-twemoji=""/> <strong>綠燈！</strong><pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-java"><span class="hljs-comment">// A 用 Mock 假設底層除以 0 會乖乖拋出 IllegalArgumentException：</span>
+<li><strong>1. A 做單元測試 (<a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/calculator/CalculatorTest.java#L37">CalculatorTest.java</a>)</strong> — <img class="emoji" draggable="false" alt="🟩" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f7e9.svg" data-marp-twemoji=""/> <strong>綠燈！</strong><pre is="marp-pre" data-auto-scaling="downscale-only"><code class="language-java"><span class="hljs-comment">// A 用 Mock 假設底層除以 0 會乖乖拋出 IllegalArgumentException：</span>
 <span class="hljs-keyword">when</span>(calculatorService.divide(<span class="hljs-number">6</span>, <span class="hljs-number">0</span>))
     .thenThrow(IllegalArgumentException.class);
 assertThrows(IllegalArgumentException.class,
@@ -1601,7 +1601,7 @@ verify(mockedList, atMost(<span class="hljs-number">5</span>)).add(<span class="
 </li>
 <li><strong>實驗 2：質數系統演進 (<code>u07_mockito/prime/</code>)</strong>
 <ul>
-<li>對照 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java">PrimeTest.java</a>、<code>PrimePlusTest</code>、<code>PrimeSpyTest</code>，完成 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeExerciseTest.java">PrimeExerciseTest.java</a> 修正 <code>verify(isPrime(1))</code>。</li>
+<li>對照 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeTest.java">PrimeTest.java</a>、<code>PrimePlusTest</code> 與 <code>PrimeSpyTest</code>，觀察手寫 Stub ➔ <code>@Mock</code>/<code>@InjectMocks</code> ➔ <code>spy()</code> 與 <code>never()</code> 驗證差異。</li>
 </ul>
 </li>
 <li><strong>實驗 3：計算機契約失配 (<code>u07_mockito/calculator/</code>)</strong>
@@ -1611,7 +1611,7 @@ verify(mockedList, atMost(<span class="hljs-number">5</span>)).add(<span class="
 </li>
 <li><strong>實驗 4：股票外部隔離 (<code>u07_mockito/stock/</code>)</strong>
 <ul>
-<li>完成 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketExerciseTest.java">MarketExerciseTest.java</a>：新增聯發科、驗證 <code>times(1)</code> 與逾時例外。</li>
+<li>執行 <a href="../../lab.html?file=LabDemo/src/test/java/u07_mockito/stock/MarketTest.java">MarketTest.java</a>，觀察如何以 Stub 隔離外部即時股價 <code>StockService</code>、同時直接 <code>new</code> 領域實體 <code>Stock</code>。</li>
 </ul>
 </li>
 </ol>
