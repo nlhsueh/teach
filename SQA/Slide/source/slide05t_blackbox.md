@@ -4399,7 +4399,7 @@ boolean spendMoreShouldNotPayLess(
       });
     }
 
-    // 4. Auto-clamp hover zoom scale (--zoom-scale) so enlarged images never exceed slide (1280x720)
+    // 4. Click-to-zoom with auto-clamped scale (--zoom-scale) inside slide (1280x720)
     function updateImgZoomScale(img) {
       var sec = img.closest("section");
       if (!sec) return;
@@ -4416,7 +4416,7 @@ boolean spendMoreShouldNotPayLess(
       var secH = sec.offsetHeight || 720;
       var padSide = 36;
       var padTop = 30;
-      var isLeftOrigin = img.closest(":is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child");
+      var isLeftOrigin = img.closest(":is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child, div.split55 > div.left");
       var availW = isLeftOrigin ? (secW - padSide - x) : ((x + w) - padSide);
       var availH = (y + h) - padTop;
       var tag = img.tagName ? img.tagName.toLowerCase() : "";
@@ -4425,13 +4425,45 @@ boolean spendMoreShouldNotPayLess(
       if (maxS < 1.0) maxS = 1.0;
       img.style.setProperty("--zoom-scale", maxS.toFixed(3));
     }
-    document.querySelectorAll(".card img:not(.emoji), div.content-figure img:not(.emoji), div.split64 img:not(.emoji), div.split46 img:not(.emoji), div.split55 img:not(.emoji), .card pre, .card marp-pre").forEach(function(img) {
-      if (img.dataset.zoomBound) return;
-      img.dataset.zoomBound = "true";
-      img.addEventListener("mouseenter", function() { updateImgZoomScale(img); });
-      img.addEventListener("load", function() { updateImgZoomScale(img); });
-      updateImgZoomScale(img);
+    function clearAllZoomed() {
+      document.querySelectorAll(".is-zoomed").forEach(function(el) {
+        el.classList.remove("is-zoomed");
+        if (el.dataset.zoomHint) el.title = el.dataset.zoomHint;
+      });
+    }
+    var zoomSelector = ".card img:not(.emoji), div.content-figure > p > img:not(.emoji), div.content-figure > img:not(.emoji), div.split55 > div.left img:not(.emoji), div.split64 > div.right img:not(.emoji), div.split46 > div.right img:not(.emoji), div.split55 > div.right img:not(.emoji), .card pre, .card marp-pre";
+    document.querySelectorAll(zoomSelector).forEach(function(el) {
+      if (el.dataset.zoomBound || el.closest("a") || el.closest(".name-card")) return;
+      el.dataset.zoomBound = "true";
+      if (!el.getAttribute("title")) {
+        el.dataset.zoomHint = "點擊放大檢視（再次點擊或按 Esc 還原）";
+        el.title = el.dataset.zoomHint;
+      }
+      el.addEventListener("mouseenter", function() { updateImgZoomScale(el); });
+      el.addEventListener("load", function() { updateImgZoomScale(el); });
+      el.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var wasZoomed = el.classList.contains("is-zoomed");
+        clearAllZoomed();
+        if (!wasZoomed) {
+          updateImgZoomScale(el);
+          el.classList.add("is-zoomed");
+          if (el.dataset.zoomHint) el.title = "點擊縮小還原";
+        }
+      });
+      updateImgZoomScale(el);
     });
+    if (!window.__sqaZoomGlobalBound) {
+      window.__sqaZoomGlobalBound = true;
+      document.addEventListener("click", function(e) {
+        if (!e.target.closest(".is-zoomed")) clearAllZoomed();
+      });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") clearAllZoomed();
+      });
+      window.addEventListener("hashchange", clearAllZoomed);
+    }
 
     // 5. Interactive State Machine Path Explorer (Section 5.8)
     var smExplorer = document.getElementById("sm-explorer");

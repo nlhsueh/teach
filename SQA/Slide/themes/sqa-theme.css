@@ -186,15 +186,23 @@ section > h3 {
   transform-origin: right bottom;
 }
 
-.card:has(img:not(.emoji):hover),
-.card:has(pre:hover) {
+.card:has(img:not(.emoji).is-zoomed),
+.card:has(pre.is-zoomed) {
   position: relative;
   z-index: 1000;
 }
 
-.card img:not(.emoji):hover {
+.card img:not(.emoji):not(.is-zoomed):hover {
+  cursor: zoom-in;
+  outline: 2px solid rgba(2, 132, 199, 0.5);
+  outline-offset: 2px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18);
+}
+
+.card img:not(.emoji).is-zoomed {
   transform: scale(var(--zoom-scale, 1.55));
   z-index: 9999;
+  cursor: zoom-out;
   background: #ffffff;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
 }
@@ -724,9 +732,17 @@ pre code.hljs,
   transform-origin: right bottom;
 }
 
-.card pre:hover {
+.card pre:not(.is-zoomed):hover {
+  cursor: zoom-in;
+  outline: 2px solid rgba(2, 132, 199, 0.5);
+  outline-offset: 2px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.16);
+}
+
+.card pre.is-zoomed {
   transform: scale(var(--zoom-scale, 1.38));
   z-index: 9999;
+  cursor: zoom-out;
   background: #ffffff !important;
   box-shadow: 0 16px 38px rgba(15, 23, 42, 0.28);
 }
@@ -865,10 +881,26 @@ div.content-figure img {
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background 0.25s ease;
 }
 
-div.content-figure > p > img:not(.emoji):hover,
-div.content-figure > img:not(.emoji):hover {
+div.content-figure:has(> p > img:not(.emoji).is-zoomed),
+div.content-figure:has(> img:not(.emoji).is-zoomed) {
+  position: relative;
+  z-index: 9999;
+}
+
+div.content-figure > p > img:not(.emoji):not(.is-zoomed):hover,
+div.content-figure > img:not(.emoji):not(.is-zoomed):hover {
+  cursor: zoom-in;
+  outline: 2px solid rgba(2, 132, 199, 0.5);
+  outline-offset: 2px;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18) !important;
+}
+
+div.content-figure > p > img:not(.emoji).is-zoomed,
+div.content-figure > img:not(.emoji).is-zoomed {
   transform: scale(var(--zoom-scale, 1.55));
   z-index: 9999;
+  cursor: zoom-out;
   background: rgba(255, 255, 255, 0.98) !important;
   border-radius: 8px !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28) !important;
@@ -893,6 +925,7 @@ div.content-figure .name-card {
 }
 
 div.content-figure .name-card img {
+  cursor: default !important;
   width: 100% !important;
   max-width: 100% !important;
   height: 330px !important;
@@ -1025,13 +1058,21 @@ div.split55 > div.left img:not(.emoji) {
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
 }
 
-div.split55 > div.left:has(img:not(.emoji):hover) {
+div.split55 > div.left:has(img:not(.emoji).is-zoomed) {
   z-index: 9999;
 }
 
-div.split55 > div.left img:not(.emoji):hover {
+div.split55 > div.left img:not(.emoji):not(.is-zoomed):hover {
+  cursor: zoom-in;
+  outline: 2px solid rgba(2, 132, 199, 0.5);
+  outline-offset: 2px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18) !important;
+}
+
+div.split55 > div.left img:not(.emoji).is-zoomed {
   transform: scale(var(--zoom-scale, 1.45));
   z-index: 9999;
+  cursor: zoom-out;
   background: rgba(255, 255, 255, 0.98) !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28) !important;
 }
@@ -1059,17 +1100,27 @@ div.split55 > div.right img:not(.emoji) {
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background 0.25s ease;
 }
 
-div.split64 > div.right:has(img:hover),
-div.split46 > div.right:has(img:hover),
-div.split55 > div.right:has(img:hover) {
+div.split64 > div.right:has(img:not(.emoji).is-zoomed),
+div.split46 > div.right:has(img:not(.emoji).is-zoomed),
+div.split55 > div.right:has(img:not(.emoji).is-zoomed) {
   z-index: 9999;
 }
 
-div.split64 > div.right img:not(.emoji):hover,
-div.split46 > div.right img:not(.emoji):hover,
-div.split55 > div.right img:not(.emoji):hover {
+div.split64 > div.right img:not(.emoji):not(.is-zoomed):hover,
+div.split46 > div.right img:not(.emoji):not(.is-zoomed):hover,
+div.split55 > div.right img:not(.emoji):not(.is-zoomed):hover {
+  cursor: zoom-in;
+  outline: 2px solid rgba(2, 132, 199, 0.5);
+  outline-offset: 2px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.18) !important;
+}
+
+div.split64 > div.right img:not(.emoji).is-zoomed,
+div.split46 > div.right img:not(.emoji).is-zoomed,
+div.split55 > div.right img:not(.emoji).is-zoomed {
   transform: scale(var(--zoom-scale, 1.55));
   z-index: 9999;
+  cursor: zoom-out;
   background: rgba(255, 255, 255, 0.98) !important;
   border-radius: 8px !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28) !important;

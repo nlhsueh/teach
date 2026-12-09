@@ -35,8 +35,8 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體測試與品�
   - 建構子依賴注入 (`Constructor Injection`) 與三層架構呼叫鏈
 - [**7.2 由下而上整合 (Bottom-Up Integration)**](#7)：
   - 核心哲學、測試驅動程式 (**Test Driver**) 與五步推進流程
-  - 純 Java 實戰：`RealPrimeChecker` ➔ `Prime` 真實組裝演練
-- [**7.3 由上而下整合 (Top-Down Integration)**](#10)：
+  - 純 Java 實戰：`RealPrimeChecker` ➔ `Prime` 真實組裝演練與 **UML 架構解析**
+- [**7.3 由上而下整合 (Top-Down Integration)**](#12)：
   - 核心哲學、測試存根 (**Test Stub**) 與質數列印三模組推演
   - 純 Java 實戰：手寫 `MockPrimeChecker` Stub 隔離頂層測試
 - [**7.4 整合測試策略比較 (Comparison)**](#12)：
@@ -346,6 +346,43 @@ public class Prime {
 </div>
 </div>
 </div>
+
+---
+
+<!-- header: '7.2 由下而上整合 (Bottom-Up)' -->
+
+## 純 Java 由下而上實戰：UML 架構與 DI 整合解析
+
+> 💡 [Prime.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/Prime.java) × [PrimeChecker.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/PrimeChecker.java) × [RealPrimeChecker.java](../../lab.html?file=LabDemo/src/main/java/u07_mockito/prime/RealPrimeChecker.java)：以 **Constructor DI** 支撐漸進整合！
+
+<div class="split55">
+<div class="left">
+
+![Prime × PrimeChecker 由下而上整合 UML 架構圖](../../img/ch07/prime_bottomup_uml.svg)
+
+</div>
+<div class="right">
+
+<div class="card" style="padding: 10px 14px; font-size: 16px;">
+
+### 📐 UML 架構關係與整合步驟註解
+
+- **1️⃣ 介面實作 (`┄┄▷ PrimeChecker`)**
+  - 空心三角虛線代表 `implements`。`RealPrimeChecker` 為零依賴「**葉節點**」，可優先由 JUnit `@Test` Driver 單獨測穩。
+- **2️⃣ 依賴反轉與 DI (`Prime ──▶ PrimeChecker`)**
+  - `Prime` 僅持有抽象介面欄位，透過建構子 `+ Prime(PrimeChecker)` 外部注入，避免死鎖 `new RealPrimeChecker()`。
+- **3️⃣ 兩階段 Test Driver 推進 (`PrimeTest.java`)**
+  - **階段 ① (`testRealIsPrimeDriver`)**：直接驅動驗證底層 `isPrime()`。
+  - **階段 ② (`testAllPrimeWithRealPrimeChecker`)**：組裝 `new Prime(new RealPrimeChecker())`，全程**免寫 Stub**（`MockPrimeChecker` 留待 7.3 由上而下整合使用）。
+
+</div>
+
+</div>
+</div>
+
+<!--
+本頁從物件導向設計與 UML 靜態類別圖的視角，解剖上一頁由下而上整合測試之所以能夠平滑推進的架構前提：依賴反轉原則 (Dependency Inversion Principle, DIP) 與建構子依賴注入 (Constructor Dependency Injection)。在傳統高耦合寫法中，上層 Prime 直接在類別內部 new RealPrimeChecker()，不僅違反介面隔離，也使編譯與測試強綁定；引入抽象介面 PrimeChecker 後，高階演算法模組 Prime 與底層演算法實作 RealPrimeChecker 同時依賴同一份抽象契約。圖中標示的兩個關鍵 UML 符號語意為：(1) 實線單向關聯箭頭（Prime 指向 PrimeChecker）表示 Prime 持有抽象型別成員並於 allPrime(n) 呼叫 isPrime(x)；(2) 帶有空心白色三角形的虛線箭頭（RealPrimeChecker 指向 PrimeChecker）代表 UML 實現關係 (Realization / implements)。在測試執行層次上，7.2 節的 JUnit 5 Test Driver 採取兩階段由下而上驅動：先於葉節點階段單獨驗證 RealPrimeChecker 的邊界輸入 (n < 2、合數、質數)，確認基礎單元穩固後再透過建構子注入與真實 Prime 類別組裝，藉此徹底省去手寫左下角 MockPrimeChecker Stub 的維護成本，並在整合瞬間即可真實檢驗 Prime 與 PrimeChecker 間的介面契約是否一致（對應前述 7.1 節 Calculator 與 RealCalculatorService 的契約驗證教訓）。
+-->
 
 ---
 
@@ -1581,7 +1618,7 @@ verify(mockedList, atMost(5)).add("3");
       });
     }
 
-    // 4. Auto-clamp hover zoom scale (--zoom-scale) so enlarged images never exceed slide (1280x720)
+    // 4. Click-to-zoom with auto-clamped scale (--zoom-scale) inside slide (1280x720)
     function updateImgZoomScale(img) {
       var sec = img.closest("section");
       if (!sec) return;
@@ -1598,7 +1635,7 @@ verify(mockedList, atMost(5)).add("3");
       var secH = sec.offsetHeight || 720;
       var padSide = 36;
       var padTop = 30;
-      var isLeftOrigin = img.closest(":is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child");
+      var isLeftOrigin = img.closest(":is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child, div.split55 > div.left");
       var availW = isLeftOrigin ? (secW - padSide - x) : ((x + w) - padSide);
       var availH = (y + h) - padTop;
       var tag = img.tagName ? img.tagName.toLowerCase() : "";
@@ -1607,13 +1644,45 @@ verify(mockedList, atMost(5)).add("3");
       if (maxS < 1.0) maxS = 1.0;
       img.style.setProperty("--zoom-scale", maxS.toFixed(3));
     }
-    document.querySelectorAll(".card img:not(.emoji), div.content-figure img:not(.emoji), .card pre, .card marp-pre").forEach(function(img) {
-      if (img.dataset.zoomBound) return;
-      img.dataset.zoomBound = "true";
-      img.addEventListener("mouseenter", function() { updateImgZoomScale(img); });
-      img.addEventListener("load", function() { updateImgZoomScale(img); });
-      updateImgZoomScale(img);
+    function clearAllZoomed() {
+      document.querySelectorAll(".is-zoomed").forEach(function(el) {
+        el.classList.remove("is-zoomed");
+        if (el.dataset.zoomHint) el.title = el.dataset.zoomHint;
+      });
+    }
+    var zoomSelector = ".card img:not(.emoji), div.content-figure > p > img:not(.emoji), div.content-figure > img:not(.emoji), div.split55 > div.left img:not(.emoji), div.split64 > div.right img:not(.emoji), div.split46 > div.right img:not(.emoji), div.split55 > div.right img:not(.emoji), .card pre, .card marp-pre";
+    document.querySelectorAll(zoomSelector).forEach(function(el) {
+      if (el.dataset.zoomBound || el.closest("a") || el.closest(".name-card")) return;
+      el.dataset.zoomBound = "true";
+      if (!el.getAttribute("title")) {
+        el.dataset.zoomHint = "點擊放大檢視（再次點擊或按 Esc 還原）";
+        el.title = el.dataset.zoomHint;
+      }
+      el.addEventListener("mouseenter", function() { updateImgZoomScale(el); });
+      el.addEventListener("load", function() { updateImgZoomScale(el); });
+      el.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var wasZoomed = el.classList.contains("is-zoomed");
+        clearAllZoomed();
+        if (!wasZoomed) {
+          updateImgZoomScale(el);
+          el.classList.add("is-zoomed");
+          if (el.dataset.zoomHint) el.title = "點擊縮小還原";
+        }
+      });
+      updateImgZoomScale(el);
     });
+    if (!window.__sqaZoomGlobalBound) {
+      window.__sqaZoomGlobalBound = true;
+      document.addEventListener("click", function(e) {
+        if (!e.target.closest(".is-zoomed")) clearAllZoomed();
+      });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") clearAllZoomed();
+      });
+      window.addEventListener("hashchange", clearAllZoomed);
+    }
 
     // 5. Interactive Integration Strategy Simulator (Section 7.4)
     var intLab = document.getElementById("int-strat-lab");
