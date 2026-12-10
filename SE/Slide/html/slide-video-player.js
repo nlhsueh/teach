@@ -662,7 +662,7 @@
   var sapCurSlideId = null;
   var sapChapterData = null;
   var sapShowSubtitles = true;
-  var sapAutoAdvance = false;
+  var sapAutoAdvance = true;
   var sapAutoTimer = null;
   var sapRates = [1.0, 1.25, 1.5];
   var sapRateIdx = 0;
@@ -806,7 +806,7 @@
         '<span class="sap-time">0:00 / 0:00</span>',
         '<button type="button" class="sap-pill-btn sap-speed-btn" title="切換語速">1.0x</button>',
         '<button type="button" class="sap-pill-btn sap-cc-btn is-active" title="開啟 / 關閉同步字幕">CC 字幕</button>',
-        '<button type="button" class="sap-pill-btn sap-auto-btn" title="唸完本頁自動翻頁續播">🔁 連播</button>',
+        '<button type="button" class="sap-pill-btn sap-auto-btn is-active" title="唸完本頁自動翻頁續播">↪ 自動翻頁</button>',
         '<button type="button" class="sap-close-btn" title="關閉語音列">×</button>'
       ].join('');
 
