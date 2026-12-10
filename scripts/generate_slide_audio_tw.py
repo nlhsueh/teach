@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""
+Generate per-slide Taiwanese Mandarin (zh-TW) MP3 classroom narration using:
+  1) Gemini 2.5 Flash to rewrite slide content + notes into natural Taiwanese
+     professor classroom speech (skipping glossary/hard-word sections, expanding
+     harder slides, and tastefully adding topic-relevant classroom remarks only
+     when appropriate).
+  2) Gemini 2.5 Flash TTS to synthesize warm, natural Taiwanese male professor audio.
+  3) Updates SE/Slide/html/audio_map.js for in-slide playback + auto-advance.
+
+Usage:
+  python3 scripts/generate_slide_audio_tw.py \
+      --md SE/Slide/md-tw/slide08t_test2.md \
+      --chapter 8 \
+      --out-dir SE/Slide/html/audio/ch08 \
+      --map-js SE/Slide/html/audio_map.js \
+      --slides 1,2,3 \
+      --voice-map 1:Orus,2:Charon,3:Iapetus \
+      --force
+"""
+
+import argparse
+import base64
+import concurrent.futures
+import json
+import os
+import pathlib
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.request
+import wave
+
+
+TTS_STYLE_PROMPT = (
+    "你是一位五十歲、在台中逢甲大學資工系任教多年的台灣男教授，正在大學教室裡站在講台上幫全班學生上課。"
+    "請使用自然親切的『台中教授腔』台灣華語與『課堂講授風』：捲舌音自然放鬆、絕不兒化音、絕非大陸播音腔，"
+    "語氣沉穩隨和、帶著課堂講課的節奏與適當停頓，問問題時自然微揚（像「大家想想看喔…」），遇到英文專有名詞用台灣資工系教授的自然發音帶過。"
+    "請直接朗讀以下這段課堂講解，不要加入額外開場白或結語：\n\n"
+)
+
+REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任教多年的台灣男教授，正在教室裡用台灣繁體中文口語講解投影片。
+請根據這一頁投影片的內容與講師備註，寫出「真正在講台上對學生說話」的自然口語講稿。
+
+嚴格規則：
+1. 【絕對跳過難字解說】：完全忽略「難字與專業術語解說」或詞彙表段落，絕對不要像字典一樣逐條唸英文單字翻譯。
+2. 【台灣老師上課口吻】：像平常面對面帶學生上課，語氣親切自然（可適度使用「各位同學」、「我們來看一下」、「其實啊」、「這個地方要特別注意喔」等台灣口語，但不要太浮誇）。不要使用大陸用語（如「插件」、「視頻」、「代碼」、「內存」），請用台灣慣用語（外掛、影片、程式碼、記憶體）。
+3. 【依難度調整講解深度】：
+   - 封面頁或章節扉頁：簡短自然引導即可（約 90–140 字）。
+   - 一般概念或大綱頁：抓住主軸清楚說明（約 140–210 字）。
+   - 較難、抽象、含程式碼或架構比較的頁面：請多花一點時間（約 220–340 字），用白話比喻或實務工程經驗把背後的「為什麼」講透，不要只是把投影片文字照唸一遍。
+4. 【偶爾穿插合適的課堂小閒聊】：如果這一頁的主題剛好很適合連結實務經驗、學生做專題常踩的坑或生活比喻，可以自然穿插 1～2 句輕鬆的閒聊或經驗談；但「千萬不要每一頁都硬塞」，不適合的頁面就專心講解重點。
+5. 【隨堂測驗題（CCQ 題目頁）】：絕對不要逐字唸出 A/B/C/D 選項，只要簡短點出這題想考的核心觀念，並提醒學生「可以先按暫停想一下，準備好再翻下一頁看解答」。
+6. 【純口語輸出】：只輸出最後要唸出來的純文字段落（不要標題、不要條列符號、不要 Markdown 標記、不要舞台動作如「（笑）」）。英文縮寫如 DI、UI、BDD、E2E、RPO、RTO、Mockito、JUnit 可直接保留自然混唸。
+"""
+
+
+def load_api_key() -> str:
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    for candidate in [pathlib.Path(".env"), pathlib.Path(__file__).resolve().parent.parent / ".env"]:
+        if candidate.exists():
+            for line in candidate.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                if k.strip() == "GEMINI_API_KEY" and v.strip():
+                    return v.strip().strip('"').strip("'")
+    raise RuntimeError("GEMINI_API_KEY not found in environment or .env")
+
+
+def strip_glossary_block(text: str) -> str:
+    # Drop "難字與專業術語解說：" and everything following it inside a note block
+    t = re.sub(r"難字與專業術語解說\s*[：:][\s\S]*$", "", text)
+    return t.strip()
+
+
+def parse_slides(md_path: pathlib.Path):
+    md = md_path.read_text(encoding="utf-8")
+    if md.startswith("---"):
+        end_fm = md.find("\n---", 3)
+        body = md[end_fm + 4 :] if end_fm != -1 else md
+    else:
+        body = md
+    body = re.sub(r"<script\b[^>]*>.*?</script>", "", body, flags=re.S)
+    raw_slides = re.split(r"\n---\s*\n", body)
+
+    slides = []
+    for idx, s in enumerate(raw_slides, 1):
+        comments = re.findall(r"<!--(.*?)-->", s, re.S)
+        notes = [
+            strip_glossary_block(c.strip())
+            for c in comments
+            if not re.match(
+                r"^\s*_(?:class|header|footer|paginate|backgroundColor)\s*:", c.strip()
+            )
+        ]
+        note_txt = "\n".join([n for n in notes if n]).strip()
+
+        # Visible slide text (cleaned of HTML comments & tags)
+        visible = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+        visible = re.sub(r"<style\b[^>]*>.*?</style>", "", visible, flags=re.S)
+        visible = re.sub(r"<[^>]+>", " ", visible)
+        visible = re.sub(r"\s+", " ", visible).strip()
+
+        h = re.search(r"^#{1,3}\s+(.+)$", s, re.M)
+        title = re.sub(r"[*`]", "", h.group(1)).strip() if h else f"第 {idx} 頁"
+
+        is_lead = bool(re.search(r"<!--\s*_class:\s*lead", s))
+        is_outline = bool(re.search(r"<!--\s*_class:\s*outline", s))
+        is_ccq_q = bool(
+            re.search(r"ccq-columns|概念核對問答|fill-blank", s)
+            and not re.search(r"解答|解析", title)
+        )
+
+        slides.append(
+            {
+                "id": str(idx),
+                "title": title,
+                "visible": visible[:1200],
+                "notes": note_txt,
+                "is_lead": is_lead,
+                "is_outline": is_outline,
+                "is_ccq_q": is_ccq_q,
+            }
+        )
+    return slides
+
+
+def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_model: str = "gemini-2.5-flash") -> str:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{text_model}:generateContent?key={api_key}"
+    kind = (
+        "CCQ 隨堂測驗題目頁（不可唸選項）"
+        if slide["is_ccq_q"]
+        else "封面或章節扉頁"
+        if slide["is_lead"]
+        else "本章重點大綱頁"
+        if slide["is_outline"]
+        else "一般教學內容頁"
+    )
+    user_msg = (
+        f"頁碼：第 {slide['id']} 頁（共 {total_slides} 頁）\n"
+        f"頁面類型：{kind}\n"
+        f"標題：{slide['title']}\n\n"
+        f"【投影片畫面文字】\n{slide['visible']}\n\n"
+        f"【講師參考備註（已去除難字表）】\n{slide['notes'] or '(無額外備註)'}\n\n"
+        f"請輸出這一頁的台灣教授課堂口語講稿："
+    )
+    payload = {
+        "systemInstruction": {"parts": [{"text": REWRITE_SYSTEM_PROMPT}]},
+        "contents": [{"parts": [{"text": user_msg}]}],
+        "generationConfig": {"temperature": 0.7},
+    }
+    data_bytes = json.dumps(payload).encode("utf-8")
+
+    for attempt in range(1, 5):
+        req = urllib.request.Request(
+            url, data=data_bytes, headers={"Content-Type": "application/json"}, method="POST"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                rj = json.loads(resp.read().decode("utf-8"))
+            txt = rj["candidates"][0]["content"]["parts"][0]["text"].strip()
+            # Clean any accidental markdown or stage directions
+            txt = re.sub(r"[*#`]", "", txt)
+            txt = re.sub(r"\s+", " ", txt).strip()
+            return txt
+        except Exception as e:
+            wait = 3 * attempt
+            print(f"  [rewrite retry {attempt}/4] p{int(slide['id']):02d} -> {e} (wait {wait}s)", flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f"Failed to rewrite script for slide {slide['id']}")
+
+
+def synthesize_gemini_tts(
+    api_key: str,
+    text: str,
+    voice: str,
+    model: str,
+    mp3_path: pathlib.Path,
+    bitrate: str = "56k",
+    max_retries: int = 5,
+) -> float:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"parts": [{"text": TTS_STYLE_PROMPT + text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
+            },
+        },
+    }
+    data_bytes = json.dumps(payload).encode("utf-8")
+
+    last_err = None
+    for attempt in range(1, max_retries + 1):
+        req = urllib.request.Request(
+            url,
+            data=data_bytes,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                resp_json = json.loads(resp.read().decode("utf-8"))
+            parts = resp_json["candidates"][0]["content"]["parts"]
+            inline = next((p["inlineData"] for p in parts if "inlineData" in p), None)
+            if not inline:
+                raise RuntimeError(f"No inlineData in TTS response: {str(resp_json)[:200]}")
+            pcm_bytes = base64.b64decode(inline["data"])
+            dur_sec = round(len(pcm_bytes) / (24000 * 2), 1)
+
+            wav_tmp = mp3_path.with_suffix(".tmp.wav")
+            try:
+                with wave.open(str(wav_tmp), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(pcm_bytes)
+                subprocess.run(
+                    ["ffmpeg", "-y", "-i", str(wav_tmp), "-ac", "1", "-b:a", bitrate, str(mp3_path)],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            finally:
+                if wav_tmp.exists():
+                    wav_tmp.unlink()
+            return dur_sec
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")[:260]
+            last_err = f"HTTP {e.code}: {err_body}"
+            wait = min(30, 4 * attempt) if e.code in (429, 500, 502, 503, 504) else 2
+            print(f"  [tts retry {attempt}/{max_retries}] {mp3_path.name} -> {last_err} (wait {wait}s)", flush=True)
+            time.sleep(wait)
+        except Exception as e:
+            last_err = str(e)
+            wait = min(20, 3 * attempt)
+            print(f"  [tts retry {attempt}/{max_retries}] {mp3_path.name} -> {last_err} (wait {wait}s)", flush=True)
+            time.sleep(wait)
+    raise RuntimeError(f"Failed to synthesize {mp3_path.name} after {max_retries} attempts: {last_err}")
+
+
+def probe_mp3_duration(mp3_path: pathlib.Path) -> float:
+    try:
+        out = subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                str(mp3_path),
+            ],
+            text=True,
+        ).strip()
+        return round(float(out), 1)
+    except Exception:
+        return 0.0
+
+
+def update_audio_map(map_js_path: pathlib.Path, chapter: str, base_path: str, voice: str, slides_meta: dict):
+    existing = {}
+    if map_js_path.exists():
+        txt = map_js_path.read_text(encoding="utf-8")
+        m = re.search(r"Object\.assign\(window\.SE_AUDIO_MAP \|\| \{\}, (\{.*\})\);", txt, re.S)
+        if m:
+            try:
+                existing = json.loads(m.group(1))
+            except Exception:
+                existing = {}
+
+    prev_slides = existing.get(str(chapter), {}).get("slides", {})
+    merged_slides = dict(prev_slides)
+    merged_slides.update(slides_meta)
+    ordered_slides = {k: merged_slides[k] for k in sorted(merged_slides.keys(), key=int)}
+
+    existing[str(chapter)] = {
+        "basePath": base_path.rstrip("/") + "/",
+        "voice": voice,
+        "slides": ordered_slides,
+    }
+
+    header = (
+        "/**\n"
+        " * SE Slide Per-Slide Audio Map (Zero-CORS JS registry for file:// and GitHub Pages)\n"
+        " * Auto-generated by scripts/generate_slide_audio_tw.py\n"
+        " */\n"
+        "window.SE_AUDIO_MAP = Object.assign(window.SE_AUDIO_MAP || {}, "
+    )
+    map_js_path.write_text(
+        header + json.dumps(existing, ensure_ascii=False, indent=2) + ");\n",
+        encoding="utf-8",
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Generate per-slide zh-TW classroom MP3 audio via Gemini")
+    ap.add_argument("--md", required=True, help="Path to zh-TW Marp markdown file")
+    ap.add_argument("--chapter", required=True, help="Chapter number (e.g. 8)")
+    ap.add_argument("--out-dir", required=True, help="Output directory for p01.mp3..pNN.mp3")
+    ap.add_argument("--map-js", default="SE/Slide/html/audio_map.js", help="Path to audio_map.js")
+    ap.add_argument("--voice", default="Umbriel", help="Default Gemini prebuilt voice name (default: Umbriel)")
+    ap.add_argument("--voice-map", default="", help="Per-slide voice override, e.g. '1:Orus,2:Charon,3:Iapetus'")
+    ap.add_argument("--slides", default="", help="Comma-separated slide IDs to process, e.g. '1,2,3' (empty = all)")
+    ap.add_argument("--tts-model", default="gemini-3.1-flash-tts-preview", help="Gemini TTS model")
+    ap.add_argument("--text-model", default="gemini-3-flash-preview", help="Gemini text model for classroom script rewriting")
+    ap.add_argument("--bitrate", default="56k", help="MP3 bitrate (default: 56k)")
+    ap.add_argument("--concurrency", type=int, default=2, help="Parallel requests (default: 2)")
+    ap.add_argument("--force", action="store_true", help="Overwrite existing MP3 and rewrite script")
+    args = ap.parse_args()
+
+    api_key = load_api_key()
+    md_path = pathlib.Path(args.md)
+    out_dir = pathlib.Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    map_js_path = pathlib.Path(args.map_js)
+    scripts_json_path = out_dir / "scripts.json"
+
+    saved_scripts = {}
+    if scripts_json_path.exists():
+        try:
+            saved_scripts = json.loads(scripts_json_path.read_text(encoding="utf-8"))
+        except Exception:
+            saved_scripts = {}
+
+    voice_overrides = {}
+    if args.voice_map.strip():
+        for pair in args.voice_map.split(","):
+            if ":" in pair:
+                k, v = pair.split(":", 1)
+                voice_overrides[k.strip()] = v.strip()
+
+    selected_ids = None
+    if args.slides.strip():
+        selected_ids = {x.strip() for x in args.slides.split(",") if x.strip()}
+
+    slides = parse_slides(md_path)
+    total_slides = len(slides)
+    target_slides = [s for s in slides if selected_ids is None or s["id"] in selected_ids]
+    print(f"Parsed {total_slides} slides from {md_path.name}; processing {len(target_slides)} slide(s).", flush=True)
+
+    slides_meta = {}
+    tasks = []
+    for s in target_slides:
+        sid = s["id"]
+        fname = f"p{int(sid):02d}.mp3"
+        mp3_path = out_dir / fname
+        voice = voice_overrides.get(sid, args.voice)
+        if mp3_path.exists() and mp3_path.stat().st_size > 1000 and not args.force:
+            dur = probe_mp3_duration(mp3_path)
+            slides_meta[sid] = {"file": fname, "dur": dur, "title": s["title"], "voice": voice}
+            print(f"  [skip] {fname} ({dur}s, {voice})", flush=True)
+        else:
+            tasks.append((s, fname, mp3_path, voice))
+
+    if tasks:
+        def worker(item):
+            s, fname, mp3_path, voice = item
+            sid = s["id"]
+            if sid in saved_scripts and not args.force:
+                spoken = saved_scripts[sid]
+            else:
+                spoken = generate_lecture_script(api_key, s, total_slides, args.text_model)
+            dur = synthesize_gemini_tts(api_key, spoken, voice, args.tts_model, mp3_path, args.bitrate)
+            return sid, fname, dur, s["title"], voice, spoken, mp3_path.stat().st_size
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as ex:
+            futs = [ex.submit(worker, it) for it in tasks]
+            done_cnt = 0
+            for fut in concurrent.futures.as_completed(futs):
+                sid, fname, dur, title, voice, spoken, sz = fut.result()
+                done_cnt += 1
+                saved_scripts[sid] = spoken
+                slides_meta[sid] = {"file": fname, "dur": dur, "title": title, "voice": voice}
+                print(f"  [{done_cnt:>2}/{len(tasks)}] {fname} ({voice:<7}) {dur:>5.1f}s {sz/1024:>5.1f}KB | {spoken[:48]}...", flush=True)
+                if done_cnt % 5 == 0:
+                    scripts_json_path.write_text(
+                        json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                    rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
+                    update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+
+    scripts_json_path.write_text(
+        json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    rel_base = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
+    update_audio_map(map_js_path, args.chapter, rel_base, f"Gemini {args.voice} (zh-TW)", slides_meta)
+    print(f"Updated {map_js_path} & {scripts_json_path}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

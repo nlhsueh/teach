@@ -2722,3 +2722,5 @@ Thank you everyone, and see you in Chapter 2!
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

@@ -561,4 +561,5 @@ Thank you everyone, and let's dive into Chapter 1!
   setTimeout(init, 400);
 })();
 </script>
-
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

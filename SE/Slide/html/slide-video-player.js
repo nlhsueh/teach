@@ -59,6 +59,122 @@
       '  font-size: 9px;',
       '  line-height: 1;',
       '}',
+      '.header-audio-btn {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 4px;',
+      '  cursor: pointer;',
+      '  padding: 2px 8px;',
+      '  margin-right: 6px;',
+      '  border-radius: 6px;',
+      '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;',
+      '  font-size: 12px;',
+      '  font-weight: 700;',
+      '  line-height: 1.4;',
+      '  color: #047857 !important;',
+      '  background: rgba(236, 253, 245, 0.94);',
+      '  border: 1px solid #a7f3d0;',
+      '  vertical-align: middle;',
+      '  transition: all 0.15s ease;',
+      '}',
+      '.header-audio-btn:hover,',
+      '.header-audio-btn.is-playing {',
+      '  background: #059669 !important;',
+      '  color: #ffffff !important;',
+      '  border-color: #059669;',
+      '  transform: translateY(-1px);',
+      '}',
+      '.header-audio-btn.is-cover-floating {',
+      '  position: absolute;',
+      '  top: 18px;',
+      '  right: 40px;',
+      '  margin-right: 0;',
+      '  z-index: 1000;',
+      '  padding: 4px 12px;',
+      '  font-size: 13px;',
+      '}',
+      '.sap-dock {',
+      '  position: fixed;',
+      '  bottom: 18px;',
+      '  left: 50%;',
+      '  transform: translateX(-50%);',
+      '  z-index: 2147483630;',
+      '  display: none;',
+      '  align-items: center;',
+      '  gap: 10px;',
+      '  padding: 7px 14px;',
+      '  border-radius: 999px;',
+      '  background: rgba(15, 23, 42, 0.92);',
+      '  color: #f8fafc;',
+      '  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.14);',
+      '  backdrop-filter: blur(12px);',
+      '  -webkit-backdrop-filter: blur(12px);',
+      '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;',
+      '  font-size: 12.5px;',
+      '  max-width: 92vw;',
+      '}',
+      '.sap-dock.is-open { display: flex; }',
+      '.sap-play-btn {',
+      '  width: 28px;',
+      '  height: 28px;',
+      '  border: none;',
+      '  border-radius: 50%;',
+      '  background: #10b981;',
+      '  color: #ffffff;',
+      '  font-size: 12px;',
+      '  font-weight: 700;',
+      '  cursor: pointer;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  flex-shrink: 0;',
+      '}',
+      '.sap-play-btn:hover { background: #059669; }',
+      '.sap-label {',
+      '  font-weight: 600;',
+      '  color: #e2e8f0;',
+      '  white-space: nowrap;',
+      '}',
+      '.sap-range {',
+      '  width: 130px;',
+      '  accent-color: #10b981;',
+      '  cursor: pointer;',
+      '}',
+      '.sap-time {',
+      '  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;',
+      '  font-size: 11.5px;',
+      '  color: #94a3b8;',
+      '  min-width: 72px;',
+      '  text-align: center;',
+      '}',
+      '.sap-pill-btn {',
+      '  border: 1px solid rgba(255, 255, 255, 0.2);',
+      '  background: rgba(255, 255, 255, 0.08);',
+      '  color: #e2e8f0;',
+      '  border-radius: 999px;',
+      '  padding: 3px 9px;',
+      '  font-size: 11.5px;',
+      '  font-weight: 600;',
+      '  cursor: pointer;',
+      '  white-space: nowrap;',
+      '  transition: all 0.15s ease;',
+      '}',
+      '.sap-pill-btn:hover { background: rgba(255, 255, 255, 0.18); }',
+      '.sap-pill-btn.is-active {',
+      '  background: #059669;',
+      '  border-color: #10b981;',
+      '  color: #ffffff;',
+      '}',
+      '.sap-close-btn {',
+      '  border: none;',
+      '  background: transparent;',
+      '  color: #94a3b8;',
+      '  font-size: 16px;',
+      '  line-height: 1;',
+      '  cursor: pointer;',
+      '  padding: 2px 4px;',
+      '}',
+      '.sap-close-btn:hover { color: #ffffff; }',
       '.svp-overlay {',
       '  position: fixed;',
       '  inset: 0;',
@@ -186,7 +302,7 @@
       '  color: #7dd3fc;',
       '}',
       '@media print {',
-      '  .header-video-btn, .svp-overlay { display: none !important; }',
+      '  .header-video-btn, .header-audio-btn, .svp-overlay, .sap-dock { display: none !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -283,6 +399,9 @@
   }
 
   function openModal(secKey, entry, slideTiming, isEn) {
+    if (typeof window.__SE_PAUSE_SLIDE_AUDIO__ === 'function') {
+      window.__SE_PAUSE_SLIDE_AUDIO__();
+    }
     ensureModal(isEn);
 
     var title = isEn ? (entry.titleEn || secKey) : (entry.titleZh || entry.titleEn || secKey);
@@ -367,7 +486,7 @@
       btn.type = 'button';
       btn.className = 'header-video-btn';
 
-      var label = meta.isEn ? 'Video' : '導讀';
+      var label = meta.isEn ? 'Video' : '英文導讀';
       if (slideTiming && typeof slideTiming.start === 'number') {
         label += ' ' + formatSec(slideTiming.start);
       }
@@ -391,8 +510,347 @@
     });
   }
 
+  // =========================================================================
+  // In-Place Click-to-Zoom (replaces hover-to-zoom; click to zoom, click again / Esc / outside to restore)
+  // =========================================================================
+  var ZOOM_SELECTOR = [
+    'div.split46 > div.right img:not(.emoji)',
+    'div.split55 > div.left img:not(.emoji)',
+    'div.split55 > div.right img:not(.emoji)',
+    'div.split64 > div.right img:not(.emoji)',
+    'div.split73 > div.right img:not(.emoji)',
+    'div.content-figure img:not(.emoji)',
+    '.card img:not(.emoji):not(.name-card)',
+    '.card pre',
+    '.card marp-pre',
+    'div.split64 > div.left pre',
+    'div.split64 > div.left marp-pre',
+    'div.split73 > div.left pre',
+    'div.split73 > div.left marp-pre'
+  ].join(', ');
+
+  var clickZoomGlobalsBound = false;
+
+  function clearAllZoomed(exceptEl) {
+    document.querySelectorAll('.is-inplace-zoomed').forEach(function (el) {
+      if (el !== exceptEl) el.classList.remove('is-inplace-zoomed');
+    });
+  }
+
+  function computeZoomScale(el) {
+    var split = el.closest('div.split73, div.split64, div.split55, div.split46');
+    var tag = el.tagName ? el.tagName.toLowerCase() : '';
+    var isImg = tag === 'img';
+    if (split && isImg) {
+      var baseScale = split.classList.contains('split73') ? 1.52
+        : split.classList.contains('split64') ? 1.38
+        : split.classList.contains('split55') ? 1.34
+        : 1.24;
+      var h = el.offsetHeight || 360;
+      var maxAllowed = Math.max(1.18, Math.min(baseScale, 640 / h));
+      el.style.setProperty('--split-zoom-scale', maxAllowed.toFixed(2));
+      return;
+    }
+
+    var sec = el.closest('section');
+    if (!sec) return;
+    var w = el.offsetWidth;
+    var hh = el.offsetHeight;
+    if (!w || !hh) return;
+    var x = 0, y = 0, cur = el;
+    while (cur && cur !== sec && sec.contains(cur)) {
+      x += cur.offsetLeft;
+      y += cur.offsetTop;
+      cur = cur.offsetParent;
+    }
+    var secW = sec.offsetWidth || 1280;
+    var secH = sec.offsetHeight || 720;
+    var padSide = 36;
+    var padTop = 30;
+    var isLeftOrigin = !!el.closest(':is(.two-columns, .two-columns-64, .two-columns-73, .three-columns) > .card:first-child, div.split64 > div.left, div.split73 > div.left');
+    var availW = isLeftOrigin ? (secW - padSide - x) : ((x + w) - padSide);
+    var isCode = (tag === 'pre' || tag === 'marp-pre');
+    var cy = y + hh / 2;
+    var availH = isCode ? ((y + hh) - padTop) : (2 * Math.min(cy - padTop, (secH - 30) - cy));
+    var cap = isCode ? 1.42 : 1.9;
+    var maxS = Math.min(cap, availW / w, availH / hh, (secH - 60) / hh);
+    if (maxS < 1.0) maxS = 1.0;
+    el.style.setProperty('--zoom-scale', maxS.toFixed(3));
+  }
+
+  function initClickToZoom() {
+    document.querySelectorAll(ZOOM_SELECTOR).forEach(function (el) {
+      if (el.dataset.clickZoomBound === 'true') return;
+      el.dataset.clickZoomBound = 'true';
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willZoom = !el.classList.contains('is-inplace-zoomed');
+        clearAllZoomed(el);
+        if (willZoom) {
+          computeZoomScale(el);
+          el.classList.add('is-inplace-zoomed');
+        } else {
+          el.classList.remove('is-inplace-zoomed');
+        }
+      });
+    });
+
+    if (!clickZoomGlobalsBound) {
+      clickZoomGlobalsBound = true;
+      document.addEventListener('click', function () {
+        clearAllZoomed(null);
+      });
+      window.addEventListener('hashchange', function () {
+        clearAllZoomed(null);
+      });
+      window.addEventListener('keydown', function (e) {
+        if (isModalOpen) return;
+        if (e.key === 'Escape' || e.code === 'Escape') {
+          var zoomed = document.querySelectorAll('.is-inplace-zoomed');
+          if (zoomed.length > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearAllZoomed(null);
+          }
+        }
+      }, true);
+    }
+  }
+
+  // =========================================================================
+  // Per-Slide Audio Narration Player + Auto-Advance Guided Tour
+  // =========================================================================
+  var sapAudio = null;
+  var sapDock = null;
+  var sapPlayBtn = null;
+  var sapLabelEl = null;
+  var sapRangeEl = null;
+  var sapTimeEl = null;
+  var sapSpeedBtn = null;
+  var sapAutoBtn = null;
+  var sapCurSlideId = null;
+  var sapChapterData = null;
+  var sapAutoAdvance = false;
+  var sapAutoTimer = null;
+  var sapRates = [1.0, 1.25, 1.5];
+  var sapRateIdx = 0;
+  var sapHashBound = false;
+
+  function getActiveSlideId() {
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (h && /^\d+$/.test(h)) return h;
+    var active = document.querySelector('section.bespoke-marp-active[id]');
+    return active ? active.id : '1';
+  }
+
+  function updateAudioHeaderButtons() {
+    var playing = sapAudio && !sapAudio.paused && !sapAudio.ended;
+    document.querySelectorAll('.header-audio-btn').forEach(function (btn) {
+      var sid = btn.dataset.slideId;
+      var isThis = playing && sid === sapCurSlideId;
+      btn.classList.toggle('is-playing', isThis);
+      btn.innerHTML = isThis ? '<span>⏸ 暫停</span>' : '<span>🔊 中文語音</span>';
+    });
+  }
+
+  function ensureAudioDock() {
+    if (!sapAudio) {
+      sapAudio = new Audio();
+      sapAudio.preload = 'auto';
+      sapAudio.addEventListener('timeupdate', function () {
+        if (!sapRangeEl || !sapTimeEl) return;
+        var cur = sapAudio.currentTime || 0;
+        var dur = sapAudio.duration || 0;
+        if (dur > 0) {
+          sapRangeEl.max = String(Math.ceil(dur));
+          sapRangeEl.value = String(Math.floor(cur));
+          sapTimeEl.textContent = formatSec(cur) + ' / ' + formatSec(dur);
+        }
+      });
+      sapAudio.addEventListener('play', function () {
+        if (sapPlayBtn) sapPlayBtn.textContent = '⏸';
+        updateAudioHeaderButtons();
+      });
+      sapAudio.addEventListener('pause', function () {
+        if (sapPlayBtn) sapPlayBtn.textContent = '▶';
+        updateAudioHeaderButtons();
+      });
+      sapAudio.addEventListener('ended', function () {
+        if (sapPlayBtn) sapPlayBtn.textContent = '▶';
+        updateAudioHeaderButtons();
+        if (sapAutoAdvance && sapChapterData && sapCurSlideId) {
+          var nextId = String(parseInt(sapCurSlideId, 10) + 1);
+          if (sapChapterData.slides && sapChapterData.slides[nextId]) {
+            if (sapAutoTimer) clearTimeout(sapAutoTimer);
+            sapAutoTimer = setTimeout(function () {
+              window.location.hash = '#' + nextId;
+            }, 1000);
+          }
+        }
+      });
+    }
+
+    if (!sapDock) {
+      sapDock = document.createElement('div');
+      sapDock.className = 'sap-dock';
+      sapDock.innerHTML = [
+        '<button type="button" class="sap-play-btn" title="播放 / 暫停">▶</button>',
+        '<span class="sap-label">語音導讀</span>',
+        '<input type="range" class="sap-range" min="0" max="100" value="0" />',
+        '<span class="sap-time">0:00 / 0:00</span>',
+        '<button type="button" class="sap-pill-btn sap-speed-btn" title="切換語速">1.0x</button>',
+        '<button type="button" class="sap-pill-btn sap-auto-btn" title="唸完本頁自動翻頁續播">🔁 連播</button>',
+        '<button type="button" class="sap-close-btn" title="關閉語音列">×</button>'
+      ].join('');
+
+      sapDock.addEventListener('click', function (e) { e.stopPropagation(); });
+      sapPlayBtn = sapDock.querySelector('.sap-play-btn');
+      sapLabelEl = sapDock.querySelector('.sap-label');
+      sapRangeEl = sapDock.querySelector('.sap-range');
+      sapTimeEl = sapDock.querySelector('.sap-time');
+      sapSpeedBtn = sapDock.querySelector('.sap-speed-btn');
+      sapAutoBtn = sapDock.querySelector('.sap-auto-btn');
+      var closeBtn = sapDock.querySelector('.sap-close-btn');
+
+      sapPlayBtn.addEventListener('click', function () {
+        if (!sapAudio.src) {
+          playSlideAudio(getActiveSlideId());
+          return;
+        }
+        if (sapAudio.paused) {
+          sapAudio.play().catch(function () {});
+        } else {
+          sapAudio.pause();
+        }
+      });
+
+      sapRangeEl.addEventListener('input', function () {
+        if (sapAudio && sapAudio.duration) {
+          sapAudio.currentTime = Number(sapRangeEl.value) || 0;
+        }
+      });
+
+      sapSpeedBtn.addEventListener('click', function () {
+        sapRateIdx = (sapRateIdx + 1) % sapRates.length;
+        var r = sapRates[sapRateIdx];
+        sapAudio.playbackRate = r;
+        sapSpeedBtn.textContent = r.toFixed(r === 1.25 ? 2 : 1) + 'x';
+      });
+
+      sapAutoBtn.addEventListener('click', function () {
+        sapAutoAdvance = !sapAutoAdvance;
+        sapAutoBtn.classList.toggle('is-active', sapAutoAdvance);
+      });
+
+      closeBtn.addEventListener('click', function () {
+        if (sapAutoTimer) clearTimeout(sapAutoTimer);
+        sapAudio.pause();
+        sapDock.classList.remove('is-open');
+        updateAudioHeaderButtons();
+      });
+    }
+
+    var parent = document.fullscreenElement || document.body;
+    if (sapDock.parentElement !== parent) {
+      parent.appendChild(sapDock);
+    }
+  }
+
+  function playSlideAudio(slideId) {
+    if (!sapChapterData || !sapChapterData.slides || !sapChapterData.slides[slideId]) return;
+    ensureAudioDock();
+    if (sapAutoTimer) clearTimeout(sapAutoTimer);
+
+    var entry = sapChapterData.slides[slideId];
+    var src = sapChapterData.basePath + entry.file;
+
+    if (sapCurSlideId === slideId && sapAudio.src && sapAudio.src.indexOf(entry.file) !== -1) {
+      if (sapAudio.paused) {
+        sapAudio.play().catch(function () {});
+      } else {
+        sapAudio.pause();
+      }
+      sapDock.classList.add('is-open');
+      return;
+    }
+
+    sapCurSlideId = slideId;
+    sapAudio.pause();
+    sapAudio.src = src;
+    sapAudio.playbackRate = sapRates[sapRateIdx];
+    sapLabelEl.textContent = '第 ' + slideId + ' 頁';
+    sapRangeEl.value = '0';
+    sapTimeEl.textContent = '0:00 / ' + formatSec(entry.dur || 0);
+    sapDock.classList.add('is-open');
+    sapAudio.play().catch(function () {});
+    updateAudioHeaderButtons();
+  }
+
+  window.__SE_PAUSE_SLIDE_AUDIO__ = function () {
+    if (sapAutoTimer) clearTimeout(sapAutoTimer);
+    if (sapAudio && !sapAudio.paused) sapAudio.pause();
+  };
+
+  function initSlideAudioPlayer() {
+    var amap = window.SE_AUDIO_MAP;
+    if (!amap) return;
+    var meta = detectMeta();
+    if (meta.isEn || !meta.chapter || !amap[meta.chapter]) return;
+
+    sapChapterData = amap[meta.chapter];
+    injectStyles();
+
+    document.querySelectorAll('section[id]').forEach(function (sec) {
+      var sid = sec.id;
+      if (!sapChapterData.slides || !sapChapterData.slides[sid]) return;
+      if (sec.querySelector('.header-audio-btn')) return;
+
+      var entry = sapChapterData.slides[sid];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'header-audio-btn';
+      btn.dataset.slideId = sid;
+      btn.innerHTML = '<span>🔊 中文語音</span>';
+      btn.title = '播放第 ' + sid + ' 頁中文語音導讀（約 ' + Math.round(entry.dur || 0) + ' 秒）';
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        playSlideAudio(sid);
+      });
+
+      var header = sec.querySelector('header');
+      if (header) {
+        var anchor = header.querySelector('.header-video-btn') || header.querySelector('.header-lang-switch') || header.firstChild;
+        header.insertBefore(btn, anchor);
+      } else if (sid === '1') {
+        btn.classList.add('is-cover-floating');
+        btn.innerHTML = '<span>🔊 中文語音導讀</span>';
+        sec.appendChild(btn);
+      }
+    });
+
+    if (!sapHashBound) {
+      sapHashBound = true;
+      window.addEventListener('hashchange', function () {
+        if (sapAutoTimer) clearTimeout(sapAutoTimer);
+        if (!sapDock || !sapDock.classList.contains('is-open')) return;
+        var newId = getActiveSlideId();
+        if (sapAutoAdvance && sapChapterData && sapChapterData.slides && sapChapterData.slides[newId]) {
+          playSlideAudio(newId);
+        } else if (sapAudio) {
+          sapAudio.pause();
+          sapCurSlideId = null;
+          updateAudioHeaderButtons();
+        }
+      });
+    }
+  }
+
   function init() {
     enhanceHeaders();
+    initSlideAudioPlayer();
+    initClickToZoom();
   }
 
   if (document.readyState === 'loading') {

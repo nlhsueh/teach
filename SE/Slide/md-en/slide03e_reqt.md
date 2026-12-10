@@ -2406,3 +2406,5 @@ Thank you for your active participation in Chapter 3!
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

@@ -2348,3 +2348,5 @@ AI 能提供強大推力，但唯有人類工程師能承擔法律、倫理與�
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

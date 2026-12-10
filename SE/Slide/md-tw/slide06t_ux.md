@@ -4618,3 +4618,5 @@ UX for AI 的核心任務就是「信任度校準」：幫助使用者清楚知�
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

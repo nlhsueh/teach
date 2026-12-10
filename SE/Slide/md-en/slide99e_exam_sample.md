@@ -442,3 +442,5 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Software Engineering
     <li><em>Pitfall C:</em> Writing over 170 words or under 90 words incurs an automatic 1–2 point penalty on conciseness.</li>
   </ul>
 </div>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

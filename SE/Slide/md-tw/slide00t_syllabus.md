@@ -487,3 +487,5 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體工程 (SE)](.
   setTimeout(init, 400);
 })();
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

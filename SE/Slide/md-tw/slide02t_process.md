@@ -3080,3 +3080,5 @@ Sommerville 的教科書是學術基石；Kent Beck 的《極限編程》與 Mar
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

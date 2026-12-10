@@ -3719,3 +3719,5 @@ Congratulations on completing all 55 conceptual check questions across Chapters 
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

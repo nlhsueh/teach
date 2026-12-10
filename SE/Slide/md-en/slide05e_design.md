@@ -2854,3 +2854,5 @@ The floor is now open for questions, architectural discussions, and project desi
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

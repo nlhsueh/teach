@@ -3036,3 +3036,5 @@ To summarize this slide, remember this key takeaway: Great software engineers co
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

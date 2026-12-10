@@ -9397,3 +9397,5 @@ function initSmExplorer() {
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>
