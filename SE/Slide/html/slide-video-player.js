@@ -653,6 +653,31 @@
     });
   }
 
+  function syncAudioFragments(slideId, curTime, duration, forceAll) {
+    if (!slideId) return;
+    var sec = document.getElementById(slideId);
+    if (!sec) return;
+    var frags = Array.prototype.slice.call(sec.querySelectorAll('[data-marpit-fragment]'));
+    if (!frags.length) return;
+
+    var n = frags.length;
+    var revealCount = 1;
+    if (forceAll) {
+      revealCount = n;
+    } else if (duration > 0 && n > 1) {
+      var ratio = Math.max(0, Math.min(1, curTime / duration));
+      // Reveal 1st fragment immediately; pace remaining fragments across first 85% of audio
+      revealCount = Math.min(n, Math.floor((ratio / 0.85) * n) + 1);
+    }
+
+    for (var i = 0; i < revealCount; i++) {
+      if (frags[i].getAttribute('data-bespoke-marp-fragment') !== 'active') {
+        frags[i].setAttribute('data-bespoke-marp-fragment', 'active');
+        frags[i].classList.add('bespoke-marp-active');
+      }
+    }
+  }
+
   function ensureAudioDock() {
     if (!sapAudio) {
       sapAudio = new Audio();
@@ -666,9 +691,11 @@
           sapRangeEl.value = String(Math.floor(cur));
           sapTimeEl.textContent = formatSec(cur) + ' / ' + formatSec(dur);
         }
+        syncAudioFragments(sapCurSlideId, cur, dur, false);
       });
       sapAudio.addEventListener('play', function () {
         if (sapPlayBtn) sapPlayBtn.textContent = '⏸';
+        syncAudioFragments(sapCurSlideId, sapAudio.currentTime || 0, sapAudio.duration || 0, false);
         updateAudioHeaderButtons();
       });
       sapAudio.addEventListener('pause', function () {
@@ -677,6 +704,7 @@
       });
       sapAudio.addEventListener('ended', function () {
         if (sapPlayBtn) sapPlayBtn.textContent = '▶';
+        syncAudioFragments(sapCurSlideId, 1, 1, true);
         updateAudioHeaderButtons();
         if (sapAutoAdvance && sapChapterData && sapCurSlideId) {
           var nextId = String(parseInt(sapCurSlideId, 10) + 1);
