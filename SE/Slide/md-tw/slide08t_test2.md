@@ -1777,3 +1777,5 @@ RPO 從故障點回頭看最後一份安全的資料副本；RTO 從故障點往
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>

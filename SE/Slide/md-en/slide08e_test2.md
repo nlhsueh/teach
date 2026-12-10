@@ -1778,3 +1778,5 @@ Chapters 7 and 8 together cover the full testing pyramid: unit-level black-box a
 })();
 
 </script>
+<script src="video_map.js"></script>
+<script src="slide-video-player.js"></script>
