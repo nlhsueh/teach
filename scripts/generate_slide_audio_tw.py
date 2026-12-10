@@ -262,7 +262,7 @@ def synthesize_gemini_tts(
     bitrate: str = "96k",
     max_retries: int = 5,
 ) -> float:
-    chunks = split_tts_chunks(text, max_chars=240)
+    chunks = split_tts_chunks(text, max_chars=300)
     tmp_chunk_wavs: list[pathlib.Path] = []
     silence_bytes = b"\x00" * (int(24000 * 0.28) * 2)  # 0.28s natural pause between chunks
     merged_wav = mp3_path.with_suffix(".tmp.wav")
@@ -448,22 +448,32 @@ def main():
             dur = synthesize_gemini_tts(api_key, spoken, voice, args.tts_model, mp3_path, args.bitrate)
             return sid, fname, dur, s["title"], voice, spoken, mp3_path.stat().st_size
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as ex:
-            futs = [ex.submit(worker, it) for it in tasks]
-            done_cnt = 0
-            for fut in concurrent.futures.as_completed(futs):
-                sid, fname, dur, title, voice, spoken, sz = fut.result()
-                done_cnt += 1
-                saved_scripts[sid] = spoken
-                slides_meta[sid] = {"file": fname, "dur": dur, "title": title, "voice": voice}
-                print(f"  [{done_cnt:>2}/{len(tasks)}] {fname} ({voice:<7}) {dur:>5.1f}s {sz/1024:>5.1f}KB | {spoken[:48]}...", flush=True)
-                if done_cnt % 5 == 0:
-                    scripts_json_path.write_text(
-                        json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
-                        encoding="utf-8",
-                    )
-                    rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
-                    update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as ex:
+                futs = [ex.submit(worker, it) for it in tasks]
+                done_cnt = 0
+                for fut in concurrent.futures.as_completed(futs):
+                    sid, fname, dur, title, voice, spoken, sz = fut.result()
+                    done_cnt += 1
+                    saved_scripts[sid] = spoken
+                    slides_meta[sid] = {"file": fname, "dur": dur, "title": title, "voice": voice}
+                    print(f"  [{done_cnt:>2}/{len(tasks)}] {fname} ({voice:<7}) {dur:>5.1f}s {sz/1024:>5.1f}KB | {spoken[:48]}...", flush=True)
+                    if done_cnt % 3 == 0:
+                        scripts_json_path.write_text(
+                            json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+                            encoding="utf-8",
+                        )
+                        rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
+                        update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+        finally:
+            if saved_scripts:
+                scripts_json_path.write_text(
+                    json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+            if slides_meta:
+                rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
+                update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
 
     scripts_json_path.write_text(
         json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
