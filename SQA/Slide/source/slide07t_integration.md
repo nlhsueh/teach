@@ -52,7 +52,7 @@ footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [軟體測試與品�
   - 何時用 Mock vs. 真實物件（`Market` 台積電股價）、脆化測試反模式
   - 🎯 *互動練習：五大測試替身情境判別挑戰* (CCQ 2)
 - [**7.6 Lab: Mockito 測試驅動與模擬**](#22)：
-  - `mock()`、`@Mock` + `@InjectMocks`、`spy()` 局部修補、`verify()` 抓漏
+  - `mock()`、`@Mock` + `@InjectMocks`、`spy()` 局部隔離與側錄、`verify()` 抓漏
 - [**7.7 整合測試原則與最佳實務 (Best Practices)**](#29)：
   - 窄整合 vs. 寬整合、五大設計原則、常見反模式避坑與 CI/CD 分層
 - [**7.8 課堂實習與綜合練習 (`LabDemo`)**](#34)：
@@ -775,50 +775,58 @@ Fake 經常被初學者與 Stub 混淆，關鍵區別在於「是否具備真實
 
 ## 五大測試替身詳解 (3)：Spy（間諜）與 Mock（模擬物件）
 
-<div class="card-deck">
+<div class="card-deck" style="font-size: 0.90em;">
 <div class="two-columns">
-<div class="card">
+<div class="card" style="padding: 12px 16px; min-width: 0;">
 
-### 4. Spy（間諜物件：側錄觀察＋保留真實行為）
-- **使用時機**：希望保留物件大部分的**真實運算邏輯**，同時在旁「偷偷記錄」被呼叫了幾次、傳入什麼參數，供測試結束後查核。
-- **兩種寫法**：手寫記錄器（如 `RecordingMailer`），或用 Mockito `spy(realObj)` 包裹真實物件。
+### 4. Spy（間諜物件：事後查帳與雙重型態）
+- **核心定位**：記錄間接輸出供事後查帳，**並非所有 Spy 都執行真實外部 I/O**：
+  - **手寫 Spy**：攔截外部副作用（如 `RecordingEmailSender` 記下收件人而非真寄信），驗證 SUT 業務規則。
+  - **框架 Spy**：Mockito `spy(realObj)` 包裹真實物件、保留既有運算邏輯，必要時以 `doReturn().when()` 局部打樁。
 
 ```java
-// 手寫 Spy：不真的寄信，但悄悄記下每封寄出的收件人
-class SpyEmailSender implements EmailSender {
-    List<String> sentTo = new ArrayList<>();
-    public void send(String email, String body) {
-        sentTo.add(email); // 秘密記錄間接輸出
-    }
+class RecordingEmailSender implements EmailSender {
+  List<String> sentTo = new ArrayList<>();
+  public void send(String to, String msg) { sentTo.add(to); }
 }
-// 測試結束後檢查記錄：
-assertEquals(List.of("alice@fcu.edu.tw"), spyMailer.sentTo);
+var spyMail = new RecordingEmailSender();
+var notifier = new OrderNotifier(spyMail); // 僅已付款才通知
+
+notifier.notifyReceipt("guest@fcu.edu.tw", false); // ❌ 未付款
+notifier.notifyReceipt("alice@fcu.edu.tw", true);  // ✅ 已付款
+assertEquals(List.of("alice@fcu.edu.tw"), spyMail.sentTo);
+// 框架 Spy: spy(billing) 跑真邏輯，只用 doNothing() 隔離寄信
 ```
 
 </div>
-<div class="card">
+<div class="card" style="padding: 12px 16px; min-width: 0;">
 
 ### 5. Mock Object（模擬物件：嚴格驗證互動契約）
-- **使用時機**：重點不在回傳值，而是要驗證受測物件是否**依照約定的次數、參數與順序**與外部依賴互動（**行為驗證**）。
-- **特性**：本身為空殼代理（無真實邏輯），透過框架（如 Mockito）在結尾以 `verify()` 嚴格把關。
+- **使用時機**：驗證 SUT 是否依約定次數與參數呼叫外部依賴（<strong>行為驗證 Behavior Verification</strong>）。
+- **特性**：無真實邏輯之空殼代理，以 `verify()` 把關「該叫 1 次、不該叫 0 次」的互動契約。
 
 ```java
-// 驗證結帳服務確實「只扣款一次」且金額精準為 500 元
-PaymentGateway mockPay = mock(PaymentGateway.class);
-CheckoutService checkout = new CheckoutService(mockPay);
+var mockPay = mock(PaymentGateway.class);
+var svc = new CheckoutService(mockPay);
 
-checkout.payOrder("ORD-01", 500);
-
-// 行為驗證：若扣了 0 次或重複扣 2 次立刻紅燈！
+svc.payOrder("ORD-01", 500);   // ✅ 合法金額：扣款 1 次
 verify(mockPay, times(1)).charge("ORD-01", 500);
+
+svc.payOrder("ORD-02", -10);   // ❌ 無效金額：嚴禁扣款
+verify(mockPay, never()).charge("ORD-02", -10);
+verifyNoMoreInteractions(mockPay); // 不可有額外呼叫
 ```
+
+- **實務提醒**：僅為關鍵外部副作用立約，**勿對內部步驟過度 `verify()`**，避免測試與實作細節過度耦合而脆化。
 
 </div>
 </div>
 </div>
 
 <!--
-Spy 與 Mock 皆關注受測系統對外的「間接輸出（Indirect Output）」，但運作機制與驗證風格不同：Spy 偏向「事後查帳（Post-hoc inspection）」，且在 Mockito 中 spy() 會包裹真實物件、對未打樁的方法執行真實程式碼；Mock 則屬於「互動契約監督者（Behavior Verification）」，本身不含真實商業邏輯，專門用來檢驗受測系統是否以正確的參數與次數呼叫了外部協作物件。實務上應謹記：能用狀態驗證（回傳值或 Fake 狀態）解決的優先用狀態驗證，僅在關鍵外部副作用（扣款、發信、稽核日誌）時才使用 Mock 行為驗證。
+本頁針對五大測試替身中專注於「間接輸出（Indirect Output）」的 Spy 與 Mock 進行概念校準與對照：
+1. Spy 的雙重型態與外部 I/O 迷思釐清：根據 Gerard Meszaros 的定義，Spy 的本質是「在系統執行後保留紀錄以供事後查帳（Post-hoc inspection）」。初學者常誤以為所有 Spy 都必須實際連上外部系統（例如真正透過 SMTP 寄信），然而在測試替身語境下存在兩種截然不同的實作形式：(a) 手寫記錄器（Recording Spy，如 RecordingEmailSender），透過實作介面攔截昂貴或不穩定的外部 I/O 副作用，僅於記憶體中記下呼叫參數，並搭配受測系統（SUT，如 OrderNotifier 的付款狀態判斷規則）驗證「未付款不寄、已付款才寄」的商業邏輯，避免孤立測試寫死的信箱清單；(b) 測試框架動態 Spy（如 Mockito.spy(realObj)），將既有的真實運算物件包裝起來，對未打樁的方法執行真實程式碼並同步側錄呼叫歷程，且可搭配 doReturn(...).when(spy).method() 局部覆寫特定方法（Partial Mock）。
+2. Mock 的互動契約驗證與反過度耦合提醒：Mock 本身不含真實商業邏輯，專責於行為驗證（Behavior Verification），在測試結尾透過 times(1)、never() 與 verifyNoMoreInteractions() 嚴格確認受測系統對關鍵外部副作用（扣款、寫入稽核、發送通知）的呼叫契約。實務上應僅將行為驗證應用於跨系統邊界或不可逆的外部相依物件，切忌對內部私有協作流程逐行進行 verify()，否則會導致測試與內部實作高度耦合（Brittle Tests），一旦重構內部呼叫順序便全盤紅燈，卻無助於捕捉真實業務契約錯誤。
 -->
 
 ---
@@ -935,8 +943,8 @@ assertEquals(29850.0, market.getMarketValue());
     <div class="td-opts"><button type="button" class="td-opt-btn">Dummy</button><button type="button" class="td-opt-btn">Stub</button><button type="button" class="td-opt-btn">Spy</button><button type="button" class="td-opt-btn">Mock</button><button type="button" class="td-opt-btn">Fake</button></div>
   </div>
   <div class="td-quiz-row" data-ans="Spy">
-    <div class="td-q-text"><strong>Q3.</strong> 包裹真實的 <code>new MockPrimeChecker()</code>，只對漏寫的 <code>isPrime(7)</code> 局部打樁 <code>doReturn(true)</code>。
-      <div class="td-q-explain">💡 <strong>Spy</strong>：包裹真實物件執行原程式碼，僅局部覆寫特定方法並記錄呼叫。</div>
+    <div class="td-q-text"><strong>Q3.</strong> 用 <code>spy(new OrderBillingService())</code> 跑真實計價邏輯，只用 <code>doNothing()</code> 隔離寄信副作用並側錄次數。
+      <div class="td-q-explain">💡 <strong>Spy</strong>：包裹真實物件執行原程式碼，局部隔離外部時間／I/O 副作用並記錄呼叫。</div>
     </div>
     <div class="td-opts"><button type="button" class="td-opt-btn">Dummy</button><button type="button" class="td-opt-btn">Stub</button><button type="button" class="td-opt-btn">Spy</button><button type="button" class="td-opt-btn">Mock</button><button type="button" class="td-opt-btn">Fake</button></div>
   </div>
@@ -1109,12 +1117,12 @@ public class PrimePlusTest {
 
 ## Mockito 核心實戰 (2)：`mock()` vs. `spy()` 差異
 
-<div class="card-deck">
+<div class="card-deck" style="font-size: 0.90em;">
 
-> 💡 [PrimeSpyTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeSpyTest.java)：未設定 `when`，在 `mock()` 一律回傳預設值 (`0/false/null`)；在 `spy()` 則會呼叫真實物件程式碼！
+> 💡 [PrimeSpyTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeSpyTest.java)：未打樁時，`mock()` 一律回傳預設值 (`0/false/null`)；`spy()` 則會呼叫真實物件程式碼！
 
 <div class="two-columns">
-<div class="card">
+<div class="card" style="padding: 12px 16px; min-width: 0;">
 
 ##### 🎭 `mock(App.class)` vs. `spy(App.class)`
 - **1. `mock()`（全虛擬空殼）**：
@@ -1124,7 +1132,7 @@ public class PrimePlusTest {
   assertEquals(2, a.add(1, 1)); // ✅ 通過 (有打樁)
   assertEquals(4, a.add(2, 2)); // ❌ 失敗! 未打樁預設回傳 0
   ```
-- **2. `spy()`（包裹真實物件，僅局部覆寫 Partial Mock）**：
+- **2. `spy()`（包裹真實物件，保留真邏輯）**：
   ```java
   App a = spy(new App());
   when(a.add(1, 1)).thenReturn(2);
@@ -1133,35 +1141,36 @@ public class PrimePlusTest {
   ```
 
 </div>
-<div class="card">
+<div class="card" style="padding: 12px 16px; min-width: 0;">
 
-##### 🕵️ 用 `spy()` 局部修補不完整的 `MockPrimeChecker`
-
-還記得手寫的 `MockPrimeChecker` 只寫到 `5`、忘了寫 `7` 嗎？看 [PrimeSpyTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeSpyTest.java) 如何用 **`spy()`** 局部打補丁：
+##### 🕵️ `spy()` 兩大實務場景（[PrimeSpyTest.java](../../lab.html?file=LabDemo/src/test/java/u07_mockito/prime/PrimeSpyTest.java)）
+- **1. Partial Mock**（跑真計價，僅隔離時間與寄信副作用）：
 ```java
-public class PrimeSpyTest {
-    @Test
-    public void testWithSpy() {
-        // 1. 以半成品的真實物件 MockPrimeChecker 建立 Spy 間諜
-        PrimeChecker checker = new MockPrimeChecker();
-        PrimeChecker spyChecker = spy(checker);
+var billing = spy(new OrderBillingService());
+doReturn(true).when(billing).isWeekendPromo();
+doNothing().when(billing).sendReceiptEmail(anyString(), anyInt());
 
-        // 2. 僅針對漏寫的 7 進行局部打樁 (2, 3, 5 仍走原物件程式碼!)
-        doReturn(true).when(spyChecker).isPrime(7);
-
-        // 3. 注入 spyChecker 並測試 1~10 的質數
-        Prime prime = new Prime(spyChecker);
-        int[] result = prime.allPrime(10);
-
-        // 2, 3, 5 來自原物件，7 來自 Spy 補丁 ➔ 完美湊齊 {2, 3, 5, 7}！
-        assertArrayEquals(new int[]{2, 3, 5, 7}, result);
-    }
-}
+int total = billing.checkoutWithReceipt("alice", 600, 2);
+assertEquals(1020, total); // 真實 600*2*0.85
+verify(billing, times(1)).sendReceiptEmail("alice", 1020);
+```
+- **2. 純側錄真實物件**（不改回傳值，邊算邊驗次數）：
+```java
+var spyReal = spy(new RealPrimeChecker());
+int[] res = new Prime(spyReal).allPrime(10);
+assertArrayEquals(new int[]{2, 3, 5, 7}, res);
+verify(spyReal, times(1)).isPrime(7);
 ```
 
 </div>
 </div>
 </div>
+
+<!--
+本頁展示 Mockito.mock() 與 Mockito.spy() 的核心差異，以及 spy() 在工程實務中真正合理的兩種使用情境（切忌拿 spy() 去覆寫生產程式的缺陷、藉此掩蓋真實 Bug）：
+1. Partial Mock（局部隔離非決定性時間與外部副作用）：當一個真實類別包含複雜且必須驗證的商業運算邏輯（如 OrderBillingService 的結帳折扣計算），但同時直接相依於不可控時間（isWeekendPromo）或不可逆外部 I/O（sendReceiptEmail）時，可透過 spy(realObj) 保留核心運算，僅針對副作用方法以 doReturn() 與 doNothing() 局部攔截，並同步 verify 寄信確實被觸發 1 次。
+2. 純粹側錄觀察真實物件：將零外部依賴的 RealPrimeChecker 包裝為 spy(new RealPrimeChecker())，完全不改變任何方法回傳值，使待測物件 Prime 執行 100% 真實演算法，僅在事後透過 verify() 確認特定邊界呼叫次數是否符合預期。
+-->
 
 ---
 

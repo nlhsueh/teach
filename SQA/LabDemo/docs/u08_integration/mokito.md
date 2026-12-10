@@ -15,7 +15,7 @@
 | `doubles/` | `TestDoublesDemoTest.java` | `TestDoublesExerciseTest.java` | **7.5 & 7.6**：一次完整對照 Dummy / Stub / Fake (`InMemoryUserRepository`) / Spy (側錄 `void` 日誌) / Mock (`times(1)` 防重複扣款、`never()` 防呆) |
 | `prime/` | `PrimeTest.java` | （課堂示範觀察） | **7.2 & 7.3 & 7.6**：四階段整合演進（手寫 Top-Down Stub ➔ Mockito Mock ➔ `thenThrow` 異常模擬 ➔ Bottom-Up 真實 `RealPrimeChecker`） |
 | `prime/` | `PrimePlusTest.java` | （課堂示範觀察） | **7.6**：`@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` 註解風格與 `verify()` 次數語法大全（`times`、`never`、`atLeastOnce`、`atMost`） |
-| `prime/` | `PrimeSpyTest.java` | （課堂示範觀察） | **7.6**：`spy()` 雙重實戰——對半成品 `MockPrimeChecker` 局部打補丁（`doReturn`）＋ 包裹真實 `RealPrimeChecker` 邊算邊側錄 |
+| `prime/` | `PrimeSpyTest.java` | （課堂示範觀察） | **7.6**：`spy()` 兩大實務場景——真實商業物件局部隔離時間與寄信副作用（Partial Mock）＋ 包裹真實 `RealPrimeChecker` 邊算邊側錄 |
 | `calculator/` | `CalculatorTest.java` & `RealCalculatorTest.java` | （於 `RealCalculatorTest` 實作） | **7.1**：揪出「兩邊單元測試都綠燈、真實組裝 `divide(6, 0)` 卻爆 `ArithmeticException`」的前後置條件契約失配 |
 | `stock/` | `MarketTest.java` | （課堂示範觀察） | **7.5**：隔離不可控外部即時股價 API（`StockService` 用 Stub），同時堅持純領域資料實體（`Stock`）直接 `new` 不 Mock |
 
@@ -45,7 +45,7 @@
 
 ### 🧪 動手觀察任務 2：
 1. 執行 `PrimeTest.java`，對照四階段演進（手寫 Stub ➔ Mockito `mock()` ➔ `thenThrow()` ➔ 真實 `RealPrimeChecker`），並思考為何 `isPrime(1)` 必須驗證為 `never()` 而非 `times(1)`。
-2. 執行 `PrimePlusTest.java` 與 `PrimeSpyTest.java`，比較 `@Mock`/`@InjectMocks`、`verify()` 次數語法大全，以及 `spy()` 局部打補丁 vs. 真實側錄的差異。
+2. 執行 `PrimePlusTest.java` 與 `PrimeSpyTest.java`，比較 `@Mock`/`@InjectMocks`、`verify()` 次數語法大全，以及 `spy()` 兩大實務用法（局部隔離外部時間／I/O 副作用 vs. 不改回傳值純側錄 `RealPrimeChecker`）。
 
 ---
 
