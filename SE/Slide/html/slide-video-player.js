@@ -175,6 +175,30 @@
       '  padding: 2px 4px;',
       '}',
       '.sap-close-btn:hover { color: #ffffff; }',
+      '.sap-sub-box {',
+      '  position: fixed;',
+      '  bottom: 70px;',
+      '  left: 50%;',
+      '  transform: translateX(-50%);',
+      '  z-index: 2147483629;',
+      '  display: none;',
+      '  max-width: min(860px, 90vw);',
+      '  padding: 8px 18px;',
+      '  border-radius: 12px;',
+      '  background: rgba(15, 23, 42, 0.88);',
+      '  color: #f8fafc;',
+      '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;',
+      '  font-size: 17px;',
+      '  font-weight: 500;',
+      '  line-height: 1.48;',
+      '  letter-spacing: 0.02em;',
+      '  text-align: center;',
+      '  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255, 255, 255, 0.14);',
+      '  backdrop-filter: blur(10px);',
+      '  -webkit-backdrop-filter: blur(10px);',
+      '  pointer-events: none;',
+      '}',
+      '.sap-sub-box.is-open { display: block; }',
       '.svp-overlay {',
       '  position: fixed;',
       '  inset: 0;',
@@ -302,7 +326,7 @@
       '  color: #7dd3fc;',
       '}',
       '@media print {',
-      '  .header-video-btn, .header-audio-btn, .svp-overlay, .sap-dock { display: none !important; }',
+      '  .header-video-btn, .header-audio-btn, .svp-overlay, .sap-dock, .sap-sub-box { display: none !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -593,6 +617,11 @@
           el.classList.remove('is-inplace-zoomed');
         }
       });
+      document.addEventListener('fullscreenchange', function () {
+        var parent = document.fullscreenElement || document.body;
+        if (sapDock && sapDock.parentElement !== parent) parent.appendChild(sapDock);
+        if (sapSubBox && sapSubBox.parentElement !== parent) parent.appendChild(sapSubBox);
+      });
     });
 
     if (!clickZoomGlobalsBound) {
@@ -628,8 +657,11 @@
   var sapTimeEl = null;
   var sapSpeedBtn = null;
   var sapAutoBtn = null;
+  var sapCcBtn = null;
+  var sapSubBox = null;
   var sapCurSlideId = null;
   var sapChapterData = null;
+  var sapShowSubtitles = true;
   var sapAutoAdvance = false;
   var sapAutoTimer = null;
   var sapRates = [1.0, 1.25, 1.5];
@@ -678,6 +710,39 @@
     }
   }
 
+  function findCueText(cues, curTime) {
+    if (!cues || !cues.length) return '';
+    for (var i = 0; i < cues.length; i++) {
+      var c = cues[i];
+      if (curTime >= c[0] && curTime <= c[1]) return c[2] || '';
+    }
+    return '';
+  }
+
+  function renderAudioSubtitle(slideId, curTime, forceHide) {
+    if (!sapSubBox) return;
+    if (forceHide || !sapShowSubtitles || !sapDock || !sapDock.classList.contains('is-open')) {
+      sapSubBox.classList.remove('is-open');
+      sapSubBox.textContent = '';
+      return;
+    }
+    var entry = sapChapterData && sapChapterData.slides && slideId ? sapChapterData.slides[slideId] : null;
+    var cues = entry && entry.cues;
+    if (!cues || !cues.length) {
+      sapSubBox.classList.remove('is-open');
+      sapSubBox.textContent = '';
+      return;
+    }
+    var txt = findCueText(cues, curTime);
+    if (txt) {
+      sapSubBox.textContent = txt;
+      sapSubBox.classList.add('is-open');
+    } else {
+      sapSubBox.classList.remove('is-open');
+      sapSubBox.textContent = '';
+    }
+  }
+
   function ensureAudioDock() {
     if (!sapAudio) {
       sapAudio = new Audio();
@@ -692,10 +757,17 @@
           sapTimeEl.textContent = formatSec(cur) + ' / ' + formatSec(dur);
         }
         syncAudioFragments(sapCurSlideId, cur, dur, false);
+        renderAudioSubtitle(sapCurSlideId, cur, false);
+      });
+      sapAudio.addEventListener('seeked', function () {
+        var cur = sapAudio.currentTime || 0;
+        syncAudioFragments(sapCurSlideId, cur, sapAudio.duration || 0, false);
+        renderAudioSubtitle(sapCurSlideId, cur, false);
       });
       sapAudio.addEventListener('play', function () {
         if (sapPlayBtn) sapPlayBtn.textContent = '⏸';
         syncAudioFragments(sapCurSlideId, sapAudio.currentTime || 0, sapAudio.duration || 0, false);
+        renderAudioSubtitle(sapCurSlideId, sapAudio.currentTime || 0, false);
         updateAudioHeaderButtons();
       });
       sapAudio.addEventListener('pause', function () {
@@ -705,6 +777,7 @@
       sapAudio.addEventListener('ended', function () {
         if (sapPlayBtn) sapPlayBtn.textContent = '▶';
         syncAudioFragments(sapCurSlideId, 1, 1, true);
+        renderAudioSubtitle(sapCurSlideId, 0, true);
         updateAudioHeaderButtons();
         if (sapAutoAdvance && sapChapterData && sapCurSlideId) {
           var nextId = String(parseInt(sapCurSlideId, 10) + 1);
@@ -715,6 +788,11 @@
             }, 1000);
           }
         }
+      });
+      document.addEventListener('fullscreenchange', function () {
+        var parent = document.fullscreenElement || document.body;
+        if (sapDock && sapDock.parentElement !== parent) parent.appendChild(sapDock);
+        if (sapSubBox && sapSubBox.parentElement !== parent) parent.appendChild(sapSubBox);
       });
     }
 
@@ -727,6 +805,7 @@
         '<input type="range" class="sap-range" min="0" max="100" value="0" />',
         '<span class="sap-time">0:00 / 0:00</span>',
         '<button type="button" class="sap-pill-btn sap-speed-btn" title="切換語速">1.0x</button>',
+        '<button type="button" class="sap-pill-btn sap-cc-btn is-active" title="開啟 / 關閉同步字幕">CC 字幕</button>',
         '<button type="button" class="sap-pill-btn sap-auto-btn" title="唸完本頁自動翻頁續播">🔁 連播</button>',
         '<button type="button" class="sap-close-btn" title="關閉語音列">×</button>'
       ].join('');
@@ -737,6 +816,7 @@
       sapRangeEl = sapDock.querySelector('.sap-range');
       sapTimeEl = sapDock.querySelector('.sap-time');
       sapSpeedBtn = sapDock.querySelector('.sap-speed-btn');
+      sapCcBtn = sapDock.querySelector('.sap-cc-btn');
       sapAutoBtn = sapDock.querySelector('.sap-auto-btn');
       var closeBtn = sapDock.querySelector('.sap-close-btn');
 
@@ -755,6 +835,7 @@
       sapRangeEl.addEventListener('input', function () {
         if (sapAudio && sapAudio.duration) {
           sapAudio.currentTime = Number(sapRangeEl.value) || 0;
+          renderAudioSubtitle(sapCurSlideId, sapAudio.currentTime || 0, false);
         }
       });
 
@@ -763,6 +844,12 @@
         var r = sapRates[sapRateIdx];
         sapAudio.playbackRate = r;
         sapSpeedBtn.textContent = r.toFixed(r === 1.25 ? 2 : 1) + 'x';
+      });
+
+      sapCcBtn.addEventListener('click', function () {
+        sapShowSubtitles = !sapShowSubtitles;
+        sapCcBtn.classList.toggle('is-active', sapShowSubtitles);
+        renderAudioSubtitle(sapCurSlideId, sapAudio ? (sapAudio.currentTime || 0) : 0, false);
       });
 
       sapAutoBtn.addEventListener('click', function () {
@@ -774,13 +861,22 @@
         if (sapAutoTimer) clearTimeout(sapAutoTimer);
         sapAudio.pause();
         sapDock.classList.remove('is-open');
+        renderAudioSubtitle(sapCurSlideId, 0, true);
         updateAudioHeaderButtons();
       });
+    }
+
+    if (!sapSubBox) {
+      sapSubBox = document.createElement('div');
+      sapSubBox.className = 'sap-sub-box';
     }
 
     var parent = document.fullscreenElement || document.body;
     if (sapDock.parentElement !== parent) {
       parent.appendChild(sapDock);
+    }
+    if (sapSubBox.parentElement !== parent) {
+      parent.appendChild(sapSubBox);
     }
   }
 
@@ -793,12 +889,13 @@
     var src = sapChapterData.basePath + entry.file;
 
     if (sapCurSlideId === slideId && sapAudio.src && sapAudio.src.indexOf(entry.file) !== -1) {
+      sapDock.classList.add('is-open');
       if (sapAudio.paused) {
         sapAudio.play().catch(function () {});
       } else {
         sapAudio.pause();
       }
-      sapDock.classList.add('is-open');
+      renderAudioSubtitle(slideId, sapAudio.currentTime || 0, false);
       return;
     }
 
@@ -810,6 +907,7 @@
     sapRangeEl.value = '0';
     sapTimeEl.textContent = '0:00 / ' + formatSec(entry.dur || 0);
     sapDock.classList.add('is-open');
+    renderAudioSubtitle(slideId, 0, false);
     sapAudio.play().catch(function () {});
     updateAudioHeaderButtons();
   }
@@ -817,6 +915,7 @@
   window.__SE_PAUSE_SLIDE_AUDIO__ = function () {
     if (sapAutoTimer) clearTimeout(sapAutoTimer);
     if (sapAudio && !sapAudio.paused) sapAudio.pause();
+    renderAudioSubtitle(sapCurSlideId, 0, true);
   };
 
   function initSlideAudioPlayer() {
@@ -869,8 +968,14 @@
         } else if (sapAudio) {
           sapAudio.pause();
           sapCurSlideId = null;
+          renderAudioSubtitle(null, 0, true);
           updateAudioHeaderButtons();
         }
+      });
+      document.addEventListener('fullscreenchange', function () {
+        var parent = document.fullscreenElement || document.body;
+        if (sapDock && sapDock.parentElement !== parent) parent.appendChild(sapDock);
+        if (sapSubBox && sapSubBox.parentElement !== parent) parent.appendChild(sapSubBox);
       });
     }
   }

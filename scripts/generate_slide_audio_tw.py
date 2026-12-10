@@ -27,6 +27,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -278,7 +279,11 @@ def update_audio_map(map_js_path: pathlib.Path, chapter: str, base_path: str, vo
 
     prev_slides = existing.get(str(chapter), {}).get("slides", {})
     merged_slides = dict(prev_slides)
-    merged_slides.update(slides_meta)
+    for sid, meta in slides_meta.items():
+        merged = dict(meta)
+        if "cues" not in merged and isinstance(prev_slides.get(sid), dict) and "cues" in prev_slides[sid]:
+            merged["cues"] = prev_slides[sid]["cues"]
+        merged_slides[sid] = merged
     ordered_slides = {k: merged_slides[k] for k in sorted(merged_slides.keys(), key=int)}
 
     existing[str(chapter)] = {
@@ -314,6 +319,7 @@ def main():
     ap.add_argument("--bitrate", default="56k", help="MP3 bitrate (default: 56k)")
     ap.add_argument("--concurrency", type=int, default=2, help="Parallel requests (default: 2)")
     ap.add_argument("--force", action="store_true", help="Overwrite existing MP3 and rewrite script")
+    ap.add_argument("--no-subtitles", action="store_true", help="Skip forced-aligning synchronized subtitle cues")
     args = ap.parse_args()
 
     api_key = load_api_key()
@@ -396,6 +402,27 @@ def main():
     rel_base = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
     update_audio_map(map_js_path, args.chapter, rel_base, f"Gemini {args.voice} (zh-TW)", slides_meta)
     print(f"Updated {map_js_path} & {scripts_json_path}", flush=True)
+
+    if not args.no_subtitles and target_slides:
+        align_script = pathlib.Path(__file__).resolve().parent / "align_slide_audio_subtitles.py"
+        if align_script.exists():
+            try:
+                __import__("faster_whisper")
+                target_id_arg = ",".join(s["id"] for s in target_slides)
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(align_script),
+                        "--audio-dir", str(out_dir),
+                        "--chapter", str(args.chapter),
+                        "--md", str(md_path),
+                        "--map-js", str(map_js_path),
+                        "--slides", target_id_arg,
+                    ],
+                    check=True,
+                )
+            except ImportError:
+                print("  [info] faster-whisper not installed; skipping subtitle cue alignment.", flush=True)
 
 
 if __name__ == "__main__":
