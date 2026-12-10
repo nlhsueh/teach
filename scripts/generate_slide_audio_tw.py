@@ -50,7 +50,7 @@ REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任�
 3. 【依難度調整講解深度】：
    - 封面頁或章節扉頁：簡短自然引導即可（約 90–140 字）。
    - 一般概念或大綱頁：抓住主軸清楚說明（約 140–210 字）。
-   - 較難、抽象、含程式碼或架構比較的頁面：請多花一點時間（約 220–340 字），用白話比喻或實務工程經驗把背後的「為什麼」講透，不要只是把投影片文字照唸一遍。
+   - 較難、抽象、含程式碼或架構比較的頁面：請多花一點時間（約 220–340 字，硬性上限勿超過 380 字），用白話比喻或實務工程經驗把背後的「為什麼」講透，不要只是把投影片文字照唸一遍。
 4. 【偶爾穿插合適的課堂小閒聊】：如果這一頁的主題剛好很適合連結實務經驗、學生做專題常踩的坑或生活比喻，可以自然穿插 1～2 句輕鬆的閒聊或經驗談；但「千萬不要每一頁都硬塞」，不適合的頁面就專心講解重點。
 5. 【隨堂測驗題（CCQ 題目頁）】：絕對不要逐字唸出 A/B/C/D 選項，只要簡短點出這題想考的核心觀念，並提醒學生「可以先按暫停想一下，準備好再翻下一頁看解答」。
 6. 【純口語輸出】：只輸出最後要唸出來的純文字段落（不要標題、不要條列符號、不要 Markdown 標記、不要舞台動作如「（笑）」）。英文縮寫如 DI、UI、BDD、E2E、RPO、RTO、Mockito、JUnit 可直接保留自然混唸。
@@ -176,15 +176,41 @@ def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_m
     raise RuntimeError(f"Failed to rewrite script for slide {slide['id']}")
 
 
-def synthesize_gemini_tts(
+def split_tts_chunks(text: str, max_chars: int = 240) -> list[str]:
+    """Split long script into natural <= max_chars sentence groups so Gemini TTS stays crisp without energy decay."""
+    clean = re.sub(r"\s+", " ", text).strip()
+    if len(clean) <= max_chars:
+        return [clean] if clean else []
+
+    sentences = [
+        p.strip()
+        for p in re.split(r"(?<=[。！？!?])(?=\s*[^」』”’\)])|(?<=[。！？!?][」』”’])\s*", clean)
+        if p and p.strip()
+    ]
+    chunks: list[str] = []
+    buf = ""
+    for sent in sentences:
+        if buf and len(buf) + len(sent) > max_chars:
+            chunks.append(buf.strip())
+            buf = sent
+        else:
+            buf = (buf + " " + sent).strip() if (buf and buf[-1].isascii() and sent[0].isascii()) else (buf + sent)
+    if buf.strip():
+        if chunks and len(buf.strip()) < 90 and len(chunks[-1]) + len(buf.strip()) <= max_chars + 50:
+            chunks[-1] = chunks[-1] + buf.strip()
+        else:
+            chunks.append(buf.strip())
+    return chunks
+
+
+def _request_gemini_tts_pcm(
     api_key: str,
     text: str,
     voice: str,
     model: str,
-    mp3_path: pathlib.Path,
-    bitrate: str = "56k",
+    tag: str,
     max_retries: int = 5,
-) -> float:
+) -> bytes:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     payload = {
         "contents": [{"parts": [{"text": TTS_STYLE_PROMPT + text}]}],
@@ -212,38 +238,82 @@ def synthesize_gemini_tts(
             inline = next((p["inlineData"] for p in parts if "inlineData" in p), None)
             if not inline:
                 raise RuntimeError(f"No inlineData in TTS response: {str(resp_json)[:200]}")
-            pcm_bytes = base64.b64decode(inline["data"])
-            dur_sec = round(len(pcm_bytes) / (24000 * 2), 1)
-
-            wav_tmp = mp3_path.with_suffix(".tmp.wav")
-            try:
-                with wave.open(str(wav_tmp), "wb") as wf:
-                    wf.setnchannels(1)
-                    wf.setsampwidth(2)
-                    wf.setframerate(24000)
-                    wf.writeframes(pcm_bytes)
-                subprocess.run(
-                    ["ffmpeg", "-y", "-i", str(wav_tmp), "-ac", "1", "-b:a", bitrate, str(mp3_path)],
-                    check=True,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-            finally:
-                if wav_tmp.exists():
-                    wav_tmp.unlink()
-            return dur_sec
+            return base64.b64decode(inline["data"])
         except urllib.error.HTTPError as e:
             err_body = e.read().decode("utf-8", errors="replace")[:260]
             last_err = f"HTTP {e.code}: {err_body}"
             wait = min(30, 4 * attempt) if e.code in (429, 500, 502, 503, 504) else 2
-            print(f"  [tts retry {attempt}/{max_retries}] {mp3_path.name} -> {last_err} (wait {wait}s)", flush=True)
+            print(f"  [tts retry {attempt}/{max_retries}] {tag} -> {last_err} (wait {wait}s)", flush=True)
             time.sleep(wait)
         except Exception as e:
             last_err = str(e)
             wait = min(20, 3 * attempt)
-            print(f"  [tts retry {attempt}/{max_retries}] {mp3_path.name} -> {last_err} (wait {wait}s)", flush=True)
+            print(f"  [tts retry {attempt}/{max_retries}] {tag} -> {last_err} (wait {wait}s)", flush=True)
             time.sleep(wait)
-    raise RuntimeError(f"Failed to synthesize {mp3_path.name} after {max_retries} attempts: {last_err}")
+    raise RuntimeError(f"Failed to synthesize {tag} after {max_retries} attempts: {last_err}")
+
+
+def synthesize_gemini_tts(
+    api_key: str,
+    text: str,
+    voice: str,
+    model: str,
+    mp3_path: pathlib.Path,
+    bitrate: str = "96k",
+    max_retries: int = 5,
+) -> float:
+    chunks = split_tts_chunks(text, max_chars=240)
+    tmp_chunk_wavs: list[pathlib.Path] = []
+    silence_bytes = b"\x00" * (int(24000 * 0.28) * 2)  # 0.28s natural pause between chunks
+    merged_wav = mp3_path.with_suffix(".tmp.wav")
+
+    try:
+        for idx, ch in enumerate(chunks):
+            tag = f"{mp3_path.name}[{idx + 1}/{len(chunks)}]"
+            pcm = _request_gemini_tts_pcm(api_key, ch, voice, model, tag, max_retries=max_retries)
+            raw_wav = mp3_path.with_suffix(f".chunk{idx}_raw.wav")
+            norm_wav = mp3_path.with_suffix(f".chunk{idx}.wav")
+            tmp_chunk_wavs.extend([raw_wav, norm_wav])
+            with wave.open(str(raw_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(24000)
+                wf.writeframes(pcm)
+            # Normalize each ~45s chunk individually so energy never drops across segments
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(raw_wav),
+                    "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=7",
+                    "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
+                    str(norm_wav),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+
+        with wave.open(str(merged_wav), "wb") as out_wf:
+            out_wf.setnchannels(1)
+            out_wf.setsampwidth(2)
+            out_wf.setframerate(24000)
+            for idx in range(len(chunks)):
+                norm_wav = mp3_path.with_suffix(f".chunk{idx}.wav")
+                with wave.open(str(norm_wav), "rb") as in_wf:
+                    out_wf.writeframes(in_wf.readframes(in_wf.getnframes()))
+                if idx < len(chunks) - 1:
+                    out_wf.writeframes(silence_bytes)
+
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(merged_wav), "-ac", "1", "-ar", "24000", "-b:a", bitrate, str(mp3_path)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return probe_mp3_duration(mp3_path)
+    finally:
+        for p in tmp_chunk_wavs + [merged_wav]:
+            if p.exists():
+                p.unlink()
 
 
 def probe_mp3_duration(mp3_path: pathlib.Path) -> float:
@@ -316,9 +386,10 @@ def main():
     ap.add_argument("--slides", default="", help="Comma-separated slide IDs to process, e.g. '1,2,3' (empty = all)")
     ap.add_argument("--tts-model", default="gemini-3.1-flash-tts-preview", help="Gemini TTS model")
     ap.add_argument("--text-model", default="gemini-3-flash-preview", help="Gemini text model for classroom script rewriting")
-    ap.add_argument("--bitrate", default="56k", help="MP3 bitrate (default: 56k)")
+    ap.add_argument("--bitrate", default="96k", help="MP3 bitrate (default: 96k)")
     ap.add_argument("--concurrency", type=int, default=2, help="Parallel requests (default: 2)")
     ap.add_argument("--force", action="store_true", help="Overwrite existing MP3 and rewrite script")
+    ap.add_argument("--keep-script", action="store_true", help="Keep existing scripts.json text when regenerating MP3")
     ap.add_argument("--no-subtitles", action="store_true", help="Skip forced-aligning synchronized subtitle cues")
     args = ap.parse_args()
 
@@ -370,7 +441,7 @@ def main():
         def worker(item):
             s, fname, mp3_path, voice = item
             sid = s["id"]
-            if sid in saved_scripts and not args.force:
+            if sid in saved_scripts and (args.keep_script or not args.force):
                 spoken = saved_scripts[sid]
             else:
                 spoken = generate_lecture_script(api_key, s, total_slides, args.text_model)
