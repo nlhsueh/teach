@@ -50,7 +50,7 @@ REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任�
 3. 【依難度調整講解深度】：
    - 封面頁或章節扉頁：簡短自然引導即可（約 90–140 字）。
    - 一般概念或大綱頁：抓住主軸清楚說明（約 140–210 字）。
-   - 較難、抽象、含程式碼或架構比較的頁面：請多花一點時間（約 220–340 字，硬性上限勿超過 380 字），用白話比喻或實務工程經驗把背後的「為什麼」講透，不要只是把投影片文字照唸一遍。
+   - 較難、抽象、含程式碼或架構比較的頁面：請講解清楚背後的「為什麼」（約 200–320 字，硬性上限 350 字），用白話比喻或實務工程經驗把核心講透，精煉不囉嗦。
 4. 【偶爾穿插合適的課堂小閒聊】：如果這一頁的主題剛好很適合連結實務經驗、學生做專題常踩的坑或生活比喻，可以自然穿插 1～2 句輕鬆的閒聊或經驗談；但「千萬不要每一頁都硬塞」，不適合的頁面就專心講解重點。
 5. 【隨堂測驗題（CCQ 題目頁）】：絕對不要逐字唸出 A/B/C/D 選項，只要簡短點出這題想考的核心觀念，並提醒學生「可以先按暫停想一下，準備好再翻下一頁看解答」。
 6. 【純口語輸出】：只輸出最後要唸出來的純文字段落（不要標題、不要條列符號、不要 Markdown 標記、不要舞台動作如「（笑）」）。英文縮寫如 DI、UI、BDD、E2E、RPO、RTO、Mockito、JUnit 可直接保留自然混唸。
@@ -262,7 +262,7 @@ def synthesize_gemini_tts(
     bitrate: str = "96k",
     max_retries: int = 5,
 ) -> float:
-    chunks = split_tts_chunks(text, max_chars=300)
+    chunks = split_tts_chunks(text, max_chars=360)
     tmp_chunk_wavs: list[pathlib.Path] = []
     silence_bytes = b"\x00" * (int(24000 * 0.28) * 2)  # 0.28s natural pause between chunks
     merged_wav = mp3_path.with_suffix(".tmp.wav")
@@ -489,19 +489,25 @@ def main():
         if align_script.exists():
             try:
                 __import__("faster_whisper")
-                target_id_arg = ",".join(s["id"] for s in target_slides)
-                subprocess.run(
-                    [
-                        sys.executable,
-                        str(align_script),
-                        "--audio-dir", str(out_dir),
-                        "--chapter", str(args.chapter),
-                        "--md", str(md_path),
-                        "--map-js", str(map_js_path),
-                        "--slides", target_id_arg,
-                    ],
-                    check=True,
-                )
+                existing_ids = [
+                    s["id"]
+                    for s in target_slides
+                    if (out_dir / f"p{int(s['id']):02d}.mp3").exists()
+                ]
+                target_id_arg = ",".join(existing_ids)
+                if target_id_arg:
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            str(align_script),
+                            "--audio-dir", str(out_dir),
+                            "--chapter", str(args.chapter),
+                            "--md", str(md_path),
+                            "--map-js", str(map_js_path),
+                            "--slides", target_id_arg,
+                        ],
+                        check=True,
+                    )
             except ImportError:
                 print("  [info] faster-whisper not installed; skipping subtitle cue alignment.", flush=True)
 
