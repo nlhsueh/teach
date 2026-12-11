@@ -35,9 +35,10 @@ import wave
 
 
 TTS_STYLE_PROMPT = (
-    "你是一位五十歲、在台中逢甲大學資工系任教多年的台灣男教授，正在大學教室裡站在講台上幫全班學生上課。"
-    "請使用自然親切的『台中教授腔』台灣華語與『課堂講授風』：捲舌音自然放鬆、絕不兒化音、絕非大陸播音腔，"
-    "語氣沉穩隨和、帶著課堂講課的節奏與適當停頓，問問題時自然微揚（像「大家想想看喔…」），遇到英文專有名詞用台灣資工系教授的自然發音帶過。"
+    "你是一位五十歲、在台灣大學資工系任教多年的男教授，正在大學教室裡為學生講授專業課程。"
+    "請使用標準、自然、斯文的「台灣高教國語」課堂講授風：咬字清晰、聲調標準得體，絕不帶有刻意的地方台味或台灣國語腔，也絕不帶北京兒化音或新聞播音腔。"
+    "語氣沉穩溫和、親切隨和、語速從容不迫，帶著講台授課的自然節奏與換氣停頓，句尾自然放慢收氣，"
+    "從頭到尾維持一致的輕鬆低沉節奏，切勿越講越急或音高緊繃；遇到英文專有名詞用台灣資工系教授清晰自然的發音帶過。"
     "請直接朗讀以下這段課堂講解，不要加入額外開場白或結語：\n\n"
 )
 
@@ -46,7 +47,7 @@ REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任�
 
 嚴格規則：
 1. 【絕對跳過難字解說】：完全忽略「難字與專業術語解說」或詞彙表段落，絕對不要像字典一樣逐條唸英文單字翻譯。
-2. 【台灣老師上課口吻】：像平常面對面帶學生上課，語氣親切自然（可適度使用「各位同學」、「我們來看一下」、「其實啊」、「這個地方要特別注意喔」等台灣口語，但不要太浮誇）。不要使用大陸用語（如「插件」、「視頻」、「代碼」、「內存」），請用台灣慣用語（外掛、影片、程式碼、記憶體）。
+2. 【台灣老師上課口吻】：像平常面對面帶學生上課，語氣親切斯文、標準得體（可適度使用「各位同學」、「我們來看一下」、「其實」、「這個地方要特別留意」等台灣高教自然口語，但不要過度口語或太台）。不要使用大陸用語（如「插件」、「視頻」、「代碼」、「內存」），請用台灣慣用語（外掛、影片、程式碼、記憶體）。
 3. 【依難度調整講解深度】：
    - 封面頁或章節扉頁：簡短自然引導即可（約 90–140 字）。
    - 一般概念或大綱頁：抓住主軸清楚說明（約 140–210 字）。
@@ -176,8 +177,8 @@ def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_m
     raise RuntimeError(f"Failed to rewrite script for slide {slide['id']}")
 
 
-def split_tts_chunks(text: str, max_chars: int = 240) -> list[str]:
-    """Split long script into natural <= max_chars sentence groups so Gemini TTS stays crisp without energy decay."""
+def split_tts_chunks(text: str, max_chars: int = 170) -> list[str]:
+    """Split long script into natural <= max_chars sentence groups so Gemini TTS stays relaxed without tempo or pitch drift."""
     clean = re.sub(r"\s+", " ", text).strip()
     if len(clean) <= max_chars:
         return [clean] if clean else []
@@ -196,7 +197,7 @@ def split_tts_chunks(text: str, max_chars: int = 240) -> list[str]:
         else:
             buf = (buf + " " + sent).strip() if (buf and buf[-1].isascii() and sent[0].isascii()) else (buf + sent)
     if buf.strip():
-        if chunks and len(buf.strip()) < 90 and len(chunks[-1]) + len(buf.strip()) <= max_chars + 50:
+        if chunks and len(buf.strip()) < 55 and len(chunks[-1]) + len(buf.strip()) <= max_chars + 35:
             chunks[-1] = chunks[-1] + buf.strip()
         else:
             chunks.append(buf.strip())
@@ -262,9 +263,9 @@ def synthesize_gemini_tts(
     bitrate: str = "96k",
     max_retries: int = 5,
 ) -> float:
-    chunks = split_tts_chunks(text, max_chars=360)
+    chunks = split_tts_chunks(text, max_chars=170)
     tmp_chunk_wavs: list[pathlib.Path] = []
-    silence_bytes = b"\x00" * (int(24000 * 0.28) * 2)  # 0.28s natural pause between chunks
+    silence_bytes = b"\x00" * (int(24000 * 0.48) * 2)  # 0.48s relaxed classroom pause between chunks
     merged_wav = mp3_path.with_suffix(".tmp.wav")
 
     try:
@@ -279,11 +280,11 @@ def synthesize_gemini_tts(
                 wf.setsampwidth(2)
                 wf.setframerate(24000)
                 wf.writeframes(pcm)
-            # Normalize each ~45s chunk individually so energy never drops across segments
+            # Normalize each short chunk gently (LRA=11 preserves natural vocal breathing dynamics)
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", str(raw_wav),
-                    "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=7",
+                    "-af", "highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11",
                     "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le",
                     str(norm_wav),
                 ],

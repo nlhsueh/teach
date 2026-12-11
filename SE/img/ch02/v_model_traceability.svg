@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430">
+  <defs>
+    <style>
+      .title-zh { font-family: 'PingFang TC', 'Microsoft JhengHei', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0b3c5d; }
+      .sub-en { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #475569; }
+      .tag-txt { font-family: 'PingFang TC', 'Microsoft JhengHei', Arial, sans-serif; font-size: 14px; font-weight: 700; }
+      .wing-lbl { font-family: 'PingFang TC', 'Microsoft JhengHei', Arial, sans-serif; font-size: 13.5px; font-weight: 700; letter-spacing: 0.5px; }
+    </style>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#0369a1"/>
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0b3c5d" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="430" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Wing Headers -->
+  <text x="155" y="28" text-anchor="middle" class="wing-lbl" fill="#0369a1">▼ 左翼：規格分解與設計細化 (Decomposition)</text>
+  <text x="965" y="28" text-anchor="middle" class="wing-lbl" fill="#15803d">▲ 右翼：逐層測試與系統整合 (Integration)</text>
+
+  <!-- Vertical Flow Arrows on Left Wing -->
+  <line x1="150" y1="98" x2="180" y2="118" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <line x1="210" y1="176" x2="240" y2="196" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <line x1="270" y1="254" x2="300" y2="274" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <path d="M 330 332 Q 375 376 420 380" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+
+  <!-- Vertical Flow Arrows on Right Wing -->
+  <path d="M 700 380 Q 745 376 790 332" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="820" y1="274" x2="850" y2="254" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="880" y1="196" x2="910" y2="176" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="940" y1="118" x2="970" y2="98" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- Horizontal Traceability Arrows -->
+  <!-- Level 1 -->
+  <line x1="305" y1="70" x2="815" y2="70" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#arrowDash)" marker-end="url(#arrowDash)"/>
+  <rect x="440" y="51" width="240" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="560" y="74" text-anchor="middle" class="tag-txt" fill="#0c4a6e">驗收測試 (Acceptance Testing)</text>
+
+  <!-- Level 2 -->
+  <line x1="365" y1="148" x2="755" y2="148" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#arrowDash)" marker-end="url(#arrowDash)"/>
+  <rect x="445" y="129" width="230" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="560" y="152" text-anchor="middle" class="tag-txt" fill="#0c4a6e">系統測試 (System Testing)</text>
+
+  <!-- Level 3 -->
+  <line x1="425" y1="226" x2="695" y2="226" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#arrowDash)" marker-end="url(#arrowDash)"/>
+  <rect x="440" y="207" width="240" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="560" y="230" text-anchor="middle" class="tag-txt" fill="#0c4a6e">整合測試 (Integration Testing)</text>
+
+  <!-- Level 4 -->
+  <line x1="485" y1="304" x2="635" y2="304" stroke="#0369a1" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#arrowDash)" marker-end="url(#arrowDash)"/>
+  <rect x="462" y="285" width="196" height="36" rx="18" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="560" y="308" text-anchor="middle" class="tag-txt" fill="#0c4a6e">單元測試 (Unit Testing)</text>
+
+  <!-- Left Wing Nodes -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="42" width="270" height="56" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="163" y="66" text-anchor="middle" class="title-zh">1. 使用者需求</text>
+    <text x="163" y="86" text-anchor="middle" class="sub-en">User Requirements</text>
+
+    <rect x="88" y="120" width="270" height="56" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="223" y="144" text-anchor="middle" class="title-zh">2. 系統規格</text>
+    <text x="223" y="164" text-anchor="middle" class="sub-en">System Requirements</text>
+
+    <rect x="148" y="198" width="270" height="56" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="283" y="222" text-anchor="middle" class="title-zh">3. 架構設計</text>
+    <text x="283" y="242" text-anchor="middle" class="sub-en">Architecture Design</text>
+
+    <rect x="208" y="276" width="270" height="56" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="343" y="300" text-anchor="middle" class="title-zh">4. 模組詳細設計</text>
+    <text x="343" y="320" text-anchor="middle" class="sub-en">Detailed Design</text>
+  </g>
+
+  <!-- Bottom Coding Node -->
+  <g filter="url(#cardShadow)">
+    <rect x="425" y="354" width="270" height="56" rx="12" fill="#0b3c5d" stroke="#0b3c5d" stroke-width="2"/>
+    <text x="560" y="378" text-anchor="middle" font-family="'PingFang TC', 'Microsoft JhengHei', sans-serif" font-size="16.5" font-weight="700" fill="#ffffff">5. 程式碼建構</text>
+    <text x="560" y="398" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#bae6fd">Coding &amp; Implementation</text>
+  </g>
+
+  <!-- Right Wing Nodes -->
+  <g filter="url(#cardShadow)">
+    <rect x="642" y="276" width="270" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="777" y="300" text-anchor="middle" class="title-zh" fill="#14532d">個別函式模組驗證</text>
+    <text x="777" y="320" text-anchor="middle" class="sub-en" fill="#15803d">Unit-Level Verification</text>
+
+    <rect x="702" y="198" width="270" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="837" y="222" text-anchor="middle" class="title-zh" fill="#14532d">模組子系統組裝</text>
+    <text x="837" y="242" text-anchor="middle" class="sub-en" fill="#15803d">Subsystem Assembly</text>
+
+    <rect x="762" y="120" width="270" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="897" y="144" text-anchor="middle" class="title-zh" fill="#14532d">端到端系統整合</text>
+    <text x="897" y="164" text-anchor="middle" class="sub-en" fill="#15803d">End-to-End Integration</text>
+
+    <rect x="822" y="42" width="270" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="957" y="66" text-anchor="middle" class="title-zh" fill="#14532d">客戶驗收驗證</text>
+    <text x="957" y="86" text-anchor="middle" class="sub-en" fill="#15803d">Customer Acceptance</text>
+  </g>
+</svg>
