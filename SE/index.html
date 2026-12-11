@@ -889,6 +889,59 @@
       transform: rotate(180deg);
     }
 
+    .btn-row .btn-video {
+      padding: 9px 8px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      gap: 5px;
+    }
+
+    .audio-dropdown .video-menu {
+      left: 0;
+      right: auto;
+    }
+
+    .btn-audio:hover,
+    .audio-dropdown:hover .btn-audio,
+    .audio-dropdown.is-open .btn-audio {
+      background-color: #ecfdf5;
+      color: #047857;
+      border-color: #6ee7b7;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.14);
+    }
+
+    .btn-audio .audio-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #d1fae5;
+      color: #059669;
+      flex-shrink: 0;
+    }
+
+    .btn-audio .audio-dot svg {
+      width: 10px;
+      height: 10px;
+      fill: currentColor;
+    }
+
+    .audio-dropdown .video-menu-item:hover {
+      background-color: #ecfdf5;
+      color: #047857;
+    }
+
+    .audio-dropdown .video-sec-badge {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    .audio-dropdown .video-menu-item:hover .video-sec-dur {
+      color: #059669;
+    }
+
     .video-menu {
       position: absolute;
       bottom: calc(100% + 8px);
@@ -1377,63 +1430,125 @@
                 📖 課堂講義
               </a>
             </div>
-            <div class="video-dropdown" style="margin-top: 8px;">
-              <button type="button" class="btn btn-video" aria-haspopup="true" aria-expanded="false">
-                <span class="yt-dot" aria-hidden="true"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></span>
-                <span>英文影音導讀 (9 節)</span>
-                <span class="video-chevron" aria-hidden="true">▾</span>
-              </button>
-              <div class="video-menu" role="menu">
-                <div class="video-menu-header">
-                  <span>YouTube 英文講解（含中英 CC 字幕）</span>
-                  <span>9 節</span>
+            <div class="btn-row" style="margin-top: 8px;">
+              <div class="video-dropdown audio-dropdown">
+                <button type="button" class="btn btn-video btn-audio" aria-haspopup="true" aria-expanded="false">
+                  <span class="audio-dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 4.2v3.6h2.2L6.8 10V2L3.7 4.2H1.5zm7.2 1.8c0-1.1-.5-2.1-1.3-2.7l-.8.9c.5.4.9 1.1.9 1.8s-.3 1.4-.9 1.8l.8.9c.8-.6 1.3-1.6 1.3-2.7z"/></svg></span>
+                  <span>中文語音 (9 節)</span>
+                  <span class="video-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="video-menu" role="menu">
+                  <div class="video-menu-header">
+                    <span>中文課堂語音（含同步字幕）</span>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#1" target="_blank" style="color:#047857;font-weight:700;text-decoration:none;">從頭連播 ▶</a>
+                  </div>
+                  <div class="video-menu-list">
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#3" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.1</span>
+                      <span class="video-sec-title">軟體改變世界</span>
+                      <span class="video-sec-dur">7m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#8" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.2</span>
+                      <span class="video-sec-title">軟體危機的起源</span>
+                      <span class="video-sec-dur">7m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#14" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.3</span>
+                      <span class="video-sec-title">何謂軟體？(IEEE 四大支柱)</span>
+                      <span class="video-sec-dur">8m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#20" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.4</span>
+                      <span class="video-sec-title">何謂工程？(約束與資源權衡)</span>
+                      <span class="video-sec-dur">7m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#25" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.5</span>
+                      <span class="video-sec-title">何謂軟體工程？(四大核心活動)</span>
+                      <span class="video-sec-dur">22m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#42" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.6</span>
+                      <span class="video-sec-title">軟體品質模型 (ISO/IEC 25010)</span>
+                      <span class="video-sec-dur">12m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#51" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.7</span>
+                      <span class="video-sec-title">專業倫理、社會責任與黑暗模式</span>
+                      <span class="video-sec-dur">13m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#61" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.8</span>
+                      <span class="video-sec-title">軟體工程中的 AI 角色與 Vibe Coding</span>
+                      <span class="video-sec-dur">23m</span>
+                    </a>
+                    <a href="Slide/html/slide01t_intro.html?transition=fade&amp;audio=1#75" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.9</span>
+                      <span class="video-sec-title">常見問題 (FAQ) 與重點總結</span>
+                      <span class="video-sec-dur">5m</span>
+                    </a>
+                  </div>
                 </div>
-                <div class="video-menu-list">
-                  <a href="https://youtu.be/qQ0xS7vsJus" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.1</span>
-                    <span class="video-sec-title">軟體改變世界</span>
-                    <span class="video-sec-dur">4m</span>
-                  </a>
-                  <a href="https://youtu.be/ZMrPIBImYpg" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.2</span>
-                    <span class="video-sec-title">軟體危機的起源</span>
-                    <span class="video-sec-dur">4m</span>
-                  </a>
-                  <a href="https://youtu.be/hALiPE66cbg" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.3</span>
-                    <span class="video-sec-title">何謂軟體？(IEEE 四大支柱)</span>
-                    <span class="video-sec-dur">5m</span>
-                  </a>
-                  <a href="https://youtu.be/isB6P039E9k" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.4</span>
-                    <span class="video-sec-title">何謂工程？(約束與資源權衡)</span>
-                    <span class="video-sec-dur">4m</span>
-                  </a>
-                  <a href="https://youtu.be/otR3x8qHrM4" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.5</span>
-                    <span class="video-sec-title">何謂軟體工程？(四大核心活動)</span>
-                    <span class="video-sec-dur">13m</span>
-                  </a>
-                  <a href="https://youtu.be/DkLYddWyhYY" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.6</span>
-                    <span class="video-sec-title">軟體品質模型 (ISO/IEC 25010)</span>
-                    <span class="video-sec-dur">7m</span>
-                  </a>
-                  <a href="https://youtu.be/67_uo0aMnh8" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.7</span>
-                    <span class="video-sec-title">專業倫理、社會責任與黑暗模式</span>
-                    <span class="video-sec-dur">8m</span>
-                  </a>
-                  <a href="https://youtu.be/2skdLdQj15I" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.8</span>
-                    <span class="video-sec-title">軟體工程中的 AI 角色與 Vibe Coding</span>
-                    <span class="video-sec-dur">13m</span>
-                  </a>
-                  <a href="https://youtu.be/0U8z1wxEwRY" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">1.9</span>
-                    <span class="video-sec-title">常見問題 (FAQ) 與重點總結</span>
-                    <span class="video-sec-dur">3m</span>
-                  </a>
+              </div>
+              <div class="video-dropdown">
+                <button type="button" class="btn btn-video" aria-haspopup="true" aria-expanded="false">
+                  <span class="yt-dot" aria-hidden="true"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></span>
+                  <span>英文影音 (9 節)</span>
+                  <span class="video-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="video-menu" role="menu">
+                  <div class="video-menu-header">
+                    <span>YouTube 英文講解（含中英 CC 字幕）</span>
+                    <span>9 節</span>
+                  </div>
+                  <div class="video-menu-list">
+                    <a href="https://youtu.be/qQ0xS7vsJus" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.1</span>
+                      <span class="video-sec-title">軟體改變世界</span>
+                      <span class="video-sec-dur">4m</span>
+                    </a>
+                    <a href="https://youtu.be/ZMrPIBImYpg" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.2</span>
+                      <span class="video-sec-title">軟體危機的起源</span>
+                      <span class="video-sec-dur">4m</span>
+                    </a>
+                    <a href="https://youtu.be/hALiPE66cbg" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.3</span>
+                      <span class="video-sec-title">何謂軟體？(IEEE 四大支柱)</span>
+                      <span class="video-sec-dur">5m</span>
+                    </a>
+                    <a href="https://youtu.be/isB6P039E9k" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.4</span>
+                      <span class="video-sec-title">何謂工程？(約束與資源權衡)</span>
+                      <span class="video-sec-dur">4m</span>
+                    </a>
+                    <a href="https://youtu.be/otR3x8qHrM4" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.5</span>
+                      <span class="video-sec-title">何謂軟體工程？(四大核心活動)</span>
+                      <span class="video-sec-dur">13m</span>
+                    </a>
+                    <a href="https://youtu.be/DkLYddWyhYY" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">1.6</span>
+                      <span class="video-sec-title">軟體品質模型 (ISO/IEC 25010)</span>
+                      <span class="video-sec-dur">7m</span>
+                    </a>
+                    <a href="https://youtu.be/67_uo0aMnh8" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.7</span>
+                      <span class="video-sec-title">專業倫理、社會責任與黑暗模式</span>
+                      <span class="video-sec-dur">8m</span>
+                    </a>
+                    <a href="https://youtu.be/2skdLdQj15I" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.8</span>
+                      <span class="video-sec-title">軟體工程中的 AI 角色與 Vibe Coding</span>
+                      <span class="video-sec-dur">13m</span>
+                    </a>
+                    <a href="https://youtu.be/0U8z1wxEwRY" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">1.9</span>
+                      <span class="video-sec-title">常見問題 (FAQ) 與重點總結</span>
+                      <span class="video-sec-dur">3m</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2624,48 +2739,95 @@
                 📖 課堂講義
               </a>
             </div>
-            <div class="video-dropdown" style="margin-top: 8px;">
-              <button type="button" class="btn btn-video" aria-haspopup="true" aria-expanded="false">
-                <span class="yt-dot" aria-hidden="true"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></span>
-                <span>英文影音導讀 (6 節)</span>
-                <span class="video-chevron" aria-hidden="true">▾</span>
-              </button>
-              <div class="video-menu" role="menu">
-                <div class="video-menu-header">
-                  <span>YouTube 英文講解（含 CC 字幕）</span>
-                  <span>6 節</span>
+            <div class="btn-row" style="margin-top: 8px;">
+              <div class="video-dropdown audio-dropdown">
+                <button type="button" class="btn btn-video btn-audio" aria-haspopup="true" aria-expanded="false">
+                  <span class="audio-dot" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1.5 4.2v3.6h2.2L6.8 10V2L3.7 4.2H1.5zm7.2 1.8c0-1.1-.5-2.1-1.3-2.7l-.8.9c.5.4.9 1.1.9 1.8s-.3 1.4-.9 1.8l.8.9c.8-.6 1.3-1.6 1.3-2.7z"/></svg></span>
+                  <span>中文語音 (6 節)</span>
+                  <span class="video-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="video-menu" role="menu">
+                  <div class="video-menu-header">
+                    <span>中文課堂語音（含同步字幕）</span>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#1" target="_blank" style="color:#047857;font-weight:700;text-decoration:none;">從頭連播 ▶</a>
+                  </div>
+                  <div class="video-menu-list">
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#3" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.1</span>
+                      <span class="video-sec-title">整合測試基礎、六大介面錯誤與建構子 DI</span>
+                      <span class="video-sec-dur">6m</span>
+                    </a>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#7" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.2</span>
+                      <span class="video-sec-title">四大整合策略（Driver 與 Stub）</span>
+                      <span class="video-sec-dur">13m</span>
+                    </a>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#16" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.3</span>
+                      <span class="video-sec-title">測試替身（Mock/Stub/Fake）與最佳實務</span>
+                      <span class="video-sec-dur">12m</span>
+                    </a>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#24" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.4</span>
+                      <span class="video-sec-title">系統測試全景：使用案例、BDD 與 Web E2E</span>
+                      <span class="video-sec-dur">6m</span>
+                    </a>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#28" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.5</span>
+                      <span class="video-sec-title">非功能性系統測試：效能、安全與 RPO/RTO</span>
+                      <span class="video-sec-dur">10m</span>
+                    </a>
+                    <a href="Slide/html/slide08t_test2.html?transition=fade&amp;audio=1#34" class="video-menu-item" target="_blank" role="menuitem">
+                      <span class="video-sec-badge">8.6</span>
+                      <span class="video-sec-title">驗收測試（Alpha/Beta、UAT/OAT）與總結</span>
+                      <span class="video-sec-dur">6m</span>
+                    </a>
+                  </div>
                 </div>
-                <div class="video-menu-list">
-                  <a href="https://youtu.be/MxwLAEfY6ZE" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.1</span>
-                    <span class="video-sec-title">整合測試基礎、六大介面錯誤與建構子 DI</span>
-                    <span class="video-sec-dur">2m</span>
-                  </a>
-                  <a href="https://youtu.be/PIWXaA3H9kY" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.2</span>
-                    <span class="video-sec-title">四大整合策略（Driver 與 Stub）</span>
-                    <span class="video-sec-dur">2m</span>
-                  </a>
-                  <a href="https://youtu.be/8vCAXk_UcHc" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.3</span>
-                    <span class="video-sec-title">測試替身（Mock/Stub/Fake）與最佳實務</span>
-                    <span class="video-sec-dur">3m</span>
-                  </a>
-                  <a href="https://youtu.be/YbRD5Yatpjw" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.4</span>
-                    <span class="video-sec-title">系統測試全景：使用案例、BDD 與 Web E2E</span>
-                    <span class="video-sec-dur">1m</span>
-                  </a>
-                  <a href="https://youtu.be/rcppGBL9P90" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.5</span>
-                    <span class="video-sec-title">非功能性系統測試：效能、安全與 RPO/RTO</span>
-                    <span class="video-sec-dur">2m</span>
-                  </a>
-                  <a href="https://youtu.be/Y-hmsmQHjlA" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
-                    <span class="video-sec-badge">8.6</span>
-                    <span class="video-sec-title">驗收測試（Alpha/Beta、UAT/OAT）與總結</span>
-                    <span class="video-sec-dur">1m</span>
-                  </a>
+              </div>
+              <div class="video-dropdown">
+                <button type="button" class="btn btn-video" aria-haspopup="true" aria-expanded="false">
+                  <span class="yt-dot" aria-hidden="true"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></span>
+                  <span>英文影音 (6 節)</span>
+                  <span class="video-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="video-menu" role="menu">
+                  <div class="video-menu-header">
+                    <span>YouTube 英文講解（含 CC 字幕）</span>
+                    <span>6 節</span>
+                  </div>
+                  <div class="video-menu-list">
+                    <a href="https://youtu.be/MxwLAEfY6ZE" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.1</span>
+                      <span class="video-sec-title">整合測試基礎、六大介面錯誤與建構子 DI</span>
+                      <span class="video-sec-dur">2m</span>
+                    </a>
+                    <a href="https://youtu.be/PIWXaA3H9kY" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.2</span>
+                      <span class="video-sec-title">四大整合策略（Driver 與 Stub）</span>
+                      <span class="video-sec-dur">2m</span>
+                    </a>
+                    <a href="https://youtu.be/8vCAXk_UcHc" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.3</span>
+                      <span class="video-sec-title">測試替身（Mock/Stub/Fake）與最佳實務</span>
+                      <span class="video-sec-dur">3m</span>
+                    </a>
+                    <a href="https://youtu.be/YbRD5Yatpjw" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.4</span>
+                      <span class="video-sec-title">系統測試全景：使用案例、BDD 與 Web E2E</span>
+                      <span class="video-sec-dur">1m</span>
+                    </a>
+                    <a href="https://youtu.be/rcppGBL9P90" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.5</span>
+                      <span class="video-sec-title">非功能性系統測試：效能、安全與 RPO/RTO</span>
+                      <span class="video-sec-dur">2m</span>
+                    </a>
+                    <a href="https://youtu.be/Y-hmsmQHjlA" class="video-menu-item" target="_blank" rel="noopener" role="menuitem">
+                      <span class="video-sec-badge">8.6</span>
+                      <span class="video-sec-title">驗收測試（Alpha/Beta、UAT/OAT）與總結</span>
+                      <span class="video-sec-dur">1m</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

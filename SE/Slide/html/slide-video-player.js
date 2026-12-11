@@ -667,6 +667,7 @@
   var sapRates = [1.0, 1.25, 1.5];
   var sapRateIdx = 0;
   var sapHashBound = false;
+  var sapAutoStartedFromQuery = false;
 
   function getActiveSlideId() {
     var h = (window.location.hash || '').replace(/^#/, '');
@@ -977,6 +978,14 @@
         if (sapDock && sapDock.parentElement !== parent) parent.appendChild(sapDock);
         if (sapSubBox && sapSubBox.parentElement !== parent) parent.appendChild(sapSubBox);
       });
+    }
+
+    if (!sapAutoStartedFromQuery && /(?:^|[?&])audio=1(?:&|$)/.test(window.location.search || '')) {
+      var initId = getActiveSlideId();
+      if (sapChapterData.slides && sapChapterData.slides[initId]) {
+        sapAutoStartedFromQuery = true;
+        playSlideAudio(initId);
+      }
     }
   }
 
