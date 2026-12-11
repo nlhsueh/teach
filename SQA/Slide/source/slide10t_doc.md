@@ -484,7 +484,7 @@ Out-of-Scope 與 Suspension Criteria 往往是新手最容易遺漏卻最具保�
 
 <div class="card-deck">
 
-> 💡 本章對應實習手冊：[`LabDemo/docs/u09_doc/test_doc_lab.md`](../../lab.html?file=LabDemo/docs/u09_doc/test_doc_lab.md) ｜ 完整講義：[ch09t_doc.pdf](../../Lecture/pdf/ch09t_doc.pdf)
+> 💡 本章對應實習手冊：[`LabDemo/docs/u09_doc/test_doc_lab.md`](../../lab.html?file=LabDemo/docs/u09_doc/test_doc_lab.md) ｜ 完整講義：[ch09t_doc.pdf](https://github.com/nlhsueh/teach/releases/download/pdfs/SQA__Lecture__pdf__ch09t_doc.pdf)
 
 <div class="two-columns">
 <div class="card" style="font-size:0.88em;">

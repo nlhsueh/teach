@@ -619,18 +619,18 @@
   <script>
     // Chapter Metadata Mapping
     const chapters = [
-      { file: 'Lecture/ch01_intro.md', title: 'Ch01 導論與環境建置', slideHtml: 'Slide/html/ch01s_intro.html', slidePdf: 'Slide/pdf/ch01s_intro.pdf' },
-      { file: 'Lecture/ch02_program.md', title: 'Ch02 程式基本元素', slideHtml: 'Slide/html/ch02s_program.html', slidePdf: 'Slide/pdf/ch02s_program.pdf' },
-      { file: 'Lecture/ch03_control.md', title: 'Ch03 流程控制結構', slideHtml: 'Slide/html/ch03s_control.html', slidePdf: 'Slide/pdf/ch03s_control.pdf' },
-      { file: 'Lecture/ch04_collection.md', title: 'Ch04 資料容器與結構', slideHtml: 'Slide/html/ch04s_collection.html', slidePdf: 'Slide/pdf/ch04s_collection.pdf' },
-      { file: 'Lecture/ch05_function.md', title: 'Ch05 函式設計與模組化', slideHtml: 'Slide/html/ch05s_function.html', slidePdf: 'Slide/pdf/ch05s_function.pdf' },
-      { file: 'Lecture/ch06_pandas.md', title: 'Ch06 資料處理分析 (Pandas)', slideHtml: 'Slide/html/ch06s_pandas.html', slidePdf: 'Slide/pdf/ch06s_pandas.pdf' },
-      { file: 'Lecture/ch07_OOP.md', title: 'Ch07 物件導向設計 (OOP)', slideHtml: 'Slide/html/ch07s_OOP.html', slidePdf: 'Slide/pdf/ch07s_OOP.pdf' },
-      { file: 'Lecture+/ch08_engineering.md', title: 'Ch08 工程與資電應用實務', slideHtml: 'Slide/html/ch08s_engineering.html', slidePdf: 'Slide/pdf/ch08s_engineering.pdf' },
-      { file: 'Lecture+/ch09_machine_learning.md', title: 'Ch09 機器學習入門實踐', slideHtml: 'Slide/html/ch09s_machine_learning.html', slidePdf: 'Slide/pdf/ch09s_machine_learning.pdf' },
-      { file: 'Lecture+/ch10_AI_LLM.md', title: 'Ch10 生成式 AI 與 LLM 應用', slideHtml: 'Slide/html/ch10s_AI_LLM.html', slidePdf: 'Slide/pdf/ch10s_AI_LLM.pdf' },
-      { file: 'Lecture+/ch11_game.md', title: 'Ch11 Pygame 視窗遊戲設計', slideHtml: 'Slide/html/ch11s_game.html', slidePdf: 'Slide/pdf/ch11s_game.pdf' },
-      { file: 'Lecture+/ch12_web.md', title: 'Ch12 Python Web 開發 (Flask)', slideHtml: 'Slide/html/ch12s_web.html', slidePdf: 'Slide/pdf/ch12s_web.pdf' },
+      { file: 'Lecture/ch01_intro.md', title: 'Ch01 導論與環境建置', slideHtml: 'Slide/html/ch01s_intro.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch01s_intro.pdf' },
+      { file: 'Lecture/ch02_program.md', title: 'Ch02 程式基本元素', slideHtml: 'Slide/html/ch02s_program.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch02s_program.pdf' },
+      { file: 'Lecture/ch03_control.md', title: 'Ch03 流程控制結構', slideHtml: 'Slide/html/ch03s_control.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch03s_control.pdf' },
+      { file: 'Lecture/ch04_collection.md', title: 'Ch04 資料容器與結構', slideHtml: 'Slide/html/ch04s_collection.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch04s_collection.pdf' },
+      { file: 'Lecture/ch05_function.md', title: 'Ch05 函式設計與模組化', slideHtml: 'Slide/html/ch05s_function.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch05s_function.pdf' },
+      { file: 'Lecture/ch06_pandas.md', title: 'Ch06 資料處理分析 (Pandas)', slideHtml: 'Slide/html/ch06s_pandas.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch06s_pandas.pdf' },
+      { file: 'Lecture/ch07_OOP.md', title: 'Ch07 物件導向設計 (OOP)', slideHtml: 'Slide/html/ch07s_OOP.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch07s_OOP.pdf' },
+      { file: 'Lecture+/ch08_engineering.md', title: 'Ch08 工程與資電應用實務', slideHtml: 'Slide/html/ch08s_engineering.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch08s_engineering.pdf' },
+      { file: 'Lecture+/ch09_machine_learning.md', title: 'Ch09 機器學習入門實踐', slideHtml: 'Slide/html/ch09s_machine_learning.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch09s_machine_learning.pdf' },
+      { file: 'Lecture+/ch10_AI_LLM.md', title: 'Ch10 生成式 AI 與 LLM 應用', slideHtml: 'Slide/html/ch10s_AI_LLM.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch10s_AI_LLM.pdf' },
+      { file: 'Lecture+/ch11_game.md', title: 'Ch11 Pygame 視窗遊戲設計', slideHtml: 'Slide/html/ch11s_game.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch11s_game.pdf' },
+      { file: 'Lecture+/ch12_web.md', title: 'Ch12 Python Web 開發 (Flask)', slideHtml: 'Slide/html/ch12s_web.html', slidePdf: 'https://github.com/nlhsueh/teach/releases/download/pdfs/Python__Slide__pdf__ch12s_web.pdf' },
     ];
 
     function getFileParam() {

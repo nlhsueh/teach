@@ -893,11 +893,11 @@
 
     function handleTalkNavigation(destType) {
       if (destType === 'pdf') {
-        targetTalkDestination = './Talk/SE_history/SE_history.pdf';
+        targetTalkDestination = 'https://github.com/nlhsueh/teach/releases/download/pdfs/Talk__draft__SE_history__SE_history.pdf';
       } else if (destType === 'portal') {
         targetTalkDestination = './Talk/talk.html';
       } else {
-        targetTalkDestination = './Talk/SE_history/SE_history.html';
+        targetTalkDestination = './Talk/draft/SE_history/SE_history.html';
       }
 
       if (sessionStorage.getItem(TALK_AUTH_KEY) === 'true') {

@@ -59,6 +59,8 @@ exams/
 
 # Private credentials and presentation binaries
 *.pptx
+*.pdf
+**/*.pdf
 client_secret*.json
 token.pickle
 **/-hidden/
