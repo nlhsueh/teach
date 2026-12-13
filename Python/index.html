@@ -380,6 +380,19 @@
       border-color: #cbd5e1;
     }
 
+    .btn-interactive {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .btn-interactive:hover {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+    }
+
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -575,6 +588,14 @@
           <a href="Lecture/ch03_control.html" target="_blank" class="btn btn-primary" title="開啟講義">
             <span>📖 講義</span>
           </a>
+          <div class="btn-row">
+            <a href="Slide/interactive/ch03_control.html" target="_blank" class="btn btn-interactive" title="開啟新版原生 Web 互動視覺簡報原型">
+              <span>✨ 互動簡報</span>
+            </a>
+            <a href="Slide/html/ch03s_control.html" target="_blank" class="btn btn-secondary" title="開啟原 Marp 簡報對照">
+              <span>🎞️ 原 Marp 簡報</span>
+            </a>
+          </div>
         </div>
       </article>
 
