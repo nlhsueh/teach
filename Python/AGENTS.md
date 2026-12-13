@@ -59,20 +59,21 @@
 
 1. **「先觀念心法（白底）➔ 再互動實驗（淺藍 `#eaf2f8`）」雙節奏**：
    * 每個重要主題進入互動實驗室（`.slide.is-lab`）前，必須先安排獨立的**白底文字觀念頁**，將語法模板、比較表與記憶口訣寫清楚（例如：`for ... else` = **`nobreak`**、`range(0)` 為空故**內圈完全不執行**、階梯條件**由嚴格寫到寬鬆**、前測迴圈讀到哨兵值須先攔截再累加）。
-2. **核心觀念多卡片「一次呈現一張」（Progressive Card Reveal）**：
-   * 凡核心觀念頁含左右或三欄 `.card`，於 `<section>` 加上 `has-step-cards`。
-   * 進入該頁時**僅先顯示第 1 張卡**，其餘卡片以虛線佔位框隱藏（`.is-step-hidden`，不跳動版面）；按 `→` / `Space` / `▶` 或直接點擊虛線框依序展開，展開完畢再翻下一頁；語音導覽劇本可用 `{ "at": ..., "type": "revealCard" }` 同步展開。
+2. **核心觀念多卡片「引言先行、逐張漸顯」（Progressive Card Reveal）**：
+   * 凡核心觀念頁含左右或三欄 `.card`，於 `<section>` 加上 `has-step-cards`，並在卡片列上方放置簡潔**引言（`.slide-lead-intro`）**。
+   * 進入該頁時先顯示標題與引言，卡片保持隱藏（純透明不可見，**不顯示虛線佔位框或點擊提示字樣**，比照一般簡報漸進動畫）；點擊簡報畫面或按 `→` / `Space` / `▶` 依序先顯左卡、再顯右卡（若有第 3 張卡再顯第 3 張），展開完畢再翻下一頁；語音導覽劇本可用 `{ "at": ..., "type": "revealCard" }` 同步展開。
 3. **表格對齊規範**：
    * **文字敘述／比較表**一律使用 `.concept-table`（**`text-align: left; vertical-align: top;`**）。
    * 僅純布林真值矩陣（`True` / `False`）使用 `.truth-table` 置中對齊。
-4. **程式碼追蹤實驗室採 VS Code 逐行除錯風格（Breakpoint Next）**：
+4. **程式碼追蹤實驗室採 VS Code 逐行除錯風格（Breakpoint Next）與嚴禁字體連字（No Ligatures）**：
+   * **嚴禁程式運算子連字**：程式碼與等寬字體（`code, pre, .code-box` 等）必須停用連字（`font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0;`），確保 `>=`、`<=`、`!=`、`==` 明確顯示為兩個 ASCII 字元，絕不可渲染成數學連字（如 `⩾` / `⩽`）。
    * 迴圈與流程追蹤實驗室（如 Ch03 P.17 巢狀迴圈、P.19 `break`/`continue`、P.20 `for...else`）必須拆成逐行執行幀，**單次只高亮當前執行行**：
      * 正常執行行：`.code-line.is-exec`（金黃色底條＋左側 `▶` 箭頭）。
      * 跳過內圈／中斷跳轉行：`.code-line.is-exec-skip`（紅色底條＋左側 `↷` 符號）。
    * 程式碼正下方附 1 行即時執行說明條（`.nest-step-badge`），變數變動時對應 `.mem-box` 加上 `.is-pulse` 強調。
-5. **單行整合播放列 + 簡報內下方單行字幕 + 零誤差視覺導引**：
-   * **Play Bar 一行極簡**：頁碼翻頁（`◀ N / M ▶`）、`▶ 播放本頁`/`⏸ 暫停`、`⏮`/`⏭`、`自動翻頁` 開關（預設 ON；關閉時僅播該頁並停在原頁）、`字幕` 開關（預設 ON）與 `⛶` 全螢幕整合於**單一行淺白毛玻璃列**（`.deck-dock`），不與簡報重疊。
-   * **簡報內單行輪播字幕**：`.slide-caption` 掛載於 `#deckStage` 內部正下方（`pointer-events: none`、`white-space: nowrap`），**每次只顯示 1 行短句（12～24 字）**隨語音時間即時切換；劇本可手寫 `captions: [...]` 精準斷句。
+5. **簡報內單行播放列 + 簡報內下方單行字幕 + 零誤差視覺導引**：
+   * **Play Bar 置於簡報舞台內（`.deck-dock`）**：頁碼翻頁（`◀ N / M ▶`）、`▶ 播放本頁`/`⏸ 暫停`（快捷鍵 `P` / `K` / `T`）、`⏮`/`⏭`、`自動翻頁`（預設 ON）、`字幕`（預設 ON）、右側 **`語音導讀` 總開關（ON/OFF）**、**`i` 操作說明按鈕（`.deck-help-popover`）** 與 `⛶` 全螢幕整合於**單一行毛玻璃底列**（位於 `#deckStage` 內底端 `bottom: 8px`）；若當前頁面尚未建置語音導讀，自動隱藏全部語音導讀控制項。
+   * **簡報內單行輪播字幕**：`.slide-caption` 掛載於 `#deckStage` 內部正下方、緊鄰 `.deck-dock` 上方（`bottom: 44px`，錄影隱藏底列時改為 `12px`；`pointer-events: none`、`white-space: nowrap`），**每次只顯示 1 行短句（12～24 字）**隨語音時間即時切換；劇本可手寫 `captions: [...]` 精準斷句。
    * **防斷音音訊引擎**：`tour-player.js` 採單一持久化已解鎖 `<audio>` 元件＋下一段預載＋`playSessionId` 權杖＋逾時看門狗，避免瀏覽器自動播放策略或舊計時器造成導覽中斷。
    * **空心外角雷射圈＋`rAF` HL 外框**：雷射圈為 16px 半透明空心紅圈停靠元素外角（不遮字）；金色 HL 外框透過 `requestAnimationFrame` 逐幀鎖定 `getBoundingClientRect()`（零偏移誤差）。
 6. **CCQ 隨堂觀念檢核規範（不暴雷、去考試化）**：

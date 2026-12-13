@@ -11,6 +11,9 @@
   const btnNotes = document.getElementById('btnNotes');
   const btnOverview = document.getElementById('btnOverview');
   const btnFullscreen = document.getElementById('btnFullscreen');
+  const btnDeckHelp = document.getElementById('btnDeckHelp');
+  const btnDeckHelpClose = document.getElementById('btnDeckHelpClose');
+  const deckHelpPopover = document.getElementById('deckHelpPopover');
   const notesDrawer = document.getElementById('notesDrawer');
   const notesBody = document.getElementById('notesBody');
   const notesClose = document.getElementById('notesClose');
@@ -32,13 +35,13 @@
     return Array.from(slideEl.querySelectorAll('.slide-body > .grid-2 > .card, .slide-body > .grid-3 > .card'));
   }
 
-  function resetStepCards(slideEl, revealCount = 1) {
+  function resetStepCards(slideEl, revealCount = 0) {
     const cards = getStepCards(slideEl);
-    if (cards.length <= 1) return;
+    if (!cards.length) return;
     cards.forEach((c, idx) => {
       const hidden = idx >= revealCount;
       c.classList.toggle('is-step-hidden', hidden);
-      c.classList.toggle('is-step-shown', !hidden && idx > 0);
+      c.classList.toggle('is-step-shown', !hidden);
     });
   }
 
@@ -57,7 +60,7 @@
   function hideLastStepCard() {
     const active = slides[current];
     const cards = getStepCards(active);
-    for (let i = cards.length - 1; i >= 1; i--) {
+    for (let i = cards.length - 1; i >= 0; i--) {
       if (!cards[i].classList.contains('is-step-hidden')) {
         cards[i].classList.add('is-step-hidden');
         cards[i].classList.remove('is-step-shown');
@@ -136,8 +139,8 @@
     slides.forEach((sl, i) => sl.classList.toggle('is-active', i === current));
 
     const active = slides[current];
-    // Reset progressive concept cards so only Card 1 appears first!
-    resetStepCards(active, 1);
+    // Reset progressive concept cards so intro shows first, then click/step reveals Left -> Right card
+    resetStepCards(active, 0);
     stage.classList.toggle('on-dark', active.classList.contains('is-lead'));
     dockCounter.textContent = `${current + 1} / ${slides.length}`;
     progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
@@ -175,23 +178,35 @@
     return 0;
   }
 
-  // Clickable in-slide jump links ([data-jump="N"]) & hidden concept card placeholders
+  // Clickable in-slide jump links ([data-jump="N"]) & slide-click progressive card reveal
   document.addEventListener('click', (e) => {
-    const hiddenCard = e.target.closest('.card.is-step-hidden');
-    if (hiddenCard) {
-      e.preventDefault();
-      hiddenCard.classList.remove('is-step-hidden');
-      hiddenCard.classList.add('is-step-shown');
-      return;
-    }
     const jumper = e.target.closest('[data-jump]');
     if (jumper) {
       e.preventDefault();
       const targetPage = parseInt(jumper.dataset.jump, 10) - 1;
       if (!Number.isNaN(targetPage)) goTo(targetPage);
+      return;
     }
     if (!e.target.closest('#secNav')) {
       secNav.classList.remove('is-open');
+    }
+    if (deckHelpPopover && !deckHelpPopover.hidden && !e.target.closest('#deckHelpPopover, #btnDeckHelp')) {
+      deckHelpPopover.hidden = true;
+      if (btnDeckHelp) {
+        btnDeckHelp.classList.remove('is-active');
+        btnDeckHelp.setAttribute('aria-expanded', 'false');
+      }
+    }
+    // Click anywhere on a progressive concept slide (outside controls/links/selection) to reveal next card
+    const activeStepSlide = e.target.closest('.slide.is-active.has-step-cards');
+    if (
+      activeStepSlide &&
+      !e.target.closest('a, button, input, select, textarea, label, pre, code, #secNav, #deckDock') &&
+      !window.getSelection()?.toString()
+    ) {
+      if (revealNextStepCard()) {
+        e.preventDefault();
+      }
     }
   });
 
@@ -223,6 +238,26 @@
     overviewClose.addEventListener('click', () => overviewModal.classList.remove('is-open'));
   }
 
+  function toggleHelpPopover(forceState) {
+    if (!deckHelpPopover) return;
+    const willOpen = typeof forceState === 'boolean' ? forceState : deckHelpPopover.hidden;
+    deckHelpPopover.hidden = !willOpen;
+    if (btnDeckHelp) {
+      btnDeckHelp.classList.toggle('is-active', willOpen);
+      btnDeckHelp.setAttribute('aria-expanded', String(willOpen));
+    }
+  }
+
+  if (btnDeckHelp) {
+    btnDeckHelp.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHelpPopover();
+    });
+  }
+  if (btnDeckHelpClose) {
+    btnDeckHelpClose.addEventListener('click', () => toggleHelpPopover(false));
+  }
+
   btnFullscreen.addEventListener('click', () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
@@ -234,6 +269,9 @@
   window.addEventListener('keydown', (e) => {
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) {
+      return;
+    }
+    if (tag === 'button' && e.key === ' ') {
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -257,9 +295,12 @@
       if (btnNotes) btnNotes.classList.toggle('is-active', open);
     } else if (e.key === 'f' || e.key === 'F') {
       btnFullscreen.click();
+    } else if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+      toggleHelpPopover();
     } else if (e.key === 'Escape') {
       if (overviewModal) overviewModal.classList.remove('is-open');
       secNav.classList.remove('is-open');
+      toggleHelpPopover(false);
     } else if (e.key >= '0' && e.key <= '9') {
       numBuf += e.key;
       clearTimeout(numTimer);
@@ -278,6 +319,7 @@
     stepForward,
     stepBackward,
     revealNextStepCard,
+    resetStepCards: (count = 0) => resetStepCards(slides[current], count),
     revealAllStepCards: () => {
       const active = slides[current];
       const cards = getStepCards(active);

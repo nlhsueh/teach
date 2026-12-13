@@ -3,273 +3,224 @@ window.TOUR_AUDIO_MANIFESTS["ch03_full_tour"] = {
   "tourId": "ch03_full_tour",
   "model": "gemini-2.5-flash-preview-tts",
   "voice": "Charon",
-  "generatedAt": "2026-12-13T10:54:23+0800",
+  "generatedAt": "2026-12-13T22:02:33+0800",
   "cues": {
     "s01_01_welcome": {
-      "audio": "tours/audio/ch03_full_tour/s01_01_welcome.wav",
-      "duration": 26.691,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "e636a70dd627b99a"
+      "audio": "tours/audio/ch03_full_tour/s01_01_welcome.mp3",
+      "duration": 28.84,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "7cd1ccf6688da24f"
     },
     "s02_01_outline": {
-      "audio": "tours/audio/ch03_full_tour/s02_01_outline.wav",
-      "duration": 29.011,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "ed509a91cd9b54df"
+      "audio": "tours/audio/ch03_full_tour/s02_01_outline.mp3",
+      "duration": 33.76,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "f85bc05b0269a8e6"
     },
     "s03_01_three_structs": {
-      "audio": "tours/audio/ch03_full_tour/s03_01_three_structs.wav",
-      "duration": 32.091,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "fbd552933aa58332"
+      "audio": "tours/audio/ch03_full_tour/s03_01_three_structs.mp3",
+      "duration": 30.6,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "34778aca5fe2248d"
+    },
+    "s04_concept_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s04_concept_01_intro.mp3",
+      "duration": 70.76,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "7e761256af71dd0e"
     },
     "s04_01_indent": {
-      "audio": "tours/audio/ch03_full_tour/s04_01_indent.wav",
-      "duration": 31.411,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "c70855aa3a1b8598"
+      "audio": "tours/audio/ch03_full_tour/s04_01_indent.mp3",
+      "duration": 45.32,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "5998ab271f63c15c"
     },
     "s05_01_intro": {
-      "audio": "tours/audio/ch03_full_tour/s05_01_intro.wav",
-      "duration": 26.131,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "fbce17700bb5bf11"
-    },
-    "s05_02_boundary60": {
-      "audio": "tours/audio/ch03_full_tour/s05_02_boundary60.wav",
-      "duration": 20.571,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "79a4db58cde13ba4"
-    },
-    "s05_03_try_else": {
-      "audio": "tours/audio/ch03_full_tour/s05_03_try_else.wav",
-      "duration": 13.411,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "14be5260dac519f4"
-    },
-    "s05_04_after_else": {
-      "audio": "tours/audio/ch03_full_tour/s05_04_after_else.wav",
-      "duration": 16.331,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "6d56ebf86f14ecad"
+      "audio": "tours/audio/ch03_full_tour/s05_01_intro.mp3",
+      "duration": 80.4,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "d88a30a0c2080e1c"
     },
     "s06_01_deadcode_bug": {
-      "audio": "tours/audio/ch03_full_tour/s06_01_deadcode_bug.wav",
-      "duration": 25.131,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "a7d02cd53cfb353e"
+      "audio": "tours/audio/ch03_full_tour/s06_01_deadcode_bug.mp3",
+      "duration": 58.16,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "e5862ebfa68ecda8"
     },
-    "s06_02_try_fix": {
-      "audio": "tours/audio/ch03_full_tour/s06_02_try_fix.wav",
-      "duration": 15.691,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "156a3e39776427d1"
+    "s08_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s08_01_intro.mp3",
+      "duration": 71.6,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "bc8344228093527f"
     },
-    "s06_03_fixed_verify": {
-      "audio": "tours/audio/ch03_full_tour/s06_03_fixed_verify.wav",
-      "duration": 18.211,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "5d3eb38d44e9eb0c"
+    "s09_01_logic_lab": {
+      "audio": "tours/audio/ch03_full_tour/s09_01_logic_lab.mp3",
+      "duration": 29.28,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "270eadbb19b4a8f6"
     },
-    "s07_01_logic_ops": {
-      "audio": "tours/audio/ch03_full_tour/s07_01_logic_ops.wav",
-      "duration": 31.651,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "bb9adb38871b0368"
+    "s10_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s10_01_intro.mp3",
+      "duration": 70.12,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "84b48ed280b64054"
     },
-    "s08_01_while_step": {
-      "audio": "tours/audio/ch03_full_tour/s08_01_while_step.wav",
-      "duration": 26.771,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "c32a56fa48bd7c4d"
+    "s11_01_while_lab": {
+      "audio": "tours/audio/ch03_full_tour/s11_01_while_lab.mp3",
+      "duration": 31.2,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "c3d677a00bc1cf3d"
     },
-    "s08_02_while_inf": {
-      "audio": "tours/audio/ch03_full_tour/s08_02_while_inf.wav",
-      "duration": 20.251,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "f4bb5bf0a2d956c6"
+    "s12_01_sentinel_lab": {
+      "audio": "tours/audio/ch03_full_tour/s12_01_sentinel_lab.mp3",
+      "duration": 36.12,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "b59a65e4071a006c"
     },
-    "s09_01_sentinel_bug": {
-      "audio": "tours/audio/ch03_full_tour/s09_01_sentinel_bug.wav",
-      "duration": 26.211,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "b3a73de6a1de6902"
+    "s13_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s13_01_intro.mp3",
+      "duration": 62.6,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "e29c645c11f17de2"
     },
-    "s09_02_sentinel_fix": {
-      "audio": "tours/audio/ch03_full_tour/s09_02_sentinel_fix.wav",
-      "duration": 13.491,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "c4c92c3b8ad6c8b4"
+    "s14_01_for_list": {
+      "audio": "tours/audio/ch03_full_tour/s14_01_for_list.mp3",
+      "duration": 34.16,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "060a21b830e985c4"
     },
-    "s10_01_for_list": {
-      "audio": "tours/audio/ch03_full_tour/s10_01_for_list.wav",
-      "duration": 29.051,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "2b5f4ed5e23559dc"
+    "s15_01_range_lab": {
+      "audio": "tours/audio/ch03_full_tour/s15_01_range_lab.mp3",
+      "duration": 40.28,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "23fa1a0638416d2f"
     },
-    "s11_01_range_basics": {
-      "audio": "tours/audio/ch03_full_tour/s11_01_range_basics.wav",
-      "duration": 30.411,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "f6a43094cc52ff3c"
+    "s16_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s16_01_intro.mp3",
+      "duration": 66.36,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "ac29d475cbd8b951"
     },
-    "s11_02_range_traps": {
-      "audio": "tours/audio/ch03_full_tour/s11_02_range_traps.wav",
-      "duration": 25.291,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "46ab80d4757bbb37"
+    "s17_01_nested_lab": {
+      "audio": "tours/audio/ch03_full_tour/s17_01_nested_lab.mp3",
+      "duration": 47.04,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "f5a54e7831fd3772"
     },
-    "s12_01_nested_mul": {
-      "audio": "tours/audio/ch03_full_tour/s12_01_nested_mul.wav",
-      "duration": 38.011,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "7f1cab2ebd838333"
+    "s18_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s18_01_intro.mp3",
+      "duration": 61.84,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "c3251e8755aff6e9"
     },
-    "s12_02_pause_and_try": {
-      "audio": "tours/audio/ch03_full_tour/s12_02_pause_and_try.wav",
-      "duration": 31.611,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "f06c4d5f248a3864"
+    "s19_01_break_continue_lab": {
+      "audio": "tours/audio/ch03_full_tour/s19_01_break_continue_lab.mp3",
+      "duration": 36.56,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "36e2fd3be0ee89cc"
     },
-    "s12_03_nested_ccq5": {
-      "audio": "tours/audio/ch03_full_tour/s12_03_nested_ccq5.wav",
-      "duration": 54.771,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "3716b3cf0b371037"
+    "s20_01_for_else_lab": {
+      "audio": "tours/audio/ch03_full_tour/s20_01_for_else_lab.mp3",
+      "duration": 37.68,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "6d2a285e447ea8fc"
     },
-    "s13_01_break_demo": {
-      "audio": "tours/audio/ch03_full_tour/s13_01_break_demo.wav",
-      "duration": 38.491,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "6853991dd25868c4"
+    "s21_01_intro": {
+      "audio": "tours/audio/ch03_full_tour/s21_01_intro.mp3",
+      "duration": 67.96,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "2ed7dd8946fef412"
     },
-    "s13_02_continue_demo": {
-      "audio": "tours/audio/ch03_full_tour/s13_02_continue_demo.wav",
-      "duration": 39.291,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "af731e2f04f25225"
+    "s22_01_han_xin": {
+      "audio": "tours/audio/ch03_full_tour/s22_01_han_xin.mp3",
+      "duration": 30.24,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "6902e62ca87394ed"
     },
-    "s14_01_for_else_prime": {
-      "audio": "tours/audio/ch03_full_tour/s14_01_for_else_prime.wav",
-      "duration": 37.251,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "775671de9a319545"
+    "s23_01_turtle_lab": {
+      "audio": "tours/audio/ch03_full_tour/s23_01_turtle_lab.mp3",
+      "duration": 29.56,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "3df2548acf15f0a8"
     },
-    "s14_02_for_else_composite": {
-      "audio": "tours/audio/ch03_full_tour/s14_02_for_else_composite.wav",
-      "duration": 39.411,
-      "model": "gemini-2.5-pro-preview-tts",
-      "voice": "Charon",
-      "hash": "c84c5ca0c50c4ad6"
+    "s24_01_guess_game": {
+      "audio": "tours/audio/ch03_full_tour/s24_01_guess_game.mp3",
+      "duration": 27.88,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "76b1cb3543f7e3ed"
     },
-    "s15_01_han_xin": {
-      "audio": "tours/audio/ch03_full_tour/s15_01_han_xin.wav",
-      "duration": 29.091,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "ffaf2953903b3645"
+    "s25_01_pyodide": {
+      "audio": "tours/audio/ch03_full_tour/s25_01_pyodide.mp3",
+      "duration": 25.2,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "1f480332de011c62"
     },
-    "s16_01_turtle_square": {
-      "audio": "tours/audio/ch03_full_tour/s16_01_turtle_square.wav",
-      "duration": 19.251,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "673d2dbc0a661204"
+    "s26_01_debugger": {
+      "audio": "tours/audio/ch03_full_tour/s26_01_debugger.mp3",
+      "duration": 31.8,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "a120aa6e9a8a687f"
     },
-    "s16_02_turtle_flower": {
-      "audio": "tours/audio/ch03_full_tour/s16_02_turtle_flower.wav",
-      "duration": 20.131,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "9938314df5df7033"
+    "s27_01_ccq_part1": {
+      "audio": "tours/audio/ch03_full_tour/s27_01_ccq_part1.mp3",
+      "duration": 25.44,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "cdba3c8075aa009e"
     },
-    "s16_03_try_spiral": {
-      "audio": "tours/audio/ch03_full_tour/s16_03_try_spiral.wav",
-      "duration": 14.131,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "b710a940831709cb"
+    "s28_01_ccq_part2": {
+      "audio": "tours/audio/ch03_full_tour/s28_01_ccq_part2.mp3",
+      "duration": 26.2,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "65f306732039213c"
     },
-    "s17_01_guess_game": {
-      "audio": "tours/audio/ch03_full_tour/s17_01_guess_game.wav",
-      "duration": 27.971,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "0f50ad1e6c568a7e"
+    "s29_01_ccq_part3": {
+      "audio": "tours/audio/ch03_full_tour/s29_01_ccq_part3.mp3",
+      "duration": 26.52,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "85ab7d9b419c6c74"
     },
-    "s18_01_pyodide": {
-      "audio": "tours/audio/ch03_full_tour/s18_01_pyodide.wav",
-      "duration": 22.851,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "9e9af7acaae4d618"
+    "s30_01_ai_challenge": {
+      "audio": "tours/audio/ch03_full_tour/s30_01_ai_challenge.mp3",
+      "duration": 30.08,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "0017881f4bc1f159"
     },
-    "s19_01_debugger": {
-      "audio": "tours/audio/ch03_full_tour/s19_01_debugger.wav",
-      "duration": 32.451,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "8597b996fed5b21f"
-    },
-    "s20_01_ccq_part1": {
-      "audio": "tours/audio/ch03_full_tour/s20_01_ccq_part1.wav",
-      "duration": 29.091,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "5652d140feccd22f"
-    },
-    "s21_01_ccq_part2": {
-      "audio": "tours/audio/ch03_full_tour/s21_01_ccq_part2.wav",
-      "duration": 21.891,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "d1e09ddd38a5ffb3"
-    },
-    "s22_01_ccq_part3": {
-      "audio": "tours/audio/ch03_full_tour/s22_01_ccq_part3.wav",
-      "duration": 22.291,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "dbafd38243ba14a4"
-    },
-    "s23_01_ai_challenge": {
-      "audio": "tours/audio/ch03_full_tour/s23_01_ai_challenge.wav",
-      "duration": 28.291,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "8c781ad892d2d757"
-    },
-    "s24_01_summary": {
-      "audio": "tours/audio/ch03_full_tour/s24_01_summary.wav",
-      "duration": 26.251,
-      "model": "gemini-2.5-flash-preview-tts",
-      "voice": "Charon",
-      "hash": "d6607e881d2d49dd"
+    "s31_01_summary": {
+      "audio": "tours/audio/ch03_full_tour/s31_01_summary.mp3",
+      "duration": 29.84,
+      "model": "gemini-3.1-flash-tts-preview",
+      "voice": "Umbriel",
+      "hash": "50f22f58ff5412d4"
     }
   }
 };

@@ -7611,3 +7611,9 @@ section:has(div.int-interactive-stage) {
   border-radius: 3px;
   display: inline-block;
 }
+
+/* Disable coding font ligatures so >=, <=, != stay literal ASCII operators */
+pre, code, marp-pre {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}

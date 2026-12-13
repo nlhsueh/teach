@@ -419,27 +419,28 @@
       <section class="slide has-step-cards" data-section="3.1 分支控制" data-title="3.1 分支核心觀念：縮排、互斥鏈與排序心法">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.1 條件分支語法：縮排規則、互斥鏈與條件排序心法</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">撰寫 Python 條件分支時，除了解法邏輯外，最常出錯的就是<strong class="tour-text-hl" id="hl-p4-indent">區塊縮排</strong>與<strong class="tour-text-hl" id="hl-p4-order">條件順序</strong>——掌握以下兩大原則，即可避開九成常見錯誤：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ Python 區塊的兩條紅線（冒號＋縮排）</h3>
-              <pre style="margin:0;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.55;">if 條件_1:          # 結尾必加冒號 :
-    敘述區塊 A      # 統一縮排 4 格空白
+              <pre style="margin:0;background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.55;">if 條件_1:          # 結尾必加<span class="tour-text-hl" id="hl-p4-colon">冒號 :</span>
+    敘述區塊 A      # <span class="tour-text-hl" id="hl-p4-indent4">統一縮排 4 格空白</span>
 elif 條件_2:        # 不可獨立存在，必跟在 if 後
     敘述區塊 B
 else:               # 兜底分支（不寫條件）
     敘述區塊 C</pre>
               <ul style="margin:4px 0 0 0;padding-left:20px;line-height:1.6;">
-                <li><strong>語法錯（<code>IndentationError</code>）</strong>：同區塊混用 2 格與 4 格或 Tab。</li>
-                <li><strong>隱蔽邏輯錯</strong>：忘記縮排不會報錯，該行會脫離 <code>if</code> 永遠執行！</li>
+                <li><strong>語法錯（<code class="tour-text-hl" id="hl-p4-indent-err">IndentationError</code>）</strong>：同區塊混用 2 格與 4 格或 Tab。</li>
+                <li><strong>隱蔽邏輯錯</strong>：<span class="tour-text-hl" id="hl-p4-forgot-indent">忘記縮排</span>不會報錯，該行會脫離 <code>if</code> <span class="tour-text-hl" id="hl-p4-always-run">永遠執行</span>！</li>
               </ul>
             </div>
             <div class="card is-gold">
               <h3>2️⃣ 互斥鏈（Mutually Exclusive）與排序心法</h3>
               <ul style="margin:0;padding-left:20px;line-height:1.65;">
-                <li><strong>由上而下只中一關</strong>：一旦命中第一個為 <code>True</code> 的條件，執行完就<strong>直接跳出整個分支</strong>，後面所有 <code>elif</code> / <code>else</code> 全都不再檢查。</li>
-                <li><strong>階梯區間口訣：「由嚴格寫到寬鬆」</strong>
-                  <br>先判 <code>g &gt;= 90</code>（窄），再判 <code>g &gt;= 60</code>（寬），否則較寬鬆的條件會「吃掉」後面較嚴格的分支，形成永遠跑不到的 <strong>Dead Code（死碼）</strong>。</li>
-                <li><strong>邊界值必測</strong>：設計完務必拿 <code>60</code>、<code>59</code>、<code>90</code> 等臨界值逐一檢查。</li>
+                <li><strong>由上而下只中一關</strong>（<span class="tour-text-hl" id="hl-p4-mutex">互斥鏈</span>）：一旦命中第一個為 <code>True</code> 的條件，執行完就<strong class="tour-text-hl" id="hl-p4-jump-out">直接跳出整個分支</strong>，後面所有 <code>elif</code> / <code>else</code> 全都不再檢查。</li>
+                <li><strong>階梯區間口訣：<span class="tour-text-hl" id="hl-p4-strict-loose">「由嚴格寫到寬鬆」</span></strong>
+                  <br>先判 <code>g &gt;= 90</code>（窄），再判 <code>g &gt;= 60</code>（寬），否則較寬鬆的條件會「吃掉」後面較嚴格的分支，形成永遠跑不到的 <strong class="tour-text-hl" id="hl-p4-deadcode">Dead Code（死碼）</strong>。</li>
+                <li><strong class="tour-text-hl" id="hl-p4-boundary">邊界值必測</strong>：設計完務必拿 <code>60</code>、<code>59</code>、<code>90</code> 等臨界值逐一檢查。</li>
               </ul>
               <div class="callout is-warn" style="margin-top:auto;">
                 <strong>💡 下一步：</strong>接下來 3 頁互動實驗室，將帶你親手驗證縮排紅線、<code>if/elif/else</code> 流程圖與 Dead Code 遮蔽！
@@ -585,29 +586,30 @@ else:               # 兜底分支（不寫條件）
       <section class="slide has-step-cards" data-section="3.1 分支控制" data-title="3.1.5 邏輯運算子、鏈式比較與短路求值">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.1.5 邏輯運算子、鏈式比較與短路求值（Short-Circuit）</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">當判斷條件同時牽涉多個變數或數值區間時，善用<strong class="tour-text-hl" id="hl-p8-logicops">邏輯運算子</strong>與 <strong class="tour-text-hl" id="hl-p8-pymagic">Python 獨門語法</strong>，就能寫出簡潔又防呆的單層條件式：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ 三大邏輯運算子與比較陷阱</h3>
               <table class="concept-table">
                 <thead><tr><th>運算子</th><th>直覺口訣</th><th>範例</th></tr></thead>
                 <tbody>
-                  <tr><td><code>A and B</code></td><td><strong>兩邊都真</strong>才為 <code>True</code></td><td><code>age &gt;= 12 and age &lt;= 20</code></td></tr>
-                  <tr><td><code>A or B</code></td><td><strong>任一邊真</strong>即為 <code>True</code></td><td><code>day == "Sat" or day == "Sun"</code></td></tr>
-                  <tr><td><code>not A</code></td><td><strong>真假反轉</strong></td><td><code>not is_empty</code></td></tr>
+                  <tr><td><code>A and B</code></td><td><strong class="tour-text-hl" id="hl-p8-and">兩邊都真</strong>才為 <code>True</code></td><td><code>age &gt;= 12 and age &lt;= 20</code></td></tr>
+                  <tr><td><code>A or B</code></td><td><strong class="tour-text-hl" id="hl-p8-or">任一邊真</strong>即為 <code>True</code></td><td><code>day == "Sat" or day == "Sun"</code></td></tr>
+                  <tr><td><code>not A</code></td><td><strong class="tour-text-hl" id="hl-p8-not">真假反轉</strong></td><td><code>not is_empty</code></td></tr>
                 </tbody>
               </table>
               <div class="callout is-danger">
-                <strong>⚠️ 新手必防：</strong><code>=</code> 是<strong>指派</strong>（把右邊存進左邊）；<code>==</code> 才是<strong>比較相等</strong>！在 <code>if</code> 條件裡誤寫單等號會直接報 <code>SyntaxError</code>。
+                <strong>⚠️ 新手必防：</strong><code>=</code> 是<strong class="tour-text-hl" id="hl-p8-assign">指派</strong>（把右邊存進左邊）；<code>==</code> 才是<strong class="tour-text-hl" id="hl-p8-compare">比較相等</strong>！在 <code>if</code> 條件裡誤寫單等號會直接報 <code>SyntaxError</code>。
               </div>
             </div>
             <div class="card is-emerald">
               <h3>2️⃣ Python 兩個讓程式更乾淨的絕技</h3>
               <ul style="margin:0;padding-left:20px;line-height:1.65;">
                 <li><strong>鏈式比較（Chained Comparison）</strong>：
-                  <br>可以直接寫成數學課本的 <code>12 &lt;= age &lt;= 20</code>，不必囉嗦寫成 <code>(age &gt;= 12) and (age &lt;= 20)</code>，閱讀清晰又只求值一次。</li>
-                <li><strong>短路求值（Short-Circuit Evaluation）</strong>：
+                  <br>可以直接寫成數學課本的 <code class="tour-text-hl" id="hl-p8-chain">12 &lt;= age &lt;= 20</code>，不必囉嗦寫成 <code>(age &gt;= 12) and (age &lt;= 20)</code>，閱讀清晰又只求值一次。</li>
+                <li><strong class="tour-text-hl" id="hl-p8-short">短路求值（Short-Circuit Evaluation）</strong>：
                   <br><code>and</code> 看到左邊是 <code>False</code> 就不算右邊；<code>or</code> 看到左邊是 <code>True</code> 就不算右邊。</li>
-                <li><strong>實務防呆應用</strong>：把檢查條件放左邊 ➔ <code>x != 0 and 10 / x &gt; 2</code>，當 <code>x == 0</code> 時直接短路，安全避開 <code>ZeroDivisionError</code>！</li>
+                <li><strong>實務防呆應用</strong>：把檢查條件放左邊 ➔ <code>x != 0 and 10 / x &gt; 2</code>，當 <code>x == 0</code> 時直接短路，安全避開 <code class="tour-text-hl" id="hl-p8-zerodiv">ZeroDivisionError</code>！</li>
               </ul>
               <div class="callout" style="margin-top:auto;">
                 <strong>💡 寫作原則：</strong>能用 <code>and</code> / <code>or</code> 合併成一層判斷時，優先攤平過深的巢狀 <code>if</code>，可讀性大幅提升。
@@ -671,16 +673,17 @@ else:               # 兜底分支（不寫條件）
       <section class="slide has-step-cards" data-section="3.2 迴圈控制" data-title="3.2.1 while 迴圈三要素、無窮迴圈與哨兵值心法">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.2.1 <code>while</code> 迴圈三要素、無窮迴圈與哨兵值（Sentinel）心法</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">當我們事先不知道程式需要重複幾次時，<code>while</code> 是最自然的選擇；動手前先檢查它的<strong class="tour-text-hl" id="hl-p10-three">三要素</strong>，並掌握控制結束的<strong class="tour-text-hl" id="hl-p10-sentinel">哨兵值</strong>機制：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ 寫 <code>while</code> 必檢查「三要素」</h3>
-              <pre style="margin:0;background:#0f172a;color:#e2e8f0;padding:11px 14px;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.55;">x = 1            # ① 初始值 (Initialization)
-while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
+              <pre style="margin:0;background:#0f172a;color:#e2e8f0;padding:11px 14px;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.55;">x = 1            # <span class="tour-text-hl" id="hl-p10-init">① 初始值 (Initialization)</span>
+while x &lt;= 5:    # <span class="tour-text-hl" id="hl-p10-cond">② 終止條件 (Condition，前測式)</span>
     total += x
-    x += 1       # ③ 朝終止收斂的更新 (Update)</pre>
+    x += 1       # <span class="tour-text-hl" id="hl-p10-upd">③ 朝終止收斂的更新 (Update)</span></pre>
               <ul style="margin:4px 0 0 0;padding-left:20px;line-height:1.6;">
                 <li><strong>無窮迴圈兩大元兇</strong>：忘記寫更新（<code>x += 1</code>），或步進方向永遠踩不到條件（例如奇數 <code>x += 2</code> 卻判 <code>x != 100</code>）。</li>
-                <li><strong>急救快捷鍵</strong>：終端機卡死時按 <code>Ctrl + C</code> 強制中斷！</li>
+                <li><strong>急救快捷鍵</strong>：終端機卡死時按 <code class="tour-text-hl" id="hl-p10-ctrlc">Ctrl + C</code> 強制中斷！</li>
               </ul>
             </div>
             <div class="card is-rose">
@@ -688,8 +691,8 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
               <ul style="margin:0;padding-left:20px;line-height:1.65;">
                 <li><strong>什麼是哨兵值？</strong>在不知道使用者會輸入幾筆資料時，約定一個特殊結束訊號（如 <code>-999</code> 或 <code>"quit"</code>）。</li>
                 <li><strong>為什麼 <code>-999</code> 會被誤加進去？</strong>
-                  <br>因為 <code>while</code> 是<strong>前測式迴圈（Pre-test Loop）</strong>：在迴圈內讀到 <code>-999</code> 的當下<strong>不會立刻跳出</strong>，要等跑完整圈回到最上方才會檢查條件！</li>
-                <li><strong>正確防呆寫法</strong>：累加前加上 <code>if grade != -999:</code> 守衛，或使用 Python 3.8+ 海象運算子 <code>while (g := int(input())) != -999:</code>。</li>
+                  <br>因為 <code>while</code> 是<strong class="tour-text-hl" id="hl-p10-pretest">前測式迴圈（Pre-test Loop）</strong>：在迴圈內讀到 <code>-999</code> 的當下<strong class="tour-text-hl" id="hl-p10-noexit">不會立刻跳出</strong>，要等跑完整圈回到最上方才會檢查條件！</li>
+                <li><strong>正確防呆寫法</strong>：累加前加上 <code class="tour-text-hl" id="hl-p10-guard">if grade != -999:</code> 守衛，或使用 Python 3.8+ 海象運算子 <code>while (g := int(input())) != -999:</code>。</li>
               </ul>
               <div class="callout is-warn" style="margin-top:auto;">
                 <strong>💡 記憶口訣：</strong>「前測迴圈不中途逃跑，讀到哨兵要先攔截再累加！」
@@ -774,14 +777,15 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
       <section class="slide has-step-cards" data-section="3.2 迴圈控制" data-title="3.2.2 for 迭代思維與 range() 半開區間鐵則">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.2.2 <code>for</code> 迭代思維與 <code>range()</code> 半開區間 <code>[start, stop)</code> 鐵則</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">若已知執行次數或要逐一走訪串列內容，<code class="tour-text-hl" id="hl-p13-for">for</code> 迴圈更加安全精簡；先分清它與 <code>while</code> 的分工，再掌握 <code class="tour-text-hl" id="hl-p13-range">range()</code> 的半開區間設計：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ <code>for</code> vs. <code>while</code> 什麼時候該用哪一個？</h3>
               <table class="concept-table">
                 <thead><tr><th>結構</th><th>適用情境</th><th>Python 寫法特色</th></tr></thead>
                 <tbody>
-                  <tr><td><code>for</code></td><td><strong>已知次數</strong>或走訪容器（List / 字串）</td><td><code>for g in grades:</code> 直接取<strong>元素值</strong>，不是索引！</td></tr>
-                  <tr><td><code>while</code></td><td><strong>未知次數</strong>、依使用者輸入或條件結束</td><td>需手動維護控制變數與收斂更新</td></tr>
+                  <tr><td><code>for</code></td><td><strong class="tour-text-hl" id="hl-p13-known">已知次數</strong>或走訪容器（List / 字串）</td><td><code>for g in grades:</code> 直接取<strong class="tour-text-hl" id="hl-p13-val">元素值</strong>，不是索引！</td></tr>
+                  <tr><td><code>while</code></td><td><strong class="tour-text-hl" id="hl-p13-unknown">未知次數</strong>、依使用者輸入或條件結束</td><td>需手動維護控制變數與收斂更新</td></tr>
                 </tbody>
               </table>
               <div class="callout">
@@ -791,12 +795,12 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
             <div class="card is-gold">
               <h3>2️⃣ <code>range(start, stop, step)</code> 三大鐵則</h3>
               <ul style="margin:0;padding-left:20px;line-height:1.6;">
-                <li><strong>左閉右開 <code>[start, stop)</code></strong>：<strong>包含起點、嚴格排除終點</strong>！例如 <code>range(1, 10)</code> 只到 <code>9</code>（共 <code>10 - 1 = 9</code> 個數）。</li>
+                <li><strong>左閉右開 <code>[start, stop)</code></strong>：<strong class="tour-text-hl" id="hl-p13-halfopen">包含起點、嚴格排除終點</strong>！例如 <code>range(1, 10)</code> 只到 <code>9</code>（共 <code>10 - 1 = 9</code> 個數）。</li>
                 <li><strong>三種常見呼叫</strong>：
                   <br>• <code>range(5)</code> ➔ <code>0, 1, 2, 3, 4</code>
                   <br>• <code>range(2, 10, 2)</code> ➔ <code>2, 4, 6, 8</code>
-                  <br>• <code>range(10, 0, -2)</code> ➔ <code>10, 8, 6, 4, 2</code>（遞減必加負號）</li>
-                <li><strong>兩個地雷</strong>：<code>step</code> 不可為 <code>0</code>（會報 <code>ValueError</code>）；若方向相反（如 <code>range(10, 0, 1)</code>）或 <code>range(0)</code>，不會報錯，但會產生<strong>空序列 <code>[]</code></strong>（迴圈跑 0 次）。</li>
+                  <br>• <code>range(10, 0, -2)</code> ➔ <code>10, 8, 6, 4, 2</code>（<span class="tour-text-hl" id="hl-p13-neg">遞減必加負號</span>）</li>
+                <li><strong>兩個地雷</strong>：<span class="tour-text-hl" id="hl-p13-step0"><code>step</code> 不可為 <code>0</code></span>（會報 <code>ValueError</code>）；若方向相反（如 <code>range(10, 0, 1)</code>）或 <code>range(0)</code>，不會報錯，但會產生<strong class="tour-text-hl" id="hl-p13-empty">空序列 <code>[]</code></strong>（迴圈跑 0 次）。</li>
               </ul>
             </div>
           </div>
@@ -816,7 +820,7 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
             <span class="pill is-gold">重點：變數 g 拿到的是「元素值本身」，不是索引 0, 1, 2, 3！</span>
           </div>
           <div class="card">
-            <h3><code>grades = [20, 30, 90, 90]</code> 走訪軌跡</h3>
+            <h3><code>grades = [20, 30, 80, 90]</code> 走訪軌跡</h3>
             <div class="list-track" id="listCells"></div>
           </div>
           <div class="grid-2">
@@ -873,25 +877,26 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
       <section class="slide has-step-cards" data-section="3.2 迴圈控制" data-title="3.2.4 巢狀迴圈運作心法與追蹤口訣">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.2.4 巢狀迴圈（Nested Loops）運作心法與追蹤口訣</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">迴圈裡面再包一層迴圈，追蹤順序常讓初學者看花眼——先用<strong class="tour-text-hl" id="hl-p16-clock">時針與分針</strong>建立直覺，再盯緊空序列 <code class="tour-text-hl" id="hl-p16-range0">range(0)</code> 的關鍵邊界：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ 時針與分針模型：外層慢跑、內層快跑</h3>
               <ul style="margin:0;padding-left:20px;line-height:1.65;">
-                <li><strong>運作鐵則</strong>：外層變數 <code>i</code> 每推進 <strong>1 步</strong>，內層變數 <code>j</code> 就必須從頭到尾<strong>跑完整個範圍</strong>，等內層徹底結束，外層 <code>i</code> 才會進位到下一個值。</li>
+                <li><strong>運作鐵則</strong>：外層變數 <code>i</code> 每推進 <strong>1 步</strong>，內層變數 <code>j</code> 就必須從頭到尾<strong class="tour-text-hl" id="hl-p16-rule">跑完整個範圍</strong>，等內層徹底結束，外層 <code>i</code> 才會進位到下一個值。</li>
                 <li><strong>總執行次數怎麼算？</strong>
-                  <br>• 固定上下界（如 5×5 乘法表）：<code>M × N</code> 次（<code>O(M × N)</code>）。
-                  <br>• 內層相依外層（如 <code>for j in range(i):</code>）：<code>1 + 2 + ... + n = n(n+1)/2</code> 次。</li>
-                <li><strong>看懂縮排決定換行位置</strong>：<code>print(..., end="")</code> 在內層控制同一列相接；無 <code>end</code> 的 <code>print()</code> 在外層負責每列結束後換行。</li>
+                  <br>• 固定上下界（如 5×5 乘法表）：<code>M × N</code> 次（<code class="tour-text-hl" id="hl-p16-mn">O(M × N)</code>）。
+                  <br>• 內層相依外層（如 <code>for j in range(i):</code>）：<code class="tour-text-hl" id="hl-p16-tri">1 + 2 + ... + n = n(n+1)/2</code> 次。</li>
+                <li><strong>看懂縮排決定換行位置</strong>：<code class="tour-text-hl" id="hl-p16-end">print(..., end="")</code> 在內層控制同一列相接；無 <code>end</code> 的 <code>print()</code> 在外層負責每列結束後換行。</li>
               </ul>
             </div>
             <div class="card is-gold">
               <h3>2️⃣ 追蹤巢狀迴圈的關鍵提醒：<code>range(0)</code></h3>
               <pre style="margin:0;background:#0f172a;color:#e2e8f0;padding:11px 14px;border-radius:10px;font-family:var(--mono);font-size:13.5px;line-height:1.55;">for i in range(4):        # i = 0, 1, 2, 3
-    for j in range(i):    # 當 i = 0 ➔ range(0) 為空！
+    for j in range(i):    # <span class="tour-text-hl" id="hl-p16-empty">當 i = 0 ➔ range(0) 為空！</span>
         print(str(i), end="")
-    print(end="-")        # 外層敘述仍會執行 ➔ 印 "-"</pre>
+    <span class="tour-text-hl" id="hl-p16-outer">print(end="-")</span>        # 外層敘述仍會執行 ➔ 印 "-"</pre>
               <div class="callout is-danger" style="margin-top:6px;">
-                <strong>🔑 核心提醒（對應下一頁 CCQ 5）：</strong>當 <code>i = 0</code> 時，內層 <code>range(0)</code> 是空序列，<strong>內圈完全不會進去執行</strong>，程式會直接跳去執行外層第 4 行的 <code>print(end="-")</code>！
+                <strong>🔑 核心提醒（對應下一頁 CCQ 5）：</strong>當 <code>i = 0</code> 時，內層 <code>range(0)</code> 是空序列，<strong class="tour-text-hl" id="hl-p16-skip">內圈完全不會進去執行</strong>，程式會直接跳去執行外層第 4 行的 <code>print(end="-")</code>！
               </div>
               <div class="callout" style="margin-top:auto;">
                 <strong>💡 追蹤技巧：</strong>下一頁請開啟「▶ 單步」，盯住左側黃色 <code>▶</code> 執行箭頭如何在第 1～4 行之間跳動！
@@ -942,29 +947,30 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
       <section class="slide has-step-cards" data-section="3.2 迴圈控制" data-title="3.2.5 break、continue 與 for ... else (nobreak) 心法">
         <h2 class="slide-h2"><span class="slide-tag">核心觀念</span> 3.2.5 迴圈中斷控制：<code>break</code>、<code>continue</code> 與 <code>for ... else</code>（<code>nobreak</code>）</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">想提早跳離迴圈或略過單輪執行，必須精準區分 <code class="tour-text-hl" id="hl-p18-break">break</code> 與 <code class="tour-text-hl" id="hl-p18-cont">continue</code>；搭配 Python 獨門的 <code class="tour-text-hl" id="hl-p18-forelse">for ... else</code>，更能讓搜尋程式大幅瘦身：</p>
           <div class="grid-2">
             <div class="card">
               <h3>1️⃣ <code>break</code> vs. <code>continue</code> 一眼分清</h3>
               <table class="concept-table">
                 <thead><tr><th>關鍵字</th><th>效果</th><th>執行箭頭去哪？</th></tr></thead>
                 <tbody>
-                  <tr><td><code>break</code></td><td><strong>立刻結束</strong>所在的整層迴圈</td><td>直接跳出迴圈外（後續輪次全不跑）</td></tr>
-                  <tr><td><code>continue</code></td><td><strong>只跳過本輪</strong>剩餘程式碼</td><td>立刻飛回迴圈頭，展開下一輪</td></tr>
+                  <tr><td><code>break</code></td><td><strong class="tour-text-hl" id="hl-p18-break-eff">立刻結束</strong>所在的整層迴圈</td><td>直接跳出迴圈外（後續輪次全不跑）</td></tr>
+                  <tr><td><code>continue</code></td><td><strong class="tour-text-hl" id="hl-p18-cont-eff">只跳過本輪</strong>剩餘程式碼</td><td>立刻飛回迴圈頭，展開下一輪</td></tr>
                 </tbody>
               </table>
               <ul style="margin:6px 0 0 0;padding-left:20px;line-height:1.55;">
-                <li><strong>巢狀提醒</strong>：<code>break</code> 只會跳出它所在的<strong>最內層</strong>迴圈，不會一口氣跳出外層。</li>
-                <li><strong><code>while</code> 搭配 <code>continue</code></strong>：務必先更新變數再 <code>continue</code>，否則易卡進無窮迴圈。</li>
+                <li><strong>巢狀提醒</strong>：<code>break</code> 只會跳出它所在的<strong class="tour-text-hl" id="hl-p18-inner">最內層</strong>迴圈，不會一口氣跳出外層。</li>
+                <li><strong><code>while</code> 搭配 <code>continue</code></strong>：務必<span class="tour-text-hl" id="hl-p18-upd">先更新變數再 <code>continue</code></span>，否則易卡進無窮迴圈。</li>
               </ul>
             </div>
             <div class="card is-emerald">
               <h3>2️⃣ Python 獨門語法：<code>for ... else</code> 記憶心法</h3>
               <div class="callout is-warn">
-                <strong>🔑 終身受用口訣：</strong>把與 <code>for</code> 對齊的 <code>else:</code> 在心裡唸成 <strong><code>nobreak:</code>（全程沒被中斷就執行）</strong>！
+                <strong>🔑 終身受用口訣：</strong>把與 <code>for</code> 對齊的 <code>else:</code> 在心裡唸成 <strong class="tour-text-hl" id="hl-p18-nobreak"><code>nobreak:</code>（全程沒被中斷就執行）</strong>！
               </div>
               <ul style="margin:4px 0 0 0;padding-left:20px;line-height:1.6;">
-                <li><strong>沒碰到 <code>break</code>（正常跑完全程）</strong> ➔ <strong>會進入 <code>else</code></strong>（例如 2..v-1 都除不盡 ➔ 宣告是質數）。</li>
-                <li><strong>途中觸發 <code>break</code>（提前中斷）</strong> ➔ <strong>完全跳過 <code>else</code></strong>（例如找到因數立刻離開）。</li>
+                <li><strong>沒碰到 <code>break</code>（正常跑完全程）</strong> ➔ <strong class="tour-text-hl" id="hl-p18-enter-else">會進入 <code>else</code></strong>（例如 2..v-1 都除不盡 ➔ 宣告是質數）。</li>
+                <li><strong>途中觸發 <code>break</code>（提前中斷）</strong> ➔ <strong class="tour-text-hl" id="hl-p18-skip-else">完全跳過 <code>else</code></strong>（例如找到因數立刻離開）。</li>
                 <li><strong>為什麼這樣設計？</strong>搜尋任務再也不用額外宣告 <code>found = False</code> 旗標變數，程式更精煉！</li>
               </ul>
             </div>
@@ -1047,29 +1053,30 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
       <section class="slide has-step-cards" data-section="3.3 綜合範例" data-title="3.3 綜合專題解題策略：窮舉、幾何與二分搜尋">
         <h2 class="slide-h2"><span class="slide-tag">解題心法</span> 3.3 把分支與迴圈合體：三大實戰解題策略</h2>
         <div class="slide-body">
+          <p class="slide-lead-intro">掌握單一分支與迴圈語法後，接下來三個綜合實作專題將示範如何組合以下<strong class="tour-text-hl" id="hl-p21-combo">三種經典演算思維</strong>來解決真實問題：</p>
           <div class="grid-3">
             <div class="card">
               <h3>1️⃣ 窮舉法 (Brute-Force)</h3>
               <p style="margin:0;color:#475569;"><strong>代表專題：韓信點兵</strong></p>
               <ul style="margin:4px 0 0 0;padding-left:18px;line-height:1.6;">
                 <li>人類靠數論推導公式；電腦每秒算上億次，直接從 <code>n = 1</code> 逐一測試！</li>
-                <li><strong>標準模板</strong>：<code>while True:</code> 搭配三個 <code>and</code> 餘數條件，一命中就 <code>break</code> 交卷。</li>
+                <li><strong>標準模板</strong>：<code class="tour-text-hl" id="hl-p21-han">while True:</code> 搭配三個 <code>and</code> 餘數條件，<span class="tour-text-hl" id="hl-p21-break">一命中就 <code>break</code></span> 交卷。</li>
               </ul>
             </div>
             <div class="card is-gold">
               <h3>2️⃣ 迭代幾何建構</h3>
               <p style="margin:0;color:#475569;"><strong>代表專題：Turtle 海龜繪圖</strong></p>
               <ul style="margin:4px 0 0 0;padding-left:18px;line-height:1.6;">
-                <li>把抽象迴圈變成看得到的線條：正 <code>n</code> 邊形每次右轉外角 <code>360° / n</code>。</li>
-                <li><strong>巢狀升級</strong>：內圈畫一個圖形、外圈微調旋轉角，就能自動生成對稱花朵與螺旋！</li>
+                <li>把抽象迴圈變成看得到的線條：正 <code>n</code> 邊形每次右轉外角 <code class="tour-text-hl" id="hl-p21-angle">360° / n</code>。</li>
+                <li><strong>巢狀升級</strong>：內圈畫一個圖形、<span class="tour-text-hl" id="hl-p21-nested">外圈微調旋轉角</span>，就能自動生成對稱花朵與螺旋！</li>
               </ul>
             </div>
             <div class="card is-emerald">
               <h3>3️⃣ 防禦性驗證＋二分搜尋</h3>
               <p style="margin:0;color:#475569;"><strong>代表專題：猜數字遊戲</strong></p>
               <ul style="margin:4px 0 0 0;padding-left:18px;line-height:1.6;">
-                <li><strong>輸入防呆</strong>：先用 <code>isdigit()</code> 與範圍檢查攔截異常輸入，不合規就 <code>continue</code> 重來。</li>
-                <li><strong>演算法思維</strong>：每次猜區間正中間，1～100 最多只需 <code>⌈log<sub>2</sub>(100)⌉ = 7</code> 次必中！</li>
+                <li><strong>輸入防呆</strong>：先用 <code>isdigit()</code> 與範圍檢查攔截異常輸入，不合規就 <code class="tour-text-hl" id="hl-p21-guard">continue</code> 重來。</li>
+                <li><strong>演算法思維</strong>：每次猜區間正中間，1～100 最多只需 <code class="tour-text-hl" id="hl-p21-binsearch">⌈log<sub>2</sub>(100)⌉ = 7</code> 次必中！</li>
               </ul>
             </div>
           </div>
@@ -1349,31 +1356,47 @@ while x &lt;= 5:    # ② 終止條件 (Condition，前測式)
         <div class="slide-note">掌握第 3 章流程控制後，學生已具備撰寫完整演算法邏輯的能力。下一章（Ch04 資料容器與結構）將進一步深入 List、Tuple、Set 與 Dictionary 的操作、切片與記憶體參考特性，搭配本章的 for 迴圈發揮強大資料處理威力。</div>
       </section>
 
+      <!-- Compact Help Popover inside #deckStage -->
+      <div class="deck-help-popover" id="deckHelpPopover" role="dialog" aria-label="簡報操作說明" hidden>
+        <div class="deck-help-head">
+          <span>⌨️ 簡報與導覽操作說明</span>
+          <button type="button" class="deck-help-close" id="btnDeckHelpClose" aria-label="關閉操作說明">×</button>
+        </div>
+        <div class="deck-help-grid">
+          <div class="deck-help-item"><strong>翻頁與卡片</strong>：按 <code>←</code> / <code>→</code> / <code>Space</code> 或點擊簡報畫面，先顯引言再逐張展開左右重點卡；數字鍵 + <code>Enter</code> 快速跳頁。</div>
+          <div class="deck-help-item"><strong>語音導讀</strong>：右側「<code>語音導讀</code>」可開啟／關閉導覽功能（無語音頁面自動隱藏）；按 <code>P</code>（或 <code>K</code> / <code>T</code>）可<strong>播放／暫停</strong>本頁語音導讀，搭配 <code>自動翻頁</code> 與 <code>字幕</code>。</div>
+          <div class="deck-help-item"><strong>互動與顯示</strong>：實驗室可直接拖曳滑桿、單步追蹤或執行 Pyodide 真 Python；按 <code>F</code> 切換全螢幕，按 <code>?</code> 開關此說明。</div>
+        </div>
+      </div>
+
+      <!-- Unified Single-Row Bottom Play & Navigation Bar (lives INSIDE #deckStage) -->
+      <nav class="deck-dock" id="deckDock" aria-label="簡報與語音播放列">
+        <div class="dock-audio-progress"><div class="dock-audio-progress-fill" id="tourProgressFill"></div></div>
+        <button type="button" class="dock-btn" id="btnPrev" title="上一頁 (←)">◀</button>
+        <span class="dock-counter" id="dockCounter">1 / 31</span>
+        <button type="button" class="dock-btn" id="btnNext" title="下一頁 (→ / Space)">▶</button>
+        <span class="dock-sep dock-tour-play">|</span>
+        <button type="button" class="dock-btn dock-play-btn dock-tour-play" id="btnTourPlay" title="播放或暫停本頁語音導覽 (P / K / T)">▶ 播放本頁</button>
+        <button type="button" class="dock-btn dock-tour-play" id="btnTourPrev" title="上一段語音">⏮</button>
+        <button type="button" class="dock-btn dock-tour-play" id="btnTourNext" title="下一段語音">⏭</button>
+        <span class="dock-sep dock-tour-play">|</span>
+        <button type="button" class="dock-btn dock-toggle is-on dock-tour-play" id="btnAutoPage" title="播完本頁後自動翻到下一頁">自動翻頁</button>
+        <button type="button" class="dock-btn dock-toggle is-on dock-tour-play" id="btnSubtitles" title="顯示或隱藏簡報內下方字幕">字幕</button>
+        <span class="dock-sep dock-tour-master">|</span>
+        <button type="button" class="dock-btn dock-toggle is-on dock-tour-master" id="btnTourEnable" title="開啟或關閉語音導讀功能" aria-pressed="true">語音導讀</button>
+        <span class="dock-sep">|</span>
+        <button type="button" class="dock-btn dock-help-btn" id="btnDeckHelp" title="操作說明 (? / H)" aria-haspopup="dialog" aria-expanded="false">i</button>
+        <button type="button" class="dock-btn" id="btnFullscreen" title="全螢幕 (F)">⛶</button>
+      </nav>
+
     </main>
   </div>
 
-  <!-- Unified Single-Row Bottom Play & Navigation Bar -->
-  <nav class="deck-dock" id="deckDock" aria-label="簡報與語音播放列">
-    <div class="dock-audio-progress"><div class="dock-audio-progress-fill" id="tourProgressFill"></div></div>
-    <button type="button" class="dock-btn" id="btnPrev" title="上一頁 (←)">◀</button>
-    <span class="dock-counter" id="dockCounter">1 / 31</span>
-    <button type="button" class="dock-btn" id="btnNext" title="下一頁 (→ / Space)">▶</button>
-    <span class="dock-sep">|</span>
-    <button type="button" class="dock-btn dock-play-btn" id="btnTourPlay" title="播放或暫停本頁語音導覽 (T)">▶ 播放本頁</button>
-    <button type="button" class="dock-btn" id="btnTourPrev" title="上一段語音">⏮</button>
-    <button type="button" class="dock-btn" id="btnTourNext" title="下一段語音">⏭</button>
-    <span class="dock-sep">|</span>
-    <button type="button" class="dock-btn dock-toggle is-on" id="btnAutoPage" title="播完本頁後自動翻到下一頁">自動翻頁</button>
-    <button type="button" class="dock-btn dock-toggle is-on" id="btnSubtitles" title="顯示或隱藏簡報內下方字幕">字幕</button>
-    <span class="dock-sep">|</span>
-    <button type="button" class="dock-btn" id="btnFullscreen" title="全螢幕 (F)">⛶</button>
-  </nav>
-
-  <script src="deck-engine.js"></script>
-  <script src="ch03_labs.js"></script>
-  <script src="tours/ch03_full_tour.js"></script>
-  <script src="tours/ch03_poc_tour.js"></script>
-  <script src="tour-player.js"></script>
+  <script src="deck-engine.js?v=20261213f"></script>
+  <script src="ch03_labs.js?v=20261213f"></script>
+  <script src="tours/ch03_full_tour.js?v=20261213f"></script>
+  <script src="tours/ch03_poc_tour.js?v=20261213f"></script>
+  <script src="tour-player.js?v=20261213f"></script>
 </body>
 
 </html>

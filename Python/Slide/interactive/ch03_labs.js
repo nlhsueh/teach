@@ -577,7 +577,7 @@
      SLIDE 10: for ... in list Walker
      ======================================================================== */
   (function initListWalker() {
-    const arr = [20, 30, 90, 90];
+    const arr = [20, 30, 80, 90];
     let pos = -1, total = 0;
     const cellsEl = document.getElementById('listCells');
     const codeEl = document.getElementById('listCode');
@@ -603,7 +603,7 @@
         cellsEl.appendChild(c);
       });
       const lines = [
-        'grades = [20, 30, 90, 90]',
+        'grades = [20, 30, 80, 90]',
         'total = 0',
         'for g in grades:',
         '    total += g',

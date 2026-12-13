@@ -56,6 +56,9 @@ exams/
 **/exams/
 **/exams
 /hw/
+hw/
+**/hw/
+**/hw
 
 # Private credentials and presentation binaries
 *.pptx

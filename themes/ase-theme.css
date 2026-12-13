@@ -1526,3 +1526,9 @@ section.quote-slide p:not(blockquote p) {
   border-top: 1px solid #cbd5e1;
   padding-top: 20px;
 }
+
+/* Disable coding font ligatures so >=, <=, != stay literal ASCII operators */
+pre, code, marp-pre {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}

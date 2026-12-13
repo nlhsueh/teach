@@ -33,13 +33,14 @@ import wave
 from pathlib import Path
 
 
-DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
-DEFAULT_VOICE = "Orus"
-SAMPLE_VOICES = ["Orus", "Charon", "Fenrir", "Kore"]
+DEFAULT_MODEL = "gemini-3.1-flash-tts-preview"
+DEFAULT_VOICE = "Umbriel"
+SAMPLE_VOICES = ["Umbriel", "Charon", "Orus", "Kore"]
 DEFAULT_DIRECTOR_EN = (
-    "Read the following Traditional Chinese university CS lecture in a warm, relaxed, "
-    "conversational Taiwanese Mandarin professor voice with accurate Taiwan Mandarin tones "
-    "(strictly distinguish 2nd vs 3rd tones), natural pauses, and clear English technical terms"
+    "Read the following Traditional Chinese university CS lecture in a warm, calm, "
+    "unhurried standard Taiwanese academic professor voice (authentic Taiwan Mandarin pronunciation, "
+    "strictly accurate 2nd and 3rd tones without regional slang or Beijing er-hua), "
+    "natural classroom phrasing, gentle sentence-end pauses, and clear English technical terms"
 )
 
 
@@ -224,7 +225,8 @@ def main() -> int:
     parser.add_argument("tour_json", type=Path, help="Path to tour choreography JSON")
     parser.add_argument("--model", default=None, help=f"Override Gemini TTS model (default from JSON or {DEFAULT_MODEL})")
     parser.add_argument("--voice", default=None, help=f"Override Gemini prebuilt voice (default from JSON or {DEFAULT_VOICE})")
-    parser.add_argument("--force", action="store_true", help="Ignore cache and regenerate all cues")
+    parser.add_argument("--force", action="store_true", help="Ignore cache and regenerate all selected cues")
+    parser.add_argument("--slides", default="", help="Only synthesize cues for these slide numbers (e.g. '1-6' or '1,4,5'); keeps existing manifest entries for other slides")
     parser.add_argument("--wav-only", action="store_true", help="Keep WAV output even if ffmpeg is available")
     parser.add_argument("--sample-voices", action="store_true", help="Audition multiple voices on the first cue only")
     parser.add_argument("--voices", default=",".join(SAMPLE_VOICES), help="Comma-separated voices for --sample-voices")
@@ -289,6 +291,19 @@ def main() -> int:
         except Exception:
             existing_manifest = {}
 
+    selected_slides: set[int] | None = None
+    if args.slides.strip():
+        selected_slides = set()
+        for tok in args.slides.split(","):
+            tok = tok.strip()
+            if not tok:
+                continue
+            if "-" in tok:
+                a, b = tok.split("-", 1)
+                selected_slides.update(range(int(a), int(b) + 1))
+            else:
+                selected_slides.add(int(tok))
+
     manifest_cues: dict[str, dict] = {}
     generated = 0
     cached = 0
@@ -296,12 +311,19 @@ def main() -> int:
     print(f"Tour: {tour_id} ({len(cues)} cues) | model={model} | voice={voice} | ffmpeg={has_ffmpeg}")
     for i, cue in enumerate(cues, start=1):
         cid = cue["id"]
+        slide_no = int(cue.get("slide") or 0)
         text = cue["text"].strip()
         cue_model = cue.get("model") or model
         cue_voice = cue.get("voice") or voice
         cue_style = cue.get("stylePrompt") or style_prompt
         h = compute_hash(cue_model, cue_voice, cue_style, text)
         prev = existing_manifest.get(cid)
+
+        if selected_slides is not None and slide_no not in selected_slides:
+            if prev:
+                manifest_cues[cid] = prev
+                cached += 1
+            continue
 
         if not args.force and prev and prev.get("hash") == h:
             prev_file = (deck_dir / prev["audio"]).resolve()
@@ -312,7 +334,7 @@ def main() -> int:
                 continue
 
         out_wav = audio_dir / f"{cid}.wav"
-        print(f"  [{i:02d}/{len(cues):02d}] SYNTH   {cid} ({cue_model}) ...", flush=True)
+        print(f"  [{i:02d}/{len(cues):02d}] SYNTH   {cid} ({cue_model}, {cue_voice}) ...", flush=True)
         dur = synthesize_gemini_wav(client, cue_model, cue_voice, cue_style, text, out_wav)
         final_file = out_wav
         if has_ffmpeg:

@@ -5143,3 +5143,9 @@ section:has(div.mcdc-interactive-stage) h2 {
   padding-top: 5px;
   border-top: 1px solid #e2e8f0;
 }
+
+/* Disable coding font ligatures so >=, <=, != stay literal ASCII operators */
+pre, code, marp-pre {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}

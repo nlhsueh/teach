@@ -1476,3 +1476,9 @@ section:has(.web-lab-stage) {
 .mini-dot-r { background: #ef4444; }
 .mini-dot-y { background: #f59e0b; }
 .mini-dot-g { background: #10b981; }
+
+/* Disable coding font ligatures so >=, <=, != stay literal ASCII operators */
+pre, code, marp-pre {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}

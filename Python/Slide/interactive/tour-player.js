@@ -13,11 +13,13 @@
   const HIDE_SUBS = params.get('subtitles') === '0';
 
   const stageEl = document.getElementById('deckStage');
+  const dockEl = document.getElementById('deckDock');
   const btnPlay = document.getElementById('btnTourPlay');
   const btnPrevCue = document.getElementById('btnTourPrev');
   const btnNextCue = document.getElementById('btnTourNext');
   const btnAutoPage = document.getElementById('btnAutoPage');
   const btnSubtitles = document.getElementById('btnSubtitles');
+  const btnTourEnable = document.getElementById('btnTourEnable');
   const progressFill = document.getElementById('tourProgressFill');
 
   if (!stageEl) return;
@@ -45,17 +47,29 @@
     if (HIDE_SUBS) document.body.classList.add('no-subtitles');
   }
 
-  // Single persistent unlocked audio player + preloader to prevent mid-tour dropouts!
-  const audioEl = new Audio();
+  // Single persistent unlocked audio player + preloader mounted in DOM (prevents detached media drops on Safari/macOS)
+  const audioEl = document.createElement('audio');
   audioEl.preload = 'auto';
-  const preloadEl = new Audio();
+  audioEl.hidden = true;
+  audioEl.playsInline = true;
+  const preloadEl = document.createElement('audio');
   preloadEl.preload = 'auto';
+  preloadEl.hidden = true;
+  stageEl.append(audioEl, preloadEl);
+
+  const debugLog = [];
+  window.__TOUR_DEBUG_LOG__ = debugLog;
+  function logTourEvent(event, detail = '') {
+    debugLog.push({ t: Math.round(performance.now()), slide: window.DeckEngine ? window.DeckEngine.getCurrent() + 1 : 0, cue: tourData?.cues?.[cueIndex]?.id || '', event, detail });
+    if (debugLog.length > 50) debugLog.shift();
+  }
 
   // State
   let tourData = null;
   let audioManifest = null;
   let isPlaying = false;
   let isPaused = false;
+  let tourEnabled = true;      // User master toggle for 語音導讀 controls
   let autoAdvance = true;      // Default ON; user can disable for single-slide play
   let showSubtitles = !HIDE_SUBS; // Default ON; user can disable anytime
   let cueIndex = 0;
@@ -68,6 +82,17 @@
   let spotTrackRaf = null;
   let activeCaptionTimeline = [];
   let currentCaptionText = '';
+  let loadAssetsPromise = null;
+  let pendingAdvanceIdx = null;
+  let lastPreloadedUrl = '';
+
+  function preloadAudioUrl(url) {
+    if (!url || url === lastPreloadedUrl) return;
+    lastPreloadedUrl = url;
+    try {
+      preloadEl.src = url;
+    } catch (_) {}
+  }
 
   function loadScriptOnce(src) {
     return new Promise((resolve) => {
@@ -80,34 +105,74 @@
   }
 
   async function loadTourAssets() {
-    if (tourData) return tourData;
+    if (tourData && audioManifest) return tourData;
+    if (loadAssetsPromise) return loadAssetsPromise;
 
-    if (window.location.protocol !== 'file:') {
-      try {
-        const res = await fetch(`tours/${TOUR_ID}.json`, { cache: 'no-store' });
-        if (res.ok) tourData = await res.json();
-      } catch (_) {
-        // fallback below
+    loadAssetsPromise = (async () => {
+      if (!tourData && window.location.protocol !== 'file:') {
+        try {
+          const res = await fetch(`tours/${TOUR_ID}.json`, { cache: 'no-store' });
+          if (res.ok) tourData = await res.json();
+        } catch (_) {
+          // fallback below
+        }
       }
-    }
-    if (!tourData && window.EMBEDDED_TOURS && window.EMBEDDED_TOURS[TOUR_ID]) {
-      tourData = window.EMBEDDED_TOURS[TOUR_ID];
-    }
+      if (!tourData && window.EMBEDDED_TOURS && window.EMBEDDED_TOURS[TOUR_ID]) {
+        tourData = window.EMBEDDED_TOURS[TOUR_ID];
+      }
 
-    if (window.location.protocol !== 'file:') {
-      try {
-        const res = await fetch(`tours/audio/${TOUR_ID}/manifest.json`, { cache: 'no-store' });
-        if (res.ok) audioManifest = await res.json();
-      } catch (_) {
-        // fallback below
+      if (!audioManifest && window.location.protocol !== 'file:') {
+        try {
+          const res = await fetch(`tours/audio/${TOUR_ID}/manifest.json`, { cache: 'no-store' });
+          if (res.ok) audioManifest = await res.json();
+        } catch (_) {
+          // fallback below
+        }
       }
-    } else {
-      await loadScriptOnce(`tours/audio/${TOUR_ID}/manifest.js`);
-      if (window.TOUR_AUDIO_MANIFESTS && window.TOUR_AUDIO_MANIFESTS[TOUR_ID]) {
-        audioManifest = window.TOUR_AUDIO_MANIFESTS[TOUR_ID];
+      if (!audioManifest) {
+        await loadScriptOnce(`tours/audio/${TOUR_ID}/manifest.js?v=20261213f`);
+        if (window.TOUR_AUDIO_MANIFESTS && window.TOUR_AUDIO_MANIFESTS[TOUR_ID]) {
+          audioManifest = window.TOUR_AUDIO_MANIFESTS[TOUR_ID];
+        }
       }
+      updateTourDockAvailability();
+      return tourData;
+    })();
+
+    try {
+      return await loadAssetsPromise;
+    } finally {
+      loadAssetsPromise = null;
     }
-    return tourData;
+  }
+
+  function currentSlideHasTour() {
+    if (!tourData || !Array.isArray(tourData.cues) || !tourData.cues.length) return false;
+    const curSlide = window.DeckEngine ? window.DeckEngine.getCurrent() + 1 : 1;
+    const cues = tourData.cues.filter((c) => c.slide === curSlide);
+    if (!cues.length) return false;
+    if (audioManifest && audioManifest.cues) {
+      return cues.some((c) => Boolean(audioManifest.cues[c.id]?.audio));
+    }
+    return true;
+  }
+
+  function updateTourDockAvailability() {
+    if (!dockEl) return;
+    const hasTour = currentSlideHasTour();
+    dockEl.classList.toggle('is-no-tour', !hasTour);
+    dockEl.classList.toggle('is-tour-off', hasTour && !tourEnabled);
+    if (btnTourEnable) {
+      btnTourEnable.classList.toggle('is-on', tourEnabled);
+      btnTourEnable.setAttribute('aria-pressed', String(tourEnabled));
+    }
+    // Pre-warm the current slide's opening cue while idle so first-click playback is instant
+    if (hasTour && tourEnabled && !isPlaying && !isPaused && window.DeckEngine && audioManifest?.cues) {
+      const curSlide = window.DeckEngine.getCurrent() + 1;
+      const firstCue = tourData.cues.find((c) => c.slide === curSlide);
+      const url = firstCue && audioManifest.cues[firstCue.id]?.audio;
+      if (url) preloadAudioUrl(url);
+    }
   }
 
   function hasAudioForCue(cue) {
@@ -120,6 +185,14 @@
       : splitTextToSingleLines(cue.text || '');
 
     if (!lines.length) return [];
+
+    if (Array.isArray(cue.captionRanges) && cue.captionRanges.length === lines.length) {
+      return lines.map((line, i) => ({
+        text: line,
+        start: Number(cue.captionRanges[i][0]),
+        end: Number(cue.captionRanges[i][1]),
+      }));
+    }
 
     // Weight each line proportionally by spoken length + punctuation pause
     const weights = lines.map((line) => {
@@ -223,18 +296,41 @@
     }
   }
 
+  function clearTextHighlights() {
+    document.querySelectorAll('.tour-text-hl.is-marked').forEach((el) => {
+      el.classList.remove('is-marked');
+    });
+  }
+
+  function highlightTextTarget(selector) {
+    clearTextHighlights();
+    const nodes = typeof selector === 'string' ? document.querySelectorAll(selector) : (selector ? [selector] : []);
+    nodes.forEach((node) => {
+      node.classList.add('tour-text-hl', 'is-marked');
+    });
+  }
+
   function hideVisualGuides() {
     stopSpotTracking();
     cursorEl.classList.remove('is-visible', 'is-clicking', 'is-idle');
     spotEl.classList.remove('is-visible');
     lastHighlightEl = null;
+    clearTextHighlights();
+  }
+
+  function clearAudioHandlers() {
+    audioEl.onended = null;
+    audioEl.onerror = null;
+    audioEl.oncanplay = null;
+    audioEl.onpause = null;
+    audioEl.onstalled = null;
   }
 
   function stopPlayback(clearCaption = true) {
     playSessionId += 1;
+    pendingAdvanceIdx = null;
     clearRuntimeTimers();
-    audioEl.onended = null;
-    audioEl.onerror = null;
+    clearAudioHandlers();
     try {
       audioEl.pause();
       audioEl.currentTime = 0;
@@ -334,6 +430,10 @@
       window.DeckEngine?.revealNextStepCard?.();
       return;
     }
+    if (act.type === 'highlightText') {
+      highlightTextTarget(act.target);
+      return;
+    }
     const info = getTargetCenter(act.target);
     if (!info) return;
 
@@ -405,12 +505,15 @@
     }
   }
 
-  function scheduleActions(cue, actualDuration, sessionId) {
+  function scheduleActions(cue, actualDuration, sessionId, offsetSec = 0) {
     const est = Number(cue.estimatedDuration || actualDuration || 8);
     const scale = est > 0 && actualDuration > 0 ? actualDuration / est : 1;
     (cue.actions || []).forEach((act) => {
-      const atSec = Number(act.at || 0);
-      const delayMs = atSec === 0 ? 80 : Math.max(100, Math.round(atSec * scale * 1000));
+      const atSec = Number(act.at || 0) * scale;
+      if (offsetSec > 0 && atSec <= offsetSec) return;
+      const delayMs = offsetSec > 0
+        ? Math.max(60, Math.round((atSec - offsetSec) * 1000))
+        : (atSec === 0 ? 80 : Math.max(100, Math.round(atSec * 1000)));
       const t = setTimeout(() => runAction(act, sessionId), delayMs);
       scheduledTimers.push(t);
     });
@@ -419,34 +522,41 @@
   function preloadNextCue(nextIdx) {
     if (!tourData || !audioManifest || !audioManifest.cues) return;
     const nextCue = tourData.cues[nextIdx];
-    if (nextCue && audioManifest.cues[nextCue.id]?.audio) {
-      preloadEl.src = audioManifest.cues[nextCue.id].audio;
-    }
+    const url = nextCue && audioManifest.cues[nextCue.id]?.audio;
+    if (url) preloadAudioUrl(url);
   }
 
   function finishCueAndAdvance(cue, sessionId) {
     if (sessionId !== playSessionId || !isPlaying) return;
 
+    const nextIdx = cueIndex + 1;
+    const nextCue = tourData.cues[nextIdx];
+    const crossesSlide = Boolean(nextCue && nextCue.slide !== cue.slide);
+    pendingAdvanceIdx = nextIdx;
+
     const proceed = () => {
       if (sessionId !== playSessionId || !isPlaying) return;
-      const nextIdx = cueIndex + 1;
+      pendingAdvanceIdx = null;
       if (nextIdx >= tourData.cues.length) {
         stopPlayback(true);
         return;
       }
-      const nextCue = tourData.cues[nextIdx];
       // Respect single-slide playback when autoAdvance is disabled!
-      if (!autoAdvance && nextCue.slide !== cue.slide) {
+      if (!autoAdvance && crossesSlide) {
         stopPlayback(false);
-        // Keep last caption briefly then clear
         const tClear = setTimeout(() => {
           if (!isPlaying && !isPaused) updateCaption('');
         }, 1200);
         scheduledTimers.push(tClear);
         return;
       }
-      playCue(nextIdx);
+      playCue(nextIdx, crossesSlide);
     };
+
+    const rawPauseMs = Math.round(Number(cue.postPauseSec ?? 0.45) * 1000);
+    const delayMs = crossesSlide && autoAdvance
+      ? Math.max(1800, rawPauseMs)
+      : Math.max(250, rawPauseMs);
 
     // If this cue demonstrates a button click (waitForUser), execute smoothly without stalling!
     if (cue.waitForUser) {
@@ -454,18 +564,56 @@
       const t1 = setTimeout(() => {
         if (sessionId !== playSessionId || !isPlaying) return;
         runAction({ type: 'moveAndClick', target: wait.selector }, sessionId);
-        const t2 = setTimeout(proceed, 1250);
+        const t2 = setTimeout(proceed, crossesSlide && autoAdvance ? 2000 : 1250);
         scheduledTimers.push(t2);
       }, 650);
       scheduledTimers.push(t1);
     } else {
-      const pauseMs = Math.round(Number(cue.postPauseSec ?? 0.45) * 1000);
-      const t = setTimeout(proceed, Math.max(250, pauseMs));
+      if (crossesSlide && autoAdvance) {
+        // Gently clear highlights/caption slightly before turning to the next slide
+        const tFade = setTimeout(() => {
+          if (sessionId !== playSessionId || !isPlaying) return;
+          hideVisualGuides();
+          updateCaption('');
+        }, Math.max(700, delayMs - 650));
+        scheduledTimers.push(tFade);
+      }
+      const t = setTimeout(proceed, delayMs);
       scheduledTimers.push(t);
     }
   }
 
-  function playCue(idx) {
+  function slideUsesRevealCard(slideNum) {
+    if (!tourData?.cues) return false;
+    return tourData.cues.some(
+      (c) => Number(c.slide) === Number(slideNum)
+        && Array.isArray(c.actions)
+        && c.actions.some((a) => a.type === 'revealCard')
+    );
+  }
+
+  function syncStepCardsForCue(idx) {
+    if (!window.DeckEngine || !tourData?.cues?.[idx]) return;
+    const cue = tourData.cues[idx];
+    const slideNum = cue.slide;
+    if (!slideUsesRevealCard(slideNum)) {
+      window.DeckEngine.revealAllStepCards?.();
+      return;
+    }
+    let priorReveals = 0;
+    for (let i = 0; i < idx; i += 1) {
+      const c = tourData.cues[i];
+      if (c.slide === slideNum && Array.isArray(c.actions)) {
+        priorReveals += c.actions.filter((a) => a.type === 'revealCard').length;
+      }
+    }
+    window.DeckEngine.resetStepCards?.();
+    for (let r = 0; r < priorReveals; r += 1) {
+      window.DeckEngine.revealNextStepCard?.();
+    }
+  }
+
+  function playCue(idx, fromAutoSlideTurn = false) {
     if (!tourData || !tourData.cues.length) return;
     if (idx < 0) idx = 0;
     if (idx >= tourData.cues.length) {
@@ -484,13 +632,16 @@
     const cue = tourData.cues[cueIndex];
 
     // Navigate to target slide programmatically without triggering manual-stop handler
+    let didFlipSlide = false;
     if (window.DeckEngine && typeof cue.slide === 'number') {
       const targetIdx = cue.slide - 1;
       if (window.DeckEngine.getCurrent() !== targetIdx) {
         isProgrammaticNav = true;
         window.DeckEngine.goTo(targetIdx);
         isProgrammaticNav = false;
+        didFlipSlide = true;
       }
+      syncStepCardsForCue(cueIndex);
     }
 
     updatePlayButton();
@@ -498,6 +649,23 @@
     setCaptionByProgress(0);
     if (progressFill) progressFill.style.width = '0%';
     preloadNextCue(cueIndex + 1);
+
+    const startNow = () => {
+      if (mySession !== playSessionId || !isPlaying) return;
+      startCueMedia(cue, mySession);
+    };
+
+    // Brief visual settle pause after auto-turning to a new slide so narration never feels abrupt
+    if (fromAutoSlideTurn && didFlipSlide) {
+      updateCaption('');
+      const tSettle = setTimeout(startNow, 480);
+      scheduledTimers.push(tSettle);
+    } else {
+      startNow();
+    }
+  }
+
+  function startCueMedia(cue, mySession) {
 
     let finished = false;
     const markDone = () => {
@@ -515,20 +683,65 @@
       const meta = audioManifest.cues[cue.id];
       const dur = Number(meta.duration || cue.estimatedDuration || 12);
 
-      audioEl.onended = null;
-      audioEl.onerror = null;
+      clearAudioHandlers();
       audioEl.pause();
       audioEl.src = meta.audio;
-      audioEl.currentTime = 0;
+      logTourEvent('start', meta.audio);
 
       scheduleActions(cue, dur, mySession);
 
-      audioEl.onended = () => markDone();
+      let recoveryAttempts = 0;
+      const attemptRecover = (reason) => {
+        if (mySession !== playSessionId || !isPlaying || isPaused || finished || audioEl.ended) return;
+        if (audioEl.currentTime >= dur - 0.35) {
+          markDone();
+          return;
+        }
+        if (recoveryAttempts >= 2) {
+          logTourEvent('recover_exhausted', reason);
+          return;
+        }
+        recoveryAttempts += 1;
+        logTourEvent('recover_try', `${reason}#${recoveryAttempts}@${audioEl.currentTime.toFixed(2)}s`);
+        const tRec = setTimeout(() => {
+          if (mySession !== playSessionId || !isPlaying || isPaused || finished || audioEl.ended) return;
+          if (!audioEl.paused) return;
+          audioEl.play().catch((err) => {
+            if (mySession !== playSessionId || !isPlaying || finished) return;
+            logTourEvent('recover_fail', err?.name || 'error');
+            if (err?.name === 'NotAllowedError') {
+              isPlaying = false;
+              isPaused = true;
+              pendingAdvanceIdx = cueIndex;
+              clearRuntimeTimers();
+              updatePlayButton();
+              updateCaption('🔇 瀏覽器暫停了音訊，請點擊「▶ 繼續」接續播放');
+            }
+          });
+        }, 200);
+        scheduledTimers.push(tRec);
+      };
+
+      audioEl.onended = () => {
+        logTourEvent('ended', `${audioEl.currentTime.toFixed(2)}s`);
+        markDone();
+      };
       audioEl.onerror = () => {
-        if (mySession !== playSessionId) return;
-        // Fallback timer if audio fails to decode
-        const tFb = setTimeout(markDone, Math.max(2000, dur * 1000));
-        scheduledTimers.push(tFb);
+        if (mySession !== playSessionId || finished || !audioEl.error) return;
+        logTourEvent('error', `code=${audioEl.error.code}`);
+        console.warn('[GuidedTour] Audio error, falling back to timed subtitles:', meta.audio, audioEl.error);
+        runTimedFallback(cue, dur, mySession, markDone);
+      };
+      audioEl.onpause = () => {
+        if (mySession === playSessionId && isPlaying && !isPaused && !finished && !audioEl.ended) {
+          attemptRecover('unexpected_pause');
+        }
+      };
+      audioEl.onstalled = () => {
+        if (mySession === playSessionId && isPlaying && !isPaused && !finished) {
+          logTourEvent('stalled', `@${audioEl.currentTime.toFixed(2)}s`);
+          attemptRecover('stalled');
+        }
       };
 
       progressInterval = setInterval(() => {
@@ -541,19 +754,48 @@
 
       // Watchdog prevents silent stall if browser drops 'ended' event
       const watchdog = setTimeout(() => {
-        if (mySession === playSessionId && !finished && !audioEl.paused && audioEl.currentTime >= dur - 0.5) {
+        if (mySession === playSessionId && !finished && !audioEl.paused && !audioEl.seeking && audioEl.currentTime >= dur - 0.5) {
           markDone();
         }
-      }, Math.round((dur + 3.5) * 1000));
+      }, Math.round((dur + 4.0) * 1000));
       scheduledTimers.push(watchdog);
 
-      const playPromise = audioEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          if (mySession !== playSessionId) return;
-          runTimedFallback(cue, dur, mySession, markDone);
-        });
-      }
+      const attemptPlay = (retriesLeft) => {
+        if (mySession !== playSessionId || !isPlaying || finished) return;
+        const playPromise = audioEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            if (mySession !== playSessionId || !isPlaying || finished) return;
+            if (err?.name === 'NotAllowedError') {
+              // Pause cleanly so user can tap Resume with a fresh gesture instead of silently muting
+              isPlaying = false;
+              isPaused = true;
+              pendingAdvanceIdx = cueIndex;
+              clearRuntimeTimers();
+              updatePlayButton();
+              updateCaption('🔇 請點擊「▶ 繼續」接續播放本段語音');
+              return;
+            }
+            if (retriesLeft > 0) {
+              let retryTimer = null;
+              const onReady = () => {
+                audioEl.oncanplay = null;
+                if (retryTimer) clearTimeout(retryTimer);
+                attemptPlay(retriesLeft - 1);
+              };
+              audioEl.oncanplay = onReady;
+              retryTimer = setTimeout(() => {
+                audioEl.oncanplay = null;
+                attemptPlay(retriesLeft - 1);
+              }, 350);
+              scheduledTimers.push(retryTimer);
+              return;
+            }
+            runTimedFallback(cue, dur, mySession, markDone);
+          });
+        }
+      };
+      attemptPlay(3);
     } else {
       const dur = Number(cue.estimatedDuration || 8);
       scheduleActions(cue, dur, mySession);
@@ -586,6 +828,7 @@
 
   async function togglePlayPause() {
     await loadTourAssets();
+    if (!tourEnabled || !currentSlideHasTour()) return;
     if (!tourData || !tourData.cues.length) return;
 
     if (isPlaying) {
@@ -598,15 +841,27 @@
       return;
     }
 
-    if (isPaused && audioEl.src && audioEl.currentTime > 0 && audioEl.currentTime < (audioEl.duration || 999)) {
+    if (isPaused && pendingAdvanceIdx !== null) {
+      const targetNext = pendingAdvanceIdx;
+      pendingAdvanceIdx = null;
+      const nextCue = tourData.cues[targetNext];
+      if (nextCue && (!window.DeckEngine || nextCue.slide === window.DeckEngine.getCurrent() + 1 || autoAdvance)) {
+        playCue(targetNext, Boolean(nextCue.slide !== tourData.cues[cueIndex]?.slide));
+        return;
+      }
+    }
+
+    if (isPaused && audioEl.src && !audioEl.ended && audioEl.currentTime > 0 && audioEl.currentTime < (audioEl.duration || 999)) {
       // Resume same cue seamlessly
       isPlaying = true;
       isPaused = false;
       const resumeSession = playSessionId;
       const cue = tourData.cues[cueIndex];
       const dur = Number(audioManifest?.cues?.[cue?.id]?.duration || cue?.estimatedDuration || 12);
+      const remaining = Math.max(1, dur - (audioEl.currentTime || 0));
       updatePlayButton();
       updateCaption(currentCaptionText || activeCaptionTimeline[0]?.text || '');
+      scheduleActions(cue, dur, resumeSession, audioEl.currentTime || 0);
       progressInterval = setInterval(() => {
         if (resumeSession !== playSessionId) return;
         const total = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : dur;
@@ -614,6 +869,12 @@
         if (progressFill) progressFill.style.width = `${ratio * 100}%`;
         setCaptionByProgress(ratio);
       }, 60);
+      const watchdog = setTimeout(() => {
+        if (resumeSession === playSessionId && isPlaying && !audioEl.paused && !audioEl.seeking && audioEl.currentTime >= dur - 0.5) {
+          finishCueAndAdvance(cue, resumeSession);
+        }
+      }, Math.round((remaining + 4.0) * 1000));
+      scheduledTimers.push(watchdog);
       audioEl.play().catch(() => playCue(cueIndex));
       return;
     }
@@ -661,8 +922,19 @@
     });
   }
 
+  if (btnTourEnable) {
+    btnTourEnable.addEventListener('click', () => {
+      tourEnabled = !tourEnabled;
+      if (!tourEnabled && (isPlaying || isPaused)) {
+        stopPlayback(true);
+      }
+      updateTourDockAvailability();
+    });
+  }
+
   // Stop cleanly if the user manually turns the slide while playing
   window.addEventListener('deck:slidechange', () => {
+    updateTourDockAvailability();
     if (isProgrammaticNav) return;
     if (isPlaying || isPaused) {
       stopPlayback(true);
@@ -679,7 +951,10 @@
     const tag = (document.activeElement?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 't' || e.key === 'T') {
+    const key = e.key.toLowerCase();
+    const hasNotes = Boolean(document.getElementById('notesDrawer'));
+    if (key === 'k' || key === 't' || (key === 'p' && !hasNotes)) {
+      e.preventDefault();
       togglePlayPause();
     }
   });
@@ -710,9 +985,13 @@
       if (!cue) return 0;
 
       if (window.DeckEngine && typeof cue.slide === 'number') {
-        isProgrammaticNav = true;
-        window.DeckEngine.goTo(cue.slide - 1);
-        isProgrammaticNav = false;
+        const targetIdx = cue.slide - 1;
+        if (window.DeckEngine.getCurrent() !== targetIdx) {
+          isProgrammaticNav = true;
+          window.DeckEngine.goTo(targetIdx);
+          isProgrammaticNav = false;
+        }
+        syncStepCardsForCue(idx);
       }
 
       activeCaptionTimeline = buildCaptionTimeline(cue);
