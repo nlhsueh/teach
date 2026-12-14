@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 320" width="740" height="320">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <rect x="145" y="18" width="450" height="50" rx="14" fill="#0b3c5d" filter="url(#sh)"/>
+  <text x="370" y="50" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>range(start=1, stop=9, step=2)</text>
+  <line x1="54" y1="150" x2="686" y2="150" stroke="#cbd5e1" stroke-width="3"/>
+  
+      <circle cx="78" cy="150" r="24" fill="#0284c7" stroke="#0b3c5d" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="78" y="157" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>1</text>
+    <path d="M 96 124 Q 150 84 204 124" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arr-g)"/><text x="150" y="96" text-anchor="middle" fill="#059669" font-size="13" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>+2</text>
+      <circle cx="150" cy="150" r="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="150" y="157" text-anchor="middle" fill="#64748b" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>2</text>
+    
+      <circle cx="222" cy="150" r="24" fill="#0284c7" stroke="#0b3c5d" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="222" y="157" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>3</text>
+    <path d="M 240 124 Q 294 84 348 124" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arr-g)"/><text x="294" y="96" text-anchor="middle" fill="#059669" font-size="13" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>+2</text>
+      <circle cx="294" cy="150" r="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="294" y="157" text-anchor="middle" fill="#64748b" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>4</text>
+    
+      <circle cx="366" cy="150" r="24" fill="#0284c7" stroke="#0b3c5d" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="366" y="157" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>5</text>
+    <path d="M 384 124 Q 438 84 492 124" stroke="#059669" stroke-width="2.4" fill="none" marker-end="url(#arr-g)"/><text x="438" y="96" text-anchor="middle" fill="#059669" font-size="13" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>+2</text>
+      <circle cx="438" cy="150" r="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="438" y="157" text-anchor="middle" fill="#64748b" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>6</text>
+    
+      <circle cx="510" cy="150" r="24" fill="#0284c7" stroke="#0b3c5d" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="510" y="157" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>7</text>
+    
+      <circle cx="582" cy="150" r="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="582" y="157" text-anchor="middle" fill="#64748b" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>8</text>
+    
+      <circle cx="654" cy="150" r="24" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" filter="url(#sh)"/>
+      <text x="654" y="157" text-anchor="middle" fill="#dc2626" font-size="18" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>9</text>
+    
+  <text x="78" y="200" text-anchor="middle" fill="#0284c7" font-size="13" font-weight="700">含起點 1</text>
+  <text x="654" y="200" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="700">不含終點 9</text>
+  <rect x="70" y="226" width="600" height="70" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8" filter="url(#sh)"/>
+  <text x="370" y="255" text-anchor="middle" fill="#0b3c5d" font-size="15" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>list(range(1, 9, 2))  ==  [1, 3, 5, 7]</text>
+  <text x="370" y="281" text-anchor="middle" fill="#475569" font-size="13.5" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>倒數寫法：range(5, 0, -1)  ==  [5, 4, 3, 2, 1]</text>
+</g>
+</svg>

@@ -1,228 +1,10 @@
 ---
 marp: true
-theme: gaia
+theme: python-theme
 _class: lead
 paginate: true
-backgroundColor: #f5f5f5
-color: #333
-style: |
-  section {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    padding: 40px;
-    font-size: 24px;
-  }
-  h1 {
-    color: #0b3c5d;
-  }
-  h2 {
-    color: #328cc1;
-  }
-  footer {
-    position: absolute;
-    left: 40px;
-    bottom: 40px;
-    text-align: left;
-    font-size: 0.5em;
-    color: #777;
-  }
-  header {
-    font-size: 0.5em;
-    color: #aaa;
-    text-align: right;
-  }
-  blockquote {
-    background: transparent;
-    border-left: 4px solid #328cc1;
-    margin: 1em 0;
-    padding: 5px 20px;
-    font-style: italic;
-    color: inherit;
-    opacity: 0.85;
-  }
-  blockquote::before {
-    content: none !important;
-  }
-  table {
-    font-size: 20px;
-  }
-  section:has(div.ccq-columns),
-  section:has(div.discussion-columns),
-  section:has(div.fill-blank-columns) {
-    display: flex;
-    flex-direction: column;
-  }
-  div.ccq-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.ccq-text {
-    flex: 70%;
-  }
-  div.ccq-logo {
-    flex: 30%;
-    text-align: center;
-  }
-  div.ccq-logo img {
-    width: 100%;
-    max-width: 180px;
-  }
-  div.discussion-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.discussion-text {
-    flex: 75%;
-    font-size: 1.25em;
-    line-height: 1.4;
-  }
-  div.discussion-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.discussion-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.fill-blank-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.fill-blank-text {
-    flex: 75%;
-  }
-  div.fill-blank-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.fill-blank-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.split64, div.split46, div.split55 {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  div.split64 > div.left {
-    flex: 60%;
-  }
-  div.split64 > div.right {
-    flex: 40%;
-    text-align: center;
-  }
-  div.split64 > div.right img {
-    width: 100%;
-    max-width: 320px;
-  }
-  div.split46 > div.left {
-    flex: 40%;
-  }
-  div.split46 > div.right {
-    flex: 60%;
-    text-align: center;
-  }
-  div.split46 > div.right img {
-    width: 100%;
-    max-width: 480px;
-  }
-  div.split55 > div.left {
-    flex: 50%;
-  }
-  div.split55 > div.right {
-    flex: 50%;
-    text-align: center;
-  }
-  div.split55 > div.right img {
-    width: 100%;
-    max-width: 400px;
-  }
-  section.full-image-slide {
-    padding: 0 !important;
-  }
-  section.full-image-slide::after {
-    display: none !important;
-  }
-  section.full-image-slide header,
-  section.full-image-slide footer {
-    display: none !important;
-  }
-  section.full-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 720px;
-  }
-  section.full-image-slide div.centered-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  section.title-image-slide {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-  }
-  section.title-image-slide h2 {
-    margin-top: 0;
-    margin-bottom: 10px;
-  }
-  section.title-image-slide div.image-wrapper,
-  section.title-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-grow: 1;
-    height: 480px;
-  }
-  section.title-image-slide div.image-wrapper img,
-  section.title-image-slide div.centered-image img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  section.lead {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  section.lead h1 {
-    margin: 0 0 20px 0;
-  }
-  section.lead h2 {
-    margin: 0 0 20px 0;
-  }
-  section.lead p {
-    margin: 0;
-    font-size: 0.7em;
-    line-height: 1.5;
-  }
-  section.lead p strong {
-    display: block;
-    font-size: 1.43em;
-    margin-top: 40px;
-    margin-bottom: 20px;
-  }
-  section.lead footer {
-    display: block !important;
-  }
-  section.lead header {
-    display: none !important;
-  }
-header: 'Python 程式設計 | 第四章：集合物件'
-footer: 'Prof. Nien-Lin Hsueh'
+header: 'Python 程式設計 | Ch 04 容器資料結構'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Python 程式設計](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="ch03s_control.html" title="上一章：Ch 03 流程控制：選擇與迴圈" aria-label="上一章：Ch 03 流程控制：選擇與迴圈">‹</a><a class="footer-ch-nav" href="ch05s_function.html" title="下一章：Ch 05 函式、遞迴與模組" aria-label="下一章：Ch 05 函式、遞迴與模組">›</a></span>'
 ---
 
 # Python 程式設計
@@ -499,8 +281,8 @@ g_last = sorted(grade_data, key=lambda x: x[-1])
 
 ## 4.1.10 == 與 is 的差別 (Equality vs Identity)
 
-- **`==` 運算子**：用來比較兩個物件的**「值 (Value)」是否相等**。
-- **`is` 運算子**：用來比較兩個變數是否指向**「同一個記憶體位址 (Identity / Reference)」**。
+- **`==` 運算子**：用來比較兩個物件的<strong>「值 (Value)」是否相等</strong>。
+- **`is` 運算子**：用來比較兩個變數是否指向<strong>「同一個記憶體位址 (Identity / Reference)」</strong>。
 
 ```python
 grade = [11, 22, 99, 35, 59]
@@ -667,7 +449,7 @@ print(list1, list2)
 
 ## 4.2.1 Tuple 的定義與特性
 
-- 元組（Tuple）使用小括號 `()` 定義，最大的特性是**「不可變性 (Immutable)」**。
+- 元組（Tuple）使用小括號 `()` 定義，最大的特性是<strong>「不可變性 (Immutable)」</strong>。
 - 內容建立後，不能新增、修改、刪除個別元素。主要作為**唯讀的 List**。
 
 ```python
@@ -1160,3 +942,5 @@ for sno, info in stations.items():
     ratio = (available / total) * 100
     print(f"{area} | {name} | 可借: {available} | 充足率: {ratio:.1f}%")
 ```
+
+<script src="python-slide-enhance.js"></script>

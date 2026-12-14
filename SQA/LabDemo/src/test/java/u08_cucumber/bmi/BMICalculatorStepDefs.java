@@ -15,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class BMICalculatorStepDefs {
     private WebDriver driver;
-    private final String testedURL = "http://127.0.0.1:5500/lab/u09_web_testing/bmi.html";
+//    private final String testedURL = "http://127.0.0.1:5500/lab/u09_web_testing/bmi.html";
+
+    private final String testedURL = "http://127.0.0.1:5500/test/resources/bmi.html";
 
     @Before
     public void setUp() {

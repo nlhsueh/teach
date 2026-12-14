@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" width="700" height="420">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <!-- Center Circle -->
+  <circle cx="350" cy="210" r="76" fill="#0b3c5d" filter="url(#sh)"/>
+  <text x="350" y="204" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">Python</text>
+  <text x="350" y="230" text-anchor="middle" fill="#bae6fd" font-size="13">40萬+ PyPI 套件</text>
+
+  <!-- Lines -->
+  <line x1="278" y1="175" x2="195" y2="115" stroke="#328cc1" stroke-width="2.5"/>
+  <line x1="422" y1="175" x2="505" y2="115" stroke="#059669" stroke-width="2.5"/>
+  <line x1="278" y1="245" x2="195" y2="305" stroke="#d97706" stroke-width="2.5"/>
+  <line x1="422" y1="245" x2="505" y2="305" stroke="#7c3aed" stroke-width="2.5"/>
+
+  <!-- Top-Left: Data Science -->
+  <rect x="24" y="34" width="220" height="120" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#sh)"/>
+  <text x="134" y="70" text-anchor="middle" fill="#0b3c5d" font-size="17" font-weight="700">📊 資料科學與分析</text>
+  <text x="134" y="98" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="600">NumPy · Pandas</text>
+  <text x="134" y="122" text-anchor="middle" fill="#475569" font-size="13">Matplotlib · SciPy</text>
+
+  <!-- Top-Right: AI & LLM -->
+  <rect x="456" y="34" width="220" height="120" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2" filter="url(#sh)"/>
+  <text x="566" y="70" text-anchor="middle" fill="#065f46" font-size="17" font-weight="700">🤖 AI 與大型語言模型</text>
+  <text x="566" y="98" text-anchor="middle" fill="#047857" font-size="14" font-weight="600">PyTorch · Scikit-Learn</text>
+  <text x="566" y="122" text-anchor="middle" fill="#475569" font-size="13">google-genai · MCP</text>
+
+  <!-- Bottom-Left: Web & API -->
+  <rect x="24" y="266" width="220" height="120" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2" filter="url(#sh)"/>
+  <text x="134" y="302" text-anchor="middle" fill="#92400e" font-size="17" font-weight="700">🌐 Web 與 API 後端</text>
+  <text x="134" y="330" text-anchor="middle" fill="#b45309" font-size="14" font-weight="600">FastAPI · Flask · Django</text>
+  <text x="134" y="354" text-anchor="middle" fill="#475569" font-size="13">Streamlit 互動儀表板</text>
+
+  <!-- Bottom-Right: Automation & Dev -->
+  <rect x="456" y="266" width="220" height="120" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2" filter="url(#sh)"/>
+  <text x="566" y="302" text-anchor="middle" fill="#5b21b6" font-size="17" font-weight="700">⚙️ 自動化與工程腳本</text>
+  <text x="566" y="330" text-anchor="middle" fill="#6d28d9" font-size="14" font-weight="600">pytest · Playwright</text>
+  <text x="566" y="354" text-anchor="middle" fill="#475569" font-size="13">爬蟲 · 檔案批次 · IoT</text>
+</g>
+</svg>

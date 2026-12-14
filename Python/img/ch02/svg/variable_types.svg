@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <rect x="190" y="16" width="340" height="56" rx="14" fill="#0b3c5d" filter="url(#sh)"/>
+  <text x="360" y="51" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700">Python 四大核心基礎型態</text>
+
+  <g filter="url(#sh)">
+    <rect x="24" y="100" width="322" height="128" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <rect x="42" y="118" width="72" height="32" rx="8" fill="#e0f2fe"/>
+    <text x="78" y="139" text-anchor="middle" fill="#0369a1" font-size="15" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>int</text>
+    <text x="130" y="140" fill="#0b3c5d" font-size="18" font-weight="700">整數 (Integer)</text>
+    <text x="42" y="176" fill="#334155" font-size="14">無小數點、支援任意大數精準運算</text>
+    <text x="42" y="206" fill="#0284c7" font-size="14" font-weight="600" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>age = 20  |  pop = 23_000_000</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="374" y="100" width="322" height="128" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect x="392" y="118" width="72" height="32" rx="8" fill="#ecfdf5"/>
+    <text x="428" y="139" text-anchor="middle" fill="#047857" font-size="15" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>float</text>
+    <text x="480" y="140" fill="#0b3c5d" font-size="18" font-weight="700">浮點數 (Float)</text>
+    <text x="392" y="176" fill="#334155" font-size="14">帶小數點實數（注意二進位微小誤差）</text>
+    <text x="392" y="206" fill="#059669" font-size="14" font-weight="600" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>pi = 3.14159  |  bmi = 22.65</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="24" y="250" width="322" height="128" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <rect x="42" y="268" width="72" height="32" rx="8" fill="#fef3c7"/>
+    <text x="78" y="289" text-anchor="middle" fill="#b45309" font-size="15" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>str</text>
+    <text x="130" y="290" fill="#0b3c5d" font-size="18" font-weight="700">字串 (String)</text>
+    <text x="42" y="326" fill="#334155" font-size="14">成對單／雙引號包覆的文字序列</text>
+    <text x="42" y="356" fill="#b45309" font-size="14" font-weight="600" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>name = "Nick"  |  id = 'D1234'</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="374" y="250" width="322" height="128" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="392" y="268" width="72" height="32" rx="8" fill="#f3e8ff"/>
+    <text x="428" y="289" text-anchor="middle" fill="#6d28d9" font-size="15" font-weight="800" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>bool</text>
+    <text x="480" y="290" fill="#0b3c5d" font-size="18" font-weight="700">布林值 (Boolean)</text>
+    <text x="392" y="326" fill="#334155" font-size="14">邏輯真假（字首大寫：True / False）</text>
+    <text x="392" y="356" fill="#6d28d9" font-size="14" font-weight="600" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>is_pass = True  |  done = False</text>
+  </g>
+</g>
+</svg>

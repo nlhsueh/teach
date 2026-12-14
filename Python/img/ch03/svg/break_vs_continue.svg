@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 340" width="740" height="340">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <!-- break -->
+  <rect x="20" y="24" width="335" height="292" rx="16" fill="#ffffff" stroke="#dc2626" stroke-width="2.2" filter="url(#sh)"/>
+  <rect x="20" y="24" width="335" height="50" rx="16" fill="#dc2626"/>
+  <rect x="20" y="58" width="335" height="16" fill="#dc2626"/>
+  <text x="187" y="56" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>break：緊急煞車，整個跳出</text>
+
+  <g font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="15" font-weight="700">
+    <circle cx="66" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="66" y="146" text-anchor="middle" fill="#065f46">1</text>
+    <circle cx="126" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="126" y="146" text-anchor="middle" fill="#065f46">2</text>
+    <circle cx="186" cy="140" r="22" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/><text x="186" y="146" text-anchor="middle" fill="#dc2626">3</text>
+    <circle cx="246" cy="140" r="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4,3"/><text x="246" y="146" text-anchor="middle" fill="#94a3b8">4</text>
+    <circle cx="306" cy="140" r="22" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="4,3"/><text x="306" y="146" text-anchor="middle" fill="#94a3b8">5</text>
+  </g>
+  <path d="M 186 164 L 186 218" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-r)"/>
+  <rect x="74" y="226" width="226" height="62" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="187" y="252" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">遇到 i == 3 立刻終止迴圈</text>
+  <text x="187" y="274" text-anchor="middle" fill="#b91c1c" font-size="13">4、5 永遠不會執行（只印 1, 2）</text>
+
+  <!-- continue -->
+  <rect x="385" y="24" width="335" height="292" rx="16" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" filter="url(#sh)"/>
+  <rect x="385" y="24" width="335" height="50" rx="16" fill="#0284c7"/>
+  <rect x="385" y="58" width="335" height="16" fill="#0284c7"/>
+  <text x="552" y="56" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>continue：跳過本輪，繼續下一輪</text>
+
+  <g font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace' font-size="15" font-weight="700">
+    <circle cx="431" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="431" y="146" text-anchor="middle" fill="#065f46">1</text>
+    <circle cx="491" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="491" y="146" text-anchor="middle" fill="#065f46">2</text>
+    <circle cx="551" cy="140" r="22" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><text x="551" y="146" text-anchor="middle" fill="#b45309">3</text>
+    <circle cx="611" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="611" y="146" text-anchor="middle" fill="#065f46">4</text>
+    <circle cx="671" cy="140" r="22" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><text x="671" y="146" text-anchor="middle" fill="#065f46">5</text>
+  </g>
+  <path d="M 551 116 Q 581 82 611 114" stroke="#0284c7" stroke-width="2.8" fill="none" marker-end="url(#arr)"/>
+  <rect x="439" y="226" width="226" height="62" rx="10" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="552" y="252" text-anchor="middle" fill="#0b3c5d" font-size="14" font-weight="700">跳過 i == 3 剩餘敘述</text>
+  <text x="552" y="274" text-anchor="middle" fill="#0369a1" font-size="13">接著照常跑 4、5（印 1, 2, 4, 5）</text>
+</g>
+</svg>

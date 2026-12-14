@@ -1,5 +1,6 @@
 {
   "themeSet": [
+    "themes/python-theme.css",
     "../themes/quiz-theme.css",
     "../themes/syllabus-theme.css",
     "../themes/academic-theme.css"

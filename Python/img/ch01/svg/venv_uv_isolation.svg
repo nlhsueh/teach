@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <!-- Global Python Base -->
+  <rect x="190" y="18" width="340" height="62" rx="14" fill="#0b3c5d" filter="url(#sh)"/>
+  <text x="360" y="47" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">系統 Python 3.12+ 核心</text>
+  <text x="360" y="69" text-anchor="middle" fill="#bae6fd" font-size="12">保持乾淨，不隨意全域 pip install</text>
+
+  <path d="M 300 80 L 185 134" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr)"/>
+  <path d="M 420 80 L 535 134" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+  <!-- Project A -->
+  <rect x="24" y="142" width="316" height="196" rx="16" fill="#ffffff" stroke="#0284c7" stroke-width="2" filter="url(#sh)"/>
+  <text x="182" y="176" text-anchor="middle" fill="#0b3c5d" font-size="17" font-weight="700">📁 專案 A：資料分析 (.venv)</text>
+  <rect x="48" y="196" width="268" height="38" rx="8" fill="#e0f2fe"/>
+  <text x="182" y="220" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="600">pandas==2.2 · matplotlib==3.9</text>
+  <rect x="48" y="246" width="268" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="182" y="270" text-anchor="middle" fill="#334155" font-size="13">pyproject.toml + uv.lock</text>
+  <text x="182" y="318" text-anchor="middle" fill="#0284c7" font-size="13" font-weight="600">獨立沙盒，零版本衝突</text>
+
+  <!-- Project B -->
+  <rect x="380" y="142" width="316" height="196" rx="16" fill="#ffffff" stroke="#059669" stroke-width="2" filter="url(#sh)"/>
+  <text x="538" y="176" text-anchor="middle" fill="#065f46" font-size="17" font-weight="700">📁 專案 B：AI 助教 (.venv)</text>
+  <rect x="404" y="196" width="268" height="38" rx="8" fill="#ecfdf5"/>
+  <text x="538" y="220" text-anchor="middle" fill="#047857" font-size="14" font-weight="600">google-genai · fastapi · pydantic</text>
+  <rect x="404" y="246" width="268" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="538" y="270" text-anchor="middle" fill="#334155" font-size="13">pyproject.toml + uv.lock</text>
+  <text x="538" y="318" text-anchor="middle" fill="#059669" font-size="13" font-weight="600">團隊 `uv sync` 一鍵重建</text>
+</g>
+</svg>

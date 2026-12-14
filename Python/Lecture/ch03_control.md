@@ -1,12 +1,11 @@
 Ch03 Logic and control
 ===
 
-![Ch03 邏輯與控制流](../img/ch03/gemini_nb/02_sequential.jpeg)
+![程式三大控制流](../img/ch03/svg/three_control_flows.svg)
 
 我們常常說程式能力好的人具備邏輯的觀念，指的就是這個章節**邏輯運算**。此章節我們分為四個單元來做解說。首先是程式的執行流程，分為三個部分，循序的執行、分支以及迴圈。在上一個章節中，我們已經講解過所謂循序的執行，在這個章節我們會把重點放在分支跟迴圈。
 
 ![控制結構總覽](../img/ch03/01_flowchart_overview.png)
-
 
 什麼是分支呢？舉個例子，今天`如果`我中了樂透大獎，我就買買輛車犒賞自己慶祝一下，`否則` 就買輛假踏車代步。這就是分支的一個涵義。我本來有一個既定的路徑要執行，但是因為`滿足了某一個條件`，所以走了另外一條路徑。這就會講到所謂的 `if else` 的語法。
 
@@ -16,16 +15,13 @@ Ch03 Logic and control
 
 ![範例專案總覽](../img/ch03/02_projects_overview.png)
 
-
 本章內容非常的重要，學習完了這個章節你就會了解電腦的邏輯運算的概念，然後你將具備依照不同的條件，做不同的處理的能力，所以你的程式就會開始變得非常有彈性。
-
 
 ## 3.1 分支
 
-![分支控制結構](../img/ch03/gemini_nb/03_branch.jpeg)
+![if-elif-else 條件順序陷阱](../img/ch03/svg/if_elif_else_flow.svg)
 
 ![if 分支流程圖](../img/ch03/03_branch_if.png)
-
 
 ### 3.1.1 if
 
@@ -92,8 +88,6 @@ print ("end")
 
 ![elif 分支流程圖](../img/ch03/05_branch_elif.png)
 
-
-
 elif 表示 else if, 也就是在 else 之後還有更多的判斷。
 
 ```python
@@ -123,7 +117,6 @@ print ("end")
 - 印出 "end"
 
 根據目前的 `g` 值為 50，第二個條件 `g >= 50` 成立，所以只會執行印出 "almost pass" 以及最後的印出 "end"。
-
 
 #### 巢狀的判斷句
 
@@ -195,7 +188,7 @@ if (young and male):
 
 良好的變數命名是程式碼可讀性和可維護性的關鍵因素之一，它使程式碼更容易理解，降低了出錯的風險，並促進了團隊合作。
 
-![乾淨的條件程式碼](../img/ch03/gemini_nb/05_clean_code.jpeg)
+![巢狀地獄與 Guard Clause 對照](../img/ch03/svg/clean_condition_guard.svg)
 
 ### 3.1.5 小範例
 
@@ -238,10 +231,9 @@ print ('獲得 B 的數量：', B)
 print ('獲得 C 的數量：', C)    
 ```
 
-
 ## 3.2 迴圈
 
-![while 迴圈與 for 迴圈比較](../img/ch03/gemini_nb/09_while_for.jpeg)
+![for 與 while 迴圈選用指南](../img/ch03/svg/while_vs_for.svg)
 ### 3.2.1 while 迴圈
 
 如果我們要累加 1..5:
@@ -293,7 +285,6 @@ print (sum)
 7. 印出 `sum` 的值，即 1 到 100 的所有整數的總和。
 
 最後，這段程式碼會印出總和值，該值是 1 到 100 的所有整數的總和，即 5050。
-
 
 > [!WARNING]
 > **注意無窮迴圈**
@@ -363,7 +354,6 @@ while grade != -999:
 print("total is", sum)
 ```
 
-
 ### 3.2.2 for … in list
 
 雖然 list 在下一章節會正式介紹，但 list 與 for 常常會合用，我們先看一下。
@@ -403,7 +393,6 @@ print ('使用 while 迴圈的總和為', sum)
 7. 印出 `sum` 的值，即列表 `x` 中所有元素的總和。
 
 這段程式碼展示了如何使用 `while` 迴圈和索引 `i` 來迭代處理列表 `x` 中的每個元素，然後計算它們的總和。
-
 
 請注意，Python 中有更簡潔的方式來實現這一目標，例如使用 `for` 迴圈：
 
@@ -454,7 +443,7 @@ The grade of Jie is 86
 
 ### 3.2.3 for range 迴圈
 
-![range 函數的參數](../img/ch03/gemini_nb/08_range.jpeg)
+![range 數線與步長圖解](../img/ch03/svg/range_anatomy.svg)
 
 for ... range 迴圈
 
@@ -475,7 +464,6 @@ for i in range(4):
     print ()    
 ```    
 
-
 range (a, b, c) 三個參數
 
 ```python
@@ -494,11 +482,9 @@ print (sum)
 
 注意：range(10, 1, 1) 會回傳一個空的資料集，因為沒有辦法用 1 來做遞減。
 
-
-
 ### 3.2.4 迴圈的中斷
 
-![分支與迴圈控制控制流](../img/ch03/gemini_nb/14_branch_loop.jpeg)
+![break 與 continue 流程對照](../img/ch03/svg/break_vs_continue.svg)
 
 ```python
 sum = 0
@@ -636,11 +622,7 @@ while True:
 
 ### 3.3.2 用 turtle 套件繪圖
 
-![小烏龜幾何繪圖](../img/ch03/gemini_nb/13_geometric.jpeg)
-
-
 ![小烏龜繪圖幾何](../img/ch03/08_turtle_geom.png)
-
 
 #### 利用 turtle 套件來畫圖
 
@@ -677,7 +659,6 @@ while True:
 tu.end_fill()
 tu.done()
 ```
-
 
 ### 用烏龜畫一個螺旋
 
@@ -731,7 +712,6 @@ else:
 ```
 
 6-7 行的部分，我們想要檢查輸入的內容是不是一個數字，如果不是的話，就透過 isinstance 來檢查是不是整數。但這樣的觀念是錯的，使用者即使輸入 123, 其型態還是字串 str, 所以會造成離不開 while 的無窮迴圈。
-
 
 #### 猜數字範例 v2
 
@@ -792,12 +772,11 @@ while not correct:
 
 這個版本我們把輸入、檢查是否是數字、是否介於 1-100 之間都放在 while 內; 如果不符合就會進行 continue -- 忽略下方的程式碼直接進入到下一個迴圈要求使用者重新輸入。
 
-![第三章總結與練習](../img/ch03/gemini_nb/15_conclusion.jpeg)
+![猜數字遊戲狀態機流程圖](../img/ch03/svg/guess_number_loop.svg)
 
 ## 自我測驗
 
-<!-- id: python-ch03-ccq1 -->
-### **3.4.1 隨堂測驗 (CCQ 1)**
+### **3.4.1 自我測驗 (1)**
 
 ```python
  g = 98
@@ -814,8 +793,6 @@ while not correct:
 - [ ] 印出 Class B
 - [ ] elif 錯誤，應該為 else if
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq1)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -826,8 +803,7 @@ while not correct:
 
 ---
 
-<!-- id: python-ch03-ccq2 -->
-### **3.4.2 隨堂測驗 (CCQ 2)**
+### **3.4.2 自我測驗 (2)**
 
 針對以下程式：
 ```python
@@ -850,8 +826,6 @@ print ("end of report")
 - [ ] 當 g 為 51 時，會印出 almost pass; end of report
 - [ ] 當 g 為 90 時，會印出 pass; good; excellent; end of report
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq2)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -867,8 +841,7 @@ print ("end of report")
 
 ---
 
-<!-- id: python-ch03-ccq3 -->
-### **3.4.3 隨堂測驗 (CCQ 3)**
+### **3.4.3 自我測驗 (3)**
 
 針對以下程式：
 ```python
@@ -883,20 +856,17 @@ print(sum)
 - [ ] 55
 - [ ] 54
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq3)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`45`
-* **詳細解析**：`range(1, 10)` 產生的數列為 $1, 2, 3, 4, 5, 6, 7, 8, 9$（不包含結束值 10）。加總 $1 + 2 + \dots + 9 = 45$。
+* **詳細解析**：`range(1, 10)` 產生的數列為 1, 2, 3, 4, 5, 6, 7, 8, 9（不包含結束值 10）。加總 1 + 2 + … + 9 = 45。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq4 -->
-### **3.4.4 隨堂測驗 (CCQ 4)**
+### **3.4.4 自我測驗 (4)**
 
 針對以下的程式：
 ```python
@@ -912,20 +882,17 @@ print(sum)
 - [ ] 55
 - [ ] 25
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq4)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`20`
-* **詳細解析**：`range(2, 10, 2)` 從 2 開始，每次遞增 2，不包含 10，因此產生的數值為 $2, 4, 6, 8$。加總 $2 + 4 + 6 + 8 = 20$。
+* **詳細解析**：`range(2, 10, 2)` 從 2 開始，每次遞增 2，不包含 10，因此產生的數值為 2, 4, 6, 8。加總 2 + 4 + 6 + 8 = 20。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq5 -->
-### **3.4.5 隨堂測驗 (CCQ 5)**
+### **3.4.5 自我測驗 (5)**
 
 針對以下的程式：
 ```python
@@ -940,24 +907,21 @@ for i in range(4):
 - [ ] 1-2-3-4
 - [ ] -1-2-3-
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq5)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`-1-22-333-`
 * **詳細解析**：
-  * $i=0$：`range(0)` 內層不執行，印出 `-`
-  * $i=1$：`range(1)` 印出 `1`，接著印出 `-` $\rightarrow$ `-1-`
-  * $i=2$：`range(2)` 印出 `22`，接著印出 `-` $\rightarrow$ `-1-22-`
-  * $i=3$：`range(3)` 印出 `333`，接著印出 `-` $\rightarrow$ `-1-22-333-`
+  * i=0：`range(0)` 內層不執行，印出 `-`
+  * i=1：`range(1)` 印出 `1`，接著印出 `-` ➔ `-1-`
+  * i=2：`range(2)` 印出 `22`，接著印出 `-` ➔ `-1-22-`
+  * i=3：`range(3)` 印出 `333`，接著印出 `-` ➔ `-1-22-333-`
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq6 -->
-### **3.4.6 隨堂測驗 (CCQ 6)**
+### **3.4.6 自我測驗 (6)**
 
 針對以下的程式：
 ```python
@@ -974,8 +938,6 @@ elif (g > 80):
 - [ ] 印出 Class B
 - [ ] 印出Good job Class B
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq6)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -986,8 +948,7 @@ elif (g > 80):
 
 ---
 
-<!-- id: python-ch03-ccq7 -->
-### **3.4.7 隨堂測驗 (CCQ 7)**
+### **3.4.7 自我測驗 (7)**
 
 針對以下的程式：
 ```python
@@ -1007,8 +968,6 @@ for v in range(2, 11):
 - [ ] 印出包含 7是質數
 - [ ] 印出包含 6不是質數
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq7)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -1018,15 +977,14 @@ for v in range(2, 11):
 * **詳細解析**：
   * `for ... else` 是 Python 特有的合法語法，當迴圈**正常結束（未被 break 中斷）**時會執行 `else` 區塊。
   * `range(2, 11)` 範圍為 2 到 10，不包含 11。
-  * 當 $v=7$ 時，內層迴圈沒有任何數能整除 7，正常結束進入 `else`，印出 `7 是質數`。
-  * 當 $v=6$ 時，$6 \% 2 == 0$，印出 `6 不是質數` 並 `break` 跳出內層。
+  * 當 v=7 時，內層迴圈沒有任何數能整除 7，正常結束進入 `else`，印出 `7 是質數`。
+  * 當 v=6 時，6 \% 2 == 0，印出 `6 不是質數` 並 `break` 跳出內層。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq8 -->
-### **3.4.8 隨堂測驗 (CCQ 8)**
+### **3.4.8 自我測驗 (8)**
 
 執行後 `sum` 的值為何？
 ```python
@@ -1038,32 +996,27 @@ for i in range(1, 10, 2):
 print (sum)
 ```
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq8)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`4`
-* **詳細解析**：`range(1, 10, 2)` 產生的序列為 $1, 3, 5, 7, 9$。
-  * $i=1$：$sum = 0 + 1 = 1$
-  * $i=3$：$sum = 1 + 3 = 4$
-  * $i=5$：觸發 `break` 跳出迴圈。
+* **詳細解析**：`range(1, 10, 2)` 產生的序列為 1, 3, 5, 7, 9。
+  * i=1：sum = 0 + 1 = 1
+  * i=3：sum = 1 + 3 = 4
+  * i=5：觸發 `break` 跳出迴圈。
   * 因此最後印出的 `sum` 值為 `4`。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq9 -->
-### **3.4.9 隨堂測驗 (CCQ 9)**
+### **3.4.9 自我測驗 (9)**
 
 關於執行時設定中斷點 (breakpoint)，以下何者正確（複選）
 - [ ] 通常用來幫助除錯
 - [ ] 用來跳出迴圈
 - [ ] 可以暫時中斷程式的執行，便於觀察變數的變化
 - [ ] 可以更有效率的提升程式執行的效率
-
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq9)
 
 <details>
 <summary>點擊查看答案與解析</summary>
@@ -1077,8 +1030,7 @@ print (sum)
 
 ---
 
-<!-- id: python-ch03-ccq10 -->
-### **3.4.10 隨堂測驗 (CCQ 10)**
+### **3.4.10 自我測驗 (10)**
 
 以下程式會印出多少個 `*`？
 ```python
@@ -1095,20 +1047,17 @@ while True:
 - [ ] 101
 - [ ] 50
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq10)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`無窮迴圈`
-* **詳細解析**：$n$ 從 1 開始每次加 2，其值序列為 $1, 3, 5, \dots, 99, 101, \dots$，全為奇數，永遠不會等於 100。因此 `if n == 100` 條件永遠不會成立，形成無窮迴圈（Infinite Loop）。
+* **詳細解析**：n 從 1 開始每次加 2，其值序列為 1, 3, 5, …, 99, 101, …，全為奇數，永遠不會等於 100。因此 `if n == 100` 條件永遠不會成立，形成無窮迴圈（Infinite Loop）。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq11 -->
-### **3.4.11 隨堂測驗 (CCQ 11)**
+### **3.4.11 自我測驗 (11)**
 
 針對以下的程式：
 ```python
@@ -1120,24 +1069,21 @@ print (sum)
 ```
 上述的程式執行中，我們依序輸入 100, 98, -999，請問最後印出 `sum` 的值為何？
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq11)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
 * **正確答案**：`-801`
 * **詳細解析**：
-  * 第 1 次輸入 100：$sum = 0 + 100 = 100$
-  * 第 2 次輸入 98：$sum = 100 + 98 = 198$
-  * 第 3 次輸入 -999：$sum = 198 + (-999) = -801$
+  * 第 1 次輸入 100：sum = 0 + 100 = 100
+  * 第 2 次輸入 98：sum = 100 + 98 = 198
+  * 第 3 次輸入 -999：sum = 198 + (-999) = -801
   * 迴圈回到開頭判斷 `grade != -999` 為 False 才跳出，因此旗標值 `-999` 已經被累加進 `sum` 了。
 
 </details>
 
 ---
 
-<!-- id: python-ch03-ccq12 -->
-### **3.4.12 隨堂測驗 (CCQ 12)**
+### **3.4.12 自我測驗 (12)**
 
 針對以下的程式：
 ```python
@@ -1151,8 +1097,6 @@ for i in x:
 - [ ] 1 2 3 4
 - [ ] False False False False
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq12)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -1163,8 +1107,7 @@ for i in x:
 
 ---
 
-<!-- id: python-ch03-ccq13 -->
-### **3.4.13 隨堂測驗 (CCQ 13)**
+### **3.4.13 自我測驗 (13)**
 
 針對以下的程式：
 ```python
@@ -1178,8 +1121,6 @@ x = random.randint(4, 50)
 - [ ] 100
 - [ ] 0
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch03-ccq13)
-
 <details>
 <summary>點擊查看答案與解析</summary>
 
@@ -1187,6 +1128,6 @@ x = random.randint(4, 50)
   * `4`
   * `10`
   * `50`
-* **詳細解析**：Python 的 `random.randint(a, b)` 會回傳一個介於 $a$ 與 $b$ 之間的整數，且**包含兩端點**（即 $4 \le x \le 50$）。因此 4、10、50 都在可能產生的範圍內。
+* **詳細解析**：Python 的 `random.randint(a, b)` 會回傳一個介於 a 與 b 之間的整數，且**包含兩端點**（即 4 ≤ x ≤ 50）。因此 4、10、50 都在可能產生的範圍內。
 
 </details>

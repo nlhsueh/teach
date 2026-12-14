@@ -1,226 +1,10 @@
 ---
 marp: true
-theme: gaia
+theme: python-theme
 _class: lead
 paginate: true
-backgroundColor: #f5f5f5
-color: #333
-style: |
-  section {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    padding: 40px;
-    font-size: 24px;
-  }
-  h1 {
-    color: #0b3c5d;
-  }
-  h2 {
-    color: #328cc1;
-  }
-  footer {
-    position: absolute;
-    left: 40px;
-    bottom: 40px;
-    text-align: left;
-    font-size: 0.5em;
-    color: #777;
-  }
-  header {
-    font-size: 0.5em;
-    color: #aaa;
-    text-align: right;
-  }
-  blockquote {
-    background: transparent;
-    border-left: 4px solid #328cc1;
-    margin: 1em 0;
-    padding: 5px 20px;
-    font-style: italic;
-    color: inherit;
-    opacity: 0.85;
-  }
-  blockquote::before {
-    content: none !important;
-  }
-  table {
-    font-size: 20px;
-  }
-  section:has(div.ccq-columns),
-  section:has(div.discussion-columns),
-  section:has(div.fill-blank-columns) {
-    display: flex;
-    flex-direction: column;
-  }
-  div.ccq-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.ccq-text {
-    flex: 70%;
-  }
-  div.ccq-logo {
-    flex: 30%;
-    text-align: center;
-  }
-  div.ccq-logo img {
-    width: 100%;
-    max-width: 180px;
-  }
-  div.discussion-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.discussion-text {
-    flex: 75%;
-    font-size: 1.25em;
-    line-height: 1.4;
-  }
-  div.discussion-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.discussion-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.fill-blank-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.fill-blank-text {
-    flex: 75%;
-  }
-  div.fill-blank-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.fill-blank-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.split64, div.split46, div.split55 {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  div.split64 > div.left {
-    flex: 60%;
-  }
-  div.split64 > div.right {
-    flex: 40%;
-    text-align: center;
-  }
-  div.split64 > div.right img {
-    width: 100%;
-    max-width: 320px;
-  }
-  div.split46 > div.left {
-    flex: 40%;
-  }
-  div.split46 > div.right {
-    flex: 60%;
-    text-align: center;
-  }
-  div.split46 > div.right img {
-    width: 100%;
-    max-width: 480px;
-  }
-  div.split55 > div.left {
-    flex: 50%;
-  }
-  div.split55 > div.right {
-    flex: 50%;
-    text-align: center;
-  }
-  div.split55 > div.right img {
-    width: 100%;
-    max-width: 400px;
-  }
-  section.full-image-slide {
-    padding: 0 !important;
-  }
-  section.full-image-slide::after {
-    display: none !important;
-  }
-  section.full-image-slide header,
-  section.full-image-slide footer {
-    display: none !important;
-  }
-  section.full-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 720px;
-  }
-  section.full-image-slide div.centered-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  section.title-image-slide {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-  }
-  section.title-image-slide h2 {
-    margin-top: 0;
-    margin-bottom: 10px;
-  }
-  section.title-image-slide div.image-wrapper,
-  section.title-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-grow: 1;
-    height: 480px;
-  }
-  section.title-image-slide div.image-wrapper img,
-  section.title-image-slide div.centered-image img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  section.lead {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  section.lead h1 {
-    margin: 0 0 20px 0;
-  }
-  section.lead h2 {
-    margin: 0 0 20px 0;
-  }
-  section.lead p {
-    margin: 0;
-    font-size: 0.7em;
-    line-height: 1.5;
-  }
-  section.lead p strong {
-    color: #328cc1;
-  }
-  footer {
-    position: absolute;
-    left: 40px;
-    bottom: 40px;
-    text-align: left;
-  }
-  section.lead header {
-    display: none !important;
-  }
+header: 'Python 程式設計 | Ch 12 Web 網站與 API 開發'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Python 程式設計](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="ch11s_game.html" title="上一章：Ch 11 遊戲程式設計" aria-label="上一章：Ch 11 遊戲程式設計">‹</a></span>'
 ---
 
 # Python Web 開發基礎 (Flask)
@@ -753,3 +537,64 @@ if __name__ == '__main__':
 <div class="image-wrapper">
   <img src="../img/ch12/gemini_nb/Modern_Flask_Web_Development.015.jpeg" alt="本章 Web 開發實務與最佳實踐總結" />
 </div>
+
+---
+
+<!-- header: '12.6 現代 Python Web 生態：FastAPI 與 Streamlit' -->
+
+## 12.6 現代 Python Web 三大主力比較
+
+| 框架 | 核心特色 | 最適合場景 |
+| :--- | :--- | :--- |
+| **Flask** | 極簡、自由度高、容易理解 HTTP 與 Jinja2 底層 | 教學入門、小型傳統網頁 |
+| **FastAPI** | Type Hints ＋ Pydantic 自動驗證、非同步效能、自動產生 `/docs` 互動文件 | 現代後端 API、AI 服務端點 |
+| **Streamlit** | **免寫 HTML / CSS / JS**，純 Python 20 行打造互動網頁 | 資料視覺化儀表板、LLM 應用原型 |
+
+---
+
+<!-- header: '12.6 現代 Python Web 生態：FastAPI 與 Streamlit' -->
+
+## FastAPI 與 Streamlit 極簡實戰對照
+
+<div class="two-columns">
+<div class="card">
+
+### ⚡ FastAPI（自動 Swagger 文件）
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Student(BaseModel):
+    name: str
+    score: int
+
+@app.post("/api/students")
+async def add(s: Student):
+    return {"ok": True, "data": s}
+```
+
+</div>
+<div class="card">
+
+### 📊 Streamlit（純 Python 互動儀表板）
+
+```python
+import streamlit as st
+import pandas as pd
+
+st.title("學生成績儀表板")
+min_s = st.slider("最低分", 0, 100, 60)
+df = pd.DataFrame({
+    "姓名": ["小明", "小華", "小美"],
+    "分數": [85, 52, 93]
+})
+st.dataframe(df[df["分數"] >= min_s])
+```
+
+</div>
+</div>
+
+<script src="python-slide-enhance.js"></script>

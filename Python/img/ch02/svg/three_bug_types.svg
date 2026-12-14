@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 340" width="740" height="340">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <g filter="url(#sh)">
+    <rect x="20" y="28" width="220" height="284" rx="16" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+    <rect x="20" y="28" width="220" height="54" rx="16" fill="#dc2626"/>
+    <rect x="20" y="66" width="220" height="16" fill="#dc2626"/>
+    <text x="130" y="62" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">1. 語法錯誤 Syntax</text>
+    <text x="130" y="114" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="700">程式根本無法啟動</text>
+    <rect x="38" y="134" width="184" height="44" rx="8" fill="#fef2f2"/>
+    <text x="130" y="161" text-anchor="middle" fill="#b91c1c" font-size="13" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>if x &gt; 5  # 漏冒號</text>
+    <text x="130" y="214" text-anchor="middle" fill="#334155" font-size="13">常見：漏括號、全形標點、</text>
+    <text x="130" y="236" text-anchor="middle" fill="#334155" font-size="13">縮排錯誤</text>
+    <text x="130" y="284" text-anchor="middle" fill="#059669" font-size="13" font-weight="700">難度：★☆☆ 最好抓</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="260" y="28" width="220" height="284" rx="16" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+    <rect x="260" y="28" width="220" height="54" rx="16" fill="#d97706"/>
+    <rect x="260" y="66" width="220" height="16" fill="#d97706"/>
+    <text x="370" y="62" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">2. 執行期錯誤 Runtime</text>
+    <text x="370" y="114" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">跑到一半突然崩潰</text>
+    <rect x="278" y="134" width="184" height="44" rx="8" fill="#fef3c7"/>
+    <text x="370" y="161" text-anchor="middle" fill="#b45309" font-size="13" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>10 / 0 · int("abc")</text>
+    <text x="370" y="214" text-anchor="middle" fill="#334155" font-size="13">常見：ZeroDivisionError、</text>
+    <text x="370" y="236" text-anchor="middle" fill="#334155" font-size="13">ValueError、TypeError</text>
+    <text x="370" y="284" text-anchor="middle" fill="#d97706" font-size="13" font-weight="700">難度：★★☆ 看 Traceback</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="500" y="28" width="220" height="284" rx="16" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/>
+    <rect x="500" y="28" width="220" height="54" rx="16" fill="#7c3aed"/>
+    <rect x="500" y="66" width="220" height="16" fill="#7c3aed"/>
+    <text x="610" y="62" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">3. 邏輯錯誤 Logic</text>
+    <text x="610" y="114" text-anchor="middle" fill="#5b21b6" font-size="14" font-weight="700">沒報錯，但答案算錯！</text>
+    <rect x="518" y="134" width="184" height="44" rx="8" fill="#f3e8ff"/>
+    <text x="610" y="161" text-anchor="middle" fill="#6d28d9" font-size="13" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>avg = a + b / 2</text>
+    <text x="610" y="214" text-anchor="middle" fill="#334155" font-size="13">常見：忘加括號、公式寫反、</text>
+    <text x="610" y="236" text-anchor="middle" fill="#334155" font-size="13">邊界條件漏判</text>
+    <text x="610" y="284" text-anchor="middle" fill="#dc2626" font-size="13" font-weight="700">難度：★★★ 最隱蔽最危險</text>
+  </g>
+</g>
+</svg>

@@ -4,7 +4,7 @@ Ch02 程式結構
 
 ## 2.1 程式的基本架構：輸入、處理、輸出
 
-![程式的基本架構 (IPO)](../img/ch02/gemini_nb/02_IPO.jpeg)
+![程式的基本架構 (IPO)](../img/ch02/svg/ipo_pipeline.svg)
 
 我們先來看一個典型的程式處理架構，包含輸入、處理、輸出：
 
@@ -39,7 +39,6 @@ print (name + "'s BMI is", BMI)
 * 雖然在 Python 中不須特別指名型態，但每個變數是有形態的
 * 注意變數的型態、命名規則、命名慣例
 
-
 ```python
 ## 變數的命名與宣告
 x = 100
@@ -53,11 +52,8 @@ name, eng, math, phy = "Nick", 92, 88, 32
 
 ### 2.2.2 命名規則
 
-![變數命名規則](../img/ch02/gemini_nb/03_naming.jpeg)
-
 主要由英文，數字，_ 所構成
 例如 employee_code, employee_code2, employeeCode 等
-
 
 * 不可數字開始: 3employee 錯誤
 * 不可使用特殊字元
@@ -73,7 +69,6 @@ name, eng, math, phy = "Nick", 92, 88, 32
 and = 1     # Error, and 是保留字
 @employ = 1 # Error, 不可包含 @ 特殊字
 ```
-
 
 有意義的命名很重要：
 
@@ -100,8 +95,7 @@ assert     else       import     pass
 break      except     in         raise
 ```
 
-<!-- id: python-ch02-ccq1 -->
-### **2.2.3 隨堂測驗**
+### **2.2.3 自我測驗**
 
 **第一題**
 
@@ -136,10 +130,8 @@ D) `pi`
 
 ---
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq1)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **答案與回饋**
 
@@ -156,10 +148,9 @@ D) `pi`
 
 ### 2.2.4 變數型態
 
-![常見的變數型態](../img/ch02/gemini_nb/04_var_types.jpeg)
+![Python 四大基礎資料型態](../img/ch02/svg/variable_types.svg)
 
 變數型態是程式語言中用來**分類資料**的標籤。你可以把它想像成一個貼在儲存資料的盒子（變數）上的標籤，這個標籤明確地告訴電腦這個盒子裡裝的是什麼種類的東西。
-
 
 **為什麼需要變數型態？**
 
@@ -220,7 +211,7 @@ Python 會根據你賦予的值**自動推斷**變數的型態，但背後的型
 * **布林值 (Boolean, `bool`)**
     只有兩種可能：**`True`** (真) 或 **`False`** (假)，主要用於邏輯判斷。
 
-    ![布林值](../img/ch02/gemini_nb/05_boolean.jpeg)
+    
     ```python
     is_registered = True
     has_error = False
@@ -302,7 +293,6 @@ isinstance(2==2, bool)   # True
 
 `isinstance` 若直翻為中文是 `是實體` 的意思，因為 `float` 等型態都是一種類別，而數值 `2`, `"two"` 等是一個實體，`isinstance`就是用來檢驗一個實體是否歸屬於該類別的方法。這個在後面的章節（物件導向設計）會有更詳細的解說。
 
-
 #### 型態轉換
 
 ```python
@@ -324,8 +314,7 @@ bool('two')   # 非空字串     => True
 bool([2])     # 非空串列     => True
 ```
 
-<!-- id: python-ch02-ccq2 -->
-### **2.2.5 隨堂測驗 (CCQ 2)**
+### **2.2.5 自我測驗 (2)**
 
 **問題**
 
@@ -339,10 +328,8 @@ B) `False True`
 C) `True False`
 D) `True True`
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq2)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：B) `False True`**
 
@@ -353,8 +340,6 @@ D) `True True`
 </details>
 
 ### 進階：電腦的秘密語言：深入理解 ASCII
-
-![ASCII 編碼系統](../img/ch02/gemini_nb/06_ASCII.jpeg)
 
 我們在程式中理所當然地使用 `'A'`, `'B'`, `'!'` 等字元，但你有沒有想過，電腦內部是如何儲存這些符號的？
 
@@ -433,7 +418,6 @@ print(f"'{current_char}' 的下一個字母是 '{next_char}'")
 # 輸出: 'C' 的下一個字母是 'D'
 ```
 
-
 > [!NOTE]
 > :football: 寫一個程式，利用 ord() 及 chr() 和迴圈印出 a-z 26 個字母。
 >
@@ -461,8 +445,6 @@ for i in range(a_code, a_code+26):
 
 </details>
 
-
-
 ## 2.3 基本運算
 
 ### 2.3.1 算術運算
@@ -485,7 +467,6 @@ for i in range(a_code, a_code+26):
 
 這些運算子用於執行基本的數學運算，並且可以用於不同的變數和數值。舉例說明了每個運算子的用法和效果。請注意，Python中的除法（`/`）通常返回浮點數結果，即使操作數是整數。如果需要整數結果，可以使用整數除法（`//`）。
 
-
 ```python
 # 數值運算
 10 + 4        # 14    
@@ -502,8 +483,6 @@ math.ceil(10.1)
 ```
 
 #### round(): 四捨六入五成雙 
-
-![銀行家捨入法 round()](../img/ch02/gemini_nb/07_round.jpeg)
 
 在 Python 中，`round()` 是一個常用於四捨五入的內建函式，但它的運作規則與我們在小學學的「四捨五入」不完全相同。Python 採用的是一種在科學與金融計算上更為精確的標準，稱為 **「銀行家捨入法」** (Banker's Rounding)，也常被稱為 **「四捨六入五成雙」**。
 
@@ -573,8 +552,7 @@ print ('共需 {} 天 {} 小時 {} 分 {} 秒 '.format(days, h, m, s))
 共需 13.0 天 1 小時 47 分 45 秒 
 ```
 
-<!-- id: python-ch02-ccq3 -->
-### **2.3.1.1 隨堂測驗 (CCQ 3)**
+### **2.3.1.1 自我測驗 (3)**
 
 **問題**
 
@@ -588,10 +566,8 @@ B) `2 3`
 C) `2 4`
 D) `2.5 3`
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq3)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：C) `2 4`**
 
@@ -603,7 +579,7 @@ D) `2.5 3`
 
 ### 2.3.2 字串運算
 
-![字串運算與操作](../img/ch02/gemini_nb/08_string_manipulation.jpeg)
+![字串正負索引與切片圖解](../img/ch02/svg/string_slicing.svg)
 
 以下是 Python 中用於字串操作的運算子：
 
@@ -684,8 +660,7 @@ hello 的值並沒有變, 依然是： Hello, Nick
 
 這些字串函式可用於對字串進行各種操作，如大小寫轉換、剪切、替換、拆分等。這些範例演示了每個函式的基本用法。
 
-<!-- id: python-ch02-ccq4 -->
-### **2.3.2.1 隨堂測驗 (CCQ 4)**
+### **2.3.2.1 自我測驗 (4)**
 
 **問題**
 
@@ -696,10 +671,8 @@ B) `"pyth"`
 C) `"ytho"`
 D) `"y"`
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq4)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：A) `"yth"`**
 
@@ -736,7 +709,7 @@ a >= b            # False
 ```python
 ## 邏輯運算
 
-![邏輯運算子 (and, or, not)](../img/ch02/gemini_nb/09_logical_op.jpeg)
+![關係與邏輯運算子圖解](../img/ch02/svg/logic_gates.svg)
 a = 11 > 2        # True
 b = 1 > 9         # False
 X = a and b       # True and False => False
@@ -751,8 +724,7 @@ print (isStudent and isKid)  # False
 print (isStudent or isKid)   # True
 ```
 
-<!-- id: python-ch02-ccq5 -->
-### **2.3.3.1 隨堂測驗 (CCQ 5)**
+### **2.3.3.1 自我測驗 (5)**
 
 **問題**
 
@@ -768,10 +740,8 @@ B) `True`
 C) `None`
 D) `TypeError`
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq5)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：B) `True`**
 
@@ -864,8 +834,6 @@ print ('你們相差', (age2-age1), '歲')
 
 #### eval() 
 
-![eval() 函式用途](../img/ch02/gemini_nb/10_eval.jpeg)
-
 `eval()` 是一個更方便解析輸入數字的方法。我們不需要透過 split() 與 int 兩道程序：
 
 ```python
@@ -882,7 +850,7 @@ print (age1, age2, type(age1))
 
 ### 2.4.2 輸出
 
-![字串格式化與排版](../img/ch02/gemini_nb/11_formating.jpeg)
+![f-string 格式化語法拆解](../img/ch02/svg/fstring_formatting.svg)
 
 使用 print("輸出文字") 來輸出文字。如果提示字和變數要一起出現，可以用 `,` 來區隔。例如 `print('Your name is', name)`。但如果多個變數出現在一個句子中，單用 `,` 來連接會很麻煩。
 
@@ -961,7 +929,6 @@ The number is  4.12, is that ok?
 
 `:5.12f` 也可以改為 `0:5.12f`, 其中 0 表示後方第 0 個變數，也就是 x。當後方有多個變數時，我們可以把這個索引值加上。
 
-
 ### 2.4.3 逃脫字元
 
 字串用 `" "` 來包裹起來，如果字串裡面包含 `"` 該如何處理？
@@ -985,7 +952,6 @@ message = "Hello,\nWorld!"
 ```
 
 這樣的設置將使`message`變數包含一個換行，將"Hello,"和"World!"分成兩行。
-
 
 ```python
 # escape code
@@ -1044,8 +1010,6 @@ x3 = s.split(',')              # 回傳 ['I like Python'] (字串中無 ','，�
 
 #### with 的用法
 
-![with open 檔案處理](../img/ch02/gemini_nb/12_with_op.jpeg)
-
 > 透過 print to file 建立一個 grade.txt 來記錄成績。
 
 利用 with 區塊來做開檔，檔案建立後會自動關檔：
@@ -1093,10 +1057,7 @@ with open("grade.txt", "r") as f2:
    print ("{} 的國英數成績是: {},{},{}, 平均為: {:5.1f}".format(st2, st2a, st2b, st2c, st2d))
 ```
 
-
-
-<!-- id: python-ch02-ccq6 -->
-### **2.4.5.1 隨堂測驗 (CCQ 6)**
+### **2.4.5.1 自我測驗 (6)**
 
 **問題**
 
@@ -1107,10 +1068,8 @@ B) 能自動將寫入的資料進行壓縮，節省硬碟空間。
 C) 無論程式區塊是否正常執行完畢或發生異常，都會自動安全地關閉檔案。
 D) 能夠自動修正程式碼中的語法錯誤。
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch02-ccq6)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：C) 無論程式區塊是否正常執行完畢或發生異常，都會自動安全地關閉檔案。**
 
@@ -1121,7 +1080,7 @@ D) 能夠自動修正程式碼中的語法錯誤。
 
 ## 2.5 程式錯誤
 
-![程式錯誤類型 (Bugs)](../img/ch02/gemini_nb/13_bugs.jpeg)
+![程式三大錯誤類型對照](../img/ch02/svg/three_bug_types.svg)
 
 以下是使用Markdown表格方式呈現的程式碼錯誤類型的說明：
 
@@ -1161,7 +1120,6 @@ print (area)
 
 上面的程式雖然不會有執行的錯誤了，但有語法的錯誤：`**` 代表的是次方，我們本來要寫的是 `radius*radius`。如果測試時 radius 的值是 1或2, 還不會發現錯誤呢。修改如下：
 
-
 ```python
 # bad code: not easy to maintain
 radius = float(input("The radius? "))
@@ -1182,11 +1140,7 @@ print (area)
 輕鬆一下
 > :sunglasses: 遇到錯誤千萬不要只是註解掉該錯誤，要認真除錯啊
 
-
-
 ## 2.6 程式的註解
-
-![程式註解 (Comments)](../img/ch02/gemini_nb/14_comment.jpeg)
 
 以下是已移除範例的Python註解方式的表格：
 
@@ -1195,7 +1149,6 @@ print (area)
 | 行內註解（Inline Comment） | `#`                | 在一行程式碼中使用 `#` 來添加註解。註解位於程式碼行的尾部。     |
 | 單行註解（Single-Line Comment） | `#` 開頭           | 使用 `#` 在一行中添加單行註解。通常在程式碼行上方。             |
 | 多行註解（Multi-Line Comment） | `'''` 或 `"""` 包裹  | 使用三引號 `'''` 或 `"""` 包裹多行註解，通常用於多行說明。 |
-
 
 ```python
 '''
@@ -1232,8 +1185,6 @@ for i in range(1, r+1):
 
 ## 2.7 程式練習
 
-![程式生命週期與實作](../img/ch02/gemini_nb/15_lifecycle.jpeg)
-
 > [!NOTE]
 > :basketball: Ex01 OJ 面積與周長
 > 描述：
@@ -1269,7 +1220,6 @@ print (p) # 此行勿改
 
 </details>
 
-
 > [!NOTE]
 > OJ 星期幾
 > 已知某個月的一號是星期1, 輸入該月的日期，請回答是星期幾。注意若為星期日，則為星期 7，也就是答案落在1,2,... 7 其中一個值。
@@ -1285,7 +1235,6 @@ print(ans)
 ```
 
 </details>
-
 
 > [!NOTE]
 > OJ 溫度轉換
@@ -1314,7 +1263,6 @@ print (f) # 此行勿改。f 為輸出之華氏
 ```
 
 </details>
-
 
 > [!NOTE]
 > OJ 計算距離

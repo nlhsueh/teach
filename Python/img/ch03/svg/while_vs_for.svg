@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <rect x="20" y="24" width="325" height="292" rx="16" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" filter="url(#sh)"/>
+  <rect x="20" y="24" width="325" height="52" rx="16" fill="#0284c7"/>
+  <rect x="20" y="60" width="325" height="16" fill="#0284c7"/>
+  <text x="182" y="57" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>for 迴圈（已知次數 / 容器）</text>
+  <text x="182" y="112" text-anchor="middle" fill="#0b3c5d" font-size="15" font-weight="700">何時優先使用？</text>
+  <text x="48" y="148" fill="#334155" font-size="14">• 明確知道要跑 N 次：range(10)</text>
+  <text x="48" y="178" fill="#334155" font-size="14">• 走訪字串、List、檔案每一行</text>
+  <text x="48" y="208" fill="#334155" font-size="14">• 不易忘記更新計數器（最安全）</text>
+  <rect x="44" y="236" width="276" height="56" rx="10" fill="#e0f2fe"/>
+  <text x="182" y="260" text-anchor="middle" fill="#0369a1" font-size="13.5" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>for i in range(1, 101):</text>
+  <text x="182" y="280" text-anchor="middle" fill="#0369a1" font-size="13" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>    total += i</text>
+
+  <rect x="375" y="24" width="325" height="292" rx="16" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2" filter="url(#sh)"/>
+  <rect x="375" y="24" width="325" height="52" rx="16" fill="#7c3aed"/>
+  <rect x="375" y="60" width="325" height="16" fill="#7c3aed"/>
+  <text x="537" y="57" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>while 迴圈（未知次數 / 條件）</text>
+  <text x="537" y="112" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="700">何時優先使用？</text>
+  <text x="403" y="148" fill="#334155" font-size="14">• 不知道使用者會猜幾次才猜中</text>
+  <text x="403" y="178" fill="#334155" font-size="14">• 等到輸入 'quit' 才結束系統</text>
+  <text x="403" y="208" fill="#dc2626" font-size="14" font-weight="600">• ⚠️ 務必確保條件終將變 False</text>
+  <rect x="399" y="236" width="276" height="56" rx="10" fill="#f3e8ff"/>
+  <text x="537" y="260" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="700" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>while cmd != "quit":</text>
+  <text x="537" y="280" text-anchor="middle" fill="#5b21b6" font-size="13" font-family='"Fira Code", "JetBrains Mono", Menlo, Consolas, monospace'>    cmd = input("&gt;&gt;&gt; ")</text>
+</g>
+</svg>

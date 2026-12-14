@@ -42,8 +42,8 @@ Ch10 Artificial Intelligence & LLM Application
 * **溫度 (Temperature, `temp`)**：控制機率分佈的平滑度。
   - `temp` 越接近 0：模型回答越確定、死板，每次呼叫的結果幾乎一樣（適合寫程式、計算、問答）。
   - `temp` 越接近 1（或大於 1）：模型回答越有創意、發散，具有隨機性（適合寫小說、腦力激盪）。
-* **Top-K**：限制模型只能在機率最高的 $K$ 個 Token 中挑選下一個字。
-* **Top-P (Nucleus Sampling)**：限制模型只能在累積機率值達到 $P$ 的最小 Token 集合中挑選。例如 `top_p = 0.9`，代表模型只考慮累積機率加總前 90% 的單字。
+* **Top-K**：限制模型只能在機率最高的 K 個 Token 中挑選下一個字。
+* **Top-P (Nucleus Sampling)**：限制模型只能在累積機率值達到 P 的最小 Token 集合中挑選。例如 `top_p = 0.9`，代表模型只考慮累積機率加總前 90% 的單字。
 
 ---
 
@@ -84,9 +84,11 @@ D) 將溫度設為 -1.0。
 
 為了保護隱私安全，我們**絕不可將 API 金鑰直接寫死在程式碼中**。正確的做法是將金鑰存放在系統的環境變數中。
 
-請在終端機安裝 Google 官方 SDK：
+請在終端機安裝 Google 新一代官方統一 SDK（舊版 `google-generativeai` 已停止維護）：
 ```bash
-pip install google-generativeai
+pip install google-genai
+# 或使用現代套件管理工具 uv：
+uv add google-genai
 ```
 
 在 macOS/Linux 終端機設定環境變數：
@@ -94,33 +96,28 @@ pip install google-generativeai
 export GEMINI_API_KEY="你的_Gemini_API_Key"
 ```
 
-在 Windows 終端機 (Cmd) 設定環境變數：
-```cmd
-set GEMINI_API_KEY="你的_Gemini_API_Key"
+在 Windows 終端機 (PowerShell) 設定環境變數：
+```powershell
+$env:GEMINI_API_KEY="你的_Gemini_API_Key"
 ```
 
 ### 10.2.2 呼叫生成模型
 
 ![基礎文字生成呼叫](../img/ch10/gemini_nb/Python_AI_Agent_Engineering.007.jpeg)
 
-以下是基本的 Gemini API 呼叫示範。它會自動從作業系統環境變數中取得金鑰：
+以下是使用新版 `google-genai` SDK 呼叫 Gemini 2.5 Flash 的標準寫法。`genai.Client()` 會自動從環境變數 `GEMINI_API_KEY` 載入金鑰：
 
 ```python
-import os
-import google.generativeai as genai
+from google import genai
 
-# 1. 從環境變數讀取 API Key 並設定
-api_key = os.environ.get("GEMINI_API_KEY")
-if not api_key:
-    raise ValueError("找不到 GEMINI_API_KEY 環境變數，請先設定它！")
+# 1. 建立 Client（自動讀取環境變數 GEMINI_API_KEY）
+client = genai.Client()
 
-genai.configure(api_key=api_key)
-
-# 2. 初始化 Gemini 1.5 Flash 模型 (速度快、成本低，非常適合日常任務)
-model = genai.GenerativeModel('gemini-1.5-flash')
-
-# 3. 呼叫生成內容
-response = model.generate_content("請用簡單的三句話向大眾解釋什麼是物聯網 (IoT)。")
+# 2. 呼叫 Gemini 2.5 Flash 模型（速度快、推論強、適合日常開發）
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents="請用簡單的三句話向大眾解釋什麼是物聯網 (IoT)。"
+)
 
 print("=== Gemini 回覆 ===")
 print(response.text)
@@ -136,7 +133,10 @@ print(response.text)
 當模型產生的答案很長時，等待模型生成完全部內容可能需要十幾秒，這會讓使用者覺得程式當機。我們可以使用 `generate_content_stream` 實作動態的「打字效果」：
 
 ```python
-response = model.generate_content("請寫一首關於機器人學習彈鋼琴的短詩。", stream=True)
+response = client.models.generate_content_stream(
+    model="gemini-2.5-flash",
+    contents="請寫一首關於機器人學習彈鋼琴的短詩。"
+)
 
 print("=== 串流輸出 (打字機效果) ===")
 for chunk in response:
@@ -149,17 +149,17 @@ print("\n")
 
 ![多輪對話歷史記憶](../img/ch10/gemini_nb/Python_AI_Agent_Engineering.009.jpeg)
 
-若使用 `generate_content`，每次呼叫都是獨立的（無狀態的），模型不記得先前的對話。為了維持對話脈絡，我們可以使用 `start_chat` 建立一個連貫的對話工作階段：
+若使用 `generate_content`，每次呼叫都是獨立的（無狀態的），模型不記得先前的對話。為了維持對話脈絡，我們可以使用 `client.chats.create` 建立一個連貫的對話工作階段：
 
 ```python
 # 啟動具有記憶功能的對話 Session
-chat = model.start_chat(history=[])
+chat = client.chats.create(model="gemini-2.5-flash")
 
 # 第一輪對話
-response = chat.send_message("哈囉！我是輔仁大學電機系一年級的學生張小明。")
+response = chat.send_message("哈囉！我是逢甲大學資訊工程學系一年級的學生張小明。")
 print(f"AI: {response.text}")
 
-# 第二輪對話 (不提到姓名與學校，測試記憶)
+# 第二輪對話 (不提到姓名與科系，測試記憶)
 response = chat.send_message("請幫我規劃適合我目前科系的 Python 學習計畫。")
 print(f"\nAI: {response.text}")
 ```
@@ -175,39 +175,51 @@ print(f"\nAI: {response.text}")
 Gemini 原生支援多模態輸入，我們可以同時傳入圖片與文字提示詞，讓它分析圖中內容：
 
 ```python
-# 模擬載入一個圖片物件 (此處需要 pillow 套件: pip install pillow)
+# 模擬載入一個圖片物件 (需要 pillow 套件: pip install pillow)
 from PIL import Image
-import io
 
-# 此範例隨機建立一個純色圖像代替實體圖像檔案，方便運行
-img = Image.new('RGB', (300, 200), color = 'blue')
+# 建立純色範例圖像代替實體檔案，方便直接運行
+img = Image.new("RGB", (300, 200), color="blue")
 
 # 呼叫多模態生成
-response = model.generate_content([
-    "這是一張圖片，請告訴我這張圖片的主色調是什麼？並用英文形容這種藍色給人什麼感覺。",
-    img
-])
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents=[
+        "這是一張圖片，請告訴我這張圖片的主色調是什麼？並用英文形容這種藍色給人什麼感覺。",
+        img
+    ]
+)
 
 print("=== 多模態圖片分析結果 ===")
 print(response.text)
 ```
 
-### 10.3.2 結構化輸出 JSON 模式 (JSON Mode)
+### 10.3.2 結構化輸出 JSON 模式與 Pydantic Schema
 
 ![強制輸出JSON模式](../img/ch10/gemini_nb/Python_AI_Agent_Engineering.011.jpeg)
 
-當我們需要將 LLM 接上後台系統（如自動生成資料庫欄位）時，我們必須保證模型回傳的格式是純 JSON，且不包含任何額外的廢話（如 "Here is the JSON:"）。我們可以通過 `response_mime_type` 強制規定輸出格式：
+當我們需要將 LLM 接上後台系統（如自動寫入資料庫）時，必須保證模型回傳合法的純 JSON。新版 `google-genai` 更支援直接傳入 **Pydantic Schema** 強制驗證欄位型別：
 
 ```python
-import json
+from google.genai import types
+from pydantic import BaseModel
 
-# 配置輸出格式為 application/json
-response = model.generate_content(
-    "請隨機列出三個台北市的景點，並回傳成一個 JSON 陣列，每個元素包含：name, type, description。",
-    generation_config={"response_mime_type": "application/json"}
+class Attraction(BaseModel):
+    name: str
+    type: str
+    description: str
+
+# 配置結構化 JSON 輸出並套用 Schema 驗證
+response = client.models.generate_content(
+    model="gemini-2.5-flash",
+    contents="請列出三個台中的代表性景點。",
+    config=types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=list[Attraction]
+    )
 )
 
-print("=== 獲得的 JSON 字串 ===")
+print("=== 獲得的結構化 JSON 字串 ===")
 raw_json = response.text
 print(raw_json)
 
@@ -370,55 +382,53 @@ D) 自動將輸入的程式碼進行最佳化編譯。
 ```python
 import os
 import sys
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 def run_cli_agent():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
+    if not os.environ.get("GEMINI_API_KEY"):
         print("[錯誤] 請先設定 GEMINI_API_KEY 環境變數！")
         sys.exit(1)
-        
-    genai.configure(api_key=api_key)
-    
+
+    client = genai.Client()
+
     # 定義系統提示詞 (System Instruction)，強制規範模型的行為模式與語氣
     helper_instruction = """
-    你是一位專業的 Python 程式設計課程助教。你的任務是協助資電學院的學生學習 Python。
-    當學生提出程式問題或貼上錯誤代碼時：
+    你是一位專業的 Python 程式設計課程助教。你的任務是協助大學生學習 Python。
+    當學生提出程式問題或貼上錯誤程式碼時：
     1. 不要直接給出完整的正確答案。
     2. 引導學生思考程式中的邏輯漏洞，並給出提示。
     3. 語氣必須親切、帶有鼓勵性，使用正體中文回答。
     """
-    
-    model = genai.GenerativeModel(
-        model_name='gemini-1.5-flash',
-        system_instruction=helper_instruction
+
+    chat = client.chats.create(
+        model="gemini-2.5-flash",
+        config=types.GenerateContentConfig(
+            system_instruction=helper_instruction
+        )
     )
-    
-    # 建立對話 Session
-    chat = model.start_chat(history=[])
-    
+
     print("=" * 50)
-    print("  FJU EE Python Course - CLI AI Agent 助教已上線")
+    print("  Python 程式設計 - CLI AI Agent 助教已上線")
     print("  輸入 'exit' 或 'quit' 可關閉系統")
     print("=" * 50)
-    
+
     while True:
         try:
             user_input = input("\n[學生] >>> ").strip()
             if not user_input:
                 continue
-            if user_input.lower() in ['exit', 'quit']:
+            if user_input.lower() in ["exit", "quit"]:
                 print("\n[助教] 再見！寫程式加油！")
                 break
-                
+
             print("\n[助教] 回答中：", end="", flush=True)
-            
-            # 呼叫串流發送，展現打字效果
-            response = chat.send_message(user_input, stream=True)
-            for chunk in response:
+
+            # 呼叫串流發送，展現打字機效果
+            for chunk in chat.send_message_stream(user_input):
                 print(chunk.text, end="", flush=True)
             print()
-            
+
         except KeyboardInterrupt:
             print("\n\n[助教] 系統強行結束，祝學習愉快！")
             break
@@ -426,6 +436,18 @@ def run_cli_agent():
             print(f"\n[系統錯誤] 發生異常：{e}")
             break
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     run_cli_agent()
 ```
+
+---
+
+## 10.6 現代 AI 工程新趨勢：Agentic Workflow、MCP 與 Vibe Coding
+
+隨著大型語言模型進入代理人（Agent）時代，Python 開發者的角色也正從「手寫每一行語法」轉變為「設計規格、串接工具並驗證品質的系統工程師」：
+
+| 核心概念 | 說明與實務意義 |
+| :--- | :--- |
+| **Agentic Workflow（代理人工作流）** | 讓 LLM 不只回答一次，而是「規劃 ➔ 呼叫工具 ➔ 觀察結果 ➔ 自我修正」的多步驟迴圈，完成查資料、寫程式與跑測試等任務。 |
+| **MCP（Model Context Protocol）** | 如同 AI 世界的 USB-C 標準介面，讓不同 AI 模型能用統一協定安全連接資料庫、檔案系統、GitHub 與企業內部 API。 |
+| **Vibe Coding 與工程驗證** | 用自然語言驅動 AI 快速產生 Python 原型；但**工程責任仍在人類開發者**——必須搭配 `pytest` 單元測試、型別檢查與 Code Review 確保程式碼安全可靠。 |

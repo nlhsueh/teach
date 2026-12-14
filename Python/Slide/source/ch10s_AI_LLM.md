@@ -1,226 +1,10 @@
 ---
 marp: true
-theme: gaia
+theme: python-theme
 _class: lead
 paginate: true
-backgroundColor: #f5f5f5
-color: #333
-style: |
-  section {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    padding: 40px;
-    font-size: 24px;
-  }
-  h1 {
-    color: #0b3c5d;
-  }
-  h2 {
-    color: #328cc1;
-  }
-  footer {
-    position: absolute;
-    left: 40px;
-    bottom: 40px;
-    text-align: left;
-    font-size: 0.5em;
-    color: #777;
-  }
-  header {
-    font-size: 0.5em;
-    color: #aaa;
-    text-align: right;
-  }
-  blockquote {
-    background: transparent;
-    border-left: 4px solid #328cc1;
-    margin: 1em 0;
-    padding: 5px 20px;
-    font-style: italic;
-    color: inherit;
-    opacity: 0.85;
-  }
-  blockquote::before {
-    content: none !important;
-  }
-  table {
-    font-size: 20px;
-  }
-  section:has(div.ccq-columns),
-  section:has(div.discussion-columns),
-  section:has(div.fill-blank-columns) {
-    display: flex;
-    flex-direction: column;
-  }
-  div.ccq-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.ccq-text {
-    flex: 70%;
-  }
-  div.ccq-logo {
-    flex: 30%;
-    text-align: center;
-  }
-  div.ccq-logo img {
-    width: 100%;
-    max-width: 180px;
-  }
-  div.discussion-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.discussion-text {
-    flex: 75%;
-    font-size: 1.25em;
-    line-height: 1.4;
-  }
-  div.discussion-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.discussion-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.fill-blank-columns {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-    margin-top: auto;
-    margin-bottom: auto;
-  }
-  div.fill-blank-text {
-    flex: 75%;
-  }
-  div.fill-blank-logo {
-    flex: 25%;
-    text-align: center;
-  }
-  div.fill-blank-logo img {
-    width: 100%;
-    max-width: 150px;
-  }
-  div.split64, div.split46, div.split55 {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  div.split64 > div.left {
-    flex: 60%;
-  }
-  div.split64 > div.right {
-    flex: 40%;
-    text-align: center;
-  }
-  div.split64 > div.right img {
-    width: 100%;
-    max-width: 320px;
-  }
-  div.split46 > div.left {
-    flex: 40%;
-  }
-  div.split46 > div.right {
-    flex: 60%;
-    text-align: center;
-  }
-  div.split46 > div.right img {
-    width: 100%;
-    max-width: 480px;
-  }
-  div.split55 > div.left {
-    flex: 50%;
-  }
-  div.split55 > div.right {
-    flex: 50%;
-    text-align: center;
-  }
-  div.split55 > div.right img {
-    width: 100%;
-    max-width: 400px;
-  }
-  section.full-image-slide {
-    padding: 0 !important;
-  }
-  section.full-image-slide::after {
-    display: none !important;
-  }
-  section.full-image-slide header,
-  section.full-image-slide footer {
-    display: none !important;
-  }
-  section.full-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 720px;
-  }
-  section.full-image-slide div.centered-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  section.title-image-slide {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-  }
-  section.title-image-slide h2 {
-    margin-top: 0;
-    margin-bottom: 10px;
-  }
-  section.title-image-slide div.image-wrapper,
-  section.title-image-slide div.centered-image {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-grow: 1;
-    height: 480px;
-  }
-  section.title-image-slide div.image-wrapper img,
-  section.title-image-slide div.centered-image img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-  }
-  section.lead {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-  section.lead h1 {
-    margin: 0 0 20px 0;
-  }
-  section.lead h2 {
-    margin: 0 0 20px 0;
-  }
-  section.lead p {
-    margin: 0;
-    font-size: 0.7em;
-    line-height: 1.5;
-  }
-  section.lead p strong {
-    color: #328cc1;
-  }
-  footer {
-    position: absolute;
-    left: 40px;
-    bottom: 40px;
-    text-align: left;
-  }
-  section.lead header {
-    display: none !important;
-  }
+header: 'Python 程式設計 | Ch 10 人工智慧與 LLM 應用'
+footer: '[nlh·teach](https://nlhsueh.github.io/teach/) · [Python 程式設計](../../index.html) <span class="footer-nav-group"><a class="footer-ch-nav" href="ch09s_machine_learning.html" title="上一章：Ch 09 機器學習入門" aria-label="上一章：Ch 09 機器學習入門">‹</a><a class="footer-ch-nav" href="ch11s_game.html" title="下一章：Ch 11 遊戲程式設計" aria-label="下一章：Ch 11 遊戲程式設計">›</a></span>'
 ---
 
 # Python 人工智慧與 LLM 應用
@@ -328,13 +112,11 @@ style: |
 
 - **金鑰安全保護**：
   - 嚴禁將金鑰寫死，必須存放在系統環境變數中，使用 `os.environ.get("GEMINI_API_KEY")` 來載入。
-- **Google 官方 SDK**：
-  - 套件名稱為 `google-generativeai`。
-- **開發技巧**：
-  - **串流輸出 (Streaming Response)**：
-    - `generate_content_stream()`：展示打字機動態刷新效果，優化使用者體驗。
-  - **多輪對話歷史 (Chat Session)**：
-    - `start_chat()`：在記憶體中維護前後對話狀態。
+- **Google 新一代官方 SDK**：
+  - 安裝套件 `google-genai`（舊版 `google-generativeai` 已停止維護），建立 `client = genai.Client()` 自動讀取環境變數。
+- **核心呼叫方式（Gemini 2.5 Flash）**：
+  - **串流輸出**：`client.models.generate_content_stream()` 即時打字機效果。
+  - **多輪對話歷史**：`client.chats.create(model="gemini-2.5-flash")` 自動維護對話脈絡。
 
 ---
 
@@ -382,9 +164,8 @@ style: |
 
 - **多模態辨識 (Multimodality)**：
   - Gemini 可原生同時處理文字提示詞與 PIL 影像圖片輸入。
-- **結構化 JSON 輸出模式 (JSON Mode)**：
-  - 設定 `generation_config={"response_mime_type": "application/json"}`。
-  - 強制模型回傳可被 `json.loads` 解析的合法格式，方便對接系統資料庫。
+- **結構化 JSON 輸出與 Pydantic Schema**：
+  - 透過 `types.GenerateContentConfig(response_mime_type="application/json", response_schema=MyModel)` 強制回傳符合型別規格的 JSON。
 - **工具調用 (Function Calling)**：
   - 讓 LLM 自動識別使用者意圖，決定何時呼叫本地 Python 自訂工具函數並擷取對應參數。
 
@@ -537,3 +318,19 @@ style: |
 <div class="image-wrapper">
   <img src="../img/ch10/gemini_nb/Python_AI_Agent_Engineering.014.jpeg" alt="終端機AI助理代理人專案" />
 </div>
+
+---
+
+<!-- header: '10.6 現代 AI 工程新趨勢' -->
+
+## 10.6 Agentic Workflow、MCP 與 Vibe Coding
+
+| 現代趨勢 | 核心概念與 Python 工程師定位 |
+| :--- | :--- |
+| **Agentic Workflow** | 讓模型自主規劃 ➔ 呼叫工具 ➔ 觀察結果 ➔ 自我修正的多步閉環。 |
+| **MCP (Model Context Protocol)** | AI 世界的 USB-C 標準介面，統一安全連接資料庫、檔案與外部 API。 |
+| **Vibe Coding ＋ 工程驗證** | 用自然語言驅動 AI 快速生成原型，並以 `pytest` 與 Code Review 守住品質底線。 |
+
+> 💡 **AI 時代的關鍵心法**：會下提示詞只是起點；懂架構、能驗證、善用工具鏈才是不可取代的工程師。
+
+<script src="python-slide-enhance.js"></script>

@@ -529,4 +529,46 @@ def get_students_json():
 
 ---
 
+## 12.6 現代 Python Web 生態：FastAPI 與 Streamlit
+
+學會 Flask 掌握 Web 請求與路由原理後，在現代實務開發中還有兩套非常受歡迎的 Python Web 框架：
+
+| 框架 | 定位與強項 | 最適合場景 |
+| :--- | :--- | :--- |
+| **Flask** | 極簡微框架，容易理解 HTTP 與模板底層機制 | 教學入門、中小型傳統網站、自訂架構 |
+| **FastAPI** | 結合 Type Hints 與 Pydantic，原生非同步且自動產出 Swagger (`/docs`) API 文件 | 現代 RESTful API、微服務、AI 模型後端 |
+| **Streamlit** | **零 HTML / CSS / JS**，純 Python 數十行即可打造互動介面 | 資料分析儀表板、機器學習與 LLM Demo |
+
+### 1. FastAPI：型別安全＋自動互動文件
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Student(BaseModel):
+    name: str
+    score: int
+
+@app.post("/api/students")
+async def create_student(student: Student):
+    return {"status": "ok", "data": student}
+# 啟動：uv run uvicorn app:app --reload
+# 瀏覽器打開 http://127.0.0.1:8000/docs 即可測試互動式 API 文件！
+```
+
+### 2. Streamlit：純 Python 打造資料與 AI 互動網頁
+```python
+import streamlit as st
+import pandas as pd
+
+st.title("📊 學生成績互動儀表板")
+min_score = st.slider("篩選最低分數", 0, 100, 60)
+df = pd.DataFrame({"姓名": ["小明", "小華", "小美"], "分數": [85, 52, 93]})
+st.dataframe(df[df["分數"] >= min_score])
+# 啟動：uv run streamlit run dashboard.py
+```
+
+---
+
 ![本章 Web 開發實務與最佳實踐總結](../img/ch12/gemini_nb/Modern_Flask_Web_Development.015.jpeg)

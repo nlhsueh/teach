@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+<defs>
+  <filter id="sh" x="-8%" y="-8%" width="116%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10"/>
+  </filter>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+</defs>
+<g font-family='-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif'>
+  <!-- Top Hub -->
+  <rect x="210" y="18" width="340" height="68" rx="16" fill="#0b3c5d" filter="url(#sh)"/>
+  <text x="380" y="48" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="700">運算思維 Computational Thinking</text>
+  <text x="380" y="72" text-anchor="middle" fill="#bae6fd" font-size="13">結構化解決任何領域複雜問題的四大基石</text>
+
+  <!-- Connector Lines -->
+  <path d="M 380 86 L 380 120 M 105 120 L 655 120 M 105 120 L 105 152 M 288 120 L 288 152 M 472 120 L 472 152 M 655 120 L 655 152" stroke="#328cc1" stroke-width="2.5" fill="none"/>
+
+  <!-- 4 Cards -->
+  <g filter="url(#sh)">
+    <rect x="20" y="156" width="170" height="218" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <circle cx="105" cy="196" r="22" fill="#e0f2fe"/>
+    <text x="105" y="203" text-anchor="middle" fill="#0284c7" font-size="20" font-weight="800">1</text>
+    <text x="105" y="242" text-anchor="middle" fill="#0b3c5d" font-size="18" font-weight="700">問題拆解</text>
+    <text x="105" y="263" text-anchor="middle" fill="#64748b" font-size="12">Decomposition</text>
+    <text x="105" y="298" text-anchor="middle" fill="#334155" font-size="13">將龐大問題切成</text>
+    <text x="105" y="318" text-anchor="middle" fill="#334155" font-size="13">獨立、易解的子任務</text>
+    <text x="105" y="352" text-anchor="middle" fill="#0284c7" font-size="12" font-weight="600">例：音樂祭分組籌辦</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="203" y="156" width="170" height="218" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <circle cx="288" cy="196" r="22" fill="#ecfdf5"/>
+    <text x="288" y="203" text-anchor="middle" fill="#059669" font-size="20" font-weight="800">2</text>
+    <text x="288" y="242" text-anchor="middle" fill="#0b3c5d" font-size="18" font-weight="700">模式識別</text>
+    <text x="288" y="263" text-anchor="middle" fill="#64748b" font-size="12">Pattern Recognition</text>
+    <text x="288" y="298" text-anchor="middle" fill="#334155" font-size="13">觀察重複規律、</text>
+    <text x="288" y="318" text-anchor="middle" fill="#334155" font-size="13">共同特徵與趨勢</text>
+    <text x="288" y="352" text-anchor="middle" fill="#059669" font-size="12" font-weight="600">例：氣壓濕度預測降雨</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="387" y="156" width="170" height="218" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+    <circle cx="472" cy="196" r="22" fill="#fef3c7"/>
+    <text x="472" y="203" text-anchor="middle" fill="#d97706" font-size="20" font-weight="800">3</text>
+    <text x="472" y="242" text-anchor="middle" fill="#0b3c5d" font-size="18" font-weight="700">抽象化</text>
+    <text x="472" y="263" text-anchor="middle" fill="#64748b" font-size="12">Abstraction</text>
+    <text x="472" y="298" text-anchor="middle" fill="#334155" font-size="13">過濾雜訊細節、</text>
+    <text x="472" y="318" text-anchor="middle" fill="#334155" font-size="13">只保留核心本質</text>
+    <text x="472" y="352" text-anchor="middle" fill="#d97706" font-size="12" font-weight="600">例：簡化捷運路網圖</text>
+  </g>
+
+  <g filter="url(#sh)">
+    <rect x="570" y="156" width="170" height="218" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <circle cx="655" cy="196" r="22" fill="#f3e8ff"/>
+    <text x="655" y="203" text-anchor="middle" fill="#7c3aed" font-size="20" font-weight="800">4</text>
+    <text x="655" y="242" text-anchor="middle" fill="#0b3c5d" font-size="18" font-weight="700">演算法設計</text>
+    <text x="655" y="263" text-anchor="middle" fill="#64748b" font-size="12">Algorithm Design</text>
+    <text x="655" y="298" text-anchor="middle" fill="#334155" font-size="13">制定明確、有序、</text>
+    <text x="655" y="318" text-anchor="middle" fill="#334155" font-size="13">可重複執行的步驟</text>
+    <text x="655" y="352" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="600">例：標準化食譜流程</text>
+  </g>
+</g>
+</svg>

@@ -1,4 +1,4 @@
-# **Ch01 導論**
+# **Unit 1 導論與環境建置**
 
 ## **1.1 程式語言：驅動現代世界的基礎能力**
 
@@ -44,7 +44,7 @@
 
 許多人認為，隨著 ChatGPT 這類強大 AI 的出現，似乎只要會「下指令 (Prompting)」，就不再需要寫程式了。這其實是一個誤解。在 AI 時代，程式語言的重要性不減反增，它將你從單純的 **AI 使用者**，提升為能夠駕馭 AI 的**創造者**。
 
-![The AI Paradox: AI User vs AI Creator](../img/ch01/gemini_nb/Modern_Code_Mastery.003.jpeg)
+![AI 時代：單純使用者 vs 系統創造者](../img/ch01/svg/ai_user_vs_creator.svg)
 
 > **「學習寫程式能拓展你的心智，幫助你更好地思考。它創造了一種我認為在所有領域都有幫助的思維模式。」**
 >
@@ -62,20 +62,13 @@
 
 學習寫程式，最核心的收穫並不是背誦特定語法，而是培養**運算思維 (Computational Thinking)**。運算思維是一種結構化的思考方法，幫助我們在面對任何領域的複雜問題時，都能有條不紊地找出精準的解決方案。
 
-![Computational Thinking 跨領域賦能](../img/ch01/gemini_nb/Modern_Code_Mastery.006.jpeg)
+![運算思維四大基石](../img/ch01/svg/computational_thinking.svg)
 
 運算思維包含以下四大核心基石：
 
-```
-                    ┌─────────────────────────┐
-                    │  運算思維 (Computational)│
-                    │         Thinking        │
-                    └────────────┬────────────┘
-         ┌───────────────┬───────┴───────┬───────────────┐
-         ▼               ▼               ▼               ▼
-   1. 問題拆解      2. 模式識別      3. 抽象化       4. 演算法設計
-  (Decomposition)   (Pattern Rec.)  (Abstraction)     (Algorithm)
-```
+| 1. 問題拆解 (Decomposition) | 2. 模式識別 (Pattern Rec.) | 3. 抽象化 (Abstraction) | 4. 演算法設計 (Algorithm) |
+| :---: | :---: | :---: | :---: |
+| 將複雜問題切分為獨立子問題 | 找出重複出現的規律與特徵 | 過濾細節、聚焦核心本質 | 制定明確可重複的執行步驟 |
 
 1. **問題拆解 (Decomposition)**：
    * **定義**：將一個龐大、模糊、令人望而生畏的複雜問題，拆解成若干個小型、獨立且易於處理的子問題。
@@ -101,7 +94,7 @@
 
 Python 由吉多·范羅蘇姆 (Guido van Rossum) 於 1989 年聖誕節期間創造。他期望打造一個兼具 ABC 語言的優雅強大，又避免其封閉性的新語言。Python 的命名靈感則來自他喜愛的 BBC 喜劇《蒙提·派森的飛行馬戲團》(Monty Python's Flying Circus)。
 
-![The Universal Origin: Python 的起源與應用生態](../img/ch01/gemini_nb/Modern_Code_Mastery.004.jpeg)
+![Python 跨領域生態全景](../img/ch01/svg/python_ecosystem.svg)
 
 如今，Python 已連續多年在 TIOBE 與 Stack Overflow 開發者調查中蟬聯**全球最受歡迎的程式語言第一名**，其主要優勢如下：
 
@@ -137,7 +130,7 @@ import this
 
 這套哲學時刻提醒開發者：**程式碼被閱讀的次數，遠多於被撰寫的次數。** 寫出結構清晰、易讀易懂的程式碼，是每一位 Python 工程師的終極追求。
 
-![The Zen of Python](../img/ch01/gemini_nb/Modern_Code_Mastery.005.jpeg)
+![編譯式與直譯式語言流程對照](../img/ch01/svg/compiled_vs_interpreted.svg)
 
 ---
 
@@ -145,13 +138,8 @@ import this
 
 為了深刻理解 Python 的運作本質，我們需要了解電腦是如何讀懂人類寫下的程式碼。電腦硬體 (CPU) 只能識別二進制的機器碼 (`0` 與 `1`)，將人類可讀的原始碼轉換為機器碼的方式主要分為兩大陣營：
 
-```
-【編譯語言 (如 C/C++)】：
-原始碼 (hello.c) ──[ 編譯器 Compiler ]──> 執行檔 (hello.exe / 機器碼) ──> CPU 高速執行
-
-【直譯語言 (如 Python)】：
-原始碼 (hello.py) ──> 位元組碼 (.pyc) ──[ 直譯器 Python VM ]──> 逐行轉譯並即時執行
-```
+> - **編譯語言（如 C/C++）**：原始碼 (`hello.c`) ➔ `[ 編譯器 Compiler ]` ➔ 執行檔 (`hello.exe` / 機器碼) ➔ CPU 高速執行
+> - **直譯語言（如 Python）**：原始碼 (`hello.py`) ➔ 位元組碼 (`.pyc`) ➔ `[ 直譯器 Python VM ]` ➔ 逐行轉譯並即時執行
 
 | 比較維度 | 編譯語言 (Compiled Languages) | 直譯語言 (Interpreted Languages) |
 | :--- | :--- | :--- |
@@ -165,8 +153,7 @@ Python 採用「位元組碼 (Bytecode) + 虛擬機 (PVM)」的混合架構，�
 
 ---
 
-<!-- id: python-ch01-ccq1 -->
-### **1.2.4 隨堂測驗 (CCQ 1)**
+### **1.2.4 自我測驗 (1)**
 
 **問題**
 
@@ -177,10 +164,8 @@ B) 編譯語言通常執行效能極高，但修改程式碼後必須重新編�
 C) Python 直譯器可以直接讓硬體 CPU 執行純英文字串，完全不需經過任何轉譯過程。
 D) 編譯語言天生不具備型別檢查機制，直譯語言則在編譯期即鎖死型別。
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch01-ccq1)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：B) 編譯語言通常執行效能極高，但修改程式碼後必須重新編譯；Python 則支援逐行直譯，具備隨改隨測與極佳的跨平台開發彈性。**
 
@@ -220,7 +205,7 @@ Python 自 1989 年問世以來，經歷了數個重大里程碑。了解這些�
 
 工欲善其事，必先利其器。現代 Python 開發工具大致可分為三大類：
 
-![The Modern Developer Toolkit](../img/ch01/gemini_nb/Modern_Code_Mastery.007.jpeg)
+![現代 Python 開發工具決策圖](../img/ch01/svg/dev_toolkit.svg)
 
 1. **線上雲端環境 (Cloud / Web)**：
    * **Google Colab**：Google 提供的免費雲端 Jupyter Notebook，具備「免安裝」、「開箱即用資料科學套件」、「免費 GPU 算力」及內建 Gemini AI 輔助功能，是初學者探索程式設計的最佳起點。
@@ -239,9 +224,6 @@ Python 自 1989 年問世以來，經歷了數個重大里程碑。了解這些�
 ### **1.3.3 初學者的兩條安裝路徑**
 
 對於初學者來說，有兩種主要的路徑可以選擇：**使用線上開發環境**或**在自己的電腦上安裝**。
-
-![The Setup Decision Tree](../img/ch01/gemini_nb/Modern_Code_Mastery.008.jpeg)
-
 
 #### **路徑一：線上開發環境 (Google Colab)**
 
@@ -265,7 +247,7 @@ Python 自 1989 年問世以來，經歷了數個重大里程碑。了解這些�
 
 當你熟悉了基本語法後，建立本地開發環境是讓你成為更專業開發者的下一步。我們的推薦組合是 **Python 官方核心 + Visual Studio Code (VS Code) 編輯器 + Microsoft Python 擴充套件**。
 
-![Local Setup Architecture](../img/ch01/gemini_nb/Modern_Code_Mastery.009.jpeg)
+![虛擬環境與 uv 專案隔離](../img/ch01/svg/venv_uv_isolation.svg)
 
 ##### **安裝前的準備：檢查電腦是否已安裝 Python**
 
@@ -298,7 +280,6 @@ Python 自 1989 年問世以來，經歷了數個重大里程碑。了解這些�
 ##### **第一階段：安裝或更新 Python 核心程式**
 
 若檢查後發現需要安裝或更新，請依照以下步驟操作：
-
 
 1. **Windows 系統安裝指南**：
    * **下載 Python**：前往 Python 官方網站 [https://www.python.org](https://www.python.org)，將滑鼠移到 `Downloads` 選單上，點擊 `Download for Windows` 下的 **Python [最新版本號]** 按鈕。
@@ -360,10 +341,19 @@ pip install pandas requests
 deactivate
 ```
 
+> [!TIP]
+> **現代主流工具推薦：`uv`（極速專案與套件管理器）**
+> 實務團隊現已廣泛採用 Rust 打造的 **`uv`** 取代傳統 `venv` + `pip`，安裝速度提升 10～100 倍，並自動以 `pyproject.toml` 與 `uv.lock` 鎖定版本：
+> ```bash
+> uv init my_project        # 建立專案與 pyproject.toml
+> cd my_project
+> uv add pandas requests    # 自動建 .venv 並極速安裝套件
+> uv run main.py            # 免手動 activate 直接在虛擬環境執行
+> ```
+
 ---
 
-<!-- id: python-ch01-ccq2 -->
-### **1.3.5 隨堂測驗 (CCQ 2)**
+### **1.3.5 自我測驗 (2)**
 
 **問題**
 
@@ -374,10 +364,8 @@ B) 系統會顯示「'python' 不是內部或外部命令、可執行的程式�
 C) 安裝程式會自動格式化硬碟。
 D) Python 程式碼中的字串會全部變成亂碼。
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch01-ccq2)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：B) 系統會顯示「'python' 不是內部或外部命令...」**
 
@@ -398,8 +386,6 @@ D) Python 程式碼中的字串會全部變成亂碼。
 ### **1.4.1 通用的程式學習心法**
 
 這些是歷久不衰的學習原則，無論科技如何演進，它們都是建立扎實程式能力的基石。
-
-![The Timeless Learning Mindset](../img/ch01/gemini_nb/Modern_Code_Mastery.010.jpeg)
 
 **1. 動手實作，拒絕只讀不動**
 程式設計是一種技能，而非純粹的知識，如同游泳或騎自行車，無法光靠看書學會。你必須親身投入，讓肌肉和大腦形成記憶。
@@ -427,8 +413,6 @@ D) Python 程式碼中的字串會全部變成亂碼。
 
 在 AI 工具普及的今天，學習方式正在發生革命性的變化。聰明的學習者不再是從零開始，而是站在 AI 的肩膀上，將精力專注於更高層次的思考。
 
-![Learning in the AI Generation](../img/ch01/gemini_nb/Modern_Code_Mastery.011.jpeg)
-
 **1. 重新定義實作：從「被動接收」到「主動探究」**
 AI 工具可以瞬間生成程式碼，但真正的學習始於你對這份答案的「反思」與「探究」。
 * **把 AI 當成起點，而非終點**：當 AI 給你一段可運行的程式碼時，不要就此滿足。你的任務是去理解它、質疑它。
@@ -445,8 +429,6 @@ AI 徹底改變了除錯的體驗，它能針對你的程式碼提供極具上�
 >
 > **優質的提問：「我正在學習 Python，我寫了一段函式希望能計算購物車的總金額。這是我目前的程式碼 (貼上程式碼)。我期望它輸出 500，但它卻輸出了 300，而且沒有任何錯誤訊息。請問我的邏輯可能錯在哪裡？」**
 一個好的提問應該包含：**背景、目標、已有的嘗試、期望與實際結果的差異**。
-
-![Anatomy of a Perfect Prompt](../img/ch01/gemini_nb/Modern_Code_Mastery.012.jpeg)
 
 **4. 專注於高層次思維：問題拆解與系統設計**
 當 AI 能處理越來越多底層的語法實作時，人類開發者的價值便體現在更高層次的抽象思考能力上。
@@ -501,8 +483,6 @@ AI 徹底改變了除錯的體驗，它能針對你的程式碼提供極具上�
 
 我們理解，純粹的線上自學有時會讓人感到孤獨與挫折，尤其是在程式卡關、求助無門的時候。為了解決這個痛點，本課程提供了一個結合「線上解題系統 (Online Judge)」與「AI 輔助」的獨特學習環境—— **Smart Coding Tutor**。
 
-![Smart Coding Tutor Framework](../img/ch01/gemini_nb/Modern_Code_Mastery.013.jpeg)
-
 #### **什麼是「線上解題系統 (Online Judge, OJ)」？**
 
 你可以把 OJ 想像成一位嚴格、公正且 24 小時待命的程式作業批改老師：
@@ -523,8 +503,6 @@ AI 徹底改變了除錯的體驗，它能針對你的程式碼提供極具上�
 * **引導式提示 (Scaffolding Hints)**：AI 不會直接給出標準程式碼剝奪你的思考機會，而是點出邏輯漏洞，例如：「*你的迴圈變數在每次迭代時都沒有增加，這會導致無窮迴圈喔！*」
 * **概念盲點自動推薦**：根據你的錯誤模式，動態推薦對應章節的觀念補充教材。
 * **智慧適應性路徑**：當你順利通關後，自動推薦難度適中的下一道挑戰題。
-
-![Personalizing the Path 個人化學習路徑](../img/ch01/gemini_nb/Modern_Code_Mastery.014.jpeg)
 
 ---
 
@@ -557,8 +535,7 @@ AI 徹底改變了除錯的體驗，它能針對你的程式碼提供極具上�
 
 ---
 
-<!-- id: python-ch01-ccq3 -->
-### **1.5.3 隨堂測驗 (CCQ 3)**
+### **1.5.3 自我測驗 (3)**
 
 **問題**
 
@@ -569,10 +546,8 @@ B) Python 的函式名稱對英文大小寫極度敏感，內建的輸出函式�
 C) 字串必須用三個雙引號包覆才合法。
 D) Python 不支援在字串中印出繁體中文字元。
 
-[課堂互動](https://nlhsueh.github.io/nickedupocket/#/student/python-ch01-ccq3)
-
 <details>
-<summary>點擊查看【隨堂測驗】答案與解析</summary>
+<summary>點擊查看【自我測驗】答案與解析</summary>
 
 **正確答案：B) Python 對英文大小寫極度敏感，內建輸出函式為全小寫的 `print`。**
 

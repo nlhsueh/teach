@@ -24,7 +24,7 @@ Ch08 Python Engineering Applications
 
 在電路分析中，解線性聯立方程式是最基礎的工作。我們透過基爾霍夫電壓定律 (KVL) 或電流定律 (KCL)，可以將電路表示成矩陣形式：
 
-$$A \cdot I = B \quad \text{或} \quad A \cdot V = B$$
+A · I = B    或    A · V = B
 
 #### 電路實例分析
 考慮以下含有三個獨立網目的電路，其網目方程式如下：
@@ -35,8 +35,8 @@ $$\begin{aligned}
 0 \cdot I_1 - R_4 I_2 + (R_4 + R_5) I_3 &= -V_2
 \end{aligned}$$
 
-假設電阻值為 $R_1=5\,\Omega$, $R_2=10\,\Omega$, $R_3=15\,\Omega$, $R_4=20\,\Omega$, $R_5=25\,\Omega$。
-電源電壓為 $V_1=24\,\text{V}$, $V_2=12\,\text{V}$。
+假設電阻值為 R<sub>1</sub>=5 Ω, R<sub>2</sub>=10 Ω, R<sub>3</sub>=15 Ω, R<sub>4</sub>=20 Ω, R<sub>5</sub>=25 Ω。
+電源電壓為 V<sub>1</sub>=24 V, V<sub>2</sub>=12 V。
 
 我們可以使用 `numpy.linalg.solve` 來解此聯立方程式：
 
@@ -96,12 +96,12 @@ except np.linalg.LinAlgError as e:
 
 包含電容與電感的電路稱為二階電路（Second-Order Circuit）。以 RLC 串聯充電電路為例，其動態行為可以由基爾霍夫電壓定律列出：
 
-$$L \frac{d^2 q(t)}{d t^2} + R \frac{d q(t)}{d t} + \frac{1}{C} q(t) = V_s$$
+L (d<sup>2</sup> q(t)) / (d t<sup>2</sup>) + R (d q(t)) / (d t) + (1) / (C) q(t) = V<sub>s</sub>
 
-由於電流量 $i(t) = \frac{d q(t)}{d t}$，且電容電壓 $v_c(t) = \frac{q(t)}{C}$。若我們將二階微分方程拆解為聯立的一階微分方程組，則可以定義狀態變數向量 $x(t) = [v_c(t), i(t)]^T$：
+由於電流量 i(t) = (d q(t)) / (d t)，且電容電壓 v<sub>c</sub>(t) = (q(t)) / (C)。若我們將二階微分方程拆解為聯立的一階微分方程組，則可以定義狀態變數向量 x(t) = [v<sub>c</sub>(t), i(t)]<sup>T</sup>：
 
-$$\frac{d v_c(t)}{d t} = \frac{i(t)}{C}$$
-$$\frac{d i(t)}{d t} = \frac{V_s - R \cdot i(t) - v_c(t)}{L}$$
+(d v<sub>c</sub>(t)) / (d t) = (i(t)) / (C)
+(d i(t)) / (d t) = (V<sub>s</sub> - R · i(t) - v<sub>c</sub>(t)) / (L)
 
 我們使用 `SciPy` 的 `solve_ivp` 工具對此進行動態數值求解：
 
@@ -156,9 +156,9 @@ plt.show()
 ![二階 RLC 暫態響應與阻尼特性模擬圖](../img/ch08/ch08_02_rlc_simulation.png)
 
 #### RLC 阻尼特性深入探討
-* **欠阻尼 (Underdamped, $R < 2 \sqrt{L/C}$)**：本例中 $R = 50 < 2\sqrt{0.1/0.0001} = 63.24$，因此波形會產生上下震盪，最後緩慢趨於穩態值 10V。
-* **過阻尼 (Overdamped, $R > 63.24$)**：電壓平滑上升，沒有震盪，但達到穩態的時間極長。
-* **臨界阻尼 (Critically Damped, $R \approx 63.24$)**：系統以最快的速度達到穩態且無震盪。
+* **欠阻尼 (Underdamped, R < 2 √(L/C))**：本例中 R = 50 < 2√(0.1/0.0001) = 63.24，因此波形會產生上下震盪，最後緩慢趨於穩態值 10V。
+* **過阻尼 (Overdamped, R > 63.24)**：電壓平滑上升，沒有震盪，但達到穩態的時間極長。
+* **臨界阻尼 (Critically Damped, R ≈ 63.24)**：系統以最快的速度達到穩態且無震盪。
 
 ---
 
@@ -189,7 +189,7 @@ D) 若 `R_matrix` 是一個行列式值 (Determinant) 為 0 的矩陣，此程�
 **正確答案：B) `I` 是一個含有兩個浮點數元素的一維 NumPy 陣列，儲存求解出來的電流數值。**
 
 * **解析**：
-  * `np.linalg.solve` 返回的是方程式的特徵解向量，在本例中是一個 1D Array 儲存 $[I_1, I_2]$。
+  * `np.linalg.solve` 返回的是方程式的特徵解向量，在本例中是一個 1D Array 儲存 [I<sub>1</sub>, I<sub>2</sub>]。
   * 行列式值為 0（奇異矩陣）時，線性方程式無解或有無限多組解，此時呼叫此方法會拋出 `LinAlgError`，不會返回全 0 結果，故 D 錯誤。
   * 此方法不計算特徵值與特徵向量（那需要使用 `np.linalg.eig`），故 C 錯誤。
 
@@ -202,7 +202,7 @@ D) 若 `R_matrix` 是一個行列式值 (Determinant) 為 0 的矩陣，此程�
 
 **問題**
 
-在利用 `scipy.integrate.solve_ivp` 求解 RC 充電電路的暫態電壓隨時間變化時，我們需要傳入微分方程函數。下列哪一個微分方程函數的宣告與返回值設計是正確的？（已知 $dV_c/dt = (V_s - V_c)/(RC)$）
+在利用 `scipy.integrate.solve_ivp` 求解 RC 充電電路的暫態電壓隨時間變化時，我們需要傳入微分方程函數。下列哪一個微分方程函數的宣告與返回值設計是正確的？（已知 dV<sub>c</sub>/dt = (V<sub>s</sub> - V<sub>c</sub>)/(RC)）
 
 A)
 ```python
@@ -234,7 +234,7 @@ def rc_ode(y, t):
 
 * **解析**：
   * 在 `scipy.integrate.solve_ivp` 中，微分方程回呼函數的簽章格式預設為 `func(t, y)`，第一個參數為獨立變數時間 `t`，第二個參數為狀態變數 `y`（或是狀態變數陣列）。
-  * 物理公式中電壓隨時間變化為 $dV_c/dt = (V_s - V_c)/(RC)$。選項 B 的命名與公式邏輯完全正確。選項 A 和 D 參數順序顛倒，`solve_ivp` 會報錯；選項 C 公式乘除法有誤。
+  * 物理公式中電壓隨時間變化為 dV<sub>c</sub>/dt = (V<sub>s</sub> - V<sub>c</sub>)/(RC)。選項 B 的命名與公式邏輯完全正確。選項 A 和 D 參數順序顛倒，`solve_ivp` 會報錯；選項 C 公式乘除法有誤。
 
 </details>
 
@@ -248,7 +248,7 @@ def rc_ode(y, t):
 
 ### 8.2.1 訊號合成與快速傅立葉變換 (FFT)
 
-假設我們接收到一個訊號，包含 $50\,\text{Hz}$ 與 $120\,\text{Hz}$ 兩個主要頻率成分，同時混雜了隨機白噪聲。
+假設我們接收到一個訊號，包含 50 Hz 與 120 Hz 兩個主要頻率成分，同時混雜了隨機白噪聲。
 我們將使用 `numpy.fft` 來提取並視覺化其頻率特性：
 
 ```python
@@ -305,7 +305,7 @@ plt.show()
 
 #### 頻率分析與工程應用
 * 從時域圖中，受強力噪聲影響，我們幾乎無法肉眼辨識原始波形。
-* 但在下方的頻域圖中，FFT 演算法在 $50\,\text{Hz}$ 與 $120\,\text{Hz}$ 處產生了兩個清晰且尖銳的振幅峰值，這正是傅立葉變換在濾波器設計與頻譜偵測上的巨大威力。
+* 但在下方的頻域圖中，FFT 演算法在 50 Hz 與 120 Hz 處產生了兩個清晰且尖銳的振幅峰值，這正是傅立葉變換在濾波器設計與頻譜偵測上的巨大威力。
 
 ---
 
@@ -419,8 +419,8 @@ plt.show()
 ![二軸機械手臂正向運動學與逆向運動學](../img/ch08/gemini_nb/Python_Smart_System_Engineering.008.jpeg)
 
 對於機器人工程師而言，必須計算手臂末端點在空間中的座標。
-* **正向運動學 (Forward Kinematics)**：給定各關節的旋轉角度 $\theta_1, \theta_2$，求機械手臂末端 (End-Effector) 的平面座標 $(x, y)$。
-* **逆向運動學 (Inverse Kinematics)**：給定末端座標 $(x, y)$，求解各關節角度。
+* **正向運動學 (Forward Kinematics)**：給定各關節的旋轉角度 θ<sub>1</sub>, θ<sub>2</sub>，求機械手臂末端 (End-Effector) 的平面座標 (x, y)。
+* **逆向運動學 (Inverse Kinematics)**：給定末端座標 (x, y)，求解各關節角度。
 
 ```python
 import numpy as np
@@ -786,9 +786,9 @@ D) 加密傳輸的 Socket 內容以防止駭客竊聽。
 
 **背景說明**：在訊號與系統控制中，我們常常需要消除感測器的高頻噪聲，只保留低頻訊號。最簡單的數位濾波器是**一階一階低通濾波器（RC 數位濾波器）**，其差分方程式為：
 
-$$y[k] = \alpha \cdot x[k] + (1 - \alpha) \cdot y[k-1]$$
+y[k] = α · x[k] + (1 - α) · y[k-1]
 
-其中 $x[k]$ 是第 $k$ 次量測到的原始感測器噪聲值，$y[k]$ 是濾波後的平滑輸出值，$\alpha$ 是濾波係數（$0 < \alpha < 1$）。
+其中 x[k] 是第 k 次量測到的原始感測器噪聲值，y[k] 是濾波後的平滑輸出值，α 是濾波係數（0 < α < 1）。
 
 我們使用 Python 實作此濾波器，並模擬其表現：
 
