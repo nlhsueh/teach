@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資料結構 (Data Structures) | 課程教材與互動簡報入口</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-deep: #1e1b4b;
+      --primary-light: #e0e7ff;
+      --primary-soft: #eef2ff;
+      --accent: #0284c7;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--background);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 48%, #4f46e5 100%);
+      color: #ffffff;
+      padding: 58px 24px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-home-pill {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      color: rgba(255,255,255,0.9);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(6px);
+    }
+    .hero-home-pill:hover { background: rgba(255,255,255,0.24); }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 3.6vw, 2.7rem); font-weight: 800; }
+    .hero .subtitle { font-size: 1.08rem; color: #c7d2fe; margin: 0 auto 18px; max-width: 780px; }
+    .hero-badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .hero-badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+      text-decoration: none; transition: all 0.16s ease; cursor: pointer; border: 1.5px solid transparent;
+    }
+    .btn-white { background: #ffffff; color: var(--primary-deep); }
+    .btn-white:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .btn-outline-white { background: rgba(255,255,255,0.12); color: #ffffff; border-color: rgba(255,255,255,0.35); }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.22); }
+    .container { max-width: 1140px; margin: 0 auto; padding: 32px 20px 0; }
+    .section-title {
+      font-size: 1.4rem; font-weight: 800; color: var(--primary-deep);
+      margin: 0 0 16px; display: flex; align-items: center; gap: 10px;
+    }
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 34px;
+    }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 3px solid var(--primary); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow-sm);
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--primary-dark); }
+    .info-card p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+    .chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+    .ch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .ch-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .ch-card.is-planned { opacity: 0.78; background: #fbfdff; }
+    .ch-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ch-tag {
+      font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: var(--primary-light); color: var(--primary-dark);
+    }
+    .ch-status { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .status-ready { background: #dcfce7; color: #166534; }
+    .status-plan { background: #f1f5f9; color: #64748b; }
+    .ch-title { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--text-main); }
+    .ch-en { margin: -6px 0 0; font-size: 0.88rem; color: var(--text-muted); font-style: italic; }
+    .ch-desc { margin: 0; font-size: 0.9rem; color: #334155; flex: 1; }
+    .ch-links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px solid #f1f5f9; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 8px; font-size: 0.84rem; font-weight: 700;
+      text-decoration: none; background: var(--primary-soft); color: var(--primary-dark);
+      border: 1px solid #c7d2fe; transition: all 0.15s ease;
+    }
+    .chip:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .chip.alt { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .chip.alt:hover { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .chip.disabled { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; pointer-events: none; }
+    footer.page-footer {
+      text-align: center; margin-top: 48px; color: var(--text-muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <a class="hero-home-pill" href="../index.html">← nlh·teach</a>
+    <h1>資料結構 Data Structures (DS)</h1>
+    <p class="subtitle">逢甲大學資訊工程學系二年級 ｜ 薛念林 教授 (Prof. Nien-Lin Hsueh)<br>指定用書：<em>Fundamentals of Data Structures in C</em>, 2nd Ed. (Horowitz, Sahni, Anderson-Freed)</p>
+    <div class="hero-badges">
+      <span class="hero-badge">📚 3 堂正課 ＋ 2 堂電腦教室簽退實習</span>
+      <span class="hero-badge">🌐 中英雙語互動 HTML 簡報</span>
+      <span class="hero-badge">🧪 內嵌演算法模擬與 10 題計分測驗</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-white" href="Slide/html/slide00t_c_review.html">🚀 附錄：C 語言複習簡報</a>
+      <a class="btn btn-white" href="Slide/html/slide01t_intro.html">📘 Ch01 基本概念簡報</a>
+      <a class="btn btn-outline-white" href="lab.html">💻 進入 LabDemo 與簽退實習展間</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="info-grid">
+      <div class="info-card">
+        <h3>🎯 理論與記憶體視覺化並重</h3>
+        <p>完整涵蓋定義、ADT 規格、空間／時間複雜度證明與漸近表示法，搭配 Stack/Heap 記憶體盒狀圖與可放大概念圖。</p>
+      </div>
+      <div class="info-card">
+        <h3>⚡ 演算法模擬 ＋ 即時評量</h3>
+        <p>每個核心演算法皆配「靜態追蹤表 ＋ 互動步進模擬器」；每小節含 CCQ 討論題，每章結尾附觀念總整理與 10 題自動計分重練測驗。</p>
+      </div>
+      <div class="info-card">
+        <h3>🛠️ 三軌並進實作訓練</h3>
+        <p>瀏覽器即玩的 HTML5/JS 真實應用視覺化、電腦教室 2 小時 C 語言自動測資簽退實習，以及 Python 大數據效能實測。</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">📚 18 週章節教材總覽（Appendix C ＋ Ch01–Ch09）</h2>
+    <div class="chapter-grid">
+
+      <article class="ch-card">
+        <div class="ch-header">
+          <span class="ch-tag">W01 · Appendix C</span>
+          <span class="ch-status status-ready">✅ 已上線</span>
+        </div>
+        <h3 class="ch-title">附錄：資料結構必備 C 語言複習</h3>
+        <p class="ch-en">Appendix: C Language Review for Data Structures</p>
+        <p class="ch-desc">Stack/Heap 記憶體模型、指標與位址、陣列衰變、二級指標 <code>**</code>、自我參考結構 <code>struct</code> 與動態記憶體配置 <code>malloc</code>/<code>free</code>。</p>
+        <div class="ch-links">
+          <a class="chip" href="Slide/html/slide00t_c_review.html">📑 繁中簡報</a>
+          <a class="chip" href="Slide/html/slide00e_c_review.html">🌐 EN Slides</a>
+          <a class="chip alt" href="LabDemo/u00_c_review/demo/index.html">🧪 指標記憶體沙盒</a>
+        </div>
+      </article>
+
+      <article class="ch-card">
+        <div class="ch-header">
+          <span class="ch-tag">W02 · Ch01</span>
+          <span class="ch-status status-ready">✅ 已上線</span>
+        </div>
+        <h3 class="ch-title">Ch01 基本概念與演算法複雜度分析</h3>
+        <p class="ch-en">Basic Concepts &amp; Performance Analysis</p>
+        <p class="ch-desc">系統生命週期、演算法五大準則、選擇排序、遞迴二元搜尋與排列、ADT 規格、空間／時間複雜度與 Big-O / Ω / Θ 正式定義。</p>
+        <div class="ch-links">
+          <a class="chip" href="Slide/html/slide01t_intro.html">📑 繁中簡報</a>
+          <a class="chip" href="Slide/html/slide01e_intro.html">🌐 EN Slides</a>
+          <a class="chip alt" href="LabDemo/u01_basic_concepts/demo/index.html">🧪 演算法與 Big-O 模擬器</a>
+        </div>
+      </article>
+
+      <article class="ch-card">
+        <div class="ch-header">
+          <span class="ch-tag">W03–04 · Ch02</span>
+          <span class="ch-status status-ready">✅ 已上線</span>
+        </div>
+        <h3 class="ch-title">Ch02 陣列與結構</h3>
+        <p class="ch-en">Arrays and Structures</p>
+        <p class="ch-desc">一維／多維陣列記憶體對應、動態配置、多項式 ADT、稀疏矩陣快速轉置（Fast Transpose）與 KMP 字串配對。</p>
+        <div class="ch-links">
+          <a class="chip" href="Slide/html/slide02t_arrays.html">📑 繁中簡報</a>
+          <a class="chip" href="Slide/html/slide02e_arrays.html">🌐 EN Slides</a>
+          <a class="chip alt" href="LabDemo/u02_arrays/demo/index.html">🧪 快速轉置與 KMP 實驗室</a>
+        </div>
+      </article>
+
+      <article class="ch-card">
+        <div class="ch-header">
+          <span class="ch-tag">W05–06 · Ch03</span>
+          <span class="ch-status status-ready">✅ 已上線</span>
+        </div>
+        <h3 class="ch-title">Ch03 堆疊與佇列</h3>
+        <p class="ch-en">Stacks and Queues</p>
+        <p class="ch-desc">Stack / Queue / Circular Queue ADT、Undo/Redo 編輯器、迷宮探索演算法、中序轉後序（Infix ➔ Postfix）與運算式求值。</p>
+        <div class="ch-links">
+          <a class="chip" href="Slide/html/slide03t_stacks_queues.html">📑 繁中簡報</a>
+          <a class="chip" href="Slide/html/slide03e_stacks_queues.html">🌐 EN Slides</a>
+          <a class="chip alt" href="LabDemo/u03_stacks_queues/demo/index.html">🧪 Undo/Redo 與後序計算機</a>
+        </div>
+      </article>
+
+      <article class="ch-card">
+        <div class="ch-header">
+          <span class="ch-tag">W07–08 · Ch04</span>
+          <span class="ch-status status-ready">✅ 已上線</span>
+        </div>
+        <h3 class="ch-title">Ch04 鏈結串列</h3>
+        <p class="ch-en">Linked Lists</p>
+        <p class="ch-desc">單向、環狀與雙向鏈結串列、鏈結堆疊與佇列、三指標反轉、多項式相加、等價類別與音樂播放清單實例。</p>
+        <div class="ch-links">
+          <a class="chip" href="Slide/html/slide04t_linked_lists.html">📑 繁中簡報</a>
+          <a class="chip" href="Slide/html/slide04e_linked_lists.html">🌐 EN Slides</a>
+          <a class="chip alt" href="LabDemo/u04_linked_lists/demo/index.html">🧪 音樂清單與串列實驗室</a>
+        </div>
+      </article>
+
+      <article class="ch-card is-planned">
+        <div class="ch-header">
+          <span class="ch-tag">W10–11 · Ch05</span>
+          <span class="ch-status status-plan">📋 規劃中</span>
+        </div>
+        <h3 class="ch-title">Ch05 樹、堆積與二元搜尋樹</h3>
+        <p class="ch-en">Trees, Binary Trees, Heaps &amp; BST</p>
+        <p class="ch-desc">樹與二元樹表示法、四種走訪、引線二元樹、Max/Min Heap 優先佇列、二元搜尋樹（BST）與 Union-Find 集合。</p>
+        <div class="ch-links"><span class="chip disabled">即將上線</span></div>
+      </article>
+
+      <article class="ch-card is-planned">
+        <div class="ch-header">
+          <span class="ch-tag">W12–13 · Ch06</span>
+          <span class="ch-status status-plan">📋 規劃中</span>
+        </div>
+        <h3 class="ch-title">Ch06 圖形結構與演算法</h3>
+        <p class="ch-en">Graphs</p>
+        <p class="ch-desc">Adjacency Matrix/List、DFS/BFS、最小生成樹（Kruskal/Prim）、最短路徑（Dijkstra/Bellman-Ford/Floyd）與 AOV/AOE 網路。</p>
+        <div class="ch-links"><span class="chip disabled">即將上線</span></div>
+      </article>
+
+      <article class="ch-card is-planned">
+        <div class="ch-header">
+          <span class="ch-tag">W14–15 · Ch07</span>
+          <span class="ch-status status-plan">📋 規劃中</span>
+        </div>
+        <h3 class="ch-title">Ch07 排序演算法</h3>
+        <p class="ch-en">Sorting</p>
+        <p class="ch-desc">Insertion、Quick、Merge、Heap、Radix Sort 之穩定性、時間與空間複雜度分析與 Python 十萬筆資料實測。</p>
+        <div class="ch-links"><span class="chip disabled">即將上線</span></div>
+      </article>
+
+      <article class="ch-card is-planned">
+        <div class="ch-header">
+          <span class="ch-tag">W16 · Ch08</span>
+          <span class="ch-status status-plan">📋 規劃中</span>
+        </div>
+        <h3 class="ch-title">Ch08 雜湊與碰撞處理</h3>
+        <p class="ch-en">Hashing</p>
+        <p class="ch-desc">雜湊函數設計、負載因子（Load Factor）、Linear/Quadratic Probing、Double Hashing 與 Chaining 碰撞處理。</p>
+        <div class="ch-links"><span class="chip disabled">即將上線</span></div>
+      </article>
+
+      <article class="ch-card is-planned">
+        <div class="ch-header">
+          <span class="ch-tag">W17 · Ch09</span>
+          <span class="ch-status status-plan">📋 規劃中</span>
+        </div>
+        <h3 class="ch-title">Ch09 進階平衡搜尋樹精選</h3>
+        <p class="ch-en">Balanced Search Trees (AVL &amp; B-Tree)</p>
+        <p class="ch-desc">AVL Tree 四種旋轉（LL/RR/LR/RL）與高度平衡證明、多路搜尋樹 B-Tree 在資料庫索引中的實務應用。</p>
+        <div class="ch-links"><span class="chip disabled">即將上線</span></div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    © 2026 逢甲大學資訊工程學系 · 薛念林 教授 (Prof. Nien-Lin Hsueh) · <a href="lab.html">LabDemo 展間</a> · <a href="plan.md">課程規劃藍圖</a>
+  </footer>
+</body>
+
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 02：稀疏矩陣快速轉置與 KMP 實驗室 | DS LabDemo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: #fff; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header a { color: #e0e7ff; text-decoration: none; font-weight: 700; font-size: 0.9rem; background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; }
+    main { max-width: 1080px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .panel h2 { margin: 0 0 12px; font-size: 1.15rem; color: #312e81; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    input[type="text"] { padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: monospace; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #312e81; font-weight: 700; cursor: pointer; font-family: inherit; }
+    button:hover, button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; font-family: monospace; }
+    .status { margin-top: 12px; background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+    table { border-collapse: collapse; margin-top: 8px; font-family: monospace; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 10px; text-align: center; }
+    th { background: #312e81; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Lab 02：稀疏矩陣快速轉置 &amp; KMP 字串配對互動實驗室</h1>
+    <div style="display:flex;gap:10px;">
+      <a href="../../../Slide/html/slide02t_arrays.html#13">← 返回 Ch02 簡報</a>
+      <a href="../../../lab.html">LabDemo 總覽</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>1. KMP 失敗函數 (`failure[]`) 與自訂字串步進配對器</h2>
+      <div class="controls">
+        <label>主字串 Text：</label><input type="text" id="kmp-text" value="ababcabcacbab" style="width:220px;">
+        <label>模式 Pat：</label><input type="text" id="kmp-pat" value="abcac" style="width:140px;">
+        <button class="primary" id="kmp-load">計算 failure[]</button>
+        <button class="primary" id="kmp-step">▶ 下一步</button>
+        <button id="kmp-reset">↺ 重設</button>
+      </div>
+      <div id="kmp-fail-table"></div>
+      <div id="kmp-stage" class="box" style="margin-top:12px;font-size:1.25rem;line-height:1.9;overflow-x:auto;"></div>
+      <div id="kmp-msg" class="status">請點擊「▶ 下一步」觀察 KMP 如何在不倒退主字串指標 i 的情況下完成配對。</div>
+    </section>
+
+    <section class="panel">
+      <h2>2. 稀疏矩陣快速轉置（Horowitz &amp; Sahni 6×6 範例）</h2>
+      <div class="controls">
+        <button class="primary" id="ft-step">▶ 下一步</button>
+        <button id="ft-reset">↺ 重設</button>
+      </div>
+      <div class="grid2">
+        <div class="box"><div style="font-weight:800;color:#312e81;margin-bottom:8px;">📥 原三元組 a[1..8] (6×6)</div><div id="ft-a"></div></div>
+        <div class="box" style="background:#f0fdf4;border-color:#86efac;"><div style="font-weight:800;color:#14532d;margin-bottom:8px;">📤 轉置三元組 b[1..8]</div><div id="ft-b"></div></div>
+      </div>
+      <div id="ft-aux" class="box" style="margin-top:10px;background:#eef2ff;"></div>
+      <div id="ft-msg" class="status">點擊「▶ 下一步」觀看 Pass 1、Pass 2 與 Pass 3。</div>
+    </section>
+  </main>
+  <script>
+    /* KMP Logic */
+    let kSteps = [], kIdx = 0, curText = '', curPat = '';
+    function computeFailure(pat) {
+      const f = new Array(pat.length).fill(-1);
+      for (let j = 1; j < pat.length; j++) {
+        let i = f[j - 1];
+        while (pat[j] !== pat[i + 1] && i >= 0) i = f[i];
+        f[j] = (pat[j] === pat[i + 1]) ? i + 1 : -1;
+      }
+      return f;
+    }
+    function initKMP() {
+      curText = document.getElementById('kmp-text').value || 'ababcabcacbab';
+      curPat = document.getElementById('kmp-pat').value || 'abcac';
+      const f = computeFailure(curPat);
+      document.getElementById('kmp-fail-table').innerHTML =
+        `<table><tr><th>j</th>${curPat.split('').map((_, i) => `<th>${i}</th>`).join('')}</tr>` +
+        `<tr><td><strong>pat[j]</strong></td>${curPat.split('').map(c => `<td>${c}</td>`).join('')}</tr>` +
+        `<tr><td><strong>failure[j]</strong></td>${f.map(v => `<td><strong>${v}</strong></td>`).join('')}</tr></table>`;
+      kSteps = [{ i: 0, j: 0, ok: null, msg: `failure[] = [${f.join(', ')}]，從 i=0, j=0 開始比對。` }];
+      let i = 0, j = 0;
+      while (i < curText.length && j < curPat.length) {
+        if (curText[i] === curPat[j]) {
+          kSteps.push({ i, j, ok: true, msg: `✅ text[${i}]=='${curText[i]}' 符合 pat[${j}] ➔ i=${i+1}, j=${j+1}` });
+          i++; j++;
+        } else if (j === 0) {
+          kSteps.push({ i, j, ok: false, msg: `❌ 失配且 j=0 ➔ i 前進至 ${i+1}` });
+          i++;
+        } else {
+          const nj = f[j - 1] + 1;
+          kSteps.push({ i, j, ok: false, msg: `⚡ 失配！i=${i} 不回退，j 跳至 failure[${j-1}]+1 = ${nj}` });
+          j = nj;
+        }
+      }
+      if (j === curPat.length) kSteps.push({ i: i - 1, j: j - 1, ok: 'done', start: i - curPat.length, msg: `🎉 配對成功！起始索引 = ${i - curPat.length}` });
+      else kSteps.push({ i: curText.length - 1, j: 0, ok: 'miss', msg: '❌ 掃描結束，主字串中不存在此模式。' });
+      kIdx = 0; renderKMP();
+    }
+    function renderKMP() {
+      const st = kSteps[kIdx], shift = st.ok === 'done' ? st.start : (st.i - st.j);
+      const r1 = curText.split('').map((c, idx) => {
+        let bg = '';
+        if (st.ok === 'done' && idx >= st.start && idx < st.start + curPat.length) bg = 'background:#dcfce7;color:#14532d;font-weight:800;';
+        else if (idx === st.i && st.ok !== 'miss') bg = st.ok === false ? 'background:#fee2e2;color:#991b1b;font-weight:800;' : 'background:#fef3c7;font-weight:800;';
+        return `<span style="display:inline-block;width:28px;text-align:center;border-radius:4px;${bg}">${c}</span>`;
+      }).join('');
+      const pad = '<span style="display:inline-block;width:28px;"></span>'.repeat(Math.max(0, shift));
+      const r2 = pad + curPat.split('').map((c, idx) => {
+        let bg = 'border:1px solid #c7d2fe;';
+        if (st.ok === 'done') bg += 'background:#dcfce7;color:#14532d;font-weight:800;';
+        else if (idx === st.j && st.ok !== 'miss') bg += st.ok === false ? 'background:#fee2e2;color:#991b1b;font-weight:800;' : 'background:#e0e7ff;color:#312e81;font-weight:800;';
+        return `<span style="display:inline-block;width:28px;text-align:center;border-radius:4px;${bg}">${c}</span>`;
+      }).join('');
+      document.getElementById('kmp-stage').innerHTML = `<div>text: ${r1}</div><div>pat : ${r2}</div>`;
+      document.getElementById('kmp-msg').textContent = `[步驟 ${kIdx}/${kSteps.length - 1}] ${st.msg}`;
+    }
+    document.getElementById('kmp-load').onclick = initKMP;
+    document.getElementById('kmp-reset').onclick = () => { kIdx = 0; renderKMP(); };
+    document.getElementById('kmp-step').onclick = () => { if (kIdx < kSteps.length - 1) { kIdx++; renderKMP(); } };
+    initKMP();
+
+    /* Fast Transpose 6x6 Classic Example */
+    const src = [{r:0,c:0,v:15},{r:0,c:3,v:22},{r:0,c:5,v:-15},{r:1,c:1,v:11},{r:1,c:2,v:3},{r:2,c:3,v:-6},{r:4,c:0,v:91},{r:5,c:2,v:28}];
+    let fSteps = [], fIdx = 0;
+    function initFT() {
+      const rt = [0,0,0,0,0,0], sp = [1,0,0,0,0,0], b = new Array(8).fill(null);
+      fSteps = [{ rt: [...rt], sp: Array(6).fill('?'), b: [...b], ai: -1, bi: -1, msg: 'Horowitz & Sahni 6×6 稀疏矩陣（8 個非零項），準備開始 Pass 1。' }];
+      src.forEach((x, i) => { rt[x.c]++; fSteps.push({ rt: [...rt], sp: Array(6).fill('?'), b: [...b], ai: i, bi: -1, msg: `Pass 1：a[${i+1}] col=${x.c} ➔ rowTerms[${x.c}]++ = ${rt[x.c]}` }); });
+      for (let c = 1; c < 6; c++) sp[c] = sp[c-1] + rt[c-1];
+      fSteps.push({ rt: [...rt], sp: [...sp], b: [...b], ai: -1, bi: -1, msg: `Pass 2：前綴和 startingPos = [${sp.join(', ')}]` });
+      const curSp = [...sp];
+      src.forEach((x, i) => { const p = curSp[x.c]++; b[p-1] = { r: x.c, c: x.r, v: x.v }; fSteps.push({ rt: [...rt], sp: [...curSp], b: [...b], ai: i, bi: p-1, msg: `Pass 3：a[${i+1}] ➔ b[${p}] = (${x.c}, ${x.r}, ${x.v})` }); });
+      fIdx = 0; renderFT();
+    }
+    function renderFT() {
+      const st = fSteps[fIdx];
+      document.getElementById('ft-a').innerHTML = src.map((x, i) => `<div style="padding:4px 8px;margin:3px 0;border-radius:6px;${i===st.ai?'background:#fef3c7;font-weight:700;':''}">a[${i+1}]: (${x.r}, ${x.c}, ${x.v})</div>`).join('');
+      document.getElementById('ft-b').innerHTML = st.b.map((x, i) => `<div style="padding:4px 8px;margin:3px 0;border-radius:6px;${i===st.bi?'background:#dcfce7;font-weight:700;':''}">b[${i+1}]: ${x ? `(${x.r}, ${x.c}, ${x.v})` : '—'}</div>`).join('');
+      document.getElementById('ft-aux').innerHTML = `<strong>rowTerms[0..5]:</strong> [${st.rt.join(', ')}] &nbsp;&nbsp;|&nbsp;&nbsp; <strong>startingPos[0..5]:</strong> [${st.sp.join(', ')}]`;
+      document.getElementById('ft-msg').textContent = `[步驟 ${fIdx}/${fSteps.length - 1}] ${st.msg}`;
+    }
+    document.getElementById('ft-step').onclick = () => { if (fIdx < fSteps.length - 1) { fIdx++; renderFT(); } };
+    document.getElementById('ft-reset').onclick = () => { fIdx = 0; renderFT(); };
+    initFT();
+  </script>
+</body>
+</html>

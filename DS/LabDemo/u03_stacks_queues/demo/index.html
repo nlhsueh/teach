@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 03：Undo/Redo 雙堆疊、環狀佇列與後序計算機 | DS LabDemo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: #fff; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header a { color: #e0e7ff; text-decoration: none; font-weight: 700; font-size: 0.9rem; background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; }
+    main { max-width: 1080px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .panel h2 { margin: 0 0 12px; font-size: 1.15rem; color: #312e81; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    input[type="text"] { padding: 8px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.96rem; font-family: monospace; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #312e81; font-weight: 700; cursor: pointer; font-family: inherit; }
+    button:hover, button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-family: monospace; min-height: 110px; }
+    .status { margin-top: 10px; background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Lab 03：Undo/Redo 雙堆疊編輯器 &amp; 中序轉後序計算機</h1>
+    <div style="display:flex;gap:10px;">
+      <a href="../../../Slide/html/slide03t_stacks_queues.html#11">← 返回 Ch03 簡報</a>
+      <a href="../../../lab.html">LabDemo 總覽</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>1. 真實軟體實例：文字編輯器 Undo / Redo 雙堆疊</h2>
+      <div class="controls">
+        <input type="text" id="word-input" placeholder="輸入要附加的字詞..." value="Data" style="width:200px;">
+        <button class="primary" id="btn-append">➕ 寫入文字 (Push Undo, 清空 Redo)</button>
+        <button id="btn-undo">↩ Undo (Pop Undo ➔ Push Redo)</button>
+        <button id="btn-redo">↪ Redo (Pop Redo ➔ Push Undo)</button>
+      </div>
+      <div class="box" style="min-height:auto;font-size:1.2rem;margin-bottom:12px;background:#fffbeb;border-color:#fde68a;">
+        📝 目前文件內容：<strong id="doc-text" style="color:#1e1b4b;">(空白文件)</strong>
+      </div>
+      <div class="grid2">
+        <div class="box"><div style="font-weight:800;color:#312e81;margin-bottom:6px;">📦 Undo Stack (Top 在上)</div><div id="undo-view"></div></div>
+        <div class="box" style="background:#f0fdf4;border-color:#86efac;"><div style="font-weight:800;color:#14532d;margin-bottom:6px;">📦 Redo Stack (Top 在上)</div><div id="redo-view"></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. 即時中序轉後序 (Infix ➔ Postfix) 與數值求值計算機</h2>
+      <div class="controls">
+        <label>中序運算式（單數位與 +-*/()）：</label>
+        <input type="text" id="expr-input" value="(5+3)*(8-2)/4" style="width:240px;">
+        <button class="primary" id="btn-eval">⚡ 轉換並求值</button>
+      </div>
+      <div class="grid2">
+        <div class="box" style="min-height:auto;"><strong>後序 Postfix：</strong><span id="out-postfix" style="color:#4f46e5;font-size:1.15rem;font-weight:800;"></span></div>
+        <div class="box" style="min-height:auto;background:#f0fdf4;border-color:#86efac;"><strong>計算結果：</strong><span id="out-value" style="color:#166534;font-size:1.25rem;font-weight:800;"></span></div>
+      </div>
+      <div class="status" id="eval-trace">點擊「⚡ 轉換並求值」檢視完整轉換結果！</div>
+    </section>
+  </main>
+  <script>
+    /* Undo/Redo Dual Stacks */
+    let doc = '', undoSt = [], redoSt = [];
+    const presets = ['Structures', 'in', 'C', 'is', 'Awesome!'];
+    let pIdx = 0;
+    function renderEditor() {
+      document.getElementById('doc-text').textContent = doc || '(空白文件)';
+      document.getElementById('undo-view').innerHTML = undoSt.length ? undoSt.slice().reverse().map((s, i) => `<div style="background:#fff;border:1px solid #c7d2fe;border-radius:6px;padding:4px 8px;margin-bottom:4px;">${i===0?'👉 ':''}"${s}"</div>`).join('') : '<span style="color:#94a3b8;">[空]</span>';
+      document.getElementById('redo-view').innerHTML = redoSt.length ? redoSt.slice().reverse().map((s, i) => `<div style="background:#fff;border:1px solid #86efac;border-radius:6px;padding:4px 8px;margin-bottom:4px;">${i===0?'👉 ':''}"${s}"</div>`).join('') : '<span style="color:#94a3b8;">[空]</span>';
+    }
+    document.getElementById('btn-append').onclick = () => {
+      const w = document.getElementById('word-input').value.trim();
+      if (!w) return;
+      undoSt.push(doc);
+      redoSt = [];
+      doc = doc ? (doc + ' ' + w) : w;
+      document.getElementById('word-input').value = presets[pIdx++ % presets.length];
+      renderEditor();
+    };
+    document.getElementById('btn-undo').onclick = () => {
+      if (!undoSt.length) return;
+      redoSt.push(doc);
+      doc = undoSt.pop();
+      renderEditor();
+    };
+    document.getElementById('btn-redo').onclick = () => {
+      if (!redoSt.length) return;
+      undoSt.push(doc);
+      doc = redoSt.pop();
+      renderEditor();
+    };
+    renderEditor();
+
+    /* Infix to Postfix & RPN Evaluator */
+    function runExpr() {
+      const s = document.getElementById('expr-input').value.replace(/\s+/g, '');
+      const isp = {'(':0,'+':12,'-':12,'*':13,'/':13}, icp = {'(':20,'+':12,'-':12,'*':13,'/':13};
+      const st = [], out = [];
+      for (const ch of s) {
+        if (/\d/.test(ch)) out.push(ch);
+        else if (ch === ')') { while (st.length && st[st.length - 1] !== '(') out.push(st.pop()); st.pop(); }
+        else if (icp[ch] !== undefined) { while (st.length && isp[st[st.length - 1]] >= icp[ch]) out.push(st.pop()); st.push(ch); }
+      }
+      while (st.length) out.push(st.pop());
+      const vSt = [];
+      for (const t of out) {
+        if (/\d/.test(t)) vSt.push(Number(t));
+        else {
+          const b = vSt.pop(), a = vSt.pop();
+          if (t === '+') vSt.push(a + b);
+          else if (t === '-') vSt.push(a - b);
+          else if (t === '*') vSt.push(a * b);
+          else if (t === '/') vSt.push(Math.trunc(a / b));
+        }
+      }
+      document.getElementById('out-postfix').textContent = out.join(' ');
+      document.getElementById('out-value').textContent = vSt.length ? vSt[0] : 'Error';
+      document.getElementById('eval-trace').textContent = `✅ 中序 "${s}" ➔ 後序 "${out.join(' ')}" ➔ 整數求值結果 = ${vSt[0]}`;
+    }
+    document.getElementById('btn-eval').onclick = runExpr;
+    runExpr();
+  </script>
+</body>
+</html>

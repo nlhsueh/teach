@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 04：音樂播放清單雙向串列與鏈結反轉實驗室 | DS LabDemo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: #fff; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header a { color: #e0e7ff; text-decoration: none; font-weight: 700; font-size: 0.9rem; background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; }
+    main { max-width: 1080px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .panel h2 { margin: 0 0 12px; font-size: 1.15rem; color: #312e81; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    input[type="text"], input[type="number"] { padding: 8px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #312e81; font-weight: 700; cursor: pointer; font-family: inherit; }
+    button:hover, button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .stage { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; min-height: 110px; padding: 14px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; font-family: monospace; font-size: 1rem; }
+    .status { margin-top: 10px; background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Lab 04：環狀雙向音樂播放清單 &amp; 單向串列操作實驗室</h1>
+    <div style="display:flex;gap:10px;">
+      <a href="../../../Slide/html/slide04t_linked_lists.html#16">← 返回 Ch04 簡報</a>
+      <a href="../../../lab.html">LabDemo 總覽</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>1. 真實應用：音樂播放清單（環狀雙向鏈結串列 + Header Node）</h2>
+      <div class="controls">
+        <button class="primary" id="p-prev">⏮ 上一首 (llink)</button>
+        <button class="primary" id="p-next">⏭ 下一首 (rlink)</button>
+        <input type="text" id="p-song" value="Bohemian Rhapsody" style="width:190px;">
+        <button id="p-add">➕ 在目前後方插歌 (dinsert)</button>
+        <button id="p-del">🗑️ 移除目前歌曲 (ddelete O(1))</button>
+      </div>
+      <div class="stage" id="p-stage"></div>
+      <div class="status" id="p-msg">請點擊上一首、下一首、插歌或刪歌，體驗環狀雙向串列的 O(1) 操作。</div>
+    </section>
+
+    <section class="panel">
+      <h2>2. 單向鏈結串列即時互動操作（前端插入、尾端插入、原地反轉 `invert`）</h2>
+      <div class="controls">
+        <input type="number" id="s-val" value="50" style="width:90px;">
+        <button class="primary" id="s-front">➕ 前端插入 O(1)</button>
+        <button id="s-back">➕ 尾端插入</button>
+        <button class="primary" id="s-inv">🔄 原地反轉 invert() O(n)</button>
+        <button id="s-del">🗑️ 刪除頭節點 O(1)</button>
+      </div>
+      <div class="stage" id="s-stage"></div>
+      <div class="status" id="s-msg">目前單向串列：[10 ➔ 20 ➔ 30 ➔ 40 ➔ NULL]</div>
+    </section>
+  </main>
+  <script>
+    let tracks = ['🎵 夜曲', '🎵 稻香', '🎵 晴天', '🎵 七里香'], cur = 0;
+    function renderPlaylist(msg) {
+      const el = document.getElementById('p-stage');
+      if (!tracks.length) el.innerHTML = '<span style="color:#64748b;">[Header] ⇄ [Header]（清單為空）</span>';
+      else el.innerHTML = '<span style="color:#d97706;font-weight:800;">[Header] ⇄</span>' + tracks.map((t, i) =>
+        `<span style="padding:8px 14px;border-radius:8px;font-weight:700;border:2px solid ${i===cur?'#16a34a':'#818cf8'};background:${i===cur?'#dcfce7':'#fff'};">${i===cur?'▶ ':''}${t}</span>`
+      ).join('<span style="color:#4f46e5;font-weight:800;">⇄</span>') + '<span style="color:#d97706;font-weight:800;">⇄ [Header]</span>';
+      if (msg) document.getElementById('p-msg').textContent = msg;
+    }
+    document.getElementById('p-prev').onclick = () => { if (!tracks.length) return; cur = (cur - 1 + tracks.length) % tracks.length; renderPlaylist(`⏮ 沿 llink 切換至 ${tracks[cur]}`); };
+    document.getElementById('p-next').onclick = () => { if (!tracks.length) return; cur = (cur + 1) % tracks.length; renderPlaylist(`⏭ 沿 rlink 切換至 ${tracks[cur]}`); };
+    document.getElementById('p-add').onclick = () => { const v = document.getElementById('p-song').value.trim(); if (!v) return; const name = '🎵 ' + v; if (!tracks.length) { tracks.push(name); cur = 0; } else tracks.splice(cur + 1, 0, name); renderPlaylist(`➕ dinsert：於目前後方 O(1) 插入 ${name}`); };
+    document.getElementById('p-del').onclick = () => { if (!tracks.length) return; const rm = tracks.splice(cur, 1)[0]; if (cur >= tracks.length) cur = Math.max(0, tracks.length - 1); renderPlaylist(`🗑️ ddelete：免找前驅 O(1) 移除 ${rm}`); };
+    renderPlaylist();
+
+    let sList = [10, 20, 30, 40];
+    function renderS(msg) {
+      const el = document.getElementById('s-stage');
+      el.innerHTML = '<strong style="color:#dc2626;">head ➔</strong> ' + (sList.length ? sList.map(v => `<span style="padding:8px 14px;border-radius:8px;border:2px solid #4f46e5;background:#eef2ff;font-weight:800;">${v}</span>`).join(' <strong style="color:#4f46e5;">➔</strong> ') + ' <strong style="color:#4f46e5;">➔</strong> ' : '') + '<strong style="color:#64748b;">NULL</strong>';
+      if (msg) document.getElementById('s-msg').textContent = msg;
+    }
+    document.getElementById('s-front').onclick = () => { const v = Number(document.getElementById('s-val').value); sList.unshift(v); document.getElementById('s-val').value = v + 10; renderS(`➕ 前端插入 ${v}（O(1)）`); };
+    document.getElementById('s-back').onclick = () => { const v = Number(document.getElementById('s-val').value); sList.push(v); document.getElementById('s-val').value = v + 10; renderS(`➕ 尾端插入 ${v}`); };
+    document.getElementById('s-inv').onclick = () => { sList.reverse(); renderS('🔄 執行三指標原地反轉 invert()，所有節點 link 方向已翻轉！'); };
+    document.getElementById('s-del').onclick = () => { if (!sList.length) return; const rm = sList.shift(); renderS(`🗑️ 刪除頭節點 ${rm} 並 free（O(1)）`); };
+    renderS();
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 01：演算法步進模擬器與 Big-O 實驗室 | DS LabDemo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: #fff; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header a { color: #e0e7ff; text-decoration: none; font-weight: 700; font-size: 0.9rem; background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; }
+    main { max-width: 1080px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 20px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 22px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .panel h2 { margin: 0 0 12px; font-size: 1.15rem; color: #312e81; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    input[type="text"], input[type="number"] { padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #312e81; font-weight: 700; cursor: pointer; font-family: inherit; }
+    button:hover, button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .bars { display: flex; align-items: flex-end; justify-content: center; gap: 10px; min-height: 180px; padding: 16px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; }
+    .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 48px; }
+    .bar { width: 44px; background: #6366f1; color: #fff; font-weight: 700; border-radius: 6px 6px 0 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; transition: all 0.25s ease; }
+    .bar.active { background: #f59e0b; }
+    .bar.min { background: #ef4444; }
+    .bar.sorted { background: #10b981; }
+    .bar.dim { background: #cbd5e1; color: #475569; }
+    .status { margin-top: 12px; background: #eef2ff; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 0.94rem; }
+    .bigo-row { display: grid; grid-template-columns: 120px 1fr 140px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Lab 01：演算法步進模擬器與 Big-O 成長曲線實驗室</h1>
+    <div style="display:flex;gap:10px;">
+      <a href="../../../Slide/html/slide01t_intro.html#7">← 返回 Ch01 簡報</a>
+      <a href="../../../lab.html">LabDemo 總覽</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>1. 選擇排序 / 二元搜尋自訂輸入模擬器</h2>
+      <div class="controls">
+        <button class="primary" id="mode-sel">📊 選擇排序</button>
+        <button id="mode-bin">🔍 二元搜尋</button>
+        <label>陣列：</label>
+        <input type="text" id="arr-input" value="29, 10, 14, 37, 13, 22, 5" style="width:220px;">
+        <label id="target-lbl" style="display:none;">目標值：</label>
+        <input type="number" id="target-input" value="22" style="width:76px;display:none;">
+        <button id="btn-load">載入</button>
+        <button class="primary" id="btn-step">▶ 下一步</button>
+        <button id="btn-auto">⏯ 自動播放</button>
+        <button id="btn-reset">↺ 重設</button>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="status" id="status">請點擊「▶ 下一步」開始觀察演算法追蹤。</div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Big-O 成長率互動對比（對數尺度視覺化）</h2>
+      <div class="controls">
+        <label style="font-weight:700;">輸入規模 n = <span id="n-val" style="color:#4f46e5;font-size:1.2rem;">16</span></label>
+        <input type="range" id="n-slider" min="2" max="32" value="16" style="width:260px;accent-color:#4f46e5;">
+      </div>
+      <div id="bigo-chart"></div>
+    </section>
+  </main>
+  <script>
+    let mode = 'sel', steps = [], idx = 0, timer = null;
+    function parseArr() {
+      const nums = document.getElementById('arr-input').value.split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+      return nums.length >= 2 ? nums.slice(0, 12) : [29, 10, 14, 37, 13];
+    }
+    function buildSteps() {
+      let a = parseArr(), res = [];
+      if (mode === 'sel') {
+        res.push({ arr: a.slice(), sorted: 0, active: -1, min: -1, msg: `初始陣列 [${a.join(', ')}]，共 ${a.length} 個元素。` });
+        let cmp = 0;
+        for (let i = 0; i < a.length - 1; i++) {
+          let m = i;
+          for (let j = i + 1; j < a.length; j++) {
+            cmp++;
+            if (a[j] < a[m]) m = j;
+            res.push({ arr: a.slice(), sorted: i, active: j, min: m, msg: `回合 i=${i}，比較 #${cmp}：a[${j}]=${a[j]} vs 當前最小 a[${m}]=${a[m]}` });
+          }
+          [a[i], a[m]] = [a[m], a[i]];
+          res.push({ arr: a.slice(), sorted: i + 1, active: -1, min: -1, msg: `✅ 交換 a[${i}] 與 a[${m}]，前 ${i+1} 個元素已排定！` });
+        }
+        res.push({ arr: a.slice(), sorted: a.length, active: -1, min: -1, msg: `🎉 排序完成！總比較次數 = ${cmp} = n(n-1)/2。` });
+      } else {
+        a.sort((x, y) => x - y);
+        const target = Number(document.getElementById('target-input').value);
+        let l = 0, r = a.length - 1, cmp = 0;
+        res.push({ arr: a.slice(), l, r, mid: -1, found: -1, msg: `自動排序後 [${a.join(', ')}]，搜尋目標 target = ${target}` });
+        while (l <= r) {
+          const mid = Math.floor((l + r) / 2); cmp++;
+          if (a[mid] === target) { res.push({ arr: a.slice(), l, r, mid, found: mid, msg: `🎉 第 ${cmp} 次比對命中！a[${mid}] == ${target}` }); return res; }
+          if (a[mid] < target) { res.push({ arr: a.slice(), l, r, mid, found: -1, msg: `第 ${cmp} 次比對：a[${mid}]=${a[mid]} < ${target} ➔ 淘汰左半部` }); l = mid + 1; }
+          else { res.push({ arr: a.slice(), l, r, mid, found: -1, msg: `第 ${cmp} 次比對：a[${mid}]=${a[mid]} > ${target} ➔ 淘汰右半部` }); r = mid - 1; }
+        }
+        res.push({ arr: a.slice(), l: 1, r: 0, mid: -1, found: -1, msg: `❌ 共比對 ${cmp} 次，區間已空，目標 ${target} 不在陣列中。` });
+      }
+      return res;
+    }
+    function render() {
+      const st = steps[idx], bars = document.getElementById('bars'), maxV = Math.max(...st.arr.map(Math.abs), 1);
+      bars.innerHTML = st.arr.map((v, i) => {
+        let cls = 'bar';
+        if (mode === 'sel') { if (i < st.sorted) cls += ' sorted'; else if (i === st.min) cls += ' min'; else if (i === st.active) cls += ' active'; }
+        else { if (i === st.found) cls += ' sorted'; else if (i === st.mid) cls += ' active'; else if (i < st.l || i > st.r) cls += ' dim'; }
+        const h = Math.max(36, Math.round((Math.abs(v) / maxV) * 140));
+        return `<div class="bar-wrap"><div class="${cls}" style="height:${h}px">${v}</div><span style="font-size:12px;color:#64748b;font-family:monospace;">[${i}]</span></div>`;
+      }).join('');
+      document.getElementById('status').textContent = `[步驟 ${idx}/${steps.length - 1}] ${st.msg}`;
+    }
+    function reload() { if (timer) { clearInterval(timer); timer = null; } steps = buildSteps(); idx = 0; render(); }
+    document.getElementById('mode-sel').onclick = () => { mode = 'sel'; document.getElementById('mode-sel').classList.add('primary'); document.getElementById('mode-bin').classList.remove('primary'); document.getElementById('target-lbl').style.display = 'none'; document.getElementById('target-input').style.display = 'none'; reload(); };
+    document.getElementById('mode-bin').onclick = () => { mode = 'bin'; document.getElementById('mode-bin').classList.add('primary'); document.getElementById('mode-sel').classList.remove('primary'); document.getElementById('target-lbl').style.display = ''; document.getElementById('target-input').style.display = ''; reload(); };
+    document.getElementById('btn-load').onclick = reload;
+    document.getElementById('btn-reset').onclick = reload;
+    document.getElementById('btn-step').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+    document.getElementById('btn-auto').onclick = () => { if (timer) { clearInterval(timer); timer = null; return; } timer = setInterval(() => { if (idx < steps.length - 1) { idx++; render(); } else { clearInterval(timer); timer = null; } }, 700); };
+    reload();
+
+    function renderBigO(n) {
+      document.getElementById('n-val').textContent = n;
+      const list = [
+        { name: 'O(1)', v: 1, c: '#10b981' },
+        { name: 'O(log₂ n)', v: Math.round(Math.log2(n) * 10) / 10, c: '#0284c7' },
+        { name: 'O(n)', v: n, c: '#4f46e5' },
+        { name: 'O(n log₂ n)', v: Math.round(n * Math.log2(n)), c: '#7c3aed' },
+        { name: 'O(n²)', v: n * n, c: '#f59e0b' },
+        { name: 'O(2ⁿ)', v: Math.pow(2, n), c: '#dc2626' }
+      ];
+      const maxLog = Math.log10(Math.max(10, Math.pow(2, n)));
+      document.getElementById('bigo-chart').innerHTML = list.map(it => {
+        const pct = Math.max(4, Math.min(100, Math.round((Math.log10(Math.max(1, it.v)) / maxLog) * 100)));
+        return `<div class="bigo-row"><strong>${it.name}</strong><div style="background:#e2e8f0;border-radius:999px;height:18px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${it.c};"></div></div><span style="text-align:right;font-family:monospace;font-weight:700;color:${it.c};">${it.v.toLocaleString()}</span></div>`;
+      }).join('');
+    }
+    document.getElementById('n-slider').oninput = e => renderBigO(Number(e.target.value));
+    renderBigO(16);
+  </script>
+</body>
+</html>

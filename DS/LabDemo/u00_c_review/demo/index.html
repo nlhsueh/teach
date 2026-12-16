@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 00：Stack / Heap 記憶體指標沙盒 | DS LabDemo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+    header { background: linear-gradient(135deg, #1e1b4b, #4f46e5); color: #fff; padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header a { color: #e0e7ff; text-decoration: none; font-weight: 700; font-size: 0.9rem; background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; }
+    main { max-width: 1060px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 18px; }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="number"] { width: 88px; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button { padding: 8px 14px; border-radius: 8px; border: 1px solid #c7d2fe; background: #eef2ff; color: #312e81; font-weight: 700; cursor: pointer; font-family: inherit; }
+    button:hover { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    button.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    button.danger:hover { background: #dc2626; color: #fff; }
+    .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .mem-box { border-radius: 10px; padding: 14px; min-height: 220px; font-family: monospace; }
+    .stack-box { background: #eef2ff; border: 2px solid #818cf8; }
+    .heap-box { background: #f0fdf4; border: 2px solid #86efac; }
+    .slot { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .slot.leaked { border-color: #f97316; background: #fff7ed; }
+    .slot.freed { border-style: dashed; opacity: 0.6; }
+    .log { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font-family: monospace; font-size: 0.88rem; max-height: 180px; overflow-y: auto; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Lab 00：Stack / Heap 記憶體與鏈結節點沙盒</h1>
+    <div style="display:flex;gap:10px;">
+      <a href="../../../Slide/html/slide00t_c_review.html#13">← 返回簡報</a>
+      <a href="../../../lab.html">LabDemo 總覽</a>
+    </div>
+  </header>
+  <main>
+    <div class="panel">
+      <div class="controls">
+        <label>新節點數值：</label>
+        <input type="number" id="val-input" value="42">
+        <button id="btn-push">➕ prepend_node(&amp;head, val)</button>
+        <button id="btn-pop">🗑️ pop_front(&amp;head) (含 free)</button>
+        <button class="danger" id="btn-leak">💥 故意製造 Memory Leak (直接設 head=NULL)</button>
+        <button id="btn-reset">↺ 清空重設</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="mem-box stack-box">
+        <div style="font-weight:800;color:#312e81;margin-bottom:10px;">📦 Stack 區（呼叫端區域指標）</div>
+        <div id="stack-view"></div>
+      </div>
+      <div class="mem-box heap-box">
+        <div style="font-weight:800;color:#14532d;margin-bottom:10px;">🧱 Heap 區（malloc 動態節點）</div>
+        <div id="heap-view"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="font-weight:800;margin-bottom:8px;color:#312e81;">📜 模擬 C 記憶體事件紀錄</div>
+      <div class="log" id="log-view"></div>
+    </div>
+  </main>
+  <script>
+    let nextAddr = 0x5010;
+    let head = null;
+    let heap = [];
+    const logs = ['// 沙盒就緒：請點擊「prepend_node(&head, val)」觀察二級指標如何修改 Stack 中的 head！'];
+    function addLog(msg) { logs.unshift(msg); render(); }
+    function render() {
+      const sv = document.getElementById('stack-view');
+      const hv = document.getElementById('heap-view');
+      const lv = document.getElementById('log-view');
+      sv.innerHTML = `<div class="slot"><span>0x1008 | Node *head</span><strong style="color:#4f46e5;">${head || 'NULL'}</strong></div>` +
+        `<div style="font-size:12px;color:#475569;margin-top:8px;">提示：傳入 &amp;head（0x1008）給函式，函式才能直接更新此格子的位址！</div>`;
+      const reachable = new Set();
+      let cur = head;
+      while (cur) {
+        reachable.add(cur);
+        const node = heap.find(n => n.addr === cur && !n.freed);
+        cur = node ? node.next : null;
+      }
+      hv.innerHTML = heap.length === 0 ? '<div style="color:#64748b;">(尚無動態配置節點)</div>' : heap.map(n => {
+        const isLeak = !n.freed && !reachable.has(n.addr);
+        const cls = n.freed ? 'slot freed' : (isLeak ? 'slot leaked' : 'slot');
+        const badge = n.freed ? '<span style="color:#64748b;">[已 free]</span>' : (isLeak ? '<span style="color:#ea580c;font-weight:800;">[⚠️ MEMORY LEAK!]</span>' : '<span style="color:#16a34a;font-weight:700;">[使用中]</span>');
+        return `<div class="${cls}"><span><strong>${n.addr}</strong> | data = <strong>${n.val}</strong> | next = ${n.next || 'NULL'}</span>${badge}</div>`;
+      }).join('');
+      lv.innerHTML = logs.map(l => `<div>${l}</div>`).join('');
+    }
+    document.getElementById('btn-push').onclick = () => {
+      const v = Number(document.getElementById('val-input').value) || 0;
+      const addr = '0x' + nextAddr.toString(16).toUpperCase();
+      nextAddr += 0x20;
+      heap.unshift({ addr, val: v, next: head, freed: false });
+      head = addr;
+      document.getElementById('val-input').value = v + 10;
+      addLog(`✅ malloc 取得 ${addr} (data=${v}, next=${heap[0].next || 'NULL'})；透過 *head 更新 Stack 中 head = ${addr}`);
+    };
+    document.getElementById('btn-pop').onclick = () => {
+      if (!head) { addLog('⚠️ 串列為空，無法 pop_front。'); return; }
+      const node = heap.find(n => n.addr === head && !n.freed);
+      const oldAddr = head;
+      head = node ? node.next : null;
+      if (node) node.freed = true;
+      addLog(`🗑️ 先備份 next = ${head || 'NULL'}，再 free(${oldAddr})，最後更新 head = ${head || 'NULL'}（零洩漏）`);
+    };
+    document.getElementById('btn-leak').onclick = () => {
+      if (!head) { addLog('ℹ️ 目前沒有使用中的節點可洩漏，請先新增節點。'); return; }
+      head = null;
+      addLog('💥 錯誤示範：未呼叫 free() 就將 head = NULL！所有原本的 Heap 節點瞬間變成 Memory Leak！');
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      nextAddr = 0x5010; head = null; heap = []; logs.length = 0;
+      addLog('↺ 記憶體沙盒已重設。');
+    };
+    render();
+  </script>
+</body>
+</html>
