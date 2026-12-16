@@ -1,191 +1,113 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>資料結構 LabDemo 與電腦教室簽退實習展間 | DS</title>
+  <title>資料結構 LabDemo 與簽退實習展間 | DS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --primary-deep: #1e1b4b;
-      --surface: #ffffff;
-      --bg: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; }
+    :root { --bg: #fcfcfd; --ink: #0f172a; --muted: #475569; --accent: #4f46e5; --accent-dark: #312e81; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0; font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 64px;
+      font-family: 'Noto Sans TC', system-ui, sans-serif; color: var(--ink); line-height: 1.65;
+      background-color: var(--bg);
+      background-image: linear-gradient(rgba(15,23,42,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.045) 1px, transparent 1px);
+      background-size: 24px 24px; padding-bottom: 60px;
     }
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0284c7 100%);
-      color: #ffffff; padding: 52px 24px 44px; text-align: center; position: relative;
-    }
-    .back-pill {
-      position: absolute; top: 16px; left: 20px; color: #ffffff; text-decoration: none;
-      font-size: 0.86rem; font-weight: 700; padding: 5px 14px; border-radius: 999px;
-      background: rgba(255,255,255,0.16);
-    }
-    .back-pill:hover { background: rgba(255,255,255,0.28); }
-    .hero h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.4rem); }
-    .hero p { margin: 0 auto; max-width: 760px; color: #dbeafe; }
-    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px 0; }
-    .rule-banner {
-      background: #eef2ff; border: 1px solid #c7d2fe; border-left: 5px solid var(--primary);
-      border-radius: 12px; padding: 18px 22px; margin-bottom: 28px;
-    }
-    .rule-banner h2 { margin: 0 0 6px; font-size: 1.12rem; color: var(--primary-deep); }
-    .rule-banner ul { margin: 6px 0 0; padding-left: 20px; font-size: 0.94rem; color: #334155; }
-    .lab-list { display: flex; flex-direction: column; gap: 20px; }
-    .lab-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 22px 24px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-    .lab-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-    .lab-badge { background: #e0e7ff; color: var(--primary-dark); font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-    .lab-card h3 { margin: 0 0 8px; font-size: 1.22rem; color: var(--primary-deep); }
-    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
-    .sub-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; }
-    .sub-box h4 { margin: 0 0 6px; font-size: 0.96rem; color: #1e293b; }
-    .sub-box p { margin: 0 0 10px; font-size: 0.88rem; color: var(--muted); }
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-      border-radius: 8px; font-size: 0.86rem; font-weight: 700; text-decoration: none;
-      background: var(--primary); color: #ffffff;
-    }
-    .btn:hover { background: var(--primary-dark); }
-    .btn.secondary { background: #ffffff; color: var(--primary-dark); border: 1px solid #c7d2fe; }
-    .btn.secondary:hover { background: #eef2ff; }
-    code { background: #e2e8f0; padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+    .navbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); border-bottom: 2.5px solid var(--ink); padding: 0.7rem 1.5rem; }
+    .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0.42rem 0.9rem; border-radius: 8px; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: 2.5px 2.5px 0 var(--ink); font-size: 0.88rem; }
+    .nav-btn:hover { background: #eef2ff; transform: translate(-1px,-1px); }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0284c7 100%); color: #fff; padding: 2.5rem 1.5rem; border-bottom: 3px solid var(--ink); text-align: center; }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .hero p { max-width: 760px; margin: 0 auto; color: #dbeafe; }
+    .container { max-width: 1080px; margin: 2rem auto 0; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.4rem; }
+    .rule-box { background: #fffbeb; border: 2.2px solid var(--ink); border-radius: 12px; padding: 1.2rem 1.4rem; box-shadow: 5px 5px 0 var(--ink); }
+    .rule-box h2 { font-size: 1.15rem; margin-bottom: 0.5rem; color: #92400e; }
+    .rule-box ul { padding-left: 1.3rem; font-size: 0.95rem; }
+    .lab-card { background: #fff; border: 2.2px solid var(--ink); border-radius: 12px; padding: 1.3rem 1.4rem; box-shadow: 4px 4px 0 var(--ink); }
+    .lab-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .badge { background: #eef2ff; color: var(--accent-dark); border: 1.5px solid var(--accent); padding: 0.18rem 0.65rem; border-radius: 6px; font-weight: 800; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 0.8rem; }
+    .sub-box { background: #f8fafc; border: 1.8px solid #334155; border-radius: 10px; padding: 1rem 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; }
+    .sub-box h4 { font-size: 0.98rem; color: var(--ink); }
+    .sub-box p { font-size: 0.9rem; color: var(--muted); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0.5rem 0.95rem; border-radius: 8px; border: 2px solid var(--ink); background: var(--accent); color: #fff; font-weight: 800; font-size: 0.88rem; text-decoration: none; box-shadow: 2.5px 2.5px 0 var(--ink); }
+    .btn:hover { background: var(--accent-dark); transform: translate(-1px,-1px); }
+    .btn.sec { background: #fff; color: var(--ink); }
+    .btn.sec:hover { background: #eef2ff; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; color: var(--accent-dark); font-weight: 700; }
   </style>
 </head>
-
 <body>
-  <header class="hero">
-    <a class="back-pill" href="index.html">← 返回 DS 課程首頁</a>
-    <h1>💻 LabDemo 視覺化展間與電腦教室簽退實習</h1>
-    <p>每週 2 小時電腦教室實作：透過瀏覽器互動實例理解應用場景，再以 C 語言完成核心資料結構並通過自動測資簽退！</p>
+  <header class="navbar">
+    <div class="nav-inner">
+      <strong style="color:var(--accent-dark);font-size:1.05rem;">💻 DS LabDemo 與電腦教室簽退實習展間</strong>
+      <a class="nav-btn" href="./index.html">← 返回 DS 課程講義首頁</a>
+    </div>
   </header>
 
+  <section class="hero">
+    <h1>💻 LabDemo 視覺化展間 × 2 小時 C 語言簽退實習</h1>
+    <p>先在瀏覽器玩真實應用視覺化實例，再用 C 語言完成核心資料結構並通過自動化測資簽退！</p>
+  </section>
+
   <main class="container">
-    <section class="rule-banner">
-      <h2>✅ 電腦教室 2 小時「簽退式實習」通關流程</h2>
+    <section class="rule-box">
+      <h2>✅ 電腦教室 2 小時「簽退式實習」通關三步驟</h2>
       <ul>
-        <li><strong>Step 1｜觀察實例（15 分鐘）</strong>：開啟該週 HTML5/JS 視覺化互動網頁，親手操作資料結構如何運作於真實情境。</li>
-        <li><strong>Step 2｜C 語言實作（80 分鐘）</strong>：下載或開啟對應 <code>LabDemo/uXX_.../starter.c</code>，補完指定函式。</li>
-        <li><strong>Step 3｜自動驗收與口頭簽退（25 分鐘）</strong>：執行 <code>make test</code> 取得全部 <strong>PASS（全綠燈）</strong>，向老師或助教口頭說明關鍵指標／複雜度即可簽退離開。</li>
+        <li><strong>Step 1｜視覺化體驗（15 分鐘）</strong>：開啟該週 HTML5/JS 互動網頁，親手操作資料結構在真實軟體中的運作。</li>
+        <li><strong>Step 2｜C 語言實作（80 分鐘）</strong>：編輯 <code>LabDemo/uXX_.../starter.c</code> 補完指定函式。</li>
+        <li><strong>Step 3｜全綠燈驗收與口頭簽退（25 分鐘）</strong>：執行 <code>make test</code> 通過全部測資，向老師或助教口頭說明關鍵指標／複雜度即可離開！</li>
       </ul>
     </section>
 
-    <div class="lab-list">
-      <article class="lab-card">
-        <div class="lab-head">
-          <span class="lab-badge">Lab 00 · Appendix C</span>
-          <span style="color:#16a34a;font-weight:700;font-size:0.86rem;">✅ 已上線</span>
-        </div>
-        <h3>Lab 00：Stack / Heap 記憶體沙盒與 C 指標簽退實習</h3>
-        <div class="lab-grid">
-          <div class="sub-box">
-            <h4>🎨 視覺化互動應用（HTML5 / JS）</h4>
-            <p>即時模擬區域變數（Stack）、動態配置（Heap）、<code>malloc</code> / <code>free</code>、指標位址箭頭與 Dangling Pointer 異常狀態。</p>
-            <a class="btn" href="LabDemo/u00_c_review/demo/index.html">🚀 開啟指標記憶體沙盒</a>
-          </div>
-          <div class="sub-box">
-            <h4>⚙️ 電腦教室 C 簽退實習</h4>
-            <p>完成 <code>swap_int</code>、動態陣列 <code>create_scaled_array</code>、<code>struct Node</code> 連結與安全釋放，執行 <code>make -C LabDemo/u00_c_review test</code> 驗證。</p>
-            <a class="btn secondary" href="LabDemo/u00_c_review/lab00_c_review.md">📄 檢視實習手冊</a>
-          </div>
-        </div>
-      </article>
+    <article class="lab-card">
+      <div class="lab-head"><span class="badge">Lab 00 · App. C</span><span style="color:#15803d;font-weight:800;font-size:0.86rem;">✅ 已上線</span></div>
+      <h3>Lab 00：Stack / Heap 記憶體沙盒與 C 指標簽退實習</h3>
+      <div class="lab-grid">
+        <div class="sub-box"><div><h4>🎨 互動網頁：記憶體與二級指標沙盒</h4><p>動態模擬 <code>prepend_node(&amp;head, val)</code>、<code>pop_front</code> 與 Memory Leak。</p></div><a class="btn" href="LabDemo/u00_c_review/demo/index.html">🚀 開啟沙盒</a></div>
+        <div class="sub-box"><div><h4>⚙️ C 簽退實習</h4><p>完成 <code>swap_int</code>、<code>create_scaled_array</code>、<code>prepend_node</code> 與 <code>free_list</code>。</p></div><a class="btn sec" href="LabDemo/u00_c_review/lab00_c_review.md">📄 實習手冊</a></div>
+      </div>
+    </article>
 
-      <article class="lab-card">
-        <div class="lab-head">
-          <span class="lab-badge">Lab 01 · Ch01 Basic Concepts</span>
-          <span style="color:#16a34a;font-weight:700;font-size:0.86rem;">✅ 已上線</span>
-        </div>
-        <h3>Lab 01：演算法步進模擬器、Big-O 效能實測與 C 簽退實習</h3>
-        <div class="lab-grid">
-          <div class="sub-box">
-            <h4>🎨 視覺化互動應用（HTML5 / JS）</h4>
-            <p>互動式步進觀察 Selection Sort 與 Binary Search 的比較次數與索引移動，並以動態曲線比較 O(1)、O(log n)、O(n)、O(n log n)、O(n²)。</p>
-            <a class="btn" href="LabDemo/u01_basic_concepts/demo/index.html">🚀 開啟演算法與 Big-O 實驗室</a>
-          </div>
-          <div class="sub-box">
-            <h4>⚙️ 電腦教室 C 簽退實習 ＋ Python 實測</h4>
-            <p>以 C 實作選擇排序、遞迴二元搜尋與字元排列（<code>make -C LabDemo/u01_basic_concepts test</code>），並跑 Python 腳本實測十萬筆搜尋／排序秒數。</p>
-            <a class="btn secondary" href="LabDemo/u01_basic_concepts/lab01_basic_concepts.md">📄 檢視實習手冊</a>
-          </div>
-        </div>
-      </article>
+    <article class="lab-card">
+      <div class="lab-head"><span class="badge">Lab 01 · Ch01</span><span style="color:#15803d;font-weight:800;font-size:0.86rem;">✅ 已上線</span></div>
+      <h3>Lab 01：演算法步進模擬、Big-O 效能實測與 C 簽退實習</h3>
+      <div class="lab-grid">
+        <div class="sub-box"><div><h4>🎨 互動網頁：選擇排序／二元搜尋 &amp; Big-O</h4><p>自訂陣列步進觀察比較次數，並拖動滑桿對比六大複雜度成長。</p></div><a class="btn" href="LabDemo/u01_basic_concepts/demo/index.html">🚀 開啟實驗室</a></div>
+        <div class="sub-box"><div><h4>⚙️ C 簽退實習 ＋ Python 實測</h4><p>實作選擇排序、遞迴二元搜尋與排列，並執行 Python <code>big_o_benchmark.py</code>。</p></div><a class="btn sec" href="LabDemo/u01_basic_concepts/lab01_basic_concepts.md">📄 實習手冊</a></div>
+      </div>
+    </article>
 
-      <article class="lab-card">
-        <div class="lab-head">
-          <span class="lab-badge">Lab 02 · Ch02 Arrays &amp; Structures</span>
-          <span style="color:#16a34a;font-weight:700;font-size:0.86rem;">✅ 已上線</span>
-        </div>
-        <h3>Lab 02：稀疏矩陣快速轉置、KMP 自訂配對器與 C 簽退實習</h3>
-        <div class="lab-grid">
-          <div class="sub-box">
-            <h4>🎨 視覺化互動應用（HTML5 / JS）</h4>
-            <p>即時計算任意模式字串的 0-indexed <code>failure[]</code> 並步進觀察 KMP 不回退配對，同時動畫呈現 6×6 稀疏矩陣快速轉置三階段。</p>
-            <a class="btn" href="LabDemo/u02_arrays/demo/index.html">🚀 開啟快速轉置與 KMP 實驗室</a>
-          </div>
-          <div class="sub-box">
-            <h4>⚙️ 電腦教室 C 簽退實習</h4>
-            <p>以 C 實作稀疏多項式相加 <code>poly_add</code>、<code>fast_transpose</code> 與 <code>kmp_failure</code>/<code>kmp_match</code>（<code>make -C LabDemo/u02_arrays test</code>）。</p>
-            <a class="btn secondary" href="LabDemo/u02_arrays/lab02_arrays.md">📄 檢視實習手冊</a>
-          </div>
-        </div>
-      </article>
+    <article class="lab-card">
+      <div class="lab-head"><span class="badge">Lab 02 · Ch02</span><span style="color:#15803d;font-weight:800;font-size:0.86rem;">✅ 已上線</span></div>
+      <h3>Lab 02：稀疏矩陣快速轉置、KMP 自訂配對器與 C 簽退實習</h3>
+      <div class="lab-grid">
+        <div class="sub-box"><div><h4>🎨 互動網頁：KMP 失敗函數 &amp; Fast Transpose</h4><p>即時計算任意模式字串的 <code>failure[]</code> 並動畫呈現 6×6 快速轉置。</p></div><a class="btn" href="LabDemo/u02_arrays/demo/index.html">🚀 開啟實驗室</a></div>
+        <div class="sub-box"><div><h4>⚙️ C 簽退實習</h4><p>完成稀疏多項式 <code>poly_add</code>、<code>fast_transpose</code> 與 <code>kmp_failure</code>/<code>kmp_match</code>。</p></div><a class="btn sec" href="LabDemo/u02_arrays/lab02_arrays.md">📄 實習手冊</a></div>
+      </div>
+    </article>
 
-      <article class="lab-card">
-        <div class="lab-head">
-          <span class="lab-badge">Lab 03 · Ch03 Stacks &amp; Queues</span>
-          <span style="color:#16a34a;font-weight:700;font-size:0.86rem;">✅ 已上線</span>
-        </div>
-        <h3>Lab 03：Undo/Redo 雙堆疊編輯器、後序計算機與 C 簽退實習</h3>
-        <div class="lab-grid">
-          <div class="sub-box">
-            <h4>🎨 視覺化互動應用（HTML5 / JS）</h4>
-            <p>實際操作雙堆疊驅動的文字編輯器 Undo/Redo，並於瀏覽器即時將自訂中序運算式轉為後序（RPN）並計算數值。</p>
-            <a class="btn" href="LabDemo/u03_stacks_queues/demo/index.html">🚀 開啟 Undo/Redo 與計算機實驗室</a>
-          </div>
-          <div class="sub-box">
-            <h4>⚙️ 電腦教室 C 簽退實習</h4>
-            <p>以 C 實作環狀佇列 <code>cq_enqueue</code>/<code>cq_dequeue</code>、<code>eval_postfix</code> 與 <code>infix_to_postfix</code>（<code>make -C LabDemo/u03_stacks_queues test</code>）。</p>
-            <a class="btn secondary" href="LabDemo/u03_stacks_queues/lab03_stacks_queues.md">📄 檢視實習手冊</a>
-          </div>
-        </div>
-      </article>
+    <article class="lab-card">
+      <div class="lab-head"><span class="badge">Lab 03 · Ch03</span><span style="color:#15803d;font-weight:800;font-size:0.86rem;">✅ 已上線</span></div>
+      <h3>Lab 03：Undo/Redo 雙堆疊編輯器、後序計算機與 C 簽退實習</h3>
+      <div class="lab-grid">
+        <div class="sub-box"><div><h4>🎨 互動網頁：Undo/Redo &amp; RPN 計算機</h4><p>實際操作文字編輯器雙堆疊歷史紀錄，並即時轉換中序式為後序求值。</p></div><a class="btn" href="LabDemo/u03_stacks_queues/demo/index.html">🚀 開啟實驗室</a></div>
+        <div class="sub-box"><div><h4>⚙️ C 簽退實習</h4><p>完成環狀佇列 <code>cq_enqueue</code>/<code>cq_dequeue</code>、<code>eval_postfix</code> 與 <code>infix_to_postfix</code>。</p></div><a class="btn sec" href="LabDemo/u03_stacks_queues/lab03_stacks_queues.md">📄 實習手冊</a></div>
+      </div>
+    </article>
 
-      <article class="lab-card">
-        <div class="lab-head">
-          <span class="lab-badge">Lab 04 · Ch04 Linked Lists</span>
-          <span style="color:#16a34a;font-weight:700;font-size:0.86rem;">✅ 已上線</span>
-        </div>
-        <h3>Lab 04：環狀雙向音樂播放清單、串列反轉與 C 簽退實習</h3>
-        <div class="lab-grid">
-          <div class="sub-box">
-            <h4>🎨 視覺化互動應用（HTML5 / JS）</h4>
-            <p>操作環狀雙向鏈結串列驅動的音樂播放清單（上一首／下一首／插歌／O(1) 刪歌），並即時演練單向串列插刪與原地反轉。</p>
-            <a class="btn" href="LabDemo/u04_linked_lists/demo/index.html">🚀 開啟音樂清單與串列實驗室</a>
-          </div>
-          <div class="sub-box">
-            <h4>⚙️ 電腦教室 C 簽退實習</h4>
-            <p>以 C 實作三指標 <code>list_invert</code>、有序合併 <code>list_merge_sorted</code> 與雙向 <code>dinsert</code>/<code>ddelete</code>（<code>make -C LabDemo/u04_linked_lists test</code>）。</p>
-            <a class="btn secondary" href="LabDemo/u04_linked_lists/lab04_linked_lists.md">📄 檢視實習手冊</a>
-          </div>
-        </div>
-      </article>
-    </div>
+    <article class="lab-card">
+      <div class="lab-head"><span class="badge">Lab 04 · Ch04</span><span style="color:#15803d;font-weight:800;font-size:0.86rem;">✅ 已上線</span></div>
+      <h3>Lab 04：環狀雙向音樂播放清單、串列反轉與 C 簽退實習</h3>
+      <div class="lab-grid">
+        <div class="sub-box"><div><h4>🎨 互動網頁：音樂清單 &amp; 單向串列反轉</h4><p>體驗環狀雙向播放清單的 O(1) 切歌、插歌與刪歌，並操作單向串列反轉。</p></div><a class="btn" href="LabDemo/u04_linked_lists/demo/index.html">🚀 開啟實驗室</a></div>
+        <div class="sub-box"><div><h4>⚙️ C 簽退實習</h4><p>完成三指標 <code>list_invert</code>、<code>list_merge_sorted</code> 與 <code>dinsert</code>/<code>ddelete</code>。</p></div><a class="btn sec" href="LabDemo/u04_linked_lists/lab04_linked_lists.md">📄 實習手冊</a></div>
+      </div>
+    </article>
   </main>
 </body>
-
 </html>

@@ -4,7 +4,7 @@
 > **授課教師**：薛念林 教授（Prof. Nien-Lin Hsueh）  
 > **指定教材**：*Fundamentals of Data Structures in C*, 2nd Edition — Ellis Horowitz, Sartaj Sahni, Susan Anderson-Freed（中文版）  
 > **上課時數**：每週 5 學時（3 堂一般教室正課 ＋ 2 堂電腦教室簽退制上機實習）  
-> **教材規格**：中英雙語 Marp HTML 簡報（右上角目錄導覽 ＋ `EN ⇄ 繁` 同頁碼即時切換）＋ 記憶體／概念圖解 ＋ 演算法互動步進模擬器 ＋ 每節 CCQ 觀念測驗 ＋ 每章觀念總整理與 10 題自動計分重練測驗 ＋ `LabDemo`（HTML5/JS 互動視覺化實例 ＋ C 簽退實習套件 ＋ Python 實測基準）
+> **教材規格**：**純 HTML 互動漫畫簡報（免 Marp，比照 `oLearn/Python` 漫畫風）**＋ **學生／助教／老師三角色對話與自訂頭像** ＋ 右上角章節跳頁與 `EN ⇄ 繁` 同頁碼即時切換 ＋ 記憶體／概念圖解 ＋ 演算法互動步進模擬器 ＋ 每節 CCQ ＋ 每章 10 題自動計分重練測驗 ＋ `LabDemo`（HTML5/JS 視覺化實例 ＋ C 簽退實習套件 ＋ Python 基準）
 
 ---
 
@@ -73,19 +73,17 @@
 
 ---
 
-## 4. 編譯與日常維運指令
+## 4. 維護與驗證指令（純 HTML 免編譯）
+
+所有簡報皆為純 HTML（位於 `DS/Slide/html/`），共用 `DS/assets/ds-manga.css`、`DS/assets/ds-manga.js` 與 `DS/assets/ds-cast.js`，修改後**重新整理瀏覽器即可立即生效**，不需執行 Marp 編譯。
 
 ```bash
-# 編譯雙語 Marp HTML 簡報（於 DS/ 目錄下執行）
-cd /Users/nick-mini-26/oTeach/DS
-npx @marp-team/marp-cli Slide/md-tw/slide00t_c_review.md -o Slide/html/slide00t_c_review.html --config .marprc.json
-npx @marp-team/marp-cli Slide/md-en/slide00e_c_review.md -o Slide/html/slide00e_c_review.html --config .marprc.json
-npx @marp-team/marp-cli Slide/md-tw/slide01t_intro.md -o Slide/html/slide01t_intro.html --config .marprc.json
-npx @marp-team/marp-cli Slide/md-en/slide01e_intro.md -o Slide/html/slide01e_intro.html --config .marprc.json
-
-# 執行 C 簽退實習自動測資
-make -C LabDemo/u00_c_review test
-make -C LabDemo/u01_basic_concepts test
+# 執行 C 簽退實習自動測資（於 DS/ 目錄下）
+make -C LabDemo/u00_c_review test-sol
+make -C LabDemo/u01_basic_concepts test-sol
+make -C LabDemo/u02_arrays test-sol
+make -C LabDemo/u03_stacks_queues test-sol
+make -C LabDemo/u04_linked_lists test-sol
 
 # 執行 Python 複雜度實測基準
 python3 LabDemo/u01_basic_concepts/benchmark/big_o_benchmark.py
