@@ -1,964 +1,416 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Python 程式設計與實務應用 | 課程教材與簡報入口</title>
-  <meta name="description" content="薛念林教授 Python 程式設計與實務應用全攻略：由淺入深涵蓋運算思維、控制結構、資料分析、物件導向、工程模擬、機器學習、生成式 AI、Pygame 遊戲與 Flask 全端應用。提供線上 HTML 簡報、PDF 簡報與詳細講義。">
+  <title>Python 互動圖解講義 | nlh-learn 互動程式教材</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --primary-light: #e0f2fe;
-      --accent: #f59e0b;
-      --accent-dark: #d97706;
-      --accent-light: #fef3c7;
-      --surface: #ffffff;
-      --background: #f8fafc;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
-      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
-      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    :root { --bg: #fcfcfd; --surface: #ffffff; --ink: #0f172a; --muted: #475569; --accent: #0f766e; --accent-dark: #115e59; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      background-color: var(--background);
-      color: var(--text-main);
-      line-height: 1.6;
-      padding: 0 0 60px 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink); line-height: 1.65;
     }
-
-    /* Top Navbar */
     .navbar {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      padding: 12px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px); border-bottom: 2px solid var(--ink); padding: 0.72rem 1.5rem;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text-main);
+    .nav-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .nav-brand { font-weight: 800; font-size: 1.08rem; color: var(--accent-dark); text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem;
+      border-radius: 8px; font-size: 0.86rem; font-weight: 700; color: var(--ink);
+      text-decoration: none; border: 1.8px solid #334155; background: #fff;
+      box-shadow: 2px 2px 0 #1e293b; transition: transform 0.12s ease, background 0.12s ease;
     }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 1.25rem;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
-    }
-
-    .brand-title {
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-    }
-
-    .nav-link {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .nav-link:hover {
-      background-color: var(--primary-light);
-      color: var(--primary-dark);
-    }
-
-    .nav-link.active {
-      background-color: var(--primary);
-      color: white;
-    }
-
-    /* Hero Banner */
+    .nav-btn:hover { transform: translate(-1px, -1px); background: #f1f5f9; }
     .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #0369a1 50%, #0284c7 100%);
-      color: white;
-      padding: 60px 24px 50px 24px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #115e59 100%);
+      color: #fff; padding: 3rem 1.5rem 2.7rem; border-bottom: 2.5px solid var(--ink);
     }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
-      pointer-events: none;
-    }
-
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
     .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: inline-block; padding: 0.28rem 0.85rem; border-radius: 6px;
+      background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1.5px solid #2dd4bf;
+      font-size: 0.82rem; font-weight: 800; margin-bottom: 0.85rem; letter-spacing: 0.04em;
     }
-
-    .hero h1 {
-      font-size: clamp(2rem, 3.8vw, 2.6rem);
-      font-weight: 800;
-      margin-bottom: 12px;
-      letter-spacing: -0.5px;
-      line-height: 1.25;
+    .hero h1 { font-size: 2.3rem; font-weight: 800; margin-bottom: 0.6rem; }
+    .hero p { max-width: 780px; color: #cbd5e1; font-size: 1.02rem; font-weight: 500; margin-bottom: 1.35rem; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .stat-pill { background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.3); padding: 0.4rem 0.9rem; border-radius: 8px; font-size: 0.86rem; font-weight: 700; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 2.2rem 1.5rem 3.5rem; }
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.35rem; }
+    .unit-card {
+      background: var(--surface); border: 2px solid #1e293b; border-radius: 12px;
+      padding: 1.35rem 1.4rem; box-shadow: 4px 4px 0 #1e293b;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-
-    .hero p {
-      font-size: 1.05rem;
-      color: #e0f2fe;
-      max-width: 760px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 24px;
-      flex-wrap: wrap;
-    }
-
-    .hero-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 10px;
-      font-size: 14.5px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-
-    .hero-btn-primary {
-      background: #f59e0b;
-      color: #0f172a;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-    }
-
-    .hero-btn-primary:hover {
-      background: #fbbf24;
-      transform: translateY(-2px);
-    }
-
-    .hero-btn-secondary {
-      background: rgba(255, 255, 255, 0.15);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      backdrop-filter: blur(8px);
-    }
-
-    .hero-btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateY(-2px);
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: -28px auto 0 auto;
-      padding: 0 20px;
-      position: relative;
-      z-index: 10;
-    }
-
-    /* Section Header */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 40px 0 20px 0;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-
-    /* Grid Layout */
-    .modules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 22px;
-      margin-bottom: 30px;
-    }
-
-    /* Module Card */
-    .module-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-    }
-
-    .module-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
-      border-color: #93c5fd;
-    }
-
-    .card-top {
-      margin-bottom: 18px;
-    }
-
-    .card-badge-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .card-tag {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .card-num {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: #64748b;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .module-card h2 {
-      font-size: 19px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }
-
-    .module-card p {
-      font-size: 13.5px;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .card-topics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 14px 0 18px 0;
-    }
-
-    .topic-pill {
-      font-size: 11.5px;
-      background: #f1f5f9;
-      color: #475569;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 500;
-    }
-
-    /* Card Actions */
-    .card-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-
+    .unit-card:hover { transform: translate(-2px, -3px); box-shadow: 7px 7px 0 var(--accent); }
+    .unit-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+    .unit-num { padding: 0.2rem 0.68rem; border-radius: 6px; background: #f0fdfa; color: #115e59; border: 1.5px solid var(--accent); font-weight: 800; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+    .unit-meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .unit-card h3 { font-size: 1.18rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .unit-desc { font-size: 0.92rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag { font-size: 0.76rem; font-weight: 700; padding: 0.18rem 0.58rem; border-radius: 6px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .btn-primary {
-      background-color: var(--primary);
-      color: white;
-      border: 1px solid var(--primary);
+      display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 0.94rem; padding: 0.65rem 1rem; border-radius: 8px;
+      border: 1.8px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
     }
-
-    .btn-primary:hover {
-      background-color: var(--primary-dark);
-      border-color: var(--primary-dark);
-      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    .btn-primary:hover { background: var(--accent-dark); }
+    .res-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+    .btn-sub {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+      text-decoration: none; background: #fff; color: var(--ink);
+      font-weight: 800; font-size: 0.82rem; padding: 0.45rem 0.6rem; border-radius: 8px;
+      border: 1.8px solid #334155; box-shadow: 2px 2px 0 #1e293b;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
-
-    .btn-secondary {
-      background-color: #f8fafc;
-      color: #334155;
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      border-color: #cbd5e1;
-    }
-
-    .btn-interactive {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .btn-interactive:hover {
-      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-      color: #78350f;
-      border-color: #f59e0b;
-      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    /* Guide Info Card */
-    .guide-card {
-      background: white;
-      border-radius: var(--radius);
-      padding: 26px 30px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
-      margin-top: 30px;
-    }
-
-    .guide-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .guide-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      margin-top: 14px;
-    }
-
-    .guide-item {
-      display: flex;
-      gap: 12px;
-    }
-
-    .guide-icon {
-      font-size: 22px;
-      line-height: 1;
-    }
-
-    .guide-text h4 {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 4px;
-    }
-
-    .guide-text p {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* Footer */
-    footer {
-      margin-top: 50px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    footer a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
+    .btn-sub:hover { transform: translate(-1px, -1px); background: #fef9c3; }
+    footer { text-align: center; padding: 1.8rem 1rem; color: var(--muted); font-size: 0.86rem; border-top: 2px solid var(--ink); background: #fff; font-weight: 600; }
+    footer a { color: var(--accent-dark); text-decoration: none; font-weight: 800; }
   </style>
 </head>
-
 <body>
-
-  <!-- Top Navbar -->
-  <nav class="navbar">
-    <a href="../" class="brand" title="返回 nlh·teach 首頁">
-      <span style="font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em; color: #334155; text-transform: lowercase;">nlh&middot;teach</span>
-      <span style="color: #cbd5e1;">/</span>
-      <span class="brand-title" style="font-size: 0.96rem;">Python 程式設計與實務應用</span>
-    </a>
-    <div class="nav-links">
-      <a href="../" class="nav-link" style="text-transform: lowercase; font-weight: 600;">nlh&middot;teach</a>
-      <a href="../SE/" class="nav-link">🏗️ SE</a>
-      <a href="../UX/" class="nav-link">🎨 UX</a>
-      <a href="../SQA/" class="nav-link">🛡️ SQA</a>
-      <a href="./" class="nav-link active">🐍 Python</a>
-      <a href="https://github.com/nlhsueh/teach/tree/main/Python" target="_blank" rel="noopener" class="nav-link">GitHub</a>
-    </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <header class="hero">
-    <div class="hero-badge">
-      <span>🚀</span>
-      <span>114 學年度 Python 現代化運算思維與全方位應用</span>
-    </div>
-    <h1>Python 程式設計與實務應用全攻略</h1>
-    <p>
-      涵蓋運算思維、核心語法、流程控制、資料分析、物件導向，並延伸工程數值模擬、機器學習、生成式 AI (LLM / Agent)、Pygame 遊戲與 Flask 全端 Web 應用。
-    </p>
-    <div class="hero-actions">
-      <a href="#core" class="hero-btn hero-btn-primary">
-        <span>📚 核心正課教材 (Ch01~Ch07)</span>
-      </a>
-      <a href="#advanced" class="hero-btn hero-btn-secondary">
-        <span>✨ 進階自修單元 (Ch08~Ch12)</span>
-      </a>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" href="./index.html">🐍 Python 互動圖解講義</a>
+      <nav class="nav-links" id="siteNav">
+        <a class="btn-sub" href="../index.html">← 回 Teach 首頁</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Container -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">PYTHON FOR EVERYONE · 跨領域互動圖解 × 單步變數追蹤 × 自訂角色</div>
+      <h1>🐍 Python 互動圖解講義：零基礎也能學會的現代實戰程式課</h1>
+      <p>面向所有跨領域學習者設計的互動講義！不預設先修其他程式語言，支援<strong>自訂薛教授裝扮、5 種助教與學生頭像／姓名（跨章自動記憶）</strong>、<strong>▶ 一鍵模擬執行</strong>、<strong>👣 逐步變數追蹤</strong>、<strong>📖 逐行技術解析</strong>、自然講課語音與護眼<strong>深色模式（D 鍵）</strong>。</p>
+      <div class="hero-stats">
+        <div class="stat-pill">📚 12 個完整章節 · 共 285 頁</div>
+        <div class="stat-pill">🎭 跨章記憶自訂角色與照片</div>
+        <div class="stat-pill">👣 內建單步變數追蹤器</div>
+        <div class="stat-pill">« 上一章 / 下一章 » 無縫切換</div>
+      </div>
+    </div>
+  </section>
+
   <main class="container">
+    <div id="cloudSyncBanner"></div>
+    <div class="st-dash" data-study-dash="python"></div>
 
-    <!-- Section 1: Core Curriculum -->
-    <div class="section-header" id="core">
-      <h2 class="section-title">
-        <span>📚</span>
-        <span>正課核心單元 (Core Lecture Handbooks)</span>
-      </h2>
-      <span class="section-tag">基礎至進階實戰必備</span>
+    <div class="unit-grid">
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 01</span>
+            <span class="unit-meta">25 頁 · 含老師語音＆隨堂測驗</span>
+          </div>
+          <h3>導論：AI 時代的程式思維、Python 特色與開發環境</h3>
+          <p class="unit-desc">探討為何在 AI 時代程式語言反而更關鍵、Python 由來與 Zen 哲學、五大應用領域、線上（Colab/Codespaces）與地端（VS Code/venv/uv）工具配置，以及正確使用 AI 協作寫程式的方法。</p>
+          <div class="tag-row">
+            <span class="tag">AI 時代程式思維</span>
+            <span class="tag">Colab / VS Code</span>
+            <span class="tag">venv / uv</span>
+            <span class="tag">AI 協作防雷</span>
+            <span class="tag">🎙️ 21 段老師語音</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py01_intro.html">🚀 開啟 Ch 01 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py01_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py01_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 02</span>
+            <span class="unit-meta">28 頁 · 含老師語音＆隨堂測驗</span>
+          </div>
+          <h3>基本元素：變數型態、算數、字串、邏輯與檔案讀寫</h3>
+          <p class="unit-desc">深入程式基本架構與 <code>__main__</code>、物件參考貼標籤模型、IEEE 754 浮點數陷阱、字串切片與 f-string、邏輯運算、<code>input/print</code>、<code>with open</code> 檔案讀寫與 <code>pathlib</code>，以及註解／Docstring／Type Hints。</p>
+          <div class="tag-row">
+            <span class="tag">變數貼標籤模型</span>
+            <span class="tag">字串切片 / f-string</span>
+            <span class="tag">with open 檔案讀寫</span>
+            <span class="tag">Type Hints</span>
+            <span class="tag">🎙️ 23 段老師語音</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py02_basics.html">🚀 開啟 Ch 02 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py02_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py02_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 03</span>
+            <span class="unit-meta">29 頁 · 含老師語音＆隨堂測驗</span>
+          </div>
+          <h3>流程控制與 Pythonic 底層慣用法（if / for / while）</h3>
+          <p class="unit-desc">由淺入深涵蓋 <code>if/elif</code>、Truthy 與短路求值、Guard Clause、惰性 <code>range()</code>、海象運算子 <code>:=</code>、<code>for...else</code>、<code>O(n²)→O(n)</code> 降維、推導式與生成器、<code>match/case</code>、Iterator 協定與閉包陷阱。</p>
+          <div class="tag-row">
+            <span class="tag">Short-Circuit</span>
+            <span class="tag">for...else / :=</span>
+            <span class="tag">match / case</span>
+            <span class="tag">🎙️ 27 段語音</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py03_control_flow.html">🚀 開啟 Ch 03 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py03_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py03_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 04</span>
+            <span class="unit-meta">26 頁 · 四大資料容器＆隨堂測驗</span>
+          </div>
+          <h3>資料容器：List、Tuple、Dict 與 Set</h3>
+          <p class="unit-desc">用生活化比喻精通 Python 四大收納容器：<code>list</code> 增刪切片與 <code>sorted(key=)</code>、淺拷貝與 <code>deepcopy()</code> 避雷、<code>tuple</code> 星號解包、<code>dict.get()</code> 與 <code>Counter</code> 統計、<code>set</code> 去重與極速查找，以及 <code>list[dict]</code> 表格實戰與容器選型決策樹。</p>
+          <div class="tag-row">
+            <span class="tag">List / Tuple</span>
+            <span class="tag">Dict / Set / Counter</span>
+            <span class="tag">淺／深拷貝</span>
+            <span class="tag">容器選型心法</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py04_containers.html">🚀 開啟 Ch 04 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py04_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py04_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 05</span>
+            <span class="unit-meta">25 頁 · 函式模組化＆隨堂測驗</span>
+          </div>
+          <h3>函式與模組化：把程式碼變成好用的積木</h3>
+          <p class="unit-desc">涵蓋 DRY 原則、<code>print</code> vs <code>return</code>、強制關鍵字參數 <code>*</code>、可變預設參數地雷（<code>bag=None</code>）、<code>*args / **kwargs</code>、LEGB 作用域與純函式、<code>lambda</code>、遞迴直覺、<code>try/except</code> 防錯、標準函式庫與多檔案模組架構。</p>
+          <div class="tag-row">
+            <span class="tag">def / return</span>
+            <span class="tag">*args / **kwargs</span>
+            <span class="tag">LEGB / Lambda</span>
+            <span class="tag">模組化架構</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py05_functions_modules.html">🚀 開啟 Ch 05 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py05_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py05_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 06</span>
+            <span class="unit-meta">27 頁 · 實戰解題＆單元測試</span>
+          </div>
+          <h3>綜合實戰：用 Python 拆解複雜問題與單元測試</h3>
+          <p class="unit-desc">整合前五章全部技能！5 大實戰題皆採<strong>「需求思考 → 流程圖設計 → 程式追蹤實作」</strong>三部曲（表單清洗、負評快篩、旅遊分帳、會議撞期、Jaccard 推薦），並專節教學 <strong>3A 單元測試觀念與每函式測試案例設計</strong>。</p>
+          <div class="tag-row">
+            <span class="tag">需求→流程圖→實作</span>
+            <span class="tag">自動分帳 / 排程</span>
+            <span class="tag">3A 單元測試</span>
+            <span class="tag">測試案例設計</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py06_problem_solving.html">🚀 開啟 Ch 06 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py06_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py06_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 07</span>
+            <span class="unit-meta">23 頁 · 系統多層功能分解</span>
+          </div>
+          <h3>大型系統拆解實戰：精品咖啡廳點餐、庫存與會員系統</h3>
+          <p class="unit-desc">全章只聚焦打造<strong>一套完整的真實營運系統</strong>！從精確需求與 6 大商業規則出發，畫出<strong>三層功能分解樹（主控 → 4 大子系統 → 9 顆葉子函式）</strong>與資料流圖，分層實作解析驗證、優惠計價、原子核銷、報表與單元測試，並銜接 Ch 08–09 物件導向重構！</p>
+          <div class="tag-row">
+            <span class="tag">三層功能分解樹</span>
+            <span class="tag">交易原子性</span>
+            <span class="tag">分層模組測試</span>
+            <span class="tag">銜接 Ch 08/09 OOP</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py07_system_decomposition.html">🚀 開啟 Ch 07 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py07_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py07_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 08</span>
+            <span class="unit-meta">23 頁 · 物件導向設計</span>
+          </div>
+          <h3>物件導向設計（OOP）：類別、封裝、組合、繼承與多型</h3>
+          <p class="unit-desc">用餅乾模具、安全門與優惠券多型等生活比喻，零門檻精通 <code>class</code>、<code>__init__ / self</code>、<code>@property</code> 封裝防呆、魔術方法、現代 <code>@dataclass</code>、Has-A 組合 vs Is-A 繼承、多型消滅 <code>if/elif</code>，以及類別單元測試。</p>
+          <div class="tag-row">
+            <span class="tag">class / @property</span>
+            <span class="tag">@dataclass</span>
+            <span class="tag">組合 vs 繼承</span>
+            <span class="tag">多型 OCP</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py08_oop_basics.html">🚀 開啟 Ch 08 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py08_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py08_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 09</span>
+            <span class="unit-meta">22 頁 · OOP 系統重構</span>
+          </div>
+          <h3>物件導向系統重構：用 OOP 重新打造 Ch 07 咖啡廳系統</h3>
+          <p class="unit-desc">用物件導向重新實作 Ch 07 同一套精品咖啡廳系統！涵蓋完整 <strong>Class Diagram 類別關係圖</strong>、物件協作時序、<code>Inventory / Member / Coupon / Order / CafeStore</code> 五大類別、前後程式碼直接對決、開放封閉擴充與全課 9 章總檢核。</p>
+          <div class="tag-row">
+            <span class="tag">Class Diagram</span>
+            <span class="tag">Ch 07 vs Ch 09 對決</span>
+            <span class="tag">空物件 / 多型</span>
+            <span class="tag">OOP 單元測試</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py09_oop_cafe_redesign.html">🚀 開啟 Ch 09 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py09_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py09_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 10</span>
+            <span class="unit-meta">19 頁 · 資料持久化＆REST API</span>
+          </div>
+          <h3>資料持久化與網路 API 串接：JSON、CSV 與 HTTP 實戰</h3>
+          <p class="unit-desc">讓程式不再一關機就歸零！學會用 <code>pathlib</code> 跨平台管理路徑、用 <code>json</code> 與 <code>csv.DictReader</code> 讀寫表格與存檔（實戰升級 Ch 09 咖啡廳存檔／讀檔），再進階透過 <code>requests</code> 呼叫公開 REST API，做好 <code>timeout</code>、狀態碼檢查與錯誤重試防線。</p>
+          <div class="tag-row">
+            <span class="tag">pathlib / JSON</span>
+            <span class="tag">CSV / UTF-8-sig</span>
+            <span class="tag">HTTP / REST API</span>
+            <span class="tag">timeout 與重試</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py10_data_api.html">🚀 開啟 Ch 10 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py10_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py10_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 11</span>
+            <span class="unit-meta">19 頁 · 科學運算＆資料視覺化</span>
+          </div>
+          <h3>科學運算與資料視覺化：NumPy、Pandas 與 Matplotlib</h3>
+          <p class="unit-desc">資電與跨領域實作的核心引擎！用 <code>NumPy</code> 向量化運算與布林遮罩取代慢速迴圈、用 <code>Pandas</code> 清洗咖啡廳營收資料表與 <code>groupby()</code> 分組樞紐統計，最後用 <code>Matplotlib</code> 物件導向 API 畫出高解析多子圖儀表板。</p>
+          <div class="tag-row">
+            <span class="tag">NumPy 向量化</span>
+            <span class="tag">Pandas groupby</span>
+            <span class="tag">Matplotlib 子圖</span>
+            <span class="tag">端到端資料管線</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py11_data_science.html">🚀 開啟 Ch 11 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py11_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py11_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="unit-card">
+        <div>
+          <div class="unit-top">
+            <span class="unit-num">Ch 12</span>
+            <span class="unit-meta">19 頁 · AI 應用開發實戰</span>
+          </div>
+          <h3>AI 應用開發實戰：Gemini API、結構化輸出與智慧點餐系統</h3>
+          <p class="unit-desc">打造可上線的 AI 應用！涵蓋 <code>.env</code> 金鑰資安防護、<code>google-genai</code> SDK 呼叫、<strong>Structured JSON Output</strong> 強約束輸出、Python 驗證防線防範 AI 幻覺與 Prompt Injection、無縫串接 Ch 09 <code>CafeStore</code>、15 行 <code>Streamlit</code> 互動網頁預覽，以及 0 費用 Mock 單元測試。</p>
+          <div class="tag-row">
+            <span class="tag">.env 金鑰資安</span>
+            <span class="tag">Structured Output</span>
+            <span class="tag">幻覺驗證防線</span>
+            <span class="tag">Mock 單元測試</span>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="./Slide/py12_ai_app.html">🚀 開啟 Ch 12 講義</a>
+          <div class="res-row">
+            <a class="btn-sub" href="./Handout/py12_handout.html">📄 閱讀講義</a>
+            <a class="btn-sub" href="./Code/py12_examples.py" download>💻 程式碼 (.py)</a>
+          </div>
+        </div>
+      </article>
     </div>
-
-    <div class="modules-grid">
-
-      <!-- Ch01 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">運算思維 & 開發環境</span>
-            <span class="card-num">Unit 1</span>
-          </div>
-          <h2>導論與環境建置</h2>
-          <p>運算思維四大基石、直譯 vs 編譯機制、Google Colab 雲端、VS Code 本機開發、虛擬環境與新手避坑指南。</p>
-          <div class="card-topics">
-            <span class="topic-pill">運算思維</span>
-            <span class="topic-pill">VS Code / Colab</span>
-            <span class="topic-pill">venv / uv 套件管理</span>
-            <span class="topic-pill">REPL 互動</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch01s_intro.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch01_intro.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch01_intro.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch02 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">核心語法 & 型態</span>
-            <span class="card-num">Unit 2</span>
-          </div>
-          <h2>程式基本元素</h2>
-          <p>變數宣告與動態型別、指派運算、識別字規則、數值運算、布林邏輯、f-string 格式化與 I/O 操作。</p>
-          <div class="card-topics">
-            <span class="topic-pill">動態型別</span>
-            <span class="topic-pill">f-string</span>
-            <span class="topic-pill">布林邏輯</span>
-            <span class="topic-pill">input / print</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch02s_program.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch02_program.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch02_program.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch03 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">分支 & 迴圈結構</span>
-            <span class="card-num">Unit 3</span>
-          </div>
-          <h2>流程控制結構</h2>
-          <p>條件分支 (if-elif-else)、巢狀判斷、迭代迴圈 (for-in/range)、條件迴圈 (while) 與中斷控制 (break/continue)。</p>
-          <div class="card-topics">
-            <span class="topic-pill">條件判斷</span>
-            <span class="topic-pill">for / range</span>
-            <span class="topic-pill">while 迴圈</span>
-            <span class="topic-pill">break / continue</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch03s_control.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch03_control.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch03_control.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-          <div class="btn-row">
-            <a href="Slide/interactive/ch03_control.html" target="_blank" class="btn btn-interactive" title="開啟新版原生 Web 互動視覺簡報原型">
-              <span>✨ 互動簡報</span>
-            </a>
-            <a href="Slide/html/ch03s_control.html" target="_blank" class="btn btn-secondary" title="開啟原 Marp 簡報對照">
-              <span>🎞️ 原 Marp 簡報</span>
-            </a>
-          </div>
-        </div>
-      </article>
-
-      <!-- Ch04 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">集合容器 & CRUD</span>
-            <span class="card-num">Unit 4</span>
-          </div>
-          <h2>資料容器與結構</h2>
-          <p>列表 (List)、元組 (Tuple)、集合 (Set)、字典 (Dict)、容器推導式 (Comprehension) 與巢狀 JSON 解析。</p>
-          <div class="card-topics">
-            <span class="topic-pill">List / Dict</span>
-            <span class="topic-pill">Tuple / Set</span>
-            <span class="topic-pill">推導式</span>
-            <span class="topic-pill">JSON 結構走訪</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch04s_collection.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch04_collection.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch04_collection.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch05 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">模組化 & 例外處理</span>
-            <span class="card-num">Unit 5</span>
-          </div>
-          <h2>函式設計與模組化</h2>
-          <p>自訂函式、位置與關鍵字參數、*args/**kwargs、Lambda 匿名函式、LEGB 變數作用域與 try-except 例外處理。</p>
-          <div class="card-topics">
-            <span class="topic-pill">函式設計</span>
-            <span class="topic-pill">*args / **kwargs</span>
-            <span class="topic-pill">Lambda 函式</span>
-            <span class="topic-pill">try-except 捕捉</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch05s_function.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch05_function.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch05_function.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch06 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">資料科學 & 視覺化</span>
-            <span class="card-num">Unit 6</span>
-          </div>
-          <h2>資料處理與分析 (Pandas)</h2>
-          <p>Pandas Series / DataFrame 核心操作、切片篩選 (loc/iloc)、缺失值處理、Groupby 分群、表格合併與 Matplotlib 繪圖。</p>
-          <div class="card-topics">
-            <span class="topic-pill">DataFrame</span>
-            <span class="topic-pill">loc / iloc 篩選</span>
-            <span class="topic-pill">Groupby 彙整</span>
-            <span class="topic-pill">Matplotlib 圖表</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch06s_pandas.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch06_pandas.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch06_pandas.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch07 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">物件導向 & 封裝繼承</span>
-            <span class="card-num">Unit 7</span>
-          </div>
-          <h2>物件導向設計 (OOP)</h2>
-          <p>類別與物件、屬性與方法 (__init__)、封裝存取控制、@property 裝飾器、繼承 (super)、多型與抽象基底類別 (abc)。</p>
-          <div class="card-topics">
-            <span class="topic-pill">類別與物件</span>
-            <span class="topic-pill">封裝 & @property</span>
-            <span class="topic-pill">繼承與多型</span>
-            <span class="topic-pill">魔術方法 dunder</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch07s_OOP.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture/ch07_OOP.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch07_OOP.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-    </div>
-
-    <!-- Section 2: Advanced Topics -->
-    <div class="section-header" id="advanced">
-      <h2 class="section-title">
-        <span>🚀</span>
-        <span>進階補充教材 (Advanced Lecture Handbooks)</span>
-      </h2>
-      <span class="section-tag" style="background:#fef3c7; color:#b45309;">延伸自修與專案實作</span>
-    </div>
-
-    <div class="modules-grid">
-
-      <!-- Ch08 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">數值運算 & 資電模擬</span>
-            <span class="card-num">Unit 8</span>
-          </div>
-          <h2>工程與資電應用實務</h2>
-          <p>線性聯立方程 (NumPy)、二階 RLC 電路 ODE (SciPy)、快速傅立葉變換 (FFT)、PID 溫控模擬、機械手臂運動學與 TCP 聊天室。</p>
-          <div class="card-topics">
-            <span class="topic-pill">NumPy / SciPy</span>
-            <span class="topic-pill">FFT 頻譜分析</span>
-            <span class="topic-pill">PID 控制器</span>
-            <span class="topic-pill">TCP Socket 網路</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch08s_engineering.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture+/ch08_engineering.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch08_engineering.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch09 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">演算法 & 模型訓練</span>
-            <span class="card-num">Unit 9</span>
-          </div>
-          <h2>機器學習入門實踐</h2>
-          <p>機器學習流程、分類演算法 (KNN/決策樹/隨機森林)、多元線性迴歸與正則化 (Lasso/Ridge)、K-Means 分群與特徵工程。</p>
-          <div class="card-topics">
-            <span class="topic-pill">Scikit-Learn</span>
-            <span class="topic-pill">決策樹 & 隨機森林</span>
-            <span class="topic-pill">多元線性迴歸</span>
-            <span class="topic-pill">K-Means 分群</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch09s_machine_learning.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture+/ch09_machine_learning.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch09_machine_learning.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch10 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">LLM & 智慧代理人</span>
-            <span class="card-num">Unit 10</span>
-          </div>
-          <h2>生成式 AI 與 LLM 應用</h2>
-          <p>大型語言模型原理、新版 google-genai SDK (Gemini 2.5)、串流輸出、Pydantic 結構化 JSON、Function Calling、RAG、MCP 與 Vibe Coding。</p>
-          <div class="card-topics">
-            <span class="topic-pill">Gemini API</span>
-            <span class="topic-pill">串流輸出 & Session</span>
-            <span class="topic-pill">Function Calling</span>
-            <span class="topic-pill">RAG / MCP / Vibe Coding</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch10s_AI_LLM.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture+/ch10_AI_LLM.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch10_AI_LLM.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch11 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">2D 遊戲引擎 & 互動</span>
-            <span class="card-num">Unit 11</span>
-          </div>
-          <h2>Pygame 視窗遊戲設計</h2>
-          <p>2D 遊戲引擎基礎、螢幕座標系、經典遊戲迴圈三階段、事件佇列、Sprite 精靈系統、AABB 碰撞檢測與太空射擊大戰專案。</p>
-          <div class="card-topics">
-            <span class="topic-pill">遊戲迴圈 Game Loop</span>
-            <span class="topic-pill">Sprite 精靈系統</span>
-            <span class="topic-pill">AABB 碰撞檢測</span>
-            <span class="topic-pill">太空射擊遊戲實作</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch11s_game.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture+/ch11_game.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch11_game.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-      <!-- Ch12 -->
-      <article class="module-card">
-        <div class="card-top">
-          <div class="card-badge-row">
-            <span class="card-tag">Web 框架 & REST API</span>
-            <span class="card-num">Unit 12</span>
-          </div>
-          <h2>Python Web 開發 (Flask / FastAPI / Streamlit)</h2>
-          <p>Client-Server 與 HTTP 基礎、Flask 路由與 Jinja2 模板、RESTful JSON API，以及現代 FastAPI 自動文件與 Streamlit 互動儀表板。</p>
-          <div class="card-topics">
-            <span class="topic-pill">Flask 輕量框架</span>
-            <span class="topic-pill">Jinja2 模板引擎</span>
-            <span class="topic-pill">RESTful API</span>
-            <span class="topic-pill">FastAPI &amp; Streamlit</span>
-          </div>
-        </div>
-        <div class="card-actions">
-          <div class="btn-row">
-            <a href="Slide/html/ch12s_web.html" target="_blank" class="btn btn-primary" title="開啟互動簡報">
-              <span>🖥️ 簡報</span>
-            </a>
-            <a href="Lecture+/ch12_web.html" target="_blank" class="btn btn-secondary" title="開啟線上講義">
-              <span>📖 講義</span>
-            </a>
-          </div>
-          <a href="Lecture/pdf/ch12_web.pdf" target="_blank" class="btn btn-secondary" title="下載 A4 講義 PDF">
-            <span>📄 講義 PDF</span>
-          </a>
-        </div>
-      </article>
-
-    </div>
-
-    <!-- Guide Info Card -->
-    <section class="guide-card">
-      <div class="guide-title">
-        <span>💡</span>
-        <span>教材使用與學習建議</span>
-      </div>
-      <div class="guide-grid">
-        <div class="guide-item">
-          <span class="guide-icon">📖</span>
-          <div class="guide-text">
-            <h4>線上技術講義手冊</h4>
-            <p>點擊「講義」即可在瀏覽器閱讀完整技術手冊，內含觀念圖解、生活化比喻、新手常見雷區與即時互動題 (CCQ) 深入解析。</p>
-          </div>
-        </div>
-        <div class="guide-item">
-          <span class="guide-icon">📑</span>
-          <div class="guide-text">
-            <h4>目錄導覽與程式碼複製</h4>
-            <p>講義右側具備章節大綱目錄 (TOC)，滑動時自動高亮當前進度；程式碼區塊提供語法高亮與一鍵複製功能。</p>
-          </div>
-        </div>
-        <div class="guide-item">
-          <span class="guide-icon">💻</span>
-          <div class="guide-text">
-            <h4>本機程式碼演練</h4>
-            <p>儲存庫中 <code>code/</code> 目錄提供各章節範例程式碼，同學可直接以 VS Code 開啟執行並進行改寫實驗。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- Footer -->
   <footer>
-    <p>© <a href="https://www.iecs.fcu.edu.tw/nlhsueh" target="_blank" rel="noopener">逢甲大學 資訊工程學系</a> <a href="https://nlhsueh.github.io/teach/">薛念林教授</a> | Python 程式設計與實務應用教學教材庫</p>
-    <p style="margin-top: 6px; font-size: 0.8rem;">
-      <a href="../">返回課程總入口</a> · 
-      <a href="https://github.com/nlhsueh/teach/tree/main/Python" target="_blank" rel="noopener">GitHub 原始碼</a>
-    </p>
+    nlh-teach Python 互動圖解講義 · 面向所有人的互動程式教材 · <a href="../index.html">返回 Teach 教學首頁</a>
   </footer>
-
+  <script src="../assets/study-tracker.js"></script>
+  <script src="../assets/firebase-sync.js"></script>
+  <script>
+    window.NLearnStudy && window.NLearnStudy.init({ base: '../', course: 'python' });
+    window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+  </script>
 </body>
-
 </html>
