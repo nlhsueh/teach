@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏆 學習統計與證明 | Python 互動圖解講義</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fcfcfd; --surface: #ffffff; --ink: #0f172a; --muted: #475569;
+      --accent: #0f766e; --accent-dark: #115e59; --gold: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink); line-height: 1.6;
+      min-height: 100vh;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px); border-bottom: 2px solid var(--ink); padding: 0.72rem 1.5rem;
+    }
+    .nav-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .nav-brand { font-weight: 800; font-size: 1.05rem; color: var(--accent-dark); text-decoration: none; }
+    .btn-sub {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      text-decoration: none; background: #fff; color: var(--ink); cursor: pointer;
+      font-family: inherit; font-weight: 800; font-size: 0.84rem; padding: 0.45rem 0.85rem; border-radius: 8px;
+      border: 1.8px solid #1e293b; box-shadow: 2px 2px 0 #1e293b;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn-sub:hover { transform: translate(-1px, -1px); background: #fef9c3; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      text-decoration: none; background: var(--accent); color: #fff; cursor: pointer;
+      font-family: inherit; font-weight: 800; font-size: 0.88rem; padding: 0.55rem 1.05rem; border-radius: 9px;
+      border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn-primary:hover { transform: translate(-1px, -1px); background: var(--accent-dark); }
+    .btn-gold {
+      background: #f59e0b; color: #0f172a;
+    }
+    .btn-gold:hover { background: #fbbf24; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 1.6rem 1.5rem 3.5rem; }
+
+    /* Locked Gate */
+    .gate-card {
+      max-width: 660px; margin: 2.5rem auto; background: #fff;
+      border: 2.5px solid #1e293b; border-radius: 16px; padding: 2rem 1.8rem;
+      box-shadow: 6px 6px 0 #1e293b; text-align: center;
+    }
+    .gate-icon { font-size: 3rem; margin-bottom: 0.6rem; }
+    .gate-card h1 { font-size: 1.5rem; font-weight: 900; margin-bottom: 0.5rem; }
+    .gate-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; }
+    .gate-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #115e59 100%);
+      color: #fff; border: 2.5px solid #0f172a; border-radius: 16px;
+      padding: 1.5rem 1.7rem; box-shadow: 6px 6px 0 #0f172a; margin-bottom: 1.5rem;
+    }
+    .summary-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem;
+    }
+    .term-badge {
+      display: inline-block; padding: 0.22rem 0.72rem; border-radius: 6px;
+      background: rgba(20, 184, 166, 0.22); color: #5eead4; border: 1.5px solid #2dd4bf;
+      font-size: 0.78rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.45rem;
+    }
+    .summary-top h1 { font-size: 1.55rem; font-weight: 900; margin-bottom: 0.25rem; }
+    .student-meta { font-size: 0.9rem; color: #cbd5e1; font-weight: 600; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem;
+    }
+    .kpi-box {
+      background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 11px; padding: 0.8rem 1rem;
+    }
+    .kpi-label { font-size: 0.76rem; color: #cbd5e1; font-weight: 700; }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #fff; margin-top: 2px; }
+    .kpi-sub { font-size: 0.74rem; color: #99f6e4; font-weight: 600; }
+
+    /* Section Title */
+    .sec-title {
+      font-size: 1.18rem; font-weight: 900; margin: 1.6rem 0 0.9rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .sec-note { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+
+    /* Chapter Grid */
+    .ch-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.05rem;
+    }
+    .ch-card {
+      background: #fff; border: 2px solid #1e293b; border-radius: 12px;
+      padding: 1.1rem 1.2rem; box-shadow: 4px 4px 0 #1e293b;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+    }
+    .ch-card.is-perfect { border-color: #b45309; box-shadow: 4px 4px 0 #d97706; }
+    .ch-card.is-done { border-color: #0f766e; box-shadow: 4px 4px 0 #0f766e; }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ch-num {
+      padding: 0.16rem 0.58rem; border-radius: 6px; font-weight: 800; font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace; background: #f0fdfa; color: #115e59; border: 1.5px solid var(--accent);
+    }
+    .ch-status {
+      padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+    }
+    .st-perfect { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+    .st-done { background: #d1fae5; color: #065f46; border: 1.5px solid #10b981; }
+    .st-prog { background: #e0f2fe; color: #075985; border: 1.5px solid #38bdf8; }
+    .st-none { background: #f1f5f9; color: #64748b; border: 1.5px solid #cbd5e1; }
+    .ch-title { font-size: 0.96rem; font-weight: 800; color: var(--ink); line-height: 1.4; }
+    .bar-wrap {
+      position: relative; height: 12px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; border: 1.5px solid #334155;
+    }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #14b8a6); transition: width 0.3s ease; }
+    .ch-card.is-perfect .bar-fill { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .bar-marker {
+      position: absolute; top: 0; bottom: 0; left: 90%; width: 2px; background: #ef4444;
+    }
+    .ch-metrics {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+    .ch-score { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 900; color: var(--ink); }
+    .ch-actions { display: flex; gap: 0.5rem; }
+    .ch-actions .btn-sub, .ch-actions .btn-primary { flex: 1; padding: 0.42rem 0.6rem; font-size: 0.8rem; }
+
+    /* Quiz Table */
+    .quiz-card {
+      background: #fff; border: 2px solid #1e293b; border-radius: 12px;
+      padding: 1.1rem 1.25rem; box-shadow: 4px 4px 0 #1e293b;
+    }
+    .quiz-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .quiz-table th, .quiz-table td {
+      padding: 0.6rem 0.7rem; text-align: left; border-bottom: 1px solid #e2e8f0;
+    }
+    .quiz-table th { font-weight: 800; color: #334155; background: #f8fafc; }
+    .quiz-empty { color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+
+    footer {
+      text-align: center; padding: 1.5rem 1rem; color: var(--muted);
+      font-size: 0.84rem; border-top: 2px solid var(--ink); background: #fff; font-weight: 600;
+    }
+    footer a { color: var(--accent-dark); text-decoration: none; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" href="./index.html">🏆 Python 學習統計與證明</a>
+      <nav style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+        <a class="btn-sub" href="./index.html">← 回 Python 課程首頁</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="cloudSyncBanner"></div>
+    <div id="certApp"></div>
+  </main>
+
+  <footer>
+    nlh-teach Python 互動圖解講義 · 學期學習統計與證明系統 · <a href="./index.html">返回 Python 首頁</a>
+  </footer>
+
+  <script src="./course-config.js"></script>
+  <script src="../assets/firebase-sync.js"></script>
+  <script>
+    (function () {
+      const PY_PROGRESS_KEY = 'nlh_py_chapter_progress_v1';
+      const appEl = document.getElementById('certApp');
+
+      window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+
+      function readLocalChapters() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}');
+          return raw && typeof raw === 'object' ? raw : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function getMergedChapters() {
+        const local = readLocalChapters();
+        const enr = window.OLearnCloud && window.OLearnCloud.getEnrollment ? window.OLearnCloud.getEnrollment() : null;
+        const cloud = (enr && enr.chapters && typeof enr.chapters === 'object') ? enr.chapters : {};
+        const merged = Object.assign({}, local);
+        Object.keys(cloud).forEach((k) => {
+          const c = cloud[k];
+          const l = merged[k];
+          if (!l || Number(c.rawPct || 0) > Number(l.rawPct || 0) || Number(c.updatedAt || 0) > Number(l.updatedAt || 0)) {
+            merged[k] = Object.assign({}, l || {}, c);
+          }
+        });
+        return merged;
+      }
+
+      function fmtTime(ts) {
+        if (!ts) return '—';
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function downloadCanvasPng(canvas, filename) {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function drawChapterCertPng(ch, rec, meta) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1120;
+        canvas.height = 660;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Outer border
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+        ctx.strokeStyle = rec.perfect ? '#d97706' : '#0f766e';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+        // Header band
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(52, 52, canvas.width - 104, 118);
+        ctx.fillStyle = '#5eead4';
+        ctx.font = 'bold 22px "JetBrains Mono", monospace';
+        ctx.fillText(`${meta.offeringId}  //  CHAPTER LEARNING CERTIFICATE`, 84, 96);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px "Noto Sans TC", sans-serif';
+        ctx.fillText(`🐍 Python 互動圖解講義 — ${ch.num} 學習證明`, 84, 146);
+
+        // Chapter Title
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 28px "Noto Sans TC", sans-serif';
+        ctx.fillText(ch.title, 84, 232);
+
+        // Student Info Box
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(84, 266, 610, 170);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(84, 266, 610, 170);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 20px "Noto Sans TC", sans-serif';
+        ctx.fillText(`學期班級：${meta.offeringId}（${meta.offeringTitle}）`, 110, 310);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 26px "Noto Sans TC", sans-serif';
+        ctx.fillText(`學生姓名：${meta.studentName}`, 110, 358);
+        ctx.fillText(`鎖定學號：${meta.studentId}`, 110, 404);
+
+        // Score Badge Box
+        ctx.fillStyle = rec.perfect ? '#fef3c7' : (rec.completed ? '#d1fae5' : '#e0f2fe');
+        ctx.fillRect(726, 266, 310, 170);
+        ctx.strokeStyle = rec.perfect ? '#d97706' : '#0f766e';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(726, 266, 310, 170);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '800 20px "Noto Sans TC", sans-serif';
+        ctx.fillText('本章學習總分', 756, 308);
+        ctx.fillStyle = rec.perfect ? '#b45309' : '#0f766e';
+        ctx.font = '900 62px "JetBrains Mono", monospace';
+        ctx.fillText(`${rec.score100}`, 756, 378);
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.fillText('/ 100', 892, 378);
+        ctx.font = '700 18px "Noto Sans TC", sans-serif';
+        ctx.fillText(`實際互動率 ${rec.rawPct}%（90% 即滿分）`, 756, 418);
+
+        // Verification Footer
+        const nowStr = fmtTime(Date.now());
+        const scan = `NLH-CERT | ${meta.offeringId} | ${ch.code} | ID:${meta.studentId} | NAME:${meta.studentName} | SCORE:${rec.score100}/100 (RAW:${rec.rawPct}%) | ${nowStr}`;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(84, 476, canvas.width - 168, 56);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 17px "JetBrains Mono", monospace';
+        ctx.fillText(scan, 102, 510);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 18px "Noto Sans TC", sans-serif';
+        ctx.fillText(`核發時間：${nowStr} · 授課教師：薛念林教授（nlh-teach）`, 84, 578);
+
+        downloadCanvasPng(canvas, `${meta.offeringId}_${ch.code}_${meta.studentId}_cert.png`);
+      }
+
+      function drawCourseCertPng(rows, summary, meta) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 820;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+        // Header
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(52, 52, canvas.width - 104, 122);
+        ctx.fillStyle = '#5eead4';
+        ctx.font = 'bold 21px "JetBrains Mono", monospace';
+        ctx.fillText(`${meta.offeringId}  //  COURSE COMPLETION & PROGRESS SUMMARY`, 84, 96);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 34px "Noto Sans TC", sans-serif';
+        ctx.fillText(`🏆 ${meta.offeringTitle} — 全課程學習證明`, 84, 148);
+
+        // Student + KPI row
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 24px "Noto Sans TC", sans-serif';
+        ctx.fillText(`學生：${meta.studentName}（學號：${meta.studentId}）`, 84, 224);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = '900 24px "JetBrains Mono", monospace';
+        ctx.fillText(`完成章節：${summary.doneChapters}/12   平均得分：${summary.avgScore}/100   平均互動率：${summary.avgRawPct}%`, 84, 262);
+
+        // 12-chapter 2-column grid
+        const startY = 296;
+        const colW = 500;
+        rows.forEach((r, idx) => {
+          const col = idx < 6 ? 0 : 1;
+          const row = idx % 6;
+          const x = 84 + col * 532;
+          const y = startY + row * 62;
+          ctx.fillStyle = r.rec.perfect ? '#fef3c7' : (r.rec.completed ? '#ecfdf5' : '#f8fafc');
+          ctx.fillRect(x, y, colW, 50);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(x, y, colW, 50);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 18px "JetBrains Mono", monospace';
+          ctx.fillText(r.ch.num, x + 14, y + 31);
+          ctx.font = '700 17px "Noto Sans TC", sans-serif';
+          const shortTitle = r.ch.title.length > 18 ? r.ch.title.slice(0, 18) + '…' : r.ch.title;
+          ctx.fillText(shortTitle, x + 84, y + 31);
+          ctx.fillStyle = r.rec.perfect ? '#b45309' : (r.rec.completed ? '#0f766e' : '#475569');
+          ctx.font = '900 18px "JetBrains Mono", monospace';
+          ctx.fillText(`${r.rec.score100}分 (${r.rec.rawPct}%)`, x + 365, y + 31);
+        });
+
+        // Footer scan
+        const nowStr = fmtTime(Date.now());
+        const scan = `NLH-COURSE-CERT | ${meta.offeringId} | ID:${meta.studentId} | NAME:${meta.studentName} | DONE:${summary.doneChapters}/12 | AVG:${summary.avgScore}/100 | ${nowStr}`;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(84, 684, canvas.width - 168, 50);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '700 16px "JetBrains Mono", monospace';
+        ctx.fillText(scan, 102, 715);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 17px "Noto Sans TC", sans-serif';
+        ctx.fillText(`核發時間：${nowStr} · 授課教師：薛念林教授（nlh-teach）`, 84, 768);
+
+        downloadCanvasPng(canvas, `${meta.offeringId}_ALL_CHAPTERS_${meta.studentId}_cert.png`);
+      }
+
+      function render() {
+        const cloud = window.OLearnCloud;
+        const cfg = (cloud && cloud.getOfferingConfig && cloud.getOfferingConfig()) || window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 程式設計與 AI 應用 (115w)', chapters: [] };
+        const signedIn = !!(cloud && cloud.isSignedIn && cloud.isSignedIn());
+        const locked = !!(cloud && cloud.isStudentIdLocked && cloud.isStudentIdLocked());
+        const canAccess = !!(cloud && cloud.hasCourseAccess && cloud.hasCourseAccess());
+        const offering = cloud && cloud.getOffering ? cloud.getOffering() : null;
+
+        if (!canAccess) {
+          let title = `需要加入課程 ${cfg.id} 才能檢視學習證明`;
+          let desc = `沒有加入課程也可以自由觀看所有 Python 教材與做練習，但<strong>雲端進度同步、隨堂小考成績與學習證明頁</strong>僅提供給已加入本學期班級（<strong>${cfg.id}</strong>）的修課同學。`;
+          let actionHtml = '';
+          if (!signedIn) {
+            actionHtml = `<button type="button" class="btn-primary" data-olc-signin>🎓 登入 Google 並加入 ${cfg.id}</button>`;
+          } else if (!locked) {
+            actionHtml = `<button type="button" class="btn-primary btn-gold" data-olc-bind>🔒 先綁定學號以加入 ${cfg.id}</button>`;
+          } else if (offering && offering.status === 'active') {
+            actionHtml = `<button type="button" class="btn-primary" data-olc-join>🎓 輸入加入碼加入 ${cfg.id}</button>`;
+          } else {
+            desc = `班級 <strong>${cfg.id}</strong> 目前尚未開放加入（或已封存）。請確認授課教師是否已於後台啟用此學期班級。`;
+          }
+          appEl.innerHTML = `
+            <div class="gate-card">
+              <div class="gate-icon">🔒</div>
+              <h1>${title}</h1>
+              <p>${desc}</p>
+              <div class="gate-actions">
+                ${actionHtml}
+                <a class="btn-sub" href="./index.html">← 回 Python 教材首頁自由閱覽</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const profile = (cloud.getProfile && cloud.getProfile()) || {};
+        const enr = (cloud.getEnrollment && cloud.getEnrollment()) || {};
+        const isTeacher = !!(cloud.isTeacher && cloud.isTeacher());
+        const studentId = profile.studentId || (isTeacher ? 'TEACHER' : 'UNSET');
+        const studentName = profile.studentName || (isTeacher ? '薛念林老師' : '同學');
+
+        const merged = getMergedChapters();
+        const chapters = Array.isArray(cfg.chapters) ? cfg.chapters : [];
+
+        let doneChapters = 0;
+        let sumScore = 0;
+        let sumRaw = 0;
+        let totalStudySec = 0;
+
+        const rows = chapters.map((ch) => {
+          const rawRec = merged[ch.id] || {};
+          const rawPct = Math.min(100, Math.max(0, Number(rawRec.rawPct || 0)));
+          const score100 = rawRec.score100 !== undefined ? Number(rawRec.score100) : Math.min(100, Math.round((rawPct / 90) * 100));
+          const perfect = score100 >= 100 || rawPct >= 90;
+          const completed = !!rawRec.completed || rawPct >= 80;
+          const studySec = Number(rawRec.totalStudySec || 0);
+          if (completed || perfect) doneChapters++;
+          sumScore += score100;
+          sumRaw += rawPct;
+          totalStudySec += studySec;
+          return {
+            ch,
+            rec: {
+              rawPct,
+              score100,
+              perfect,
+              completed,
+              doneSlides: Number(rawRec.doneSlides || 0),
+              totalSlides: Number(rawRec.totalSlides || 0),
+              doneActive: Number(rawRec.doneActive || 0),
+              totalActive: Number(rawRec.totalActive || 0),
+              studySec,
+              updatedAt: rawRec.updatedAt || 0
+            }
+          };
+        });
+
+        const n = Math.max(1, rows.length);
+        const summary = {
+          doneChapters,
+          avgScore: Math.round(sumScore / n),
+          avgRawPct: Math.round(sumRaw / n),
+          totalMin: Math.round(totalStudySec / 60)
+        };
+        const meta = {
+          offeringId: cfg.id,
+          offeringTitle: cfg.title,
+          studentId,
+          studentName
+        };
+
+        const quizzes = (enr && enr.quizzes && typeof enr.quizzes === 'object') ? Object.entries(enr.quizzes) : [];
+        const quizHtml = quizzes.length
+          ? `<table class="quiz-table">
+              <thead><tr><th>測驗代碼</th><th>得分</th><th>切頁／失焦</th><th>提交時間</th></tr></thead>
+              <tbody>
+                ${quizzes.map(([qid, q]) => `
+                  <tr>
+                    <td><code>${qid}</code></td>
+                    <td><strong>${q.score ?? '—'} / ${q.maxScore ?? 100}</strong></td>
+                    <td>${q.switchCount ?? 0} 次（${q.awaySeconds ?? 0}s）</td>
+                    <td>${fmtTime(q.submittedAt || q.updatedAt)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>`
+          : `<div class="quiz-empty">尚無已提交的隨堂小考紀錄。可由課程首頁進入「📝 隨堂小考」作答。</div>`;
+
+        appEl.innerHTML = `
+          <section class="summary-card">
+            <div class="summary-top">
+              <div>
+                <div class="term-badge">🎓 ${cfg.id} · ${isTeacher ? '教師檢視模式' : '已加入學期課程'}</div>
+                <h1>${cfg.title}</h1>
+                <div class="student-meta">學生：<strong>${studentName}</strong> ｜ 學號：<strong>${studentId}</strong>${enr.enrolledAt ? ` ｜ 加入時間：${fmtTime(enr.enrolledAt)}` : ''}</div>
+              </div>
+              <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+                <button type="button" class="btn-primary btn-gold" id="btnDlCourseCert">📥 下載全課程學習證明 PNG</button>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">達標完成章節</div>
+                <div class="kpi-val">${summary.doneChapters} / ${rows.length}</div>
+                <div class="kpi-sub">互動率 ≥ 80% 即算達標</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">全課程平均分數</div>
+                <div class="kpi-val">${summary.avgScore} <span style="font-size:0.9rem;color:#cbd5e1;">/ 100</span></div>
+                <div class="kpi-sub">每章互動達 90% 即 100 分</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">平均互動完成率</div>
+                <div class="kpi-val">${summary.avgRawPct}%</div>
+                <div class="kpi-sub">涵蓋閱讀、程式執行與隨堂測驗</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">累計有效學習時間</div>
+                <div class="kpi-val">${summary.totalMin} <span style="font-size:0.9rem;color:#cbd5e1;">分鐘</span></div>
+                <div class="kpi-sub">自動跨瀏覽器同步統計</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="sec-title">
+            <span>📚 各章節互動統計與個別證書</span>
+            <span class="sec-note">紅線為 90% 滿分門檻；點「📥 證書」可下載該章 PNG 證明</span>
+          </div>
+
+          <div class="ch-grid">
+            ${rows.map((r, idx) => {
+              const cls = r.rec.perfect ? 'is-perfect' : (r.rec.completed ? 'is-done' : '');
+              const stHtml = r.rec.perfect
+                ? '<span class="ch-status st-perfect">🏆 滿分 100</span>'
+                : (r.rec.completed
+                  ? '<span class="ch-status st-done">🎓 已達標</span>'
+                  : (r.rec.rawPct > 0
+                    ? '<span class="ch-status st-prog">📖 學習中</span>'
+                    : '<span class="ch-status st-none">⬜ 尚未開始</span>'));
+              const detailStr = r.rec.totalSlides > 0
+                ? `頁面 ${r.rec.doneSlides}/${r.rec.totalSlides} · 互動 ${r.rec.doneActive}/${r.rec.totalActive}`
+                : '尚未進入本章節';
+              return `
+                <article class="ch-card ${cls}">
+                  <div>
+                    <div class="ch-head">
+                      <span class="ch-num">${r.ch.num}</span>
+                      ${stHtml}
+                    </div>
+                    <div class="ch-title" style="margin-top:0.5rem;">${r.ch.title}</div>
+                  </div>
+                  <div>
+                    <div class="bar-wrap" style="margin-bottom:0.45rem;">
+                      <div class="bar-fill" style="width:${r.rec.rawPct}%;"></div>
+                      <div class="bar-marker" title="90% 滿分線"></div>
+                    </div>
+                    <div class="ch-metrics">
+                      <span>${detailStr}</span>
+                      <span class="ch-score">${r.rec.score100} / 100 (${r.rec.rawPct}%)</span>
+                    </div>
+                  </div>
+                  <div class="ch-actions">
+                    <a class="btn-sub" href="./Slide/${r.ch.id}">🚀 前往本章</a>
+                    <button type="button" class="btn-primary" data-dl-ch="${idx}">📥 下載證書 PNG</button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="sec-title">
+            <span>📝 隨堂小考成績紀錄（${cfg.id}）</span>
+            <a class="btn-sub" href="./quiz_ch01_03.html">🚀 前往 Ch 01–03 小考</a>
+          </div>
+          <div class="quiz-card">
+            ${quizHtml}
+          </div>
+        `;
+
+        const dlAll = document.getElementById('btnDlCourseCert');
+        if (dlAll) dlAll.addEventListener('click', () => drawCourseCertPng(rows, summary, meta));
+        appEl.querySelectorAll('[data-dl-ch]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-dl-ch'));
+            if (rows[idx]) drawChapterCertPng(rows[idx].ch, rows[idx].rec, meta);
+          });
+        });
+      }
+
+      window.addEventListener('olearn-cloud-synced', render);
+      render();
+    })();
+  </script>
+</body>
+</html>

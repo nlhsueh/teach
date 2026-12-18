@@ -1,20 +1,6 @@
 /* nlh-learn Python Manga Interactive Deck Runtime (Live Step-by-Step Runner + Quiz + Dark Mode) */
 (function () {
-  const stageForBadge = document.querySelector('.deck-stage');
-  if (stageForBadge && !document.querySelector('.slide-badges')) {
-    const badgeSec = document.createElement('section');
-    badgeSec.className = 'slide slide-badges';
-    badgeSec.setAttribute('data-title', '🏆 本章學習徽章與總分');
-    badgeSec.innerHTML = `
-      <div class="slide-head">
-        <span class="slide-tag tag-quiz">LEARNING BADGES // 本章互動學習紀錄與總分</span>
-        <h2 class="slide-h2">🏆 本章學習徽章與閱讀證明（互動達 90% 即滿分 100）</h2>
-      </div>
-      <div class="slide-body" id="badgeSlideBody"></div>
-    `;
-    stageForBadge.appendChild(badgeSec);
-  }
-
+  // Certificate/badge summary has been extracted to standalone ../certificate.html (enrolled students only)
   const slides = Array.from(document.querySelectorAll('.slide'));
   if (!slides.length) return;
   let current = 0;
@@ -2519,11 +2505,11 @@
           <div>🟢 <strong>綠燈（已完成）</strong>：本頁所有互動（程式執行／單步追蹤／解析／測驗／語音／影片）皆已完成，純閱讀頁造訪後即變綠燈。</div>
           <div>🟡 <strong>黃燈（進行中）</strong>：本頁已完成部分互動，仍有互動項目可體驗。</div>
           <div>🔴 <strong>紅燈（待互動）</strong>：本頁尚有未體驗的互動元件，點底部圓點可隨時跳回補做。</div>
-          <div>🏆 <strong>90% 滿分機制</strong>：不強迫 100% 全數點擊，本章整體互動完成率達 <strong>90%</strong> 以上，最後一頁總分即為 <strong>100 分</strong>！</div>
+          <div>🏆 <strong>90% 滿分機制</strong>：不強迫 100% 全數點擊，每章整體互動完成率達 <strong>90%</strong> 以上即得 <strong>100 分</strong>！已加入學期課程的同學可至獨立「<strong>🏆 學習證明</strong>」頁查看全章統計並下載證書 PNG。</div>
           <div>⌨️ <strong>快捷鍵提示</strong>：按 <code>P</code> 播放／暫停本頁語音（多段語音會依序自動接續播放）；按 <code>← / →</code> 翻頁；按 <code>D</code> 切換深淺色模式。</div>
           <div class="py-info-warn">
-            💾 <strong>重要提醒：學習進度儲存在「您的瀏覽器」，不是伺服器！</strong><br>
-            所有進度、徽章、學號與自訂頭像皆存放在目前電腦的瀏覽器本機（<code>localStorage</code>），無須登入也不會上傳個資。若更換電腦、更換瀏覽器、使用無痕視窗或清除瀏覽器資料，紀錄將不會自動保留；建議完成本章後，在最後一頁點擊 <strong>📥 下載證書 PNG</strong> 留存！
+            ☁️ <strong>自由閱覽 vs. 加入課程同步說明</strong><br>
+            未加入課程時，您仍可完整閱覽教材與練習，紀錄僅暫存於本機瀏覽器（不會雲端同步，亦無成績與證明頁）；修課同學請點擊上方 <strong>🎓 加入課程</strong>，登入並輸入班級加入碼後，進度將自動雲端同步並解鎖「<strong>🏆 學習證明</strong>」統計頁！
           </div>
         </div>
       </div>
@@ -2608,32 +2594,51 @@
     });
     topbarRight.insertBefore(themeBtn, counterEl || null);
 
-    // Mount Firebase Cloud Sync button in topbar (loads shared ../../assets/firebase-sync.js lazily)
-    if (!window.OLEARN_OFFERING) {
-      window.OLEARN_OFFERING = {
-        id: 'FCU115-2-PY',
-        course: 'python',
-        term: 'FCU115-2',
-        title: 'Python 程式設計與 AI 應用 (115-2)',
-        adminUrl: '../../admin/teacher.html'
-      };
-    }
+    // Mount Firebase Cloud Sync button in topbar (loads ../course-config.js + ../../assets/firebase-sync.js lazily)
+    const ensureOfferingFallback = () => {
+      if (!window.OLEARN_OFFERING) {
+        window.OLEARN_OFFERING = {
+          id: 'FCU-115w-PY',
+          course: 'python',
+          term: 'FCU-115w',
+          title: 'Python 程式設計與 AI 應用 (115w)',
+          adminUrl: '../../admin/teacher.html',
+          certUrl: '../certificate.html'
+        };
+      }
+    };
     const cloudMount = document.createElement('span');
     cloudMount.id = 'pyCloudMount';
     topbarRight.insertBefore(cloudMount, themeBtn);
     const mountCloudWidget = () => {
+      ensureOfferingFallback();
       if (window.OLearnCloud && window.OLearnCloud.mount) {
         window.OLearnCloud.mount(cloudMount, 'compact');
       }
     };
-    if (window.OLearnCloud) {
-      mountCloudWidget();
-    } else if (!document.querySelector('script[data-olearn-cloud]')) {
-      const sc = document.createElement('script');
-      sc.src = '../../assets/firebase-sync.js';
-      sc.setAttribute('data-olearn-cloud', '1');
-      sc.onload = mountCloudWidget;
-      document.body.appendChild(sc);
+    const loadCloudScript = () => {
+      ensureOfferingFallback();
+      if (window.OLearnCloud) {
+        mountCloudWidget();
+      } else if (!document.querySelector('script[data-olearn-cloud]')) {
+        const sc = document.createElement('script');
+        sc.src = '../../assets/firebase-sync.js';
+        sc.setAttribute('data-olearn-cloud', '1');
+        sc.onload = mountCloudWidget;
+        document.body.appendChild(sc);
+      }
+    };
+    if (window.OLEARN_OFFERING) {
+      loadCloudScript();
+    } else if (!document.querySelector('script[data-course-cfg]')) {
+      const cfgSc = document.createElement('script');
+      cfgSc.src = '../course-config.js';
+      cfgSc.setAttribute('data-course-cfg', '1');
+      cfgSc.onload = loadCloudScript;
+      cfgSc.onerror = loadCloudScript;
+      document.body.appendChild(cfgSc);
+    } else {
+      loadCloudScript();
     }
     let savedDark = false;
     try { savedDark = localStorage.getItem('nlh_lang_theme') === 'dark'; } catch (_) {}

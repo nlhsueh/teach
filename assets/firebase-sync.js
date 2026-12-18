@@ -39,8 +39,22 @@
       course: String(cfg.course || '').trim(),
       term: String(cfg.term || '').trim(),
       title: String(cfg.title || cfg.id).trim(),
-      adminUrl: String(cfg.adminUrl || '../admin/teacher.html').trim()
+      adminUrl: String(cfg.adminUrl || '../admin/teacher.html').trim(),
+      certUrl: String(cfg.certUrl || '').trim(),
+      chapters: Array.isArray(cfg.chapters) ? cfg.chapters : []
     };
+  }
+
+  function isEnrolled() {
+    return !!(currentUser && currentOffering && currentEnrollment);
+  }
+
+  function isActiveEnrolled() {
+    return !!(currentUser && currentOffering && currentOffering.status === 'active' && currentEnrollment);
+  }
+
+  function hasCourseAccess() {
+    return isEnrolled() || isTeacherUser();
   }
 
   async function sha256Hex(text) {
@@ -377,9 +391,13 @@
           studentIdLocked: !!data.studentIdLocked,
           enrolledOfferings: Array.isArray(data.enrolledOfferings) ? data.enrolledOfferings : []
         };
-        mergeCloudIntoLocal(data);
-        const payload = buildUserPayload(user, cloudProfile);
-        await setDoc(uRef, payload, { merge: true });
+        // Sync locked student ID / cast identity locally without leaking unenrolled progress
+        mergeCloudIntoLocal({
+          studentId: cloudProfile.studentId,
+          studentName: cloudProfile.studentName,
+          studentIdLocked: cloudProfile.studentIdLocked,
+          cast: data.cast
+        });
       } else {
         cloudProfile = {
           studentId: '',
@@ -387,14 +405,28 @@
           studentIdLocked: false,
           enrolledOfferings: []
         };
-        const payload = buildUserPayload(user, cloudProfile);
-        payload.createdAt = Date.now();
-        await setDoc(uRef, payload);
+        const now = Date.now();
+        await setDoc(uRef, {
+          email: String(user.email || '').slice(0, 120),
+          displayName: String(user.displayName || '').slice(0, 60),
+          photoURL: String(user.photoURL || '').slice(0, 500),
+          studentName: String(user.displayName || '').slice(0, 40),
+          studentId: '',
+          studentIdLocked: false,
+          createdAt: now,
+          updatedAt: now
+        });
       }
 
       await syncOfferingState(user);
 
-      syncStatus = 'synced';
+      // Only persist progress to users/{uid} if enrolled in an active offering
+      if (isActiveEnrolled()) {
+        const payload = buildUserPayload(user, cloudProfile);
+        await setDoc(uRef, payload, { merge: true });
+      }
+
+      syncStatus = currentEnrollment ? 'synced' : 'local_only';
       lastSyncError = '';
       emitSynced('pull');
     } catch (err) {
@@ -406,27 +438,25 @@
   }
 
   async function pushNow() {
-    if (!fb || !currentUser) return;
+    if (!fb || !currentUser || !isActiveEnrolled()) return;
     syncStatus = 'syncing';
     renderAllBars();
     try {
       const { doc, setDoc, updateDoc } = fb.fsMod;
+      const cfg = getConfiguredOffering();
+      const snap = collectLocalSnapshot();
+      const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', currentUser.uid);
+      await updateDoc(enrRef, {
+        studentName: String((cloudProfile && cloudProfile.studentName) || currentUser.displayName || '').slice(0, 40),
+        email: String(currentUser.email || '').slice(0, 120),
+        chapters: snap.chapters,
+        interactions: snap.interactions,
+        updatedAt: Date.now()
+      });
+
       const uRef = doc(fb.db, 'users', currentUser.uid);
       const payload = buildUserPayload(currentUser, cloudProfile);
       await setDoc(uRef, payload, { merge: true });
-
-      const cfg = getConfiguredOffering();
-      if (cfg && currentOffering && currentOffering.status === 'active' && currentEnrollment) {
-        const snap = collectLocalSnapshot();
-        const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', currentUser.uid);
-        await updateDoc(enrRef, {
-          studentName: String((cloudProfile && cloudProfile.studentName) || currentUser.displayName || '').slice(0, 40),
-          email: String(currentUser.email || '').slice(0, 120),
-          chapters: snap.chapters,
-          interactions: snap.interactions,
-          updatedAt: Date.now()
-        });
-      }
 
       syncStatus = 'synced';
       lastSyncError = '';
@@ -440,7 +470,7 @@
   }
 
   function schedulePush(immediate) {
-    if (!currentUser) return;
+    if (!isActiveEnrolled()) return;
     if (pushTimer) clearTimeout(pushTimer);
     if (immediate) {
       pushNow();
@@ -784,19 +814,20 @@
 
     if (!currentUser) {
       if (mode === 'banner') {
-        const termHint = cfg ? `（本學期：<strong>${cfg.id}</strong>）` : '';
+        const termLabel = cfg ? cfg.id : '本學期課程';
         el.innerHTML = `
           <div class="olc-index-banner">
             <div class="olc-index-info">
-              <span>☁️ <strong>雲端跨瀏覽器同步</strong>${termHint}：使用 Google 登入、綁定學號並輸入班級加入碼，即可同步學習進度、測驗與作業！</span>
+              <span>📖 <strong>自由閱覽模式</strong>：您可直接觀看全部章節並作答練習（本機不跨裝置同步）。修課同學請加入 <strong>${termLabel}</strong> 以啟用雲端同步、隨堂小考與學習證明！</span>
             </div>
             <div class="olc-bar">
-              <button type="button" class="olc-btn primary" data-olc-signin>🔑 Google 登入同步</button>
+              <button type="button" class="olc-btn success" data-olc-signin>🎓 加入 ${termLabel}（Google 登入）</button>
             </div>
           </div>
         `;
       } else {
-        el.innerHTML = `<button type="button" class="olc-btn primary" data-olc-signin title="使用 Google 登入以跨瀏覽器同步學習進度">☁️ 登入同步</button>`;
+        const termLabel = cfg ? `加入 ${cfg.id}` : '登入';
+        el.innerHTML = `<button type="button" class="olc-btn success" data-olc-signin title="修課同學請登入並加入學期課程，以同步進度並解鎖學習證明">🎓 ${termLabel}</button>`;
       }
       return;
     }
@@ -806,23 +837,50 @@
     const idLabel = locked
       ? `🔒 ${cloudProfile.studentId}${cloudProfile.studentName ? ' ' + cloudProfile.studentName : ''}`
       : (currentUser.email || '已登入');
-    const stCls = syncStatus === 'syncing' ? ' syncing' : (syncStatus === 'error' ? ' err' : '');
-    const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? ('同步異常' + (lastSyncError ? ` (${lastSyncError})` : '')) : '☁️ 已同步');
+    const enrolled = isEnrolled();
+    const teacher = isTeacherUser();
+
+    let statusPill = '';
+    if (enrolled) {
+      const stCls = syncStatus === 'syncing' ? ' syncing' : (syncStatus === 'error' ? ' err' : '');
+      const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? ('同步異常' + (lastSyncError ? ` (${lastSyncError})` : '')) : '☁️ 進度已同步');
+      statusPill = `<span class="olc-pill${stCls}">${stTxt}</span>`;
+    } else if (teacher) {
+      statusPill = `<span class="olc-pill term">👩‍🏫 教師檢視模式</span>`;
+    } else {
+      statusPill = `<span class="olc-pill archived">📖 尚未加入課程（進度不同步）</span>`;
+    }
 
     let offeringBadge = '';
     let joinBtn = '';
-    if (cfg && currentOffering) {
-      if (currentOffering.status === 'archived') {
-        offeringBadge = `<span class="olc-pill archived">📦 ${cfg.id} 已封存（唯讀）</span>`;
-      } else if (currentEnrollment) {
-        offeringBadge = `<span class="olc-pill term">🎓 ${cfg.id}</span>`;
-      } else if (locked && !isTeacherUser()) {
-        joinBtn = `<button type="button" class="olc-btn success" data-olc-join>🎓 加入 ${cfg.id}</button>`;
+    if (cfg) {
+      if (currentOffering) {
+        if (currentOffering.status === 'archived') {
+          offeringBadge = `<span class="olc-pill archived">📦 ${cfg.id} 已封存（唯讀）</span>`;
+        } else if (currentEnrollment) {
+          offeringBadge = `<span class="olc-pill term">🎓 ${cfg.id}</span>`;
+        } else if (locked && !teacher) {
+          joinBtn = `<button type="button" class="olc-btn success" data-olc-join>🎓 加入 ${cfg.id}</button>`;
+        } else if (!locked && !teacher) {
+          joinBtn = `<button type="button" class="olc-btn warn" data-olc-bind>🔒 綁定學號以加入 ${cfg.id}</button>`;
+        }
+      } else if (teacher) {
+        offeringBadge = `<span class="olc-pill archived">⚠️ ${cfg.id} 尚未於後台建立</span>`;
+      } else {
+        offeringBadge = `<span class="olc-pill archived">⏳ ${cfg.id} 尚未開放加入</span>`;
       }
     }
 
-    const teacherLink = (isTeacherUser() && cfg)
-      ? `<a class="olc-btn primary" href="${cfg.adminUrl}" target="_blank" rel="noopener">👩‍🏫 教師總控台</a>`
+    const certLink = (hasCourseAccess() && cfg && cfg.certUrl)
+      ? `<a class="olc-btn primary" href="${cfg.certUrl}">🏆 ${mode === 'banner' ? '學習統計與證明' : '學習證明'}</a>`
+      : '';
+
+    const teacherLink = (teacher && cfg)
+      ? `<a class="olc-btn warn" href="${cfg.adminUrl}" target="_blank" rel="noopener">👩‍🏫 教師總控台</a>`
+      : '';
+
+    const syncBtn = enrolled
+      ? `<button type="button" class="olc-btn" data-olc-syncnow title="立即與雲端同步">🔄 立即同步</button>`
       : '';
 
     if (mode === 'banner') {
@@ -832,13 +890,13 @@
             ${photo}
             <span>${idLabel}</span>
             ${offeringBadge}
-            <span class="olc-pill${stCls}">${stTxt}</span>
+            ${statusPill}
           </div>
           <div class="olc-bar">
-            ${locked ? '' : '<button type="button" class="olc-btn warn" data-olc-bind>🔒 綁定學號</button>'}
             ${joinBtn}
+            ${certLink}
             ${teacherLink}
-            <button type="button" class="olc-btn" data-olc-syncnow title="立即與雲端同步">🔄 立即同步</button>
+            ${syncBtn}
             <button type="button" class="olc-btn ghost" data-olc-signout>登出</button>
           </div>
         </div>
@@ -847,9 +905,10 @@
       el.innerHTML = `
         <span class="olc-bar">
           ${locked
-            ? `<span class="olc-pill${stCls}" title="${currentUser.email || ''} · ${stTxt}">${photo} ${cloudProfile.studentId}</span>`
-            : `<button type="button" class="olc-btn warn" data-olc-bind title="點擊綁定並鎖定學號">${photo} 🔒 綁定學號</button>`}
+            ? `<span class="olc-pill${enrolled ? '' : ' archived'}" title="${currentUser.email || ''}">${photo} ${cloudProfile.studentId}</span>`
+            : ''}
           ${offeringBadge || joinBtn}
+          ${certLink}
           <button type="button" class="olc-btn ghost" data-olc-signout title="登出 Google 帳號">登出</button>
         </span>
       `;
@@ -929,7 +988,11 @@
     sha256Hex,
     isSignedIn: () => !!currentUser,
     isTeacher: isTeacherUser,
+    isEnrolled,
+    isActiveEnrolled,
+    hasCourseAccess,
     isStudentIdLocked: () => !!(cloudProfile && cloudProfile.studentIdLocked && cloudProfile.studentId),
+    getOfferingConfig: getConfiguredOffering,
     getProfile: () => cloudProfile,
     getOffering: () => currentOffering,
     getEnrollment: () => currentEnrollment

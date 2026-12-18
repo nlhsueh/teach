@@ -108,13 +108,25 @@
 
   <main class="container">
     <div id="cloudSyncBanner"></div>
-    <div class="st-dash" data-study-dash="python"></div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fffbeb;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;margin-bottom:1.1rem;box-shadow:4px 4px 0 #1e293b;">
-      <div style="font-size:0.9rem;font-weight:700;color:#1e293b;">
-        📝 <strong>隨堂小考（FCU115-2-PY）</strong>：Ch 01–03 基礎、變數與流程控制（10 題 · 15 分鐘 · 含切頁／失焦即時存證）
+    <div id="enrolledCoursePanel" style="display:none;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem;margin-bottom:1.25rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#ecfdf5;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
+          <div style="font-size:0.88rem;font-weight:700;color:#065f46;">
+            🏆 <strong>學習統計與證明（FCU-115w-PY）</strong><br>
+            <span style="font-size:0.8rem;font-weight:600;color:#047857;">檢視 12 章互動率、成績總覽與下載各章／全課程證書 PNG</span>
+          </div>
+          <a href="./certificate.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#0f766e;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🏆 查看學習證明</a>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fffbeb;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
+          <div style="font-size:0.88rem;font-weight:700;color:#1e293b;">
+            📝 <strong>隨堂小考（FCU-115w-PY）</strong><br>
+            <span style="font-size:0.8rem;font-weight:600;color:#92400e;">Ch 01–03 基礎、變數與流程控制（10 題 · 15 分鐘 · 含切頁存證）</span>
+          </div>
+          <a href="./quiz_ch01_03.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#d97706;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🚀 進入 Ch 01–03 小考</a>
+        </div>
       </div>
-      <a href="./quiz_ch01_03.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#d97706;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;">🚀 進入 Ch 01–03 小考</a>
     </div>
 
     <div class="unit-grid">
@@ -413,20 +425,18 @@
   <footer>
     nlh-teach Python 互動圖解講義 · 面向所有人的互動程式教材 · <a href="../index.html">返回 Teach 教學首頁</a>
   </footer>
-  <script>
-    window.OLEARN_OFFERING = {
-      id: 'FCU115-2-PY',
-      course: 'python',
-      term: 'FCU115-2',
-      title: 'Python 程式設計與 AI 應用 (115-2)',
-      adminUrl: '../admin/teacher.html'
-    };
-  </script>
-  <script src="../assets/study-tracker.js"></script>
+  <script src="./course-config.js"></script>
   <script src="../assets/firebase-sync.js"></script>
   <script>
-    window.NLearnStudy && window.NLearnStudy.init({ base: '../', course: 'python' });
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+    function refreshEnrolledPanel() {
+      const panel = document.getElementById('enrolledCoursePanel');
+      if (!panel) return;
+      const canAccess = !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
+      panel.style.display = canAccess ? 'block' : 'none';
+    }
+    window.addEventListener('olearn-cloud-synced', refreshEnrolledPanel);
+    refreshEnrolledPanel();
   </script>
 </body>
 </html>
