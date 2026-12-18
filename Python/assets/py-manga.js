@@ -11,6 +11,12 @@
   const deckPrefix = deckMatch ? ('ch' + deckMatch[1].padStart(2, '0')) : '';
   const audioMapInit = window.PY_AUDIO_MAP || {};
 
+  const mediaActionsPool = document.createElement('div');
+  mediaActionsPool.id = 'mediaActionsPool';
+  mediaActionsPool.style.display = 'none';
+  document.body.appendChild(mediaActionsPool);
+  let topbarMediaSlot = null;
+
   slides.forEach((slide, idx) => {
     if (slide.classList.contains('slide-cover') || slide.classList.contains('slide-video') || slide.classList.contains('slide-badges')) return;
     const head = slide.querySelector('.slide-head');
@@ -86,7 +92,8 @@
       actions.appendChild(voiceBtn);
     }
 
-    head.appendChild(actions);
+    slide._mediaActions = actions;
+    mediaActionsPool.appendChild(actions);
   });
 
   // 0. Natural Voice Explanation Player (Prof & TA MP3s: Pause/Resume, 1.0x/1.2x, 80% Completion)
@@ -2578,6 +2585,11 @@
     }
   }
   if (topbarRight) {
+    topbarMediaSlot = document.createElement('div');
+    topbarMediaSlot.id = 'topbarMediaSlot';
+    topbarMediaSlot.className = 'topbar-media-slot';
+    topbarRight.insertBefore(topbarMediaSlot, topbarRight.firstChild);
+
     pageStatusPill = document.createElement('span');
     pageStatusPill.className = 'page-status-pill status-red';
     pageStatusPill.title = '點擊查看學習進度與瀏覽器儲存說明';
@@ -2783,6 +2795,48 @@
     }
   }
 
+  // Collapsible right-side code runner drawers inside .manga-split
+  function closeAllCodeDrawers() {
+    document.querySelectorAll('.code-drawer-wrap.drawer-open').forEach((w) => w.classList.remove('drawer-open'));
+  }
+  document.querySelectorAll('.manga-split').forEach((split) => {
+    const runner = split.querySelector('.py-runner');
+    if (!runner) return;
+    const runnerCol = runner.parentElement;
+    if (!runnerCol || runnerCol.parentElement !== split) return;
+    split.classList.add('has-code-drawer');
+    runnerCol.classList.add('code-drawer-wrap');
+
+    const fnameEl = runner.querySelector('.py-dots span:last-child');
+    const fname = fnameEl ? fnameEl.textContent.trim() : '程式碼';
+
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'code-drawer-handle';
+    handle.title = `點擊向左展開互動程式碼：${fname}`;
+    handle.textContent = '◀ 💻 程式碼範例';
+    handle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAllCodeDrawers();
+      runnerCol.classList.add('drawer-open');
+    });
+    runnerCol.insertBefore(handle, runner);
+
+    const btnsBar = runner.querySelector('.py-runner-btns');
+    if (btnsBar) {
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'code-drawer-close-btn';
+      closeBtn.title = '將程式碼面板收合回右側';
+      closeBtn.textContent = '收合 ▶';
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        runnerCol.classList.remove('drawer-open');
+      });
+      btnsBar.appendChild(closeBtn);
+    }
+  });
+
   function goTo(idx) {
     if (idx < 0) idx = 0;
     if (idx >= slides.length) idx = slides.length - 1;
@@ -2792,11 +2846,18 @@
     stopVoice();
     hideQuizToast();
     closeFloatDock();
+    closeAllCodeDrawers();
     pauseAllInlineYt();
     modal.classList.remove('open');
     infoModal.classList.remove('open');
     slides.forEach((s, i) => s.classList.toggle('active', i === idx));
     current = idx;
+    if (topbarMediaSlot) {
+      while (topbarMediaSlot.firstChild) mediaActionsPool.appendChild(topbarMediaSlot.firstChild);
+      if (slides[current] && slides[current]._mediaActions) {
+        topbarMediaSlot.appendChild(slides[current]._mediaActions);
+      }
+    }
     requestAnimationFrame(() => autoCompactBubblesOnSlide(slides[current]));
     mountInlineYtOnSlide(slides[current]);
     if (counterEl) counterEl.textContent = (current + 1) + ' / ' + slides.length;
@@ -2810,7 +2871,8 @@
     refreshPageStatusIndicators();
     if (tsSidebar.classList.contains('open')) {
       syncTranscriptLayout();
-      const nextTsBtn = slides[current] && slides[current].querySelector('.voice-transcript-btn[data-transcript-id]');
+      const nextTsBtn = (topbarMediaSlot && topbarMediaSlot.querySelector('.voice-transcript-btn[data-transcript-id]'))
+        || (slides[current] && slides[current].querySelector('.voice-transcript-btn[data-transcript-id]'));
       const nextTid = nextTsBtn ? nextTsBtn.getAttribute('data-transcript-id') : '';
       renderTranscriptSidebar(nextTid);
       document.querySelectorAll('.voice-transcript-btn').forEach(b => b.classList.toggle('active', !!nextTid && b.getAttribute('data-transcript-id') === nextTid));
@@ -2835,6 +2897,7 @@
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'Escape') {
       if (tsSidebar.classList.contains('open')) closeTranscriptSidebar();
+      else if (document.querySelector('.code-drawer-wrap.drawer-open')) closeAllCodeDrawers();
       else if (infoModal.classList.contains('open')) infoModal.classList.remove('open');
       else if (ytModal.classList.contains('open')) closeYtModal();
       else if (modal.classList.contains('open')) modal.classList.remove('open');
@@ -2850,10 +2913,13 @@
       e.preventDefault();
       const curSlide = slides[current];
       if (!curSlide) return;
-      if (activeVoiceBtn && curSlide.contains(activeVoiceBtn)) {
+      const inCurOrTop = (btn) => !!(btn && (curSlide.contains(btn) || (topbarMediaSlot && topbarMediaSlot.contains(btn))));
+      if (activeVoiceBtn && inCurOrTop(activeVoiceBtn)) {
         toggleVoice(activeVoiceBtn, autoQueueVoice);
       } else {
-        const curVoices = Array.from(curSlide.querySelectorAll('.voice-btn[data-audio-id]:not(:disabled)'));
+        const topVoices = topbarMediaSlot ? Array.from(topbarMediaSlot.querySelectorAll('.voice-btn[data-audio-id]:not(:disabled)')) : [];
+        const slideVoices = Array.from(curSlide.querySelectorAll('.voice-btn[data-audio-id]:not(:disabled)'));
+        const curVoices = topVoices.length ? topVoices : slideVoices;
         if (curVoices.length > 0) toggleVoice(curVoices[0], true);
       }
     }

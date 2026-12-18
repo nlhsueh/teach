@@ -172,7 +172,7 @@ html, body {
 .slide-tag.tag-qa { background: #faf5ff; color: #6b21a8; border-color: #7e22ce; }
 .slide-tag.tag-quiz { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; }
 
-.slide-h2 { font-size: clamp(1.65rem, 2.15vw, 2.25rem); font-weight: 900; color: var(--ink); letter-spacing: -0.015em; line-height: 1.25; }
+.slide-h2 { font-size: clamp(1.36rem, 1.62vw, 1.72rem); font-weight: 900; color: var(--ink); letter-spacing: -0.015em; line-height: 1.28; }
 .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; min-height: 0; }
 
 /* Cover Slide — Editorial Tech-Manga */
@@ -246,26 +246,26 @@ html, body {
 .slide-prose {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  font-size: clamp(1.18rem, 1.38vw, 1.45rem);
-  line-height: 1.68;
+  gap: 15px;
+  font-size: clamp(1.02rem, 1.18vw, 1.22rem);
+  line-height: 1.66;
   color: #1e293b;
-  padding: 6px 8px;
+  padding: 4px 6px;
 }
 .slide-prose p {
   margin: 0;
-  font-size: clamp(1.2rem, 1.42vw, 1.48rem);
+  font-size: clamp(1.04rem, 1.2vw, 1.24rem);
   color: #334155;
   font-weight: 600;
 }
 .slide-prose ul {
-  margin: 0 0 0 1.45rem;
+  margin: 0 0 0 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
 }
 .slide-prose li {
-  line-height: 1.62;
+  line-height: 1.6;
 }
 .slide-prose li strong {
   color: #0b3c5d;
@@ -280,25 +280,25 @@ html, body {
 }
 .slide-prose .callout {
   background: #f0f9ff;
-  border-left: 6px solid #0284c7;
+  border-left: 5px solid #0284c7;
   border-radius: 10px;
-  padding: 16px 22px;
-  font-size: clamp(1.12rem, 1.28vw, 1.32rem);
+  padding: 13px 18px;
+  font-size: clamp(0.98rem, 1.12vw, 1.16rem);
   color: #0f172a;
-  line-height: 1.6;
-  margin-top: 6px;
+  line-height: 1.58;
+  margin-top: 4px;
 }
 .slide-prose .callout strong {
   color: #0369a1;
 }
 
-/* Asymmetric Presentation Layout: Main Content (~68%) + Light Margin Note (~32%) */
+/* Asymmetric Presentation Layout: Main Content (~70%) + Light Margin Note (~30%) */
 .slide-prose-aside {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(310px, 30%, 390px);
-  gap: 36px;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 28%, 360px);
+  gap: 30px;
   align-items: center;
-  padding: 8px 6px;
+  padding: 6px 4px;
 }
 .slide-bullets {
   list-style: none;
@@ -306,29 +306,29 @@ html, body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 .slide-bullets > li {
-  padding-left: 18px;
-  border-left: 4.5px solid #0f766e;
+  padding-left: 16px;
+  border-left: 4px solid #0f766e;
 }
 .slide-bullets .b-l1 {
-  font-size: clamp(1.48rem, 1.85vw, 1.92rem);
+  font-size: clamp(1.2rem, 1.42vw, 1.48rem);
   font-weight: 900;
   color: #0b3c5d;
   line-height: 1.32;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .slide-bullets .b-l1 .b-en {
   font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  font-size: clamp(0.84rem, 0.96vw, 0.98rem);
   font-weight: 700;
   color: #0f766e;
-  margin-left: 10px;
+  margin-left: 8px;
 }
 .slide-bullets .b-l2 {
-  margin-top: 6px;
-  font-size: clamp(1.12rem, 1.32vw, 1.36rem);
+  margin-top: 4px;
+  font-size: clamp(0.96rem, 1.1vw, 1.14rem);
   font-weight: 500;
   color: #334155;
   line-height: 1.5;
@@ -345,38 +345,131 @@ html, body {
   border: 2px solid #99f6e4;
   border-left: 5px solid #0f766e;
   border-radius: 14px;
-  padding: 22px 24px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .margin-note-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 .margin-note-head .cast-avatar svg {
-  width: 58px !important;
-  height: 58px !important;
+  width: 50px !important;
+  height: 50px !important;
 }
 .margin-note-who {
-  font-size: clamp(1.05rem, 1.2vw, 1.22rem);
+  font-size: clamp(0.96rem, 1.1vw, 1.12rem);
   font-weight: 900;
   color: #0f766e;
 }
 .margin-note-role {
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #64748b;
 }
 .margin-note-text {
-  font-size: clamp(1.06rem, 1.24vw, 1.26rem);
+  font-size: clamp(0.95rem, 1.08vw, 1.12rem);
   color: #1e293b;
-  line-height: 1.65;
+  line-height: 1.62;
   font-weight: 500;
 }
 .margin-note-text strong { color: #0b3c5d; }
+
+/* Topbar Media Controls Slot */
+.topbar-media-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.topbar-media-slot .slide-head-actions {
+  margin-left: 0;
+  gap: 5px;
+}
+.topbar-media-slot .head-media-btn {
+  padding: 4px 9px;
+  font-size: 0.76rem;
+}
+
+/* Right-Side Collapsible Code Runner Drawer */
+.manga-split.has-code-drawer {
+  position: relative;
+  display: block !important;
+  padding-right: 68px;
+}
+.code-drawer-wrap {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: 52px;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.code-drawer-wrap .py-runner {
+  display: none;
+  width: 100%;
+  box-shadow: -8px 12px 32px rgba(15, 23, 42, 0.32);
+}
+.code-drawer-handle {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 10px;
+  min-height: 170px;
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  color: #5eead4;
+  border: 2px solid #0f766e;
+  border-right: none;
+  border-radius: 12px 0 0 12px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: -3px 4px 12px rgba(15, 23, 42, 0.2);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.code-drawer-handle:hover {
+  background: #0f766e;
+  color: #ffffff;
+  transform: translateX(-3px);
+}
+.code-drawer-wrap.drawer-open {
+  width: min(680px, 72%);
+  max-width: calc(100% - 16px);
+  z-index: 65;
+}
+.code-drawer-wrap.drawer-open .code-drawer-handle {
+  display: none;
+}
+.code-drawer-wrap.drawer-open .py-runner {
+  display: flex;
+}
+.code-drawer-close-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1.5px solid #f59e0b;
+  background: #78350f;
+  color: #fef3c7;
+  font-weight: 800;
+  font-size: 0.74rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+.code-drawer-close-btn:hover {
+  background: #b45309;
+  color: #ffffff;
+}
 body.dark-mode .slide-bullets > li { border-left-color: #2dd4bf; }
 body.dark-mode .slide-bullets .b-l1 { color: #f8fafc; }
 body.dark-mode .slide-bullets .b-l1 .b-en { color: #5eead4; }
