@@ -106,49 +106,38 @@
     <h2 class="slide-h2">為什麼在 AI 時代，程式語言反而更重要？①</h2>
   </div>
   <div class="slide-body">
-    <div class="lecture-lead">
-      軟體工程正邁入 <strong>SE 3.0（AI 協作時代）</strong>：初階打字員被取代，但<strong>能定義精確規格、審查架構、定位系統蟲洞並對結果負責</strong>的工程師，價值反而翻倍。
-    </div>
+    <div class="slide-prose">
+      <p>軟體工程正從純手寫邁向 <strong>SE 3.0（AI 協作時代）</strong>——初階打字員被取代，但<strong>能定義規格、審查架構與為結果負責</strong>的工程師價值反而翻倍：</p>
 
-    <table class="py-table" style="font-size:1.02rem;">
-      <thead>
-        <tr>
-          <th style="width:18%;">演進階段</th>
-          <th style="width:40%;">開發者主要工作</th>
-          <th style="width:42%;">核心競爭力（真正瓶頸所在）</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>SE 1.0</strong> · 純手寫時代</td>
-          <td>查文件、逐行手打語法、手動除錯</td>
-          <td>語法記憶量、手寫速度、基礎除錯經驗</td>
-        </tr>
-        <tr>
-          <td><strong>SE 2.0</strong> · 框架與搜尋</td>
-          <td>整合開源套件、Google / StackOverflow 查解法</td>
-          <td>框架熟練度、問題拆解與網路檢索能力</td>
-        </tr>
-        <tr style="background:#f0fdfa;">
-          <td><strong style="color:#0f766e;">SE 3.0</strong> · AI 協作</td>
-          <td>撰寫精確規格、引導 AI 生成、Code Review 與自動化測試</td>
-          <td><strong>架構思維、邊界驗證、除錯洞察與安全審查</strong></td>
-        </tr>
-      </tbody>
-    </table>
+      <table class="py-table" style="font-size:1.05rem;">
+        <thead>
+          <tr>
+            <th style="width:20%;">演進階段</th>
+            <th style="width:40%;">開發者主要工作</th>
+            <th style="width:40%;">核心競爭力（瓶頸所在）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SE 1.0</strong>（純手寫）</td>
+            <td>查文件、逐行手打語法、手動除錯</td>
+            <td>語法記憶量、手寫速度、基礎除錯經驗</td>
+          </tr>
+          <tr>
+            <td><strong>SE 2.0</strong>（框架搜尋）</td>
+            <td>整合開源套件、查文件與社群解法</td>
+            <td>框架熟練度、問題拆解與檢索能力</td>
+          </tr>
+          <tr style="background:#f0fdfa;">
+            <td><strong style="color:#0f766e;">SE 3.0</strong>（AI 協作）</td>
+            <td>撰寫精確規格、引導 AI 生成、Code Review 與測試</td>
+            <td><strong>架構思維、邊界驗證、除錯洞察與安全審查</strong></td>
+          </tr>
+        </tbody>
+      </table>
 
-    <div class="lecture-cards-3">
-      <div class="lecture-card">
-        <div class="lecture-card-title">🔍 從「背語法」→「讀懂與驗證」</div>
-        <div class="lecture-card-body">AI 產出速度越快，閱讀程式碼與抓出隱藏邏輯盲點的速度就越關鍵。</div>
-      </div>
-      <div class="lecture-card accent-indigo">
-        <div class="lecture-card-title">📐 從「寫單行」→「定系統規格」</div>
-        <div class="lecture-card-body">不懂資料結構、例外與邊界條件，就寫不出讓 AI 一次做對的精準需求。</div>
-      </div>
-      <div class="lecture-card accent-amber">
-        <div class="lecture-card-title">✈️ 機長比喻（Accountability）</div>
-        <div class="lecture-card-body">客機 95% 由自動駕駛飛行，但異常接管時對機師的專業門檻反而更高。</div>
+      <div class="callout">
+        <strong>關鍵轉移（機長比喻）：</strong>現代客機 95% 航程由自動駕駛飛行，但機師的專業訓練反而更嚴格——<strong>AI 產出越快，人類在「讀懂程式碼、定義系統邊界、異常接管」的門檻就越高</strong>。
       </div>
     </div>
   </div>
@@ -207,40 +196,19 @@
     <h2 class="slide-h2">Python 的由來與哲學：《The Zen of Python》</h2>
   </div>
   <div class="slide-body">
-    <div class="lecture-lead">
-      <strong>1989 年聖誕節</strong>，荷蘭電腦科學家 <strong>Guido van Rossum</strong> 創造了 Python（命名源自英國喜劇團 <em>Monty Python</em>），透過 <strong>PEP（Python Enhancement Proposals）</strong>公開社群治理演進至今。在任何環境輸入 <code>import this</code>，即可印出 Tim Peters 撰寫的 19 條核心設計哲學：
-    </div>
+    <div class="slide-prose">
+      <p>1989 年聖誕節，荷蘭電腦科學家 <strong>Guido van Rossum</strong> 創造了 Python（命名源自英國喜劇團 <em>Monty Python</em>）。在任何環境輸入 <code>import this</code>，即可印出影響全球工程文化的設計箴言：</p>
 
-    <div class="lecture-cards-3">
-      <div class="lecture-card">
-        <div class="lecture-card-title">✨ 優雅勝於醜陋</div>
-        <div class="lecture-card-en">Beautiful is better than ugly.</div>
-        <div class="lecture-card-body">程式碼被「閱讀」的次數遠高於被「撰寫」的次數，強制縮排讓結構一目了然。</div>
-      </div>
-      <div class="lecture-card accent-indigo">
-        <div class="lecture-card-title">🎯 明確勝於隱晦</div>
-        <div class="lecture-card-en">Explicit is better than implicit.</div>
-        <div class="lecture-card-body">不靠暗黑技巧或模糊隱性轉型，善用清晰命名、具名參數與 Type Hints 表達意圖。</div>
-      </div>
-      <div class="lecture-card accent-sky">
-        <div class="lecture-card-title">🧩 簡潔勝於複雜</div>
-        <div class="lecture-card-en">Simple is better than complex.</div>
-        <div class="lecture-card-body">優先用直覺、低心智負擔的解法；若問題本身複雜，也絕不寫成難以維護的糾結。</div>
-      </div>
-      <div class="lecture-card accent-amber">
-        <div class="lecture-card-title">📐 扁平勝於巢狀</div>
-        <div class="lecture-card-en">Flat is better than nested.</div>
-        <div class="lecture-card-body">善用提早回傳（Guard Clause）消除三四層 <code>if</code> 縮排，大幅降低除錯難度。</div>
-      </div>
-      <div class="lecture-card">
-        <div class="lecture-card-title">🚨 錯誤絕不靜默略過</div>
-        <div class="lecture-card-en">Errors should never pass silently.</div>
-        <div class="lecture-card-body">拒絕空的 <code>except: pass</code> 吃掉例外，讓系統在異常發生的第一現場誠實回報。</div>
-      </div>
-      <div class="lecture-card accent-indigo">
-        <div class="lecture-card-title">🧭 最好只有一種顯而易見的做法</div>
-        <div class="lecture-card-en">One obvious way to do it.</div>
-        <div class="lecture-card-body">降低團隊風格分歧，讓不同工程師寫出的 Pythonic 程式碼高度一致、易於協作。</div>
+      <ul>
+        <li><strong>優雅勝於醜陋（Beautiful is better than ugly）</strong>：程式碼「被閱讀的次數」遠大於「被撰寫的次數」，因此 Python 強制縮排與清晰語意。</li>
+        <li><strong>明確勝於隱晦（Explicit is better than implicit）</strong>：拒絕模糊的隱性轉型，善用清晰命名、具名參數與 Type Hints 表達設計意圖。</li>
+        <li><strong>扁平勝於巢狀（Flat is better than nested）</strong>：優先使用提早回傳（Guard Clause）消除多層 <code>if</code> 縮排，大幅降低除錯成本。</li>
+        <li><strong>錯誤絕不靜默略過（Errors should never pass silently）</strong>：禁止用空的 <code>except: pass</code> 吃掉例外，讓異常在第一現場誠實回報。</li>
+        <li><strong>最好只有一種顯而易見的做法（One obvious way to do it）</strong>：減少團隊風格分歧，讓不同工程師寫出的程式碼高度一致、易於協作。</li>
+      </ul>
+
+      <div class="callout">
+        <strong>開源治理（PEP 機制）：</strong>Python 的每項語言演進都透過公開提案 <strong>PEP（Python Enhancement Proposals）</strong>討論，由社群選出的 Steering Council 治理，確保語言長期穩定一致。
       </div>
     </div>
   </div>
@@ -254,32 +222,24 @@
     <h2 class="slide-h2">Python 四大核心語言特色：直譯、動態強型別與膠水語言</h2>
   </div>
   <div class="slide-body">
-    <div class="lecture-cards-2">
-      <div class="lecture-card accent-indigo">
-        <div class="lecture-card-title">⚙️ 1. 編譯位元組碼 ＋ 虛擬機直譯</div>
-        <div class="lecture-card-body">標準實作 <strong>CPython</strong> 會先把 <code>.py</code> 轉為位元組碼（<code>.pyc</code>），再由虛擬機（PVM）逐條直譯執行，換取極高的開發與跨平台彈性。</div>
-        <div class="lecture-card-code">source.py  ➔  Bytecode (.pyc)  ➔  Python VM (PVM)</div>
-      </div>
-      <div class="lecture-card">
-        <div class="lecture-card-title">🛡️ 2. 動態強型別（Dynamically &amp; Strongly Typed）</div>
-        <div class="lecture-card-body"><strong>動態</strong>：不需事前宣告型別，同一標籤可重新指向不同型別物件；<strong>強型別</strong>：拒絕模糊隱性轉型，避免暗中算錯。</div>
-        <div class="lecture-card-code">x = 42; x = "Python"  # ✅ 動態<br>'10' + 5              # ❌ TypeError（強型別攔截）</div>
-      </div>
-      <div class="lecture-card accent-sky">
-        <div class="lecture-card-title">🔋 3. 內建電池（Batteries Included）</div>
-        <div class="lecture-card-body">標準函式庫極度完整，安裝完 Python 不需額外下載套件就能處理檔案路徑、JSON、資料庫、網路請求與單元測試。</div>
-        <div class="lecture-card-code">import pathlib, json, sqlite3, csv, unittest</div>
-      </div>
-      <div class="lecture-card accent-amber">
-        <div class="lecture-card-title">🧬 4. 膠水語言（Glue Language）</div>
-        <div class="lecture-card-body">透過 C API 無縫呼叫 <strong>C / C++ / Rust / CUDA</strong> 寫成的底層高速運算引擎（如 NumPy、PyTorch），兼顧好寫與極致效能。</div>
-        <div class="lecture-card-code">Python 寫商業邏輯  +  C / CUDA 跑矩陣與 GPU 運算</div>
+    <div class="slide-prose">
+      <p>理解 Python 的<strong>執行模型、型別系統與生態定位</strong>，能幫你避開初學階段絕大多數的觀念誤區：</p>
+
+      <ul>
+        <li><strong>編譯位元組碼 ＋ 虛擬機直譯（CPython）</strong>：先將 <code>.py</code> 轉成位元組碼 <code>.pyc</code>，再由 Python 虛擬機（PVM）逐條直譯執行（<code>.py ➔ .pyc ➔ PVM</code>），兼顧跨平台與開發敏捷度。</li>
+        <li><strong>動態強型別（Dynamically &amp; Strongly Typed）</strong>：變數標籤可隨時改指向不同型別物件（<code>x = 42</code> 後改 <code>x = 'Python'</code>），但嚴格拒絕未轉換的混型運算（<code>'10' + 5</code> 直接觸發 <code>TypeError</code>）。</li>
+        <li><strong>內建電池（Batteries Included）</strong>：標準函式庫極為豐富，不需額外安裝套件即可直接處理路徑（<code>pathlib</code>）、資料格式（<code>json</code> / <code>csv</code>）、資料庫（<code>sqlite3</code>）與測試（<code>unittest</code>）。</li>
+        <li><strong>膠水語言（Glue Language）</strong>：可透過 C API 直接呼叫 <strong>C / C++ / Rust / CUDA</strong> 高速運算核心（如 NumPy、PyTorch），達到「用 Python 寫邏輯、用底層語言衝效能」。</li>
+      </ul>
+
+      <div class="callout">
+        <strong>高頻觀念區分：</strong>「動態 vs. 靜態」看的是型別檢查時機（執行期 vs. 編譯期）；「強 vs. 弱」看的是是否允許隱性混型運算。Python 屬於<strong>動態強型別</strong>，搭配 Type Hints 與 <code>mypy</code> 更可獲得靜態檢查保護。
       </div>
     </div>
   </div>
   <div class="sensei-tip">
   <span class="cast-avatar" data-role="prof" data-size="34" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>記住這個高頻觀念題：Python 是「動態強型別」語言，而不是「弱型別」語言；搭配 Type Hints 與 <code>mypy</code> 更可享有靜態檢查保護！</div>
+  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>記住這個面試高頻題：Python 是「動態強型別」語言，而不是「弱型別」語言！</div>
 </div>
 </section><section class="slide" data-title="Python 五大應用領域全景表" data-audio-id="ch01_p08">
   <div class="slide-head">

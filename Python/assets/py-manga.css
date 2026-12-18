@@ -242,6 +242,64 @@ html, body {
   height: 34px !important;
 }
 
+/* True Single-Column Presentation Style (inspired by InfoSec / ase-theme) */
+.slide-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 1.18rem;
+  line-height: 1.7;
+  color: #1e293b;
+}
+.slide-prose p {
+  margin: 0;
+  font-size: 1.16rem;
+  color: #334155;
+}
+.slide-prose ul {
+  margin: 0 0 0 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.slide-prose li {
+  line-height: 1.66;
+}
+.slide-prose li strong {
+  color: #0b3c5d;
+}
+.slide-prose code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: #0f766e;
+  background: transparent;
+  padding: 0 2px;
+}
+.slide-prose .callout {
+  background: #f0f9ff;
+  border-left: 5px solid #0284c7;
+  border-radius: 8px;
+  padding: 13px 18px;
+  font-size: 1.06rem;
+  color: #0f172a;
+  line-height: 1.62;
+  margin-top: 4px;
+}
+.slide-prose .callout strong {
+  color: #0369a1;
+}
+body.dark-mode .slide-prose { color: #e2e8f0; }
+body.dark-mode .slide-prose p { color: #cbd5e1; }
+body.dark-mode .slide-prose li strong { color: #5eead4; }
+body.dark-mode .slide-prose code { color: #99f6e4; }
+body.dark-mode .slide-prose .callout {
+  background: #172554;
+  border-left-color: #38bdf8;
+  color: #e0f2fe;
+}
+body.dark-mode .slide-prose .callout strong { color: #7dd3fc; }
+
 /* Option B: Single-Column Knowledge Lecture Layout (Clean Presentation Style) */
 .lecture-lead {
   background: linear-gradient(90deg, #f0fdfa 0%, #f8fafc 100%);
