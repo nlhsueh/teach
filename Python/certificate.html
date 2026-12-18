@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🏆 學習統計與證明 | nlh·teach Python</title>
+  <title>🎖️ 學習成就 | nlh·teach Python</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -234,7 +234,7 @@
 <body>
   <header class="navbar">
     <div class="nav-inner">
-      <a class="nav-brand" href="./index.html">🏆 Python 學習統計與證明</a>
+      <a class="nav-brand" href="./index.html">🎖️ Python 學習成就</a>
       <nav style="display:flex;gap:0.55rem;flex-wrap:wrap;">
         <a class="btn-sub" href="./index.html">← 課程首頁</a>
       </nav>
@@ -246,13 +246,13 @@
     <div id="certApp"></div>
   </main>
 
-  <!-- Certificate Preview Modal (Preview first, download on demand) -->
-  <div id="certModal" class="cert-modal-bg" role="dialog" aria-modal="true" aria-label="學習證書預覽">
+  <!-- Achievement Card Preview Modal (Preview first, download on demand) -->
+  <div id="certModal" class="cert-modal-bg" role="dialog" aria-modal="true" aria-label="學習成就卡預覽">
     <div class="cert-modal-box">
       <div class="cert-modal-top">
-        <h2 id="certModalTitle">🏅 學習證書預覽</h2>
+        <h2 id="certModalTitle">🎖️ 學習成就卡預覽</h2>
         <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-          <button type="button" class="btn-primary" id="certModalDownload">📥 下載證書 PNG</button>
+          <button type="button" class="btn-primary" id="certModalDownload">📥 下載成就卡 PNG</button>
           <button type="button" class="btn-sub" id="certModalClose">✕ 關閉</button>
         </div>
       </div>
@@ -261,11 +261,11 @@
   </div>
 
   <footer>
-    nlh·teach Python 互動圖解講義 · 學期學習統計與證明系統 · <a href="./index.html">返回課程首頁</a>
+    nlh·teach Python 互動圖解講義 · 學期學習成就系統 · <a href="./index.html">返回課程首頁</a>
   </footer>
 
-  <script src="./course-config.js?v=20261218e"></script>
-  <script src="../assets/firebase-sync.js?v=20261218e"></script>
+  <script src="./course-config.js?v=20261218f"></script>
+  <script src="../assets/firebase-sync.js?v=20261218f"></script>
   <script>
     (function () {
       const appEl = document.getElementById('certApp');
@@ -478,10 +478,10 @@
         ctx.fillRect(52, 52, canvas.width - 104, 114);
         ctx.fillStyle = '#5eead4';
         ctx.font = 'bold 21px "JetBrains Mono", monospace';
-        ctx.fillText(`${meta.offeringId}  //  CHAPTER LEARNING CERTIFICATE`, 84, 94);
+        ctx.fillText(`${meta.offeringId}  //  CHAPTER LEARNING ACHIEVEMENT`, 84, 94);
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 32px "Noto Sans TC", sans-serif';
-        ctx.fillText(`🐍 Python 互動圖解講義 — ${ch.num} 學習證明`, 84, 142);
+        ctx.fillText(`🐍 Python 互動圖解講義 — ${ch.num} 學習成就卡`, 84, 142);
 
         // Chapter title
         ctx.fillStyle = '#0f172a';
@@ -595,10 +595,10 @@
         ctx.fillRect(52, 52, canvas.width - 104, 122);
         ctx.fillStyle = '#5eead4';
         ctx.font = 'bold 21px "JetBrains Mono", monospace';
-        ctx.fillText(`${meta.offeringId}  //  COURSE COMPLETION & PROGRESS SUMMARY`, 84, 96);
+        ctx.fillText(`${meta.offeringId}  //  COURSE LEARNING ACHIEVEMENTS`, 84, 96);
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 34px "Noto Sans TC", sans-serif';
-        ctx.fillText(`🏆 ${meta.offeringTitle} — 全課程學習證明`, 84, 148);
+        ctx.fillText(`🎖️ ${meta.offeringTitle} — 全課程學習成就卡`, 84, 148);
 
         ctx.fillStyle = '#0f172a';
         ctx.font = '800 24px "Noto Sans TC", sans-serif';
@@ -653,7 +653,7 @@
         const nowStr = fmtTime(Date.now());
         const scanStr = `NLH-CERT | ${meta.offeringId} | ${ch.code} | ID:${meta.studentId} | NAME:${meta.studentName} | SCORE:${rec.score100}/100 (RAW:${rec.rawPct}%) | BADGES:${unlockedCnt}/${badges.length} | ${nowStr}`;
 
-        modalTitleEl.textContent = `🏅 ${ch.num} 學習證明預覽（${meta.offeringId}）`;
+        modalTitleEl.textContent = `🎖️ ${ch.num} 學習成就預覽（${meta.offeringId}）`;
         modalBodyEl.innerHTML = `
           <div class="cert-preview-split">
             <div class="cert-left-frame">
@@ -698,7 +698,7 @@
         `;
         pendingDownloadFn = () => {
           const canvas = createChapterCertCanvas(ch, rec, badges, meta);
-          downloadCanvasPng(canvas, `${meta.offeringId}_${ch.code}_${meta.studentId}_cert.png`);
+          downloadCanvasPng(canvas, `${meta.offeringId}_${ch.code}_${meta.studentId}_achievement.png`);
         };
         modalEl.classList.add('open');
       }
@@ -706,14 +706,14 @@
       function openCoursePreviewModal(rows, summary, meta) {
         const canvas = createCourseCertCanvas(rows, summary, meta);
         const dataUrl = canvas.toDataURL('image/png');
-        modalTitleEl.textContent = `🏆 全課程學習證明預覽（${meta.offeringId}）`;
+        modalTitleEl.textContent = `🎖️ 全課程學習成就預覽（${meta.offeringId}）`;
         modalBodyEl.innerHTML = `
           <div style="text-align:center;">
-            <img src="${dataUrl}" alt="全課程學習證明預覽" style="width:100%;height:auto;border-radius:10px;border:2px solid #0f172a;" />
+            <img src="${dataUrl}" alt="全課程學習成就卡預覽" style="width:100%;height:auto;border-radius:10px;border:2px solid #0f172a;" />
           </div>
         `;
         pendingDownloadFn = () => {
-          downloadCanvasPng(canvas, `${meta.offeringId}_ALL_CHAPTERS_${meta.studentId}_cert.png`);
+          downloadCanvasPng(canvas, `${meta.offeringId}_ALL_CHAPTERS_${meta.studentId}_achievement.png`);
         };
         modalEl.classList.add('open');
       }
@@ -730,8 +730,8 @@
         const activeTitle = (offering && offering.title) || cfg.title || cfg.id;
 
         if (!canAccess) {
-          let title = `需要加入課程 ${cfg.id} 才能檢視學習證明`;
-          let desc = `沒有加入課程也可以自由觀看所有 Python 教材與做練習，但<strong>雲端進度同步、隨堂小考成績與學習證明頁</strong>僅提供給已加入本學期班級（<strong>${cfg.id}</strong>）的修課同學。`;
+          let title = `需要加入課程 ${cfg.id} 才能檢視學習成就`;
+          let desc = `沒有加入課程也可以自由觀看所有 Python 教材與做練習，但<strong>雲端進度同步、隨堂小考成績與學習成就頁</strong>僅提供給已加入本學期班級（<strong>${cfg.id}</strong>）的修課同學。`;
           let actionHtml = '';
           if (!signedIn) {
             actionHtml = `<button type="button" class="btn-primary" data-olc-signin>🎓 登入 Google 並加入 ${cfg.id}</button>`;
@@ -846,7 +846,7 @@
           : `<div class="quiz-empty">尚無已提交的隨堂小考紀錄。可由課程首頁進入「📝 隨堂小考」作答。</div>`;
 
         const demoControls = isRealTeacher
-          ? `<button type="button" class="btn-sub" id="btnSeedDemo" title="塞入 Ch 01 互動示範資料方便預覽證書">🧪 填入 Ch 01 示範資料</button>
+          ? `<button type="button" class="btn-sub" id="btnSeedDemo" title="塞入 Ch 01 互動示範資料方便預覽成就卡">🧪 填入 Ch 01 示範資料</button>
              <button type="button" class="btn-sub" id="btnClearDemo" title="清除示範資料">🗑️ 清除示範</button>`
           : '';
 
@@ -859,7 +859,7 @@
                 <div class="student-meta">學生：<strong>${studentName}</strong> ｜ 學號：<strong>${studentId}</strong>${enr.enrolledAt ? ` ｜ 加入時間：${fmtTime(enr.enrolledAt)}` : ''}</div>
               </div>
               <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-                <button type="button" class="btn-primary btn-gold" id="btnPreviewCourseCert">🏅 預覽全課程學習證明</button>
+                <button type="button" class="btn-primary btn-gold" id="btnPreviewCourseCert">🎖️ 預覽全課程成就卡</button>
                 ${demoControls}
               </div>
             </div>
@@ -888,8 +888,8 @@
           </section>
 
           <div class="sec-title">
-            <span>📚 各章節互動徽章與學習證明</span>
-            <span class="sec-note">點「🏅 查看本章證書」先預覽 4 枚互動徽章與成績，想下載再下載 PNG</span>
+            <span>📚 各章節互動徽章與學習成就</span>
+            <span class="sec-note">點「🎖️ 查看本章成就」先預覽 4 枚互動徽章與分數，想保存再下載成就卡 PNG</span>
           </div>
 
           <div class="ch-grid">
@@ -926,7 +926,7 @@
                   </div>
                   <div class="ch-actions">
                     <a class="btn-sub" href="./Slide/${r.ch.id}">🚀 前往本章</a>
-                    <button type="button" class="btn-primary" data-preview-ch="${idx}">🏅 查看本章證書</button>
+                    <button type="button" class="btn-primary" data-preview-ch="${idx}">🎖️ 查看本章成就</button>
                   </div>
                 </article>
               `;

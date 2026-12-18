@@ -2532,11 +2532,11 @@
           <div>🟢 <strong>綠燈（已完成）</strong>：本頁所有互動（程式執行／單步追蹤／解析／測驗／語音／影片）皆已完成，純閱讀頁造訪後即變綠燈。</div>
           <div>🟡 <strong>黃燈（進行中）</strong>：本頁已完成部分互動，仍有互動項目可體驗。</div>
           <div>🔴 <strong>紅燈（待互動）</strong>：本頁尚有未體驗的互動元件，點底部圓點可隨時跳回補做。</div>
-          <div>🏆 <strong>90% 滿分機制</strong>：不強迫 100% 全數點擊，每章整體互動完成率達 <strong>90%</strong> 以上即得 <strong>100 分</strong>！已加入學期課程的同學可至獨立「<strong>🏆 學習證明</strong>」頁查看全章統計並下載證書 PNG。</div>
-          <div>⌨️ <strong>快捷鍵提示</strong>：按 <code>P</code> 播放／暫停本頁語音（多段語音會依序自動接續播放）；按 <code>← / →</code> 翻頁；按 <code>D</code> 切換深淺色模式。</div>
+          <div>🎖️ <strong>90% 滿分機制</strong>：不強迫 100% 全數點擊，每章整體互動完成率達 <strong>90%</strong> 以上即得 <strong>100 分</strong>！已加入學期課程的同學可至「<strong>🎖️ 學習成就</strong>」頁查看全章徽章與下載成就卡 PNG。</div>
+          <div>⌨️ <strong>快捷鍵提示</strong>：按 <code>P</code> 播放／暫停本頁語音（多段語音會依序自動接續播放）；按 <code>← / →</code> 或滑鼠滾輪翻頁；按 <code>D</code> 切換深淺色模式。</div>
           <div class="py-info-warn">
             ☁️ <strong>自由閱覽 vs. 加入課程同步說明</strong><br>
-            未加入課程時，您仍可完整閱覽教材與練習，紀錄僅暫存於本機瀏覽器（不會雲端同步，亦無成績與證明頁）；修課同學請點擊上方 <strong>🎓 加入課程</strong>，登入並輸入班級加入碼後，進度將自動雲端同步並解鎖「<strong>🏆 學習證明</strong>」統計頁！
+            未加入課程時，您仍可完整閱覽教材與練習，紀錄僅暫存於本機瀏覽器（不會雲端同步，亦無成績與學習成就頁）；修課同學請點擊上方 <strong>🎓 加入課程</strong>，登入並輸入班級加入碼後，進度將自動雲端同步並解鎖「<strong>🎖️ 學習成就</strong>」！
           </div>
         </div>
       </div>
@@ -2647,7 +2647,7 @@
         mountCloudWidget();
       } else if (!document.querySelector('script[data-olearn-cloud]')) {
         const sc = document.createElement('script');
-        sc.src = '../../assets/firebase-sync.js?v=20261218e';
+        sc.src = '../../assets/firebase-sync.js?v=20261218f';
         sc.setAttribute('data-olearn-cloud', '1');
         sc.onload = mountCloudWidget;
         document.body.appendChild(sc);
@@ -2657,7 +2657,7 @@
       loadCloudScript();
     } else if (!document.querySelector('script[data-course-cfg]')) {
       const cfgSc = document.createElement('script');
-      cfgSc.src = '../course-config.js?v=20261218e';
+      cfgSc.src = '../course-config.js?v=20261218f';
       cfgSc.setAttribute('data-course-cfg', '1');
       cfgSc.onload = loadCloudScript;
       cfgSc.onerror = loadCloudScript;

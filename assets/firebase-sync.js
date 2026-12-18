@@ -757,7 +757,7 @@
           <input id="olcInputId" type="text" maxlength="24" autocomplete="off" placeholder="例：D1234567">
         </div>
         <div class="olc-field">
-          <label for="olcInputName">顯示姓名（將用於成績與證書）</label>
+          <label for="olcInputName">顯示姓名（將用於成績與學習成就）</label>
           <input id="olcInputName" type="text" maxlength="40" autocomplete="off" placeholder="例：王小明">
         </div>
         <div class="olc-err" id="olcBindErr"></div>
@@ -876,7 +876,7 @@
         el.innerHTML = `
           <div class="olc-index-banner">
             <div class="olc-index-info">
-              <span>📖 <strong>自由閱覽模式</strong>：您可直接觀看全部章節並作答練習（本機不跨裝置同步）。修課同學請加入 <strong>${termLabel}</strong> 以啟用雲端同步、隨堂小考與學習證明！</span>
+              <span>📖 <strong>自由閱覽模式</strong>：您可直接觀看全部章節並作答練習（本機不跨裝置同步）。修課同學請加入 <strong>${termLabel}</strong> 以啟用雲端同步、隨堂小考與學習成就！</span>
             </div>
             <div class="olc-bar">
               <button type="button" class="olc-btn success" data-olc-signin>🎓 加入 ${termLabel}（Google 登入）</button>
@@ -885,7 +885,7 @@
         `;
       } else {
         const termLabel = cfg ? `加入 ${cfg.id}` : '登入';
-        el.innerHTML = `<button type="button" class="olc-btn success" data-olc-signin title="修課同學請登入並加入學期課程，以同步進度並解鎖學習證明">🎓 ${termLabel}</button>`;
+        el.innerHTML = `<button type="button" class="olc-btn success" data-olc-signin title="修課同學請登入並加入學期課程，以同步進度並解鎖學習成就">🎓 ${termLabel}</button>`;
       }
       return;
     }
@@ -941,7 +941,7 @@
     }
 
     const certLink = (hasCourseAccess() && cfg && cfg.certUrl)
-      ? `<a class="olc-btn primary" href="${cfg.certUrl}">🏆 ${mode === 'banner' ? '學習統計與證明' : '學習證明'}</a>`
+      ? `<a class="olc-btn primary" href="${cfg.certUrl}">🎖️ 學習成就</a>`
       : '';
 
     const teacherLink = (teacher && cfg)
