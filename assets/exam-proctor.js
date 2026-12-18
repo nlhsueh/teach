@@ -46,11 +46,14 @@
         answers: {}, // qIndex -> chosenOptionIndex (in shuffled options)
         startedAt: 0,
         remainingSec: (config.durationMin || 15) * 60,
+        durationSec: (config.durationMin || 15) * 60,
         timerId: null,
         switchCount: 0,
         awaySeconds: 0,
         leaveStart: null,
         leaveType: null,
+        ignoreBlurUntil: 0,
+        isConfirmingSubmit: false,
         events: [],
         lastResult: null
       };
@@ -69,32 +72,47 @@
 
       function recordLeave(type) {
         if (state.phase !== 'active') return;
-        if (state.leaveStart !== null) return; // already away (dedupe blur + visibilitychange)
+        if (state.isConfirmingSubmit || Date.now() < state.ignoreBlurUntil) return;
+        if (state.leaveStart !== null) {
+          // Upgrade blur -> tab-hidden if user actually switched tabs
+          if (type === 'tab-hidden') state.leaveType = 'tab-hidden';
+          return;
+        }
         state.leaveStart = Date.now();
         state.leaveType = type;
-        state.switchCount += 1;
-        updateProctorHud();
       }
 
-      function recordReturn() {
-        if (state.phase !== 'active' || state.leaveStart === null) return;
-        const dur = Math.max(1, Math.round((Date.now() - state.leaveStart) / 1000));
-        state.awaySeconds += dur;
-        state.events.push({
-          at: new Date(state.leaveStart).toLocaleTimeString('zh-TW', { hour12: false }),
-          type: state.leaveType || 'leave',
-          durationSec: dur
-        });
+      function recordReturn(forceClose) {
+        if (state.leaveStart === null) return;
+        if (!forceClose && state.phase !== 'active') return;
+        if (!forceClose && document.hidden) return; // still on another tab
+        const elapsedMs = Date.now() - state.leaveStart;
+        const startTs = state.leaveStart;
+        const lType = state.leaveType || 'leave';
         state.leaveStart = null;
         state.leaveType = null;
+
+        // Ignore sub-800ms transient OS/fullscreen focus flickers
+        if (elapsedMs < 800) return;
+
+        const dur = Math.max(1, Math.round(elapsedMs / 1000));
+        state.switchCount += 1;
+        state.awaySeconds += dur;
+        state.events.push({
+          at: new Date(startTs).toLocaleTimeString('zh-TW', { hour12: false }),
+          type: lType === 'tab-hidden' ? '切換分頁' : '視窗失焦',
+          durationSec: dur
+        });
         updateProctorHud();
-        showToast(`⚠️ 偵測到切換分頁或視窗失焦（累計第 ${state.switchCount} 次，本次離開 ${dur} 秒），已自動存證。`, true);
+        if (!forceClose) {
+          showToast(`⚠️ 偵測到${lType === 'tab-hidden' ? '切換分頁' : '視窗失焦'}（累計第 ${state.switchCount} 次，本次離開 ${dur} 秒），已自動存證。`, true);
+        }
       }
 
       function onVisibilityChange() {
         if (state.phase !== 'active') return;
         if (document.hidden) recordLeave('tab-hidden');
-        else recordReturn();
+        else if (document.hasFocus()) recordReturn(false);
       }
       function onBlur() {
         if (state.phase !== 'active') return;
@@ -102,19 +120,18 @@
       }
       function onFocus() {
         if (state.phase !== 'active') return;
-        recordReturn();
+        if (!document.hidden) recordReturn(false);
       }
       function onFullscreenChange() {
         if (state.phase !== 'active') return;
+        if (state.isConfirmingSubmit || Date.now() < state.ignoreBlurUntil) return;
         if (!document.fullscreenElement) {
-          state.switchCount += 1;
           state.events.push({
             at: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
-            type: 'exit-fullscreen',
+            type: '退出全螢幕',
             durationSec: 0
           });
-          updateProctorHud();
-          showToast(`⚠️ 已退出全螢幕模式（累計異常 ${state.switchCount} 次），請點右上角「回到全螢幕」。`, true);
+          showToast('⚠️ 已退出全螢幕模式（已記錄），請點右上角「⛶ 全螢幕」繼續作答。', true);
         }
       }
       function blockEvent(e) {
@@ -223,8 +240,11 @@
         state.awaySeconds = 0;
         state.events = [];
         state.leaveStart = null;
+        state.isConfirmingSubmit = false;
         state.startedAt = Date.now();
-        state.remainingSec = (config.durationMin || 15) * 60;
+        state.durationSec = (config.durationMin || 15) * 60;
+        state.remainingSec = state.durationSec;
+        state.ignoreBlurUntil = Date.now() + 2000;
         state.phase = 'active';
 
         if (document.documentElement.requestFullscreen) {
@@ -235,7 +255,8 @@
 
         if (state.timerId) clearInterval(state.timerId);
         state.timerId = setInterval(() => {
-          state.remainingSec -= 1;
+          const elapsed = Math.floor((Date.now() - state.startedAt) / 1000);
+          state.remainingSec = Math.max(0, state.durationSec - elapsed);
           const timerEl = root.querySelector('#oleTimer');
           if (timerEl) {
             timerEl.textContent = '⏱️ ' + fmtMMSS(state.remainingSec);
@@ -244,7 +265,7 @@
           if (state.remainingSec <= 0) {
             submitExam(true);
           }
-        }, 1000);
+        }, 500);
       }
 
       function renderActiveExam() {
@@ -298,6 +319,7 @@
         });
 
         root.querySelector('#oleFsBtn').addEventListener('click', () => {
+          state.ignoreBlurUntil = Date.now() + 2000;
           if (document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
           }
@@ -305,19 +327,22 @@
 
         root.querySelector('#oleSubmitBtn').addEventListener('click', () => {
           const unanswered = state.questions.length - Object.keys(state.answers).length;
-          if (unanswered > 0) {
-            if (!confirm(`還有 ${unanswered} 題尚未作答，確定要現在交卷嗎？`)) return;
-          } else {
-            if (!confirm('確定要交卷嗎？交卷後將立即計分並上傳成績與監考紀錄。')) return;
-          }
+          state.isConfirmingSubmit = true;
+          const ok = unanswered > 0
+            ? confirm(`還有 ${unanswered} 題尚未作答，確定要現在交卷嗎？`)
+            : confirm('確定要交卷嗎？交卷後將立即計分並上傳成績與監考紀錄。');
+          state.ignoreBlurUntil = Date.now() + 1000;
+          state.isConfirmingSubmit = false;
+          if (!ok) return;
           submitExam(false);
         });
       }
 
       async function submitExam(autoTimeout) {
         if (state.phase !== 'active') return;
-        recordReturn();
+        recordReturn(true);
         state.phase = 'submitted';
+        state.ignoreBlurUntil = Date.now() + 2000;
         if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
         if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
