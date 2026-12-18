@@ -640,60 +640,50 @@
     conEl.textContent = consoleText || '(尚未輸出任何文字)';
     el.querySelector('.py-float-console-zone').classList.add('show');
 
-    // Align to the bottom of the opposite card in .manga-split (e.g., Prof/TA panel on the left)
+    // Align output dock without overlapping an open code panel (including collapsible right drawers)
     if (!floatDragged || floatActiveRunner !== runner) {
       floatDragged = false;
-      el.style.left = '';
-      el.style.top = '';
-      el.style.right = '';
-      el.style.bottom = '';
-      el.style.width = '';
-      el.classList.remove('dock-left', 'dock-right');
-
-      const split = runner.closest('.manga-split');
-      const sibling = split
-        ? Array.from(split.children).find(ch => !ch.contains(runner))
-        : null;
-
-      if (sibling && window.innerWidth > 900) {
-        const sr = sibling.getBoundingClientRect();
-        const bottomGap = Math.max(58, window.innerHeight - sr.bottom);
-        el.style.left = Math.round(sr.left) + 'px';
-        el.style.width = Math.round(sr.width) + 'px';
-        el.style.bottom = Math.round(bottomGap) + 'px';
-        el.style.maxHeight = Math.max(180, Math.round(sr.height)) + 'px';
-        el.style.right = 'auto';
-        el.style.top = 'auto';
-      } else {
-        el.style.maxHeight = '52vh';
-        const rect = runner.getBoundingClientRect();
-        const runnerCenterX = rect.left + rect.width / 2;
-        const dockOnLeft = runnerCenterX > window.innerWidth * 0.48;
-        el.classList.toggle('dock-left', dockOnLeft);
-        el.classList.toggle('dock-right', !dockOnLeft);
-      }
+      positionFloatDock(el, runner);
     }
     floatActiveRunner = runner;
     el.classList.add('open');
   }
 
-  function realignFloatDock() {
-    if (!floatDock || !floatDock.classList.contains('open') || !floatActiveRunner || floatDragged) return;
-    const el = floatDock;
-    const runner = floatActiveRunner;
+  function positionFloatDock(el, runner) {
     el.style.left = '';
     el.style.top = '';
     el.style.right = '';
     el.style.bottom = '';
     el.style.width = '';
+    el.style.maxHeight = '';
     el.classList.remove('dock-left', 'dock-right');
 
     const split = runner.closest('.manga-split');
+    const isDrawer = Boolean(split && split.classList.contains('has-code-drawer'));
+    const drawerWrap = isDrawer ? runner.closest('.code-drawer-wrap') : null;
+    const drawerOpen = Boolean(drawerWrap && drawerWrap.classList.contains('drawer-open'));
     const sibling = split
       ? Array.from(split.children).find(ch => !ch.contains(runner))
       : null;
 
-    if (sibling && window.innerWidth > 900) {
+    if (isDrawer && drawerOpen && window.innerWidth > 900) {
+      const rr = runner.getBoundingClientRect();
+      const sr = sibling ? sibling.getBoundingClientRect() : null;
+      const leftX = sr ? Math.max(24, Math.round(sr.left)) : 26;
+      const availW = Math.round(rr.left - leftX - 18);
+      const bottomGap = sr ? Math.max(58, window.innerHeight - sr.bottom) : 64;
+      if (availW >= 260) {
+        el.style.left = leftX + 'px';
+        el.style.width = Math.min(500, availW) + 'px';
+        el.style.bottom = Math.round(bottomGap) + 'px';
+        el.style.maxHeight = sr ? Math.max(220, Math.round(sr.height)) + 'px' : '70vh';
+        el.style.right = 'auto';
+        el.style.top = 'auto';
+        return;
+      }
+    }
+
+    if (!isDrawer && sibling && window.innerWidth > 900) {
       const sr = sibling.getBoundingClientRect();
       const bottomGap = Math.max(58, window.innerHeight - sr.bottom);
       el.style.left = Math.round(sr.left) + 'px';
@@ -702,14 +692,20 @@
       el.style.maxHeight = Math.max(180, Math.round(sr.height)) + 'px';
       el.style.right = 'auto';
       el.style.top = 'auto';
-    } else {
-      el.style.maxHeight = '52vh';
-      const rect = runner.getBoundingClientRect();
-      const runnerCenterX = rect.left + rect.width / 2;
-      const dockOnLeft = runnerCenterX > window.innerWidth * 0.48;
-      el.classList.toggle('dock-left', dockOnLeft);
-      el.classList.toggle('dock-right', !dockOnLeft);
+      return;
     }
+
+    el.style.maxHeight = '52vh';
+    const rect = runner.getBoundingClientRect();
+    const runnerCenterX = rect.left + rect.width / 2;
+    const dockOnLeft = rect.width > 0 ? runnerCenterX > window.innerWidth * 0.48 : true;
+    el.classList.toggle('dock-left', dockOnLeft);
+    el.classList.toggle('dock-right', !dockOnLeft);
+  }
+
+  function realignFloatDock() {
+    if (!floatDock || !floatDock.classList.contains('open') || !floatActiveRunner || floatDragged) return;
+    positionFloatDock(floatDock, floatActiveRunner);
   }
 
   function getRunnerSteps(runner) {
@@ -2819,6 +2815,10 @@
       e.stopPropagation();
       closeAllCodeDrawers();
       runnerCol.classList.add('drawer-open');
+      realignFloatDock();
+    });
+    runnerCol.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'width') realignFloatDock();
     });
     runnerCol.insertBefore(handle, runner);
 
@@ -2832,6 +2832,7 @@
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         runnerCol.classList.remove('drawer-open');
+        if (floatActiveRunner && runnerCol.contains(floatActiveRunner)) closeFloatDock();
       });
       btnsBar.appendChild(closeBtn);
     }

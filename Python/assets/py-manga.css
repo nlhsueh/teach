@@ -494,6 +494,21 @@ body.dark-mode .slide-prose > ul > li > ol > li { color: #cbd5e1; }
   display: block !important;
   padding-right: 68px;
 }
+.manga-split.has-code-drawer > .slide-prose,
+.manga-split.has-code-drawer > .slide-prose-aside {
+  max-width: 100%;
+}
+.challenge-split {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 22px;
+  align-items: center;
+  max-width: 1120px;
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .challenge-split { grid-template-columns: 1fr; }
+}
 .code-drawer-wrap {
   position: absolute;
   top: 50%;
@@ -540,7 +555,7 @@ body.dark-mode .slide-prose > ul > li > ol > li { color: #cbd5e1; }
   transform: translateX(-3px);
 }
 .code-drawer-wrap.drawer-open {
-  width: min(680px, 72%);
+  width: min(660px, 56%);
   max-width: calc(100% - 16px);
   z-index: 65;
 }
@@ -1058,10 +1073,20 @@ body.dark-mode .lecture-callout {
 .quiz-fb.no { background: #fee2e2; color: #7f1d1d; border: 1.5px solid #dc2626; }
 
 .reveal-pill {
-  display: inline-block; padding: 2px 10px; border-radius: 6px;
-  background: #eef2ff; border: 1.5px dashed #4f46e5; color: #3730a3; font-weight: 700; cursor: pointer; font-size: 0.86rem;
+  display: inline-block; padding: 7px 15px; border-radius: 8px;
+  background: #eef2ff; border: 1.5px dashed #4f46e5; color: #3730a3; font-weight: 700; cursor: pointer;
+  font-size: clamp(1.08rem, 1.28vw, 1.3rem); line-height: 1.48;
 }
 .reveal-pill.revealed { background: #dcfce7; border-style: solid; border-color: #16a34a; color: #166534; }
+.slide[data-step-reveal="pills"] .manga-grid-2 { gap: 16px; }
+.slide[data-step-reveal="pills"] .panel { padding: 18px 22px; gap: 12px; justify-content: space-between; }
+.slide[data-step-reveal="pills"] .panel > div:first-child {
+  font-size: clamp(1.22rem, 1.48vw, 1.5rem) !important;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #0b3c5d;
+}
+body.dark-mode .slide[data-step-reveal="pills"] .panel > div:first-child { color: #f8fafc; }
 
 /* Bottom Bar */
 .deck-bottombar {
@@ -2521,15 +2546,15 @@ body.dark-mode .head-media-btn.demo-btn { background: #2b1416; color: #fca5a5; b
   border: 1.8px solid #cbd5e1;
   border-top: 4px solid #0f766e;
   border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.86rem;
+  padding: 12px 14px;
+  font-size: clamp(0.92rem, 1.05vw, 1.04rem);
   line-height: 1.5;
   color: #334155;
 }
 .diag-takeaway-card strong {
   display: block;
   color: #0f172a;
-  font-size: 0.9rem;
+  font-size: clamp(0.98rem, 1.12vw, 1.12rem);
   margin-bottom: 3px;
 }
 body.dark-mode .diag-takeaway-card {
@@ -2603,8 +2628,8 @@ body.dark-mode .diag-btn.active {
 .diag-code-lines {
   padding: 8px 0;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.84rem;
-  line-height: 1.56;
+  font-size: 0.92rem;
+  line-height: 1.58;
   color: #f8fafc;
   overflow-x: auto;
   flex: 1;
