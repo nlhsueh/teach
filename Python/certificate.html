@@ -177,26 +177,26 @@
     nlh-teach Python 互動圖解講義 · 學期學習統計與證明系統 · <a href="./index.html">返回 Python 首頁</a>
   </footer>
 
-  <script src="./course-config.js?v=20261218b"></script>
-  <script src="../assets/firebase-sync.js?v=20261218b"></script>
+  <script src="./course-config.js?v=20261218c"></script>
+  <script src="../assets/firebase-sync.js?v=20261218c"></script>
   <script>
     (function () {
-      const PY_PROGRESS_KEY = 'nlh_py_chapter_progress_v1';
       const appEl = document.getElementById('certApp');
 
       window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
 
-      function readLocalChapters() {
+      function readLocalChapters(offeringId) {
         try {
-          const raw = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}');
+          const key = 'nlh_py_chapter_progress_v2_' + (offeringId || 'guest');
+          const raw = JSON.parse(localStorage.getItem(key) || '{}');
           return raw && typeof raw === 'object' ? raw : {};
         } catch (_) {
           return {};
         }
       }
 
-      function getMergedChapters() {
-        const local = readLocalChapters();
+      function getMergedChapters(offeringId) {
+        const local = readLocalChapters(offeringId);
         const enr = window.OLearnCloud && window.OLearnCloud.getEnrollment ? window.OLearnCloud.getEnrollment() : null;
         const cloud = (enr && enr.chapters && typeof enr.chapters === 'object') ? enr.chapters : {};
         const merged = Object.assign({}, local);
@@ -425,7 +425,7 @@
         const studentId = profile.studentId || (isTeacher ? 'TEACHER' : 'UNSET');
         const studentName = profile.studentName || (isTeacher ? '薛念林老師' : '同學');
 
-        const merged = getMergedChapters();
+        const merged = getMergedChapters(cfg.id);
         const chapters = Array.isArray(cfg.chapters) ? cfg.chapters : [];
 
         let doneChapters = 0;

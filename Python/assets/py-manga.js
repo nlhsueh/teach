@@ -974,9 +974,23 @@
     modal.classList.add('open');
   }
 
-  // 2.5 Chapter Interaction Stats Tracker (capped at 100/100)
+  // 2.5 Chapter Interaction Stats Tracker (scoped per offering ID so different terms never bleed into each other)
+  function resolveActiveOfferingScope() {
+    if (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) return String(window.OLEARN_OFFERING.id).trim();
+    try {
+      const urlId = new URLSearchParams(location.search).get('offering');
+      if (urlId && /^[A-Za-z0-9_-]{3,40}$/.test(urlId.trim())) {
+        localStorage.setItem('nlh_active_offering_python', urlId.trim());
+        return urlId.trim();
+      }
+      const saved = localStorage.getItem('nlh_active_offering_python');
+      if (saved && /^[A-Za-z0-9_-]{3,40}$/.test(saved.trim())) return saved.trim();
+    } catch (_) {}
+    return 'FCU-115w-PY';
+  }
+  const activeOfferingScope = resolveActiveOfferingScope();
   const curFileForStats = (location.pathname.split('/').pop() || 'chapter').trim();
-  const STATS_KEY = 'nlh_py_interact_v1_' + curFileForStats;
+  const STATS_KEY = 'nlh_py_interact_v2_' + activeOfferingScope + '_' + curFileForStats;
   const completedInteractions = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(STATS_KEY) || '[]');
@@ -1049,7 +1063,7 @@
     coverSlide.appendChild(strip);
   }
 
-  const CHAPTER_PROGRESS_KEY = 'nlh_py_chapter_progress_v1';
+  const CHAPTER_PROGRESS_KEY = 'nlh_py_chapter_progress_v2_' + activeOfferingScope;
   const DWELL_KEY = 'nlh_py_dwell_v1_' + curFileForStats;
   const MIN_READ_SEC = 5;
   const FAST_SKIP_SEC = 3;
@@ -2622,7 +2636,7 @@
         mountCloudWidget();
       } else if (!document.querySelector('script[data-olearn-cloud]')) {
         const sc = document.createElement('script');
-        sc.src = '../../assets/firebase-sync.js?v=20261218b';
+        sc.src = '../../assets/firebase-sync.js?v=20261218c';
         sc.setAttribute('data-olearn-cloud', '1');
         sc.onload = mountCloudWidget;
         document.body.appendChild(sc);
@@ -2632,7 +2646,7 @@
       loadCloudScript();
     } else if (!document.querySelector('script[data-course-cfg]')) {
       const cfgSc = document.createElement('script');
-      cfgSc.src = '../course-config.js?v=20261218b';
+      cfgSc.src = '../course-config.js?v=20261218c';
       cfgSc.setAttribute('data-course-cfg', '1');
       cfgSc.onload = loadCloudScript;
       cfgSc.onerror = loadCloudScript;

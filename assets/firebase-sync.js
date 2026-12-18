@@ -14,8 +14,17 @@
   const TEACHER_EMAIL = 'nlhsueh@gmail.com';
   const SDK_VER = '11.6.1';
   const CAST_KEY = 'nlh_py_cast_v1';
-  const PY_PROGRESS_KEY = 'nlh_py_chapter_progress_v1';
-  const INTERACT_PREFIX = 'nlh_py_interact_v1_';
+
+  function getOfferingScope() {
+    const cfg = getConfiguredOffering();
+    return (cfg && cfg.id) ? cfg.id : 'guest';
+  }
+  function getProgressKey() {
+    return 'nlh_py_chapter_progress_v2_' + getOfferingScope();
+  }
+  function getInteractPrefix() {
+    return 'nlh_py_interact_v2_' + getOfferingScope() + '_';
+  }
 
   let sdkPromise = null;
   let fb = null; // { app, auth, db, appMod, authMod, fsMod }
@@ -191,11 +200,13 @@
 
   function collectLocalSnapshot() {
     const interactions = {};
+    const interactPrefix = getInteractPrefix();
+    const progressKey = getProgressKey();
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k || !k.startsWith(INTERACT_PREFIX)) continue;
-        const fname = k.slice(INTERACT_PREFIX.length);
+        if (!k || !k.startsWith(interactPrefix)) continue;
+        const fname = k.slice(interactPrefix.length);
         if (!fname || !fname.endsWith('.html')) continue;
         const arr = JSON.parse(localStorage.getItem(k) || '[]');
         if (Array.isArray(arr) && arr.length > 0) {
@@ -206,7 +217,7 @@
 
     let chapters = {};
     try {
-      const raw = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}');
+      const raw = JSON.parse(localStorage.getItem(progressKey) || '{}');
       if (raw && typeof raw === 'object') chapters = raw;
     } catch (_) {}
 
@@ -217,11 +228,13 @@
   function mergeCloudIntoLocal(cloudData) {
     if (!cloudData || typeof cloudData !== 'object') return false;
     let changed = false;
+    const interactPrefix = getInteractPrefix();
+    const progressKey = getProgressKey();
 
     if (cloudData.interactions && typeof cloudData.interactions === 'object') {
       Object.entries(cloudData.interactions).forEach(([fname, cloudArr]) => {
         if (!Array.isArray(cloudArr)) return;
-        const k = INTERACT_PREFIX + fname;
+        const k = interactPrefix + fname;
         let localArr = [];
         try { localArr = JSON.parse(localStorage.getItem(k) || '[]'); } catch (_) {}
         if (!Array.isArray(localArr)) localArr = [];
@@ -235,20 +248,20 @@
 
     if (cloudData.chapters && typeof cloudData.chapters === 'object') {
       let localCh = {};
-      try { localCh = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}'); } catch (_) {}
+      try { localCh = JSON.parse(localStorage.getItem(progressKey) || '{}'); } catch (_) {}
       if (!localCh || typeof localCh !== 'object') localCh = {};
       Object.entries(cloudData.chapters).forEach(([fname, cRec]) => {
         if (!cRec || typeof cRec !== 'object') return;
         const lRec = localCh[fname];
-        const cDone = Number(cRec.done || 0);
-        const lDone = Number((lRec && lRec.done) || 0);
+        const cDone = Number(cRec.doneTotal || cRec.done || 0);
+        const lDone = Number((lRec && (lRec.doneTotal || lRec.done)) || 0);
         if (!lRec || cDone > lDone || (cDone === lDone && Number(cRec.updatedAt || 0) > Number(lRec.updatedAt || 0))) {
           localCh[fname] = Object.assign({}, lRec || {}, cRec);
           changed = true;
         }
       });
       if (changed) {
-        try { localStorage.setItem(PY_PROGRESS_KEY, JSON.stringify(localCh)); } catch (_) {}
+        try { localStorage.setItem(progressKey, JSON.stringify(localCh)); } catch (_) {}
       }
     }
 
