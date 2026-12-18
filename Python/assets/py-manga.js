@@ -46,7 +46,7 @@
       actions.appendChild(demoBtn);
     }
 
-    const speakerRoles = Array.from(slide.querySelectorAll('.speaker-name .cast-name[data-role]'))
+    const speakerRoles = Array.from(slide.querySelectorAll('.speaker-name .cast-name[data-role], .margin-note-who .cast-name[data-role], .margin-note-head .cast-avatar[data-role]'))
       .map(el => el.getAttribute('data-role'));
     const isTaSlide = speakerRoles.length === 1 && speakerRoles[0] === 'ta';
 
@@ -2894,9 +2894,22 @@
     document.addEventListener('click', () => jumpMenu.classList.remove('open'));
   }
 
+  // 0b. Inject student avatar & nickname badge on Q&A card borders (populated by py-cast.js)
+  document.querySelectorAll('.qa-card').forEach((card) => {
+    if (card.querySelector('.qa-asker-chip')) return;
+    const chip = document.createElement('div');
+    chip.className = 'qa-asker-chip';
+    chip.setAttribute('data-open-cast', '1');
+    chip.title = '點擊切換學生頭像與暱稱';
+    chip.innerHTML = '<span class="cast-avatar" data-role="student" data-size="22"></span><span class="cast-name" data-role="student">宇軒</span><span class="qa-asker-verb">提問</span>';
+    card.insertBefore(chip, card.firstChild);
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
+    const castModalEl = document.getElementById('castModal');
     if (e.key === 'Escape') {
+      if (castModalEl && castModalEl.classList.contains('open')) return;
       if (tsSidebar.classList.contains('open')) closeTranscriptSidebar();
       else if (document.querySelector('.code-drawer-wrap.drawer-open')) closeAllCodeDrawers();
       else if (infoModal.classList.contains('open')) infoModal.classList.remove('open');
@@ -2906,9 +2919,9 @@
       else window.location.href = '../index.html';
       return;
     }
-    if (modal.classList.contains('open') || ytModal.classList.contains('open') || infoModal.classList.contains('open')) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); advanceSlideOrStep(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    if (modal.classList.contains('open') || ytModal.classList.contains('open') || infoModal.classList.contains('open') || (castModalEl && castModalEl.classList.contains('open'))) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); advanceSlideOrStep(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
     else if (e.key === 'd' || e.key === 'D') { if (themeBtn) themeBtn.click(); }
     else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();

@@ -370,11 +370,58 @@ body.dark-mode .slide-prose > ul > li > ol > li { color: #cbd5e1; }
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 17px;
+  padding-top: 8px;
 }
 .qa-card {
-  padding: 14px 20px !important;
+  position: relative;
+  padding: 17px 20px 11px !important;
   border-radius: 12px !important;
+}
+.qa-asker-chip {
+  position: absolute;
+  top: -13px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 10px 1px 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0f766e;
+  line-height: 1.1;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.qa-asker-chip:hover {
+  transform: translateY(-1px);
+  border-color: #14b8a6;
+}
+.qa-asker-chip .cast-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.qa-asker-chip .cast-avatar svg,
+.qa-asker-chip .cast-avatar img {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 5px !important;
+  border-width: 1.5px !important;
+  display: block;
+}
+.qa-asker-chip .qa-asker-verb {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.72rem;
 }
 .qa-q {
   font-size: clamp(1.12rem, 1.3vw, 1.32rem) !important;
@@ -1361,6 +1408,8 @@ body.dark-mode .key-points { background: #0f172a; color: #cbd5e1; border-left-co
 body.dark-mode .sensei-tip { background: #1b2538; border-color: #334155; border-left-color: #2dd4bf; color: #cbd5e1; }
 body.dark-mode .sensei-tip strong { color: #5eead4; }
 body.dark-mode .qa-card { background: #1b2538; border-color: #334155; }
+body.dark-mode .qa-asker-chip { background: #1e293b; border-color: #475569; color: #5eead4; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+body.dark-mode .qa-asker-chip .qa-asker-verb { color: #94a3b8; }
 body.dark-mode .qa-q { color: #a5b4fc; }
 body.dark-mode .qa-a { color: #e2e8f0; }
 body.dark-mode .qa-a code, body.dark-mode .comic-bubble code, body.dark-mode .sensei-tip code, body.dark-mode .quiz-opt code, body.dark-mode .key-points code, body.dark-mode .py-table code { background: #0f172a; color: #5eead4; }
