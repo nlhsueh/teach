@@ -24,6 +24,7 @@
   let currentOffering = null; // Firestore doc data of offerings/{offeringId}
   let currentEnrollment = null; // Firestore doc data of offerings/{offeringId}/enrollments/{uid}
   let syncStatus = 'idle'; // idle | syncing | synced | error
+  let lastSyncError = '';
   let pushTimer = null;
   let stylesInjected = false;
   let bindModalEl = null;
@@ -290,9 +291,11 @@
       cast: sanitizeCast(snap.cast),
       chapters: snap.chapters,
       interactions: snap.interactions,
-      enrolledOfferings: enrolledList,
       updatedAt: Date.now()
     };
+    if (enrolledList.length > 0) {
+      payload.enrolledOfferings = enrolledList;
+    }
     if (locked) {
       payload.studentId = String(existingProfile.studentId).toUpperCase();
       payload.studentIdLocked = true;
@@ -392,9 +395,11 @@
       await syncOfferingState(user);
 
       syncStatus = 'synced';
+      lastSyncError = '';
       emitSynced('pull');
     } catch (err) {
       console.warn('[OLearnCloud] sync error:', err);
+      lastSyncError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'unknown';
       syncStatus = 'error';
       renderAllBars();
     }
@@ -424,9 +429,11 @@
       }
 
       syncStatus = 'synced';
+      lastSyncError = '';
       renderAllBars();
     } catch (err) {
       console.warn('[OLearnCloud] push error:', err);
+      lastSyncError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'unknown';
       syncStatus = 'error';
       renderAllBars();
     }
@@ -800,7 +807,7 @@
       ? `🔒 ${cloudProfile.studentId}${cloudProfile.studentName ? ' ' + cloudProfile.studentName : ''}`
       : (currentUser.email || '已登入');
     const stCls = syncStatus === 'syncing' ? ' syncing' : (syncStatus === 'error' ? ' err' : '');
-    const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? '同步異常' : '☁️ 已同步');
+    const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? ('同步異常' + (lastSyncError ? ` (${lastSyncError})` : '')) : '☁️ 已同步');
 
     let offeringBadge = '';
     let joinBtn = '';
