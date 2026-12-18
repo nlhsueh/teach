@@ -118,6 +118,16 @@
         width: 22px; height: 22px; border-radius: 50%;
         border: 1.5px solid #1e293b; object-fit: cover; flex-shrink: 0;
       }
+      .olc-avatar-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 0; border-radius: 50%; cursor: pointer;
+        border: 2px solid #1e293b; background: #0b3c5d; color: #ffffff;
+        width: 28px; height: 28px; font-size: 0.78rem; font-weight: 800;
+        overflow: hidden; flex-shrink: 0;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .olc-avatar-btn:hover { transform: scale(1.08); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35); border-color: #dc2626; }
+      .olc-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .olc-index-banner {
         display: flex; align-items: center; justify-content: space-between;
         gap: 0.75rem; flex-wrap: wrap;
@@ -880,7 +890,8 @@
       return;
     }
 
-    const photo = currentUser.photoURL ? `<img class="olc-avatar" src="${currentUser.photoURL}" alt="">` : '';
+    const initial = String((currentUser.displayName || currentUser.email || 'U')).trim().charAt(0).toUpperCase();
+    const avatarBtn = `<button type="button" class="olc-avatar-btn" data-olc-avatar-signout title="點擊頭像登出（${currentUser.email || ''}）">${currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt="">` : initial}</button>`;
     const locked = !!(cloudProfile && cloudProfile.studentIdLocked && cloudProfile.studentId);
     const idLabel = locked
       ? `🔒 ${cloudProfile.studentId}${cloudProfile.studentName ? ' ' + cloudProfile.studentName : ''}`
@@ -951,7 +962,7 @@
       el.innerHTML = `
         <div class="olc-index-banner">
           <div class="olc-index-info">
-            ${photo}
+            ${avatarBtn}
             <span>${idLabel}</span>
             ${offeringBadge}
             ${statusPill}
@@ -962,19 +973,15 @@
             ${teacherLink}
             ${roleToggleBtn}
             ${syncBtn}
-            <button type="button" class="olc-btn ghost" data-olc-signout>登出</button>
           </div>
         </div>
       `;
     } else {
       el.innerHTML = `
         <span class="olc-bar">
-          ${locked
-            ? `<span class="olc-pill${enrolled ? '' : ' archived'}" title="${currentUser.email || ''}">${photo} ${cloudProfile.studentId}</span>`
-            : ''}
           ${joinBtn || offeringBadge}
           ${roleToggleBtn}
-          <button type="button" class="olc-btn ghost" data-olc-signout title="登出 Google 帳號">登出</button>
+          ${avatarBtn}
         </span>
       `;
     }
@@ -991,6 +998,10 @@
       e.preventDefault(); e.stopPropagation(); signInWithGoogle();
     } else if (e.target.closest('[data-olc-signout]')) {
       e.preventDefault(); e.stopPropagation(); signOutUser();
+    } else if (e.target.closest('[data-olc-avatar-signout]')) {
+      e.preventDefault(); e.stopPropagation();
+      const who = currentUser ? (currentUser.email || currentUser.displayName || '目前帳號') : '目前帳號';
+      if (confirm(`確定要登出 ${who} 嗎？`)) signOutUser();
     } else if (e.target.closest('[data-olc-bind]')) {
       e.preventDefault(); e.stopPropagation(); openBindModal();
     } else if (e.target.closest('[data-olc-join]')) {

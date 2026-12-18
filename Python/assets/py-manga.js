@@ -2647,7 +2647,7 @@
         mountCloudWidget();
       } else if (!document.querySelector('script[data-olearn-cloud]')) {
         const sc = document.createElement('script');
-        sc.src = '../../assets/firebase-sync.js?v=20261218d';
+        sc.src = '../../assets/firebase-sync.js?v=20261218e';
         sc.setAttribute('data-olearn-cloud', '1');
         sc.onload = mountCloudWidget;
         document.body.appendChild(sc);
@@ -2657,7 +2657,7 @@
       loadCloudScript();
     } else if (!document.querySelector('script[data-course-cfg]')) {
       const cfgSc = document.createElement('script');
-      cfgSc.src = '../course-config.js?v=20261218d';
+      cfgSc.src = '../course-config.js?v=20261218e';
       cfgSc.setAttribute('data-course-cfg', '1');
       cfgSc.onload = loadCloudScript;
       cfgSc.onerror = loadCloudScript;
@@ -2721,6 +2721,13 @@
     nextCh.href = chIdx < CHAPTERS.length - 1 ? CHAPTERS[chIdx + 1].file : '#';
     nextCh.title = chIdx < CHAPTERS.length - 1 ? ('前往 ' + CHAPTERS[chIdx + 1].label) : '已經是最後一章';
     nextBtn.parentNode.replaceChild(nextCh, nextBtn);
+  }
+
+  // Move slide counter from topbar to bottom-right of footer
+  const bottombar = document.querySelector('.deck-bottombar');
+  if (bottombar && counterEl) {
+    counterEl.style.marginLeft = '4px';
+    bottombar.appendChild(counterEl);
   }
 
   if (jumpMenu) {
