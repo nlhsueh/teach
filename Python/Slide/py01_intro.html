@@ -196,25 +196,48 @@
     <h2 class="slide-h2">Python 的由來與哲學：《The Zen of Python》</h2>
   </div>
   <div class="slide-body">
-    <div class="slide-prose">
-      <p>1989 年聖誕節，荷蘭電腦科學家 <strong>Guido van Rossum</strong> 創造了 Python（命名源自英國喜劇團 <em>Monty Python</em>）。在任何環境輸入 <code>import this</code>，即可印出影響全球工程文化的設計箴言：</p>
-
-      <ul>
-        <li><strong>優雅勝於醜陋（Beautiful is better than ugly）</strong>：程式碼「被閱讀的次數」遠大於「被撰寫的次數」，因此 Python 強制縮排與清晰語意。</li>
-        <li><strong>明確勝於隱晦（Explicit is better than implicit）</strong>：拒絕模糊的隱性轉型，善用清晰命名、具名參數與 Type Hints 表達設計意圖。</li>
-        <li><strong>扁平勝於巢狀（Flat is better than nested）</strong>：優先使用提早回傳（Guard Clause）消除多層 <code>if</code> 縮排，大幅降低除錯成本。</li>
-        <li><strong>錯誤絕不靜默略過（Errors should never pass silently）</strong>：禁止用空的 <code>except: pass</code> 吃掉例外，讓異常在第一現場誠實回報。</li>
-        <li><strong>最好只有一種顯而易見的做法（One obvious way to do it）</strong>：減少團隊風格分歧，讓不同工程師寫出的程式碼高度一致、易於協作。</li>
+    <div class="slide-prose-aside">
+      <ul class="slide-bullets">
+        <li>
+          <div class="b-l1">優雅勝於醜陋 <span class="b-en">Beautiful &gt; Ugly</span></div>
+          <div class="b-l2">程式被「讀」遠多於被「寫」— 強制縮排確保結構清晰</div>
+        </li>
+        <li>
+          <div class="b-l1">明確勝於隱晦 <span class="b-en">Explicit &gt; Implicit</span></div>
+          <div class="b-l2">拒絕模糊轉型 — 善用清晰命名、具名參數與 Type Hints</div>
+        </li>
+        <li>
+          <div class="b-l1">扁平勝於巢狀 <span class="b-en">Flat &gt; Nested</span></div>
+          <div class="b-l2">用提早回傳消除多層 <code>if</code> 縮排，大幅降低除錯負擔</div>
+        </li>
+        <li>
+          <div class="b-l1">錯誤絕不靜默略過 <span class="b-en">Never pass silently</span></div>
+          <div class="b-l2">拒絕空的 <code>except: pass</code>，異常應在第一現場誠實回報</div>
+        </li>
+        <li>
+          <div class="b-l1">最好只有一種顯而易見的做法 <span class="b-en">One obvious way</span></div>
+          <div class="b-l2">透過 <strong>PEP</strong> 社群治理，讓團隊寫出高度一致的 Pythonic 風格</div>
+        </li>
       </ul>
 
-      <div class="callout">
-        <strong>開源治理（PEP 機制）：</strong>Python 的每項語言演進都透過公開提案 <strong>PEP（Python Enhancement Proposals）</strong>討論，由社群選出的 Steering Council 治理，確保語言長期穩定一致。
-      </div>
+      <aside class="margin-note">
+        <div class="margin-note-head">
+          <span class="cast-avatar" data-role="prof" data-size="44" style="display:inline-flex;flex-shrink:0;"></span>
+          <div>
+            <div class="margin-note-who"><span class="cast-name" data-role="prof">薛教授</span> 說</div>
+            <div class="margin-note-role">1989 誕生小故事</div>
+          </div>
+        </div>
+        <div class="margin-note-text">
+          <strong>Guido van Rossum</strong> 在聖誕假期寫出 Python，名字其實源自他最愛的英國喜劇團 <em>Monty Python</em>！<br><br>
+          打開 Python 輸入 <code>import this</code>，就能看到完整 19 條箴言彩蛋。
+        </div>
+      </aside>
     </div>
   </div>
   <div class="sensei-tip">
   <span class="cast-avatar" data-role="prof" data-size="34" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>這門課我們不只教你「讓程式能動」，更教你寫出符合《The Zen of Python》與 PEP 8 規範的高品質 Pythonic 程式碼。</div>
+  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>這門課不只求「程式能動」，更要寫出符合《The Zen of Python》與 PEP 8 的高品質程式碼。</div>
 </div>
 </section><section class="slide" data-title="Python 四大核心語言特色：直譯、動態強型別與膠水語言" data-audio-id="ch01_p07">
   <div class="slide-head">
@@ -222,19 +245,39 @@
     <h2 class="slide-h2">Python 四大核心語言特色：直譯、動態強型別與膠水語言</h2>
   </div>
   <div class="slide-body">
-    <div class="slide-prose">
-      <p>理解 Python 的<strong>執行模型、型別系統與生態定位</strong>，能幫你避開初學階段絕大多數的觀念誤區：</p>
-
-      <ul>
-        <li><strong>編譯位元組碼 ＋ 虛擬機直譯（CPython）</strong>：先將 <code>.py</code> 轉成位元組碼 <code>.pyc</code>，再由 Python 虛擬機（PVM）逐條直譯執行（<code>.py ➔ .pyc ➔ PVM</code>），兼顧跨平台與開發敏捷度。</li>
-        <li><strong>動態強型別（Dynamically &amp; Strongly Typed）</strong>：變數標籤可隨時改指向不同型別物件（<code>x = 42</code> 後改 <code>x = 'Python'</code>），但嚴格拒絕未轉換的混型運算（<code>'10' + 5</code> 直接觸發 <code>TypeError</code>）。</li>
-        <li><strong>內建電池（Batteries Included）</strong>：標準函式庫極為豐富，不需額外安裝套件即可直接處理路徑（<code>pathlib</code>）、資料格式（<code>json</code> / <code>csv</code>）、資料庫（<code>sqlite3</code>）與測試（<code>unittest</code>）。</li>
-        <li><strong>膠水語言（Glue Language）</strong>：可透過 C API 直接呼叫 <strong>C / C++ / Rust / CUDA</strong> 高速運算核心（如 NumPy、PyTorch），達到「用 Python 寫邏輯、用底層語言衝效能」。</li>
+    <div class="slide-prose-aside">
+      <ul class="slide-bullets">
+        <li>
+          <div class="b-l1">1. 位元組碼 ＋ 虛擬機直譯 <span class="b-en">CPython</span></div>
+          <div class="b-l2"><code>.py ➔ .pyc ➔ PVM</code> 逐條執行，兼顧跨平台與開發彈性</div>
+        </li>
+        <li>
+          <div class="b-l1">2. 動態強型別 <span class="b-en">Dynamic &amp; Strong</span></div>
+          <div class="b-l2">標籤可換型別（<code>x = 42</code> ➔ <code>'Py'</code>），但拒絕隱性混算（<code>'10' + 5</code> ➔ <code>TypeError</code>）</div>
+        </li>
+        <li>
+          <div class="b-l1">3. 內建電池 <span class="b-en">Batteries Included</span></div>
+          <div class="b-l2">標準庫開箱即用：<code>pathlib</code>、<code>json</code>、<code>sqlite3</code>、<code>unittest</code></div>
+        </li>
+        <li>
+          <div class="b-l1">4. 膠水語言 <span class="b-en">Glue Language</span></div>
+          <div class="b-l2">透過 C API 串接 <strong>C / C++ / Rust / CUDA</strong>，好寫又能衝效能</div>
+        </li>
       </ul>
 
-      <div class="callout">
-        <strong>高頻觀念區分：</strong>「動態 vs. 靜態」看的是型別檢查時機（執行期 vs. 編譯期）；「強 vs. 弱」看的是是否允許隱性混型運算。Python 屬於<strong>動態強型別</strong>，搭配 Type Hints 與 <code>mypy</code> 更可獲得靜態檢查保護。
-      </div>
+      <aside class="margin-note">
+        <div class="margin-note-head">
+          <span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span>
+          <div>
+            <div class="margin-note-who"><span class="cast-name" data-role="ta">陳助教</span> 提醒</div>
+            <div class="margin-note-role">高頻觀念陷阱</div>
+          </div>
+        </div>
+        <div class="margin-note-text">
+          很多人以為不用宣告型別就是「弱型別」——其實錯囉！<br><br>
+          Python 是<strong>動態強型別</strong>，搭配 Type Hints + <code>mypy</code> 還能享有靜態檢查。
+        </div>
+      </aside>
     </div>
   </div>
   <div class="sensei-tip">
