@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ===============================================================
-// Assumed Data Model (oLearn Multi-Course Platform — olearn-nlh)
+// Assumed Data Model (NLH Teach Multi-Course Platform)
 // ===============================================================
 //
 // 1. Collection: users/{uid}
@@ -30,13 +30,16 @@ rules_version = '2';
 //
 // 3. Collection: offerings/{offeringId}
 //    Document ID: Offering code (e.g., FCU115-2-PY)
-//    Fields (managed exclusively by teacher):
+//    Fields (managed exclusively by teacher; public read, contains NO PII):
 //      - id, term, course, title, status ('active' | 'archived'),
 //        joinCodeHash (64-char SHA-256 hex), catalog (map),
 //        createdAt, updatedAt, archivedAt
 //
 // 4. Subcollection: offerings/{offeringId}/private/{docId}
-//    Fields: Teacher-only secrets (e.g., plaintext joinCode). Denied to all students.
+//    Document ID: 'config' (and any future teacher-only private docs)
+//    Fields (teacher-only writes; 'config' readable by teacher and offering TAs; denied to students):
+//      - joinCode: string (plaintext offering join code)
+//      - taEmails: list<string> (optional, lowercase verified email addresses of offering TAs)
 //
 // 5. Subcollection: offerings/{offeringId}/enrollments/{uid}
 //    Document ID: Firebase Auth UID of enrolled student
@@ -140,6 +143,25 @@ service cloud.firestore {
 
     function offeringPath(offeringId) {
       return /databases/$(database)/documents/offerings/$(offeringId);
+    }
+
+    function offeringPrivateConfigPath(offeringId) {
+      return /databases/$(database)/documents/offerings/$(offeringId)/private/config;
+    }
+
+    function isTAEmailInConfig(cfg) {
+      return 'taEmails' in cfg &&
+             cfg.taEmails is list &&
+             (request.auth.token.email in cfg.taEmails ||
+              request.auth.token.email.lower() in cfg.taEmails);
+    }
+
+    function isOfferingTA(offeringId) {
+      return isAuthenticated() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email is string &&
+             exists(offeringPrivateConfigPath(offeringId)) &&
+             isTAEmailInConfig(get(offeringPrivateConfigPath(offeringId)).data);
     }
 
     function isActiveOffering(offeringId) {
@@ -293,6 +315,14 @@ service cloud.firestore {
              ]);
     }
 
+    function isAllowedTAEnrollmentUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly(['grades', 'updatedAt']) &&
+             isValidOptionalMap(request.resource.data, 'grades', 200) &&
+             ('updatedAt' in request.resource.data) &&
+             isValidTime(request.resource.data.updatedAt);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -323,20 +353,21 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
-    // 3. Course offerings
+    // 3. Course offerings (publicly readable; no PII stored here)
     match /offerings/{offeringId} {
-      allow get, list: if isAuthenticated();
+      allow get, list: if true;
       allow create, update, delete: if isTeacher();
 
-      // 4. Teacher-only private offering metadata (e.g., plaintext joinCode)
+      // 4. Private offering metadata (e.g., plaintext joinCode, taEmails)
       match /private/{docId} {
-        allow read, write: if isTeacher();
+        allow get: if isTeacher() || (docId == 'config' && isOfferingTA(offeringId));
+        allow list, write: if isTeacher();
       }
 
       // 5. Student enrollments per offering
       match /enrollments/{uid} {
-        allow get: if isOwner(uid) || isTeacher();
-        allow list: if isTeacher();
+        allow get: if isOwner(uid) || isTeacher() || isOfferingTA(offeringId);
+        allow list: if isTeacher() || isOfferingTA(offeringId);
         allow create: if isTeacher() ||
                          (isOwner(uid) &&
                           request.resource.data.uid == request.auth.uid &&
@@ -348,7 +379,10 @@ service cloud.firestore {
                          (isOwner(uid) &&
                           isActiveOffering(offeringId) &&
                           isValidEnrollment(request.resource.data) &&
-                          isAllowedStudentEnrollmentUpdate());
+                          isAllowedStudentEnrollmentUpdate()) ||
+                         (isOfferingTA(offeringId) &&
+                          isValidEnrollment(request.resource.data) &&
+                          isAllowedTAEnrollmentUpdate());
         allow delete: if isTeacher();
       }
     }

@@ -1,5 +1,5 @@
 /**
- * oLearn Reusable Online Quiz & Proctoring Telemetry Engine
+ * NLH Teach Reusable Online Quiz & Proctoring Telemetry Engine
  * - Fullscreen prompt + countdown timer + auto-submit
  * - Real-time tab-switch / window-blur / fullscreen-exit detection with duration logging
  * - Question & option shuffling + copy/context-menu guard

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>oLearn 教師總控台 | nlh·teach</title>
+  <title>NLH Teach 教師與助教管理後台 | nlh·teach</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <style>
@@ -24,8 +24,8 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand a { color: #bae6fd; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
-    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 900; }
-    .hdr-actions { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.22rem; font-weight: 900; }
+    .hdr-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     main { max-width: 1240px; margin: 24px auto; padding: 0 20px 60px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -40,7 +40,7 @@
       border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--ink);
     }
     .btn {
-      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; text-decoration: none;
       padding: 8px 14px; border-radius: 8px; border: 1.5px solid transparent;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
       transition: all 0.15s ease; white-space: nowrap;
@@ -61,10 +61,42 @@
     }
     .pill.active { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
     .pill.archived { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .pill.ta { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .offering-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 12px;
+    }
+    .offering-tile {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .offering-tile:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1); }
+    .offering-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .offering-code { font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.96rem; color: var(--primary); }
+    .offering-title { font-weight: 800; font-size: 1.02rem; color: var(--ink); margin: 4px 0; }
+    .offering-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .offering-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .single-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    }
+    .single-nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .single-title { font-size: 1.18rem; font-weight: 900; color: var(--primary); }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
     .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
     .kpi .k-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .kpi .k-val { font-size: 1.45rem; font-weight: 900; color: var(--primary); font-family: 'JetBrains Mono', monospace; }
+    .ta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+    .ta-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #eff6ff; color: #1e40af; border: 1.5px solid #93c5fd;
+      border-radius: 999px; padding: 4px 10px 4px 12px; font-size: 0.84rem; font-weight: 700;
+    }
+    .ta-chip button {
+      border: none; background: transparent; color: #b91c1c; cursor: pointer;
+      font-weight: 900; font-size: 0.9rem; padding: 0 3px; line-height: 1;
+    }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -82,86 +114,42 @@
 <body>
   <header>
     <div class="brand">
-      <a href="../index.html">nlh·teach</a>
-      <h1>🎓 oLearn 全課程教師總控台</h1>
+      <a href="../index.html">← nlh·teach 首頁</a>
+      <h1>🎓 NLH Teach 教師與助教管理後台</h1>
     </div>
     <div class="hdr-actions">
       <span id="hdrUser" style="font-size:0.86rem; opacity:0.9;">尚未登入</span>
-      <button id="btnSignIn" class="btn btn-primary" type="button">🔑 教師 Google 登入</button>
+      <button id="btnSignIn" class="btn btn-primary" type="button">🔑 Google 登入</button>
       <button id="btnSignOut" class="btn btn-ghost hidden" type="button">登出</button>
     </div>
   </header>
 
   <main>
     <div id="gateCard" class="card gate-box">
-      <h2>🔒 僅限授課教師（nlhsueh@gmail.com）登入存取</h2>
-      <p style="color:var(--muted); max-width:520px; margin:8px auto 18px;">
-        使用您的教師 Google 帳號登入，即可跨課程（Python / SE / SQA / DS / UX）管理學期班級、設定 Join Code、封存歷史學期、查看全班進度並匯出 CSV 成績單。
+      <h2>🔒 僅限授課教師或指派助教登入存取</h2>
+      <p style="color:var(--muted); max-width:540px; margin:8px auto 18px;">
+        授課教師（<code>nlhsueh@gmail.com</code>）可管理所有學期課程、設定助教與解鎖學號；被指派的課程助教登入後可進入負責班級檢視學生進度與登記成績。
       </p>
       <button id="btnGateSignIn" class="btn btn-primary" type="button">🔑 使用 Google 帳號登入</button>
       <div id="gateMsg" class="msg err"></div>
     </div>
 
-    <div id="consoleApp" class="hidden">
-      <!-- 1. Select / Manage Offering -->
+    <!-- VIEW A: ALL OFFERINGS MANAGEMENT (Overview) -->
+    <div id="viewAllOfferings" class="hidden">
       <section class="card">
-        <h2>📚 1. 選擇學期班級（Offerings）</h2>
-        <div class="row">
-          <div class="field" style="flex:2; min-width:260px;">
-            <label for="selOffering">目前檢視班級</label>
-            <select id="selOffering"></select>
-          </div>
-          <button id="btnRefresh" class="btn btn-ghost" type="button">🔄 重新整理</button>
-          <button id="btnToggleArchive" class="btn btn-warn" type="button">📦 封存 / 啟用</button>
-          <button id="btnExportCsv" class="btn btn-ok" type="button">⬇️ 匯出全班 CSV（iLearn 相容）</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <h2 style="margin:0;">📚 已開設學期課程總覽</h2>
+          <button id="btnRefreshAll" class="btn btn-ghost" type="button">🔄 重新整理清單</button>
         </div>
-
-        <div id="offeringMeta" class="kpi-grid hidden">
-          <div class="kpi"><div class="k-lbl">班級狀態</div><div class="k-val" id="kpiStatus">-</div></div>
-          <div class="kpi"><div class="k-lbl">班級加入碼 (Join Code)</div><div class="k-val" id="kpiJoinCode">-</div></div>
-          <div class="kpi"><div class="k-lbl">修課人數</div><div class="k-val" id="kpiCount">0</div></div>
-          <div class="kpi"><div class="k-lbl">快照章節數</div><div class="k-val" id="kpiChapters">0</div></div>
-        </div>
-
-        <div id="rotateRow" class="row hidden" style="margin-top:10px;">
-          <div class="field" style="max-width:240px;">
-            <label for="inpNewJoinCode">更換本班 Join Code（不影響已加入學生）</label>
-            <input id="inpNewJoinCode" type="text" placeholder="輸入新加入碼，例：PY1152B" />
-          </div>
-          <button id="btnRotateCode" class="btn btn-primary" type="button">🔑 更新加入碼</button>
-          <span id="metaMsg" class="msg"></span>
-        </div>
+        <p style="font-size:0.86rem;color:var(--muted);margin:6px 0 4px;">
+          點擊任一課程的「⚙️ 管理此課程」進入該班級獨立管理畫面（設定加入碼、指派助教、查看學生進度與成績）。
+        </p>
+        <div id="offeringsGrid" class="offering-grid"></div>
       </section>
 
-      <!-- 2. Enrolled Students Table -->
-      <section class="card">
-        <h2>👥 2. 修課學生進度、測驗與成績一覽</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>學號</th>
-                <th>姓名</th>
-                <th>Email</th>
-                <th>已讀章節 / 快照數</th>
-                <th>累計互動數</th>
-                <th>測驗紀錄</th>
-                <th>作業繳交</th>
-                <th>教師給分</th>
-                <th>最後同步</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="studentTbody">
-              <tr><td colspan="10" style="text-align:center; color:var(--muted);">請先選擇或建立一個班級</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 3. Create New Offering -->
-      <section class="card">
-        <h2>➕ 3. 開設新學期班級（自動寫入當學期課程快照）</h2>
+      <!-- Admin-only: Create New Offering -->
+      <section id="cardCreateOffering" class="card">
+        <h2>➕ 開設新學期班級（自動寫入當學期課程快照）</h2>
         <div class="row">
           <div class="field">
             <label for="newId">班級代碼 Offering ID</label>
@@ -195,9 +183,9 @@
         <div id="createMsg" class="msg"></div>
       </section>
 
-      <!-- 4. Unlock Student ID -->
-      <section class="card">
-        <h2>🔓 4. 解除學生誤綁學號</h2>
+      <!-- Admin-only: Unlock Student ID -->
+      <section id="cardUnlockSid" class="card">
+        <h2>🔓 解除學生誤綁學號（全系統）</h2>
         <div class="row">
           <div class="field" style="max-width:260px;">
             <label for="unlockSid">輸入欲解鎖的學號（例：D1234567）</label>
@@ -205,6 +193,88 @@
           </div>
           <button id="btnUnlockSid" class="btn btn-danger" type="button">🔓 解除學號鎖定</button>
           <span id="unlockMsg" class="msg"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW B: SINGLE OFFERING DEDICATED MANAGEMENT -->
+    <div id="viewSingleOffering" class="hidden">
+      <div class="single-nav">
+        <div class="single-nav-left">
+          <button id="btnBackToAll" class="btn btn-ghost" type="button">← 返回全課程總覽</button>
+          <div>
+            <div class="single-title" id="singleTitle">-</div>
+            <div style="font-size:0.8rem;color:var(--muted);" id="singleSub">-</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a id="btnOpenCourseSite" class="btn btn-primary" href="../index.html" target="_blank" rel="noopener">🚀 前往課程教材首頁</a>
+          <button id="btnRefreshSingle" class="btn btn-ghost" type="button">🔄 重新整理</button>
+          <button id="btnToggleArchive" class="btn btn-warn" type="button">📦 封存 / 啟用</button>
+          <button id="btnExportCsv" class="btn btn-ok" type="button">⬇️ 匯出全班 CSV</button>
+        </div>
+      </div>
+
+      <!-- Course Settings & Join Code -->
+      <section class="card">
+        <h2>⚙️ 班級狀態與加入碼設定</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-lbl">班級狀態</div><div class="k-val" id="kpiStatus">-</div></div>
+          <div class="kpi"><div class="k-lbl">班級加入碼 (Join Code)</div><div class="k-val" id="kpiJoinCode">-</div></div>
+          <div class="kpi"><div class="k-lbl">修課人數</div><div class="k-val" id="kpiCount">0</div></div>
+          <div class="kpi"><div class="k-lbl">班級助教人數</div><div class="k-val" id="kpiTaCount">0</div></div>
+        </div>
+
+        <div id="rotateRow" class="row" style="margin-top:10px;">
+          <div class="field" style="max-width:260px;">
+            <label for="inpNewJoinCode">更換本班 Join Code（不影響已加入學生）</label>
+            <input id="inpNewJoinCode" type="text" placeholder="輸入新加入碼，例：PY115WB" />
+          </div>
+          <button id="btnRotateCode" class="btn btn-primary" type="button">🔑 更新加入碼</button>
+          <span id="metaMsg" class="msg"></span>
+        </div>
+      </section>
+
+      <!-- Course TA Management -->
+      <section class="card">
+        <h2>🧑‍🏫 本班助教（TA）設定</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin:0 0 8px;">
+          被加入的助教以該 Google 帳號登入後，可進入此班級查看學生進度、加入碼與登記成績，且無法變更其他課程或封存班級。
+        </p>
+        <div id="taChips" class="ta-chips"></div>
+        <div id="taAddRow" class="row">
+          <div class="field" style="max-width:320px;">
+            <label for="inpTaEmail">新增助教 Google Email</label>
+            <input id="inpTaEmail" type="email" placeholder="例如：ta.name@gmail.com" />
+          </div>
+          <button id="btnAddTa" class="btn btn-primary" type="button">➕ 新增助教</button>
+          <span id="taMsg" class="msg"></span>
+        </div>
+      </section>
+
+      <!-- Enrolled Students Table -->
+      <section class="card">
+        <h2>👥 修課學生進度、測驗與成績一覽</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>學號</th>
+                <th>姓名</th>
+                <th>Email</th>
+                <th>已讀章節 / 快照數</th>
+                <th>累計互動數</th>
+                <th>測驗紀錄</th>
+                <th>作業繳交</th>
+                <th>教師給分</th>
+                <th>最後同步</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="studentTbody">
+              <tr><td colspan="10" style="text-align:center; color:var(--muted);">載入中…</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
@@ -223,6 +293,15 @@
       apiKey: 'AIzaSyAKKao2IeHzR4K23fmLwckgh-Pfi2GxTI8',
       authDomain: 'olearn-nlh.firebaseapp.com',
       messagingSenderId: '31525792922'
+    };
+
+    const COURSE_URLS = {
+      python: '../Python/index.html',
+      se: '../SE/index.html',
+      sqa: '../SQA/index.html',
+      ds: '../DS/index.html',
+      ux: '../UX/index.html',
+      web: '../Web/index.html'
     };
 
     const DEFAULT_CATALOGS = {
@@ -249,86 +328,185 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    let currentUser = null;
+    let isAdmin = false;
     let offeringsMap = {};
+    let accessibleIds = [];
+    let selectedOfferingId = '';
+    let currentTaEmails = [];
     let currentEnrollments = [];
 
     const $ = (id) => document.getElementById(id);
 
     async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text || '')));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const data = new TextEncoder().encode(String(text || ''));
+      const hashBuf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
     function fmtTime(ts) {
       if (!ts) return '-';
-      const d = new Date(Number(ts));
-      return d.toLocaleString('zh-TW', { hour12: false });
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
-    async function doSignIn() {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(auth, provider);
+    function setUrlOffering(oid) {
+      const url = new URL(location.href);
+      if (oid) url.searchParams.set('offering', oid);
+      else url.searchParams.delete('offering');
+      history.replaceState(null, '', url.toString());
     }
 
-    $('btnSignIn').addEventListener('click', doSignIn);
-    $('btnGateSignIn').addEventListener('click', doSignIn);
-    $('btnSignOut').addEventListener('click', () => signOut(auth));
+    function showAllView() {
+      selectedOfferingId = '';
+      setUrlOffering('');
+      $('viewSingleOffering').classList.add('hidden');
+      $('viewAllOfferings').classList.remove('hidden');
+      $('cardCreateOffering').classList.toggle('hidden', !isAdmin);
+      $('cardUnlockSid').classList.toggle('hidden', !isAdmin);
+      renderOfferingsGrid();
+    }
 
-    async function loadOfferings(selectId) {
-      const snap = await getDocs(collection(db, 'offerings'));
-      offeringsMap = {};
-      const sel = $('selOffering');
-      sel.innerHTML = '';
-      const list = [];
-      snap.forEach((d) => {
-        const obj = Object.assign({ id: d.id }, d.data());
-        offeringsMap[d.id] = obj;
-        list.push(obj);
-      });
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      if (!list.length) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = '（尚無班級，請於下方建立第一個班級）';
-        sel.appendChild(opt);
-        $('offeringMeta').classList.add('hidden');
-        $('rotateRow').classList.add('hidden');
-        $('studentTbody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);">尚無班級資料</td></tr>';
+    async function openSingleOffering(oid) {
+      if (!oid || !offeringsMap[oid]) {
+        showAllView();
         return;
       }
-
-      list.forEach((o) => {
-        const opt = document.createElement('option');
-        opt.value = o.id;
-        opt.textContent = `[${o.status === 'archived' ? '已封存' : '開課中'}] ${o.id} — ${o.title || ''}`;
-        sel.appendChild(opt);
-      });
-
-      if (selectId && offeringsMap[selectId]) sel.value = selectId;
+      selectedOfferingId = oid;
+      setUrlOffering(oid);
+      $('viewAllOfferings').classList.add('hidden');
+      $('viewSingleOffering').classList.remove('hidden');
       await loadSelectedOffering();
     }
 
+    function renderOfferingsGrid() {
+      const grid = $('offeringsGrid');
+      const list = accessibleIds.map((id) => offeringsMap[id]).filter(Boolean);
+      if (!list.length) {
+        grid.innerHTML = `<div style="color:var(--muted);font-size:0.9rem;padding:12px 0;">目前尚未建立任何學期班級，請在下方「➕ 開設新學期班級」建立第一個課程。</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((o) => {
+        const isArch = o.status === 'archived';
+        const pill = isArch
+          ? '<span class="pill archived">📦 已封存</span>'
+          : '<span class="pill active">✅ 開課中</span>';
+        const courseUrl = COURSE_URLS[o.course] || '../index.html';
+        const taInfo = typeof o.taCount === 'number' ? ` · 助教 ${o.taCount} 位` : '';
+        return `
+          <div class="offering-tile">
+            <div>
+              <div class="offering-tile-top">
+                <span class="offering-code">${o.id}</span>
+                ${pill}
+              </div>
+              <div class="offering-title">${o.title || o.id}</div>
+              <div class="offering-sub">學期：${o.term || '-'} · 課程：${o.course || '-'}${taInfo}</div>
+            </div>
+            <div class="offering-actions">
+              <button type="button" class="btn btn-primary" data-manage-oid="${o.id}">⚙️ 管理此課程</button>
+              <a class="btn btn-ghost" href="${courseUrl}" target="_blank" rel="noopener">🚀 進入教材</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadAllOfferings(preferredOid) {
+      const snap = await getDocs(collection(db, 'offerings'));
+      offeringsMap = {};
+      const allList = [];
+      snap.forEach((d) => {
+        const obj = Object.assign({ id: d.id }, d.data());
+        offeringsMap[d.id] = obj;
+        allList.push(obj);
+      });
+      allList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (isAdmin) {
+        accessibleIds = allList.map((o) => o.id);
+      } else {
+        // Check which offerings this user is a verified TA for
+        accessibleIds = [];
+        for (const o of allList) {
+          try {
+            const cfgSnap = await getDoc(doc(db, 'offerings', o.id, 'private', 'config'));
+            if (cfgSnap.exists()) {
+              const tas = Array.isArray(cfgSnap.data().taEmails) ? cfgSnap.data().taEmails : [];
+              if (tas.includes((currentUser.email || '').toLowerCase())) {
+                accessibleIds.push(o.id);
+              }
+            }
+          } catch (_) {
+            // Not a TA for this offering
+          }
+        }
+      }
+
+      if (!isAdmin && accessibleIds.length === 0) {
+        $('viewAllOfferings').classList.add('hidden');
+        $('viewSingleOffering').classList.add('hidden');
+        $('gateCard').classList.remove('hidden');
+        $('gateMsg').textContent = `帳號 ${currentUser.email} 尚未被指派為任何課程的教師或助教。`;
+        return;
+      }
+
+      $('gateCard').classList.add('hidden');
+      const queryOid = preferredOid || new URLSearchParams(location.search).get('offering') || '';
+      if (queryOid && accessibleIds.includes(queryOid)) {
+        await openSingleOffering(queryOid);
+      } else {
+        showAllView();
+      }
+    }
+
+    function renderTaChips() {
+      const box = $('taChips');
+      if (!currentTaEmails.length) {
+        box.innerHTML = '<span style="font-size:0.84rem;color:var(--muted);">目前尚未指派助教。</span>';
+        return;
+      }
+      box.innerHTML = currentTaEmails.map((em) => `
+        <span class="ta-chip">
+          🧑‍🏫 ${em}
+          ${isAdmin ? `<button type="button" data-remove-ta="${em}" title="移除助教">✕</button>` : ''}
+        </span>
+      `).join('');
+    }
+
     async function loadSelectedOffering() {
-      const oid = $('selOffering').value;
+      const oid = selectedOfferingId;
       if (!oid || !offeringsMap[oid]) return;
       const off = offeringsMap[oid];
 
-      $('offeringMeta').classList.remove('hidden');
-      $('rotateRow').classList.remove('hidden');
+      $('singleTitle').textContent = `${off.id} — ${off.title || off.id}`;
+      $('singleSub').textContent = `學期：${off.term || '-'} ｜ 課程代號：${off.course || '-'} ｜ ${isAdmin ? '授課教師完整權限' : '助教權限（檢視與給分）'}`;
+      $('btnOpenCourseSite').href = COURSE_URLS[off.course] || '../index.html';
+
+      $('btnToggleArchive').classList.toggle('hidden', !isAdmin);
+      $('rotateRow').classList.toggle('hidden', !isAdmin);
+      $('taAddRow').classList.toggle('hidden', !isAdmin);
+
       $('kpiStatus').innerHTML = off.status === 'archived'
         ? '<span class="pill archived">📦 已封存（唯讀）</span>'
         : '<span class="pill active">✅ 開課中</span>';
-      $('kpiChapters').textContent = String((off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0));
 
-      // Load plaintext join code from teacher-only private/config
+      // Load private/config (joinCode + taEmails)
+      currentTaEmails = [];
       try {
         const privSnap = await getDoc(doc(db, 'offerings', oid, 'private', 'config'));
-        $('kpiJoinCode').textContent = privSnap.exists() ? (privSnap.data().joinCode || '(未設定)') : '(未設定)';
+        if (privSnap.exists()) {
+          const pd = privSnap.data();
+          $('kpiJoinCode').textContent = pd.joinCode || '(未設定)';
+          currentTaEmails = Array.isArray(pd.taEmails) ? pd.taEmails : [];
+        } else {
+          $('kpiJoinCode').textContent = '(未設定)';
+        }
       } catch (_) {
         $('kpiJoinCode').textContent = '(讀取失敗)';
       }
+      $('kpiTaCount').textContent = String(currentTaEmails.length);
+      renderTaChips();
 
       const enrSnap = await getDocs(collection(db, 'offerings', oid, 'enrollments'));
       currentEnrollments = [];
@@ -382,10 +560,21 @@
       }).join('');
     }
 
+    // Event bindings
+    $('offeringsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-manage-oid]');
+      if (!btn) return;
+      openSingleOffering(btn.getAttribute('data-manage-oid'));
+    });
+
+    $('btnBackToAll').addEventListener('click', showAllView);
+    $('btnRefreshAll').addEventListener('click', () => loadAllOfferings(''));
+    $('btnRefreshSingle').addEventListener('click', loadSelectedOffering);
+
     $('studentTbody').addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-grade-uid]');
       if (!btn) return;
-      const oid = $('selOffering').value;
+      const oid = selectedOfferingId;
       const uid = btn.getAttribute('data-grade-uid');
       const sid = btn.getAttribute('data-grade-sid');
       const raw = prompt(`請輸入學號 ${sid} 在 ${oid} 的總成績（0–100）：`);
@@ -395,20 +584,60 @@
         alert('請輸入 0 到 100 之間的有效數字。');
         return;
       }
-      const comment = prompt('選填教師評語（可直接留空）：') || '';
+      const comment = prompt('選填教師／助教評語（可直接留空）：') || '';
       await updateDoc(doc(db, 'offerings', oid, 'enrollments', uid), {
-        'grades.final': { score, maxScore: 100, comment: comment.trim(), gradedAt: Date.now() },
+        'grades.final': { score, maxScore: 100, comment: comment.trim(), gradedAt: Date.now(), gradedBy: currentUser.email || '' },
         updatedAt: Date.now()
       });
       await loadSelectedOffering();
     });
 
-    $('selOffering').addEventListener('change', loadSelectedOffering);
-    $('btnRefresh').addEventListener('click', () => loadOfferings($('selOffering').value));
+    $('btnAddTa').addEventListener('click', async () => {
+      if (!isAdmin || !selectedOfferingId) return;
+      const email = $('inpTaEmail').value.trim().toLowerCase();
+      const msg = $('taMsg');
+      msg.className = 'msg';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.className = 'msg err'; msg.textContent = '請輸入有效的 Email 格式。'; return;
+      }
+      if (currentTaEmails.includes(email)) {
+        msg.className = 'msg err'; msg.textContent = '此 Email 已在助教清單中。'; return;
+      }
+      const nextList = [...currentTaEmails, email];
+      const now = Date.now();
+      await setDoc(doc(db, 'offerings', selectedOfferingId, 'private', 'config'), {
+        taEmails: nextList, updatedAt: now
+      }, { merge: true });
+      await updateDoc(doc(db, 'offerings', selectedOfferingId), {
+        taCount: nextList.length, updatedAt: now
+      });
+      offeringsMap[selectedOfferingId].taCount = nextList.length;
+      $('inpTaEmail').value = '';
+      msg.className = 'msg ok';
+      msg.textContent = `✅ 已新增助教 ${email}`;
+      await loadSelectedOffering();
+    });
+
+    $('taChips').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-remove-ta]');
+      if (!btn || !isAdmin || !selectedOfferingId) return;
+      const target = btn.getAttribute('data-remove-ta');
+      if (!confirm(`確定要移除助教 ${target} 的本班權限？`)) return;
+      const nextList = currentTaEmails.filter((em) => em !== target);
+      const now = Date.now();
+      await setDoc(doc(db, 'offerings', selectedOfferingId, 'private', 'config'), {
+        taEmails: nextList, updatedAt: now
+      }, { merge: true });
+      await updateDoc(doc(db, 'offerings', selectedOfferingId), {
+        taCount: nextList.length, updatedAt: now
+      });
+      offeringsMap[selectedOfferingId].taCount = nextList.length;
+      await loadSelectedOffering();
+    });
 
     $('btnToggleArchive').addEventListener('click', async () => {
-      const oid = $('selOffering').value;
-      if (!oid || !offeringsMap[oid]) return;
+      if (!isAdmin || !selectedOfferingId || !offeringsMap[selectedOfferingId]) return;
+      const oid = selectedOfferingId;
       const isArch = offeringsMap[oid].status === 'archived';
       const nextStatus = isArch ? 'active' : 'archived';
       if (!confirm(`確定要將 ${oid} 切換為「${nextStatus === 'archived' ? '封存（學生唯讀）' : '開課中'}」嗎？`)) return;
@@ -417,15 +646,17 @@
         archivedAt: nextStatus === 'archived' ? Date.now() : null,
         updatedAt: Date.now()
       });
-      await loadOfferings(oid);
+      offeringsMap[oid].status = nextStatus;
+      await loadSelectedOffering();
     });
 
     $('btnRotateCode').addEventListener('click', async () => {
-      const oid = $('selOffering').value;
+      if (!isAdmin || !selectedOfferingId) return;
+      const oid = selectedOfferingId;
       const code = $('inpNewJoinCode').value.trim().toUpperCase();
       const msg = $('metaMsg');
       msg.className = 'msg';
-      if (!oid || !code) { msg.className = 'msg err'; msg.textContent = '請輸入新加入碼'; return; }
+      if (!code) { msg.className = 'msg err'; msg.textContent = '請輸入新加入碼'; return; }
       const hash = await sha256Hex(code);
       await updateDoc(doc(db, 'offerings', oid), { joinCodeHash: hash, updatedAt: Date.now() });
       await setDoc(doc(db, 'offerings', oid, 'private', 'config'), { joinCode: code, updatedAt: Date.now() }, { merge: true });
@@ -436,6 +667,7 @@
     });
 
     $('btnCreateOffering').addEventListener('click', async () => {
+      if (!isAdmin) return;
       const oid = $('newId').value.trim();
       const term = $('newTerm').value.trim();
       const course = $('newCourse').value;
@@ -460,20 +692,22 @@
         status: 'active',
         joinCodeHash: hash,
         catalog,
+        taCount: 0,
         createdAt: now,
         updatedAt: now,
         archivedAt: null
       });
       await setDoc(doc(db, 'offerings', oid, 'private', 'config'), {
-        joinCode, updatedAt: now
+        joinCode, taEmails: [], updatedAt: now
       });
 
       msg.className = 'msg ok';
       msg.textContent = `✅ 已成功建立班級 ${oid}（Join Code: ${joinCode}）！`;
-      await loadOfferings(oid);
+      await loadAllOfferings('');
     });
 
     $('btnUnlockSid').addEventListener('click', async () => {
+      if (!isAdmin) return;
       const sid = $('unlockSid').value.trim().toUpperCase();
       const msg = $('unlockMsg');
       msg.className = 'msg';
@@ -493,32 +727,21 @@
     });
 
     $('btnExportCsv').addEventListener('click', () => {
-      const oid = $('selOffering').value;
-      if (!oid || !currentEnrollments.length) { alert('目前無可匯出的學生資料。'); return; }
-      const rows = [['班級代碼', '學號', '姓名', 'Email', '已讀章節數', '累計互動數', 'Ch01-03小考', '小考切頁次數', '小考離席秒數', '總成績', '評語', '最後同步時間']];
-      currentEnrollments.forEach((s) => {
+      const oid = selectedOfferingId;
+      if (!oid) return;
+      const off = offeringsMap[oid] || {};
+      const totalCh = (off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0) || 12;
+      const header = ['Offering', 'StudentID', 'Name', 'Email', 'ChaptersRead', 'TotalChapters', 'TotalInteractions', 'QuizSummary', 'FinalGrade', 'UpdatedAt'];
+      const rows = currentEnrollments.map((s) => {
         const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
         const interCount = s.interactions
           ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
           : 0;
-        const q1 = (s.quizzes && s.quizzes.quiz_ch01_03) || {};
-        const g = (s.grades && s.grades.final) || {};
-        rows.push([
-          oid,
-          s.studentId || '',
-          s.studentName || '',
-          s.email || '',
-          String(chCount),
-          String(interCount),
-          q1.score !== undefined ? String(q1.score) : '',
-          q1.switchCount !== undefined ? String(q1.switchCount) : '',
-          q1.awaySeconds !== undefined ? String(q1.awaySeconds) : '',
-          g.score !== undefined ? String(g.score) : '',
-          g.comment || '',
-          fmtTime(s.updatedAt)
-        ]);
+        const qStr = s.quizzes ? Object.entries(s.quizzes).map(([k, v]) => `${k}:${v.score}/${v.maxScore}(sw:${v.switchCount || 0}/${v.awaySeconds || 0}s)`).join('; ') : '';
+        const gVal = (s.grades && s.grades.final && s.grades.final.score !== undefined) ? s.grades.final.score : '';
+        return [oid, s.studentId || '', s.studentName || '', s.email || '', chCount, totalCh, interCount, qStr, gVal, fmtTime(s.updatedAt)];
       });
-      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -526,30 +749,41 @@
       a.click();
     });
 
+    async function doSignIn() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err && err.code !== 'auth/popup-closed-by-user') {
+          $('gateMsg').textContent = '登入失敗：' + (err.message || err.code);
+        }
+      }
+    }
+
+    $('btnSignIn').addEventListener('click', doSignIn);
+    $('btnGateSignIn').addEventListener('click', doSignIn);
+    $('btnSignOut').addEventListener('click', () => signOut(auth));
+
     onAuthStateChanged(auth, async (user) => {
+      currentUser = user || null;
       if (!user) {
+        isAdmin = false;
         $('hdrUser').textContent = '尚未登入';
         $('btnSignIn').classList.remove('hidden');
         $('btnSignOut').classList.add('hidden');
         $('gateCard').classList.remove('hidden');
-        $('consoleApp').classList.add('hidden');
+        $('viewAllOfferings').classList.add('hidden');
+        $('viewSingleOffering').classList.add('hidden');
         $('gateMsg').textContent = '';
         return;
       }
-      $('hdrUser').textContent = user.email || user.displayName || '已登入';
+      isAdmin = (user.email || '').toLowerCase() === TEACHER_EMAIL;
+      $('hdrUser').textContent = (isAdmin ? '👩‍🏫 教師：' : '🧑‍🏫 助教：') + user.email;
       $('btnSignIn').classList.add('hidden');
       $('btnSignOut').classList.remove('hidden');
-
-      if (String(user.email || '').toLowerCase() !== TEACHER_EMAIL) {
-        $('gateCard').classList.remove('hidden');
-        $('consoleApp').classList.add('hidden');
-        $('gateMsg').textContent = `❌ 帳號 ${user.email} 非授權教師帳號，無法存取總控台。`;
-        return;
-      }
-
-      $('gateCard').classList.add('hidden');
-      $('consoleApp').classList.remove('hidden');
-      await loadOfferings();
+      $('gateMsg').textContent = '';
+      await loadAllOfferings();
     });
   </script>
 </body>

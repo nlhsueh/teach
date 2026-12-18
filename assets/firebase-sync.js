@@ -1,4 +1,4 @@
-/* oLearn Firebase Cloud Sync (Google Sign-In + Locked Student ID + Multi-Course Offerings + Join Code + Snapshot Archive) */
+/* NLH Teach Firebase Cloud Sync (Google Sign-In + Locked Student ID + Multi-Course Offerings + Join Code + Snapshot Archive) */
 (function () {
   if (window.OLearnCloud) return;
 
@@ -846,7 +846,7 @@
       const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? ('同步異常' + (lastSyncError ? ` (${lastSyncError})` : '')) : '☁️ 進度已同步');
       statusPill = `<span class="olc-pill${stCls}">${stTxt}</span>`;
     } else if (teacher) {
-      statusPill = `<span class="olc-pill term">👩‍🏫 教師檢視模式</span>`;
+      statusPill = `<span class="olc-pill term">👩‍🏫 管理者（全課程預設通行）</span>`;
     } else {
       statusPill = `<span class="olc-pill archived">📖 尚未加入課程（進度不同步）</span>`;
     }
@@ -857,11 +857,11 @@
       if (currentOffering) {
         if (currentOffering.status === 'archived') {
           offeringBadge = `<span class="olc-pill archived">📦 ${cfg.id} 已封存（唯讀）</span>`;
-        } else if (currentEnrollment) {
+        } else if (currentEnrollment || teacher) {
           offeringBadge = `<span class="olc-pill term">🎓 ${cfg.id}</span>`;
-        } else if (locked && !teacher) {
+        } else if (locked) {
           joinBtn = `<button type="button" class="olc-btn success" data-olc-join>🎓 加入 ${cfg.id}</button>`;
-        } else if (!locked && !teacher) {
+        } else {
           joinBtn = `<button type="button" class="olc-btn warn" data-olc-bind>🔒 綁定學號以加入 ${cfg.id}</button>`;
         }
       } else if (teacher) {
@@ -876,7 +876,7 @@
       : '';
 
     const teacherLink = (teacher && cfg)
-      ? `<a class="olc-btn warn" href="${cfg.adminUrl}" target="_blank" rel="noopener">👩‍🏫 教師總控台</a>`
+      ? `<a class="olc-btn warn" href="${cfg.adminUrl}${currentOffering ? '?offering=' + encodeURIComponent(cfg.id) : ''}" target="_blank" rel="noopener">⚙️ ${currentOffering ? '管理本班' : '教師後台'}</a>`
       : '';
 
     const syncBtn = enrolled

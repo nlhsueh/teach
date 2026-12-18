@@ -568,6 +568,69 @@
       border-color: #cbd5e1;
     }
 
+    /* Active Offerings Section */
+    .active-offerings-box {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .active-offerings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .active-offerings-head h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .active-offerings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .active-offering-card {
+      background: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ao-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ao-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800; font-size: 0.86rem; color: #0369a1;
+      background: #e0f2fe; padding: 2px 8px; border-radius: 6px;
+    }
+    .ao-status {
+      font-size: 0.74rem; font-weight: 700; color: #065f46;
+      background: #d1fae5; border: 1px solid #6ee7b7; padding: 2px 8px; border-radius: 999px;
+    }
+    .ao-title { font-size: 1rem; font-weight: 800; color: #0f172a; }
+    .ao-meta { font-size: 0.8rem; color: #475569; font-weight: 600; }
+    .ao-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .ao-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px; text-decoration: none;
+      font-size: 0.84rem; font-weight: 700; transition: all 0.15s ease;
+    }
+    .ao-btn-enter { background: #0284c7; color: #ffffff; }
+    .ao-btn-enter:hover { background: #0369a1; }
+    .ao-btn-admin { background: #ffffff; color: #0b3c5d; border: 1.5px solid #cbd5e1; }
+    .ao-btn-admin:hover { background: #f1f5f9; }
+
     /* Footer */
     footer {
       background: #ffffff;
@@ -608,6 +671,7 @@
       <a href="#course-fw" class="nav-link">🧩 Framework</a>
       <a href="./UX/" class="nav-link">🎨 UX</a>
       <a href="javascript:void(0)" onclick="handleTalkNavigation('portal')" class="nav-link" style="color: #4338ca; font-weight: 700;">🎙️ Talk 🔒</a>
+      <a href="./admin/teacher.html" class="nav-link" style="color: #0b3c5d; font-weight: 700;">👩‍🏫 教師後台</a>
       <a href="https://github.com/nlhsueh/teach" target="_blank" rel="noopener" class="nav-link">GitHub</a>
     </div>
   </nav>
@@ -620,6 +684,15 @@
 
   <!-- Courses Container -->
   <main class="container">
+    <!-- Live Active Offerings from Firestore -->
+    <section id="activeOfferingsSection" class="active-offerings-box" style="display:none;">
+      <div class="active-offerings-head">
+        <h2>🎓 本學期開課中課程</h2>
+        <span style="font-size:0.82rem;color:#64748b;font-weight:600;">修課同學可直接點選下方班級進入教材並加入課程</span>
+      </div>
+      <div id="activeOfferingsGrid" class="active-offerings-grid"></div>
+    </section>
+
     <div class="courses-grid">
 
       <!-- SE (Software Engineering) Course Card -->
@@ -951,6 +1024,68 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') closeTalkModal();
     });
+  </script>
+
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const FIREBASE_CONFIG = {
+      projectId: 'olearn-nlh',
+      appId: '1:31525792922:web:7b9a319374fe2ded164323',
+      storageBucket: 'olearn-nlh.firebasestorage.app',
+      apiKey: 'AIzaSyAKKao2IeHzR4K23fmLwckgh-Pfi2GxTI8',
+      authDomain: 'olearn-nlh.firebaseapp.com',
+      messagingSenderId: '31525792922'
+    };
+
+    const COURSE_PATH = {
+      python: './Python/',
+      se: './SE/',
+      sqa: './SQA/',
+      ds: './DS/',
+      web: './Web/',
+      ux: './UX/'
+    };
+
+    (async function loadActiveOfferings() {
+      const sec = document.getElementById('activeOfferingsSection');
+      const grid = document.getElementById('activeOfferingsGrid');
+      if (!sec || !grid) return;
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+        const q = query(collection(db, 'offerings'), where('status', '==', 'active'));
+        const snap = await getDocs(q);
+        const items = [];
+        snap.forEach((d) => items.push(Object.assign({ id: d.id }, d.data())));
+        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (!items.length) return;
+
+        grid.innerHTML = items.map((o) => {
+          const href = COURSE_PATH[o.course] || './';
+          return `
+            <div class="active-offering-card">
+              <div>
+                <div class="ao-top">
+                  <span class="ao-code">${o.id}</span>
+                  <span class="ao-status">✅ 開課中</span>
+                </div>
+                <div class="ao-title" style="margin-top:6px;">${o.title || o.id}</div>
+                <div class="ao-meta">學期：${o.term || '-'} · 課程教材：${(o.course || '').toUpperCase()}</div>
+              </div>
+              <div class="ao-actions">
+                <a class="ao-btn ao-btn-enter" href="${href}">🚀 進入課程 →</a>
+                <a class="ao-btn ao-btn-admin" href="./admin/teacher.html?offering=${encodeURIComponent(o.id)}">⚙️ 班級管理</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+        sec.style.display = 'block';
+      } catch (err) {
+        console.warn('[nlh-teach] Unable to load active offerings:', err);
+      }
+    })();
   </script>
 
 </body>
