@@ -172,7 +172,7 @@ html, body {
 .slide-tag.tag-qa { background: #faf5ff; color: #6b21a8; border-color: #7e22ce; }
 .slide-tag.tag-quiz { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; }
 
-.slide-h2 { font-size: 1.66rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.slide-h2 { font-size: clamp(1.65rem, 2.15vw, 2.25rem); font-weight: 900; color: var(--ink); letter-spacing: -0.015em; line-height: 1.25; }
 .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; min-height: 0; }
 
 /* Cover Slide — Editorial Tech-Manga */
@@ -242,28 +242,30 @@ html, body {
   height: 34px !important;
 }
 
-/* True Single-Column Presentation Style (inspired by InfoSec / ase-theme) */
+/* True Single-Column Presentation Style (Marp / Keynote-grade responsive scale) */
 .slide-prose {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  font-size: 1.18rem;
-  line-height: 1.7;
+  gap: 18px;
+  font-size: clamp(1.18rem, 1.38vw, 1.45rem);
+  line-height: 1.68;
   color: #1e293b;
+  padding: 6px 8px;
 }
 .slide-prose p {
   margin: 0;
-  font-size: 1.16rem;
+  font-size: clamp(1.2rem, 1.42vw, 1.48rem);
   color: #334155;
+  font-weight: 600;
 }
 .slide-prose ul {
-  margin: 0 0 0 1.4rem;
+  margin: 0 0 0 1.45rem;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 14px;
 }
 .slide-prose li {
-  line-height: 1.66;
+  line-height: 1.62;
 }
 .slide-prose li strong {
   color: #0b3c5d;
@@ -278,24 +280,25 @@ html, body {
 }
 .slide-prose .callout {
   background: #f0f9ff;
-  border-left: 5px solid #0284c7;
-  border-radius: 8px;
-  padding: 13px 18px;
-  font-size: 1.06rem;
+  border-left: 6px solid #0284c7;
+  border-radius: 10px;
+  padding: 16px 22px;
+  font-size: clamp(1.12rem, 1.28vw, 1.32rem);
   color: #0f172a;
-  line-height: 1.62;
-  margin-top: 4px;
+  line-height: 1.6;
+  margin-top: 6px;
 }
 .slide-prose .callout strong {
   color: #0369a1;
 }
 
-/* Asymmetric Presentation Layout: Main Content (~72%) + Light Margin Note (~28%) */
+/* Asymmetric Presentation Layout: Main Content (~68%) + Light Margin Note (~32%) */
 .slide-prose-aside {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 30%, 390px);
+  gap: 36px;
+  align-items: center;
+  padding: 8px 6px;
 }
 .slide-bullets {
   list-style: none;
@@ -303,31 +306,31 @@ html, body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
 }
 .slide-bullets > li {
-  padding-left: 16px;
-  border-left: 3.5px solid #cbd5e1;
+  padding-left: 18px;
+  border-left: 4.5px solid #0f766e;
 }
 .slide-bullets .b-l1 {
-  font-size: 1.28rem;
-  font-weight: 800;
+  font-size: clamp(1.48rem, 1.85vw, 1.92rem);
+  font-weight: 900;
   color: #0b3c5d;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
 }
 .slide-bullets .b-l1 .b-en {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.88rem;
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
   font-weight: 700;
   color: #0f766e;
-  margin-left: 8px;
+  margin-left: 10px;
 }
 .slide-bullets .b-l2 {
-  margin-top: 3px;
-  font-size: 1.02rem;
+  margin-top: 6px;
+  font-size: clamp(1.12rem, 1.32vw, 1.36rem);
   font-weight: 500;
-  color: #475569;
+  color: #334155;
   line-height: 1.5;
 }
 .slide-bullets .b-l2 code {
@@ -338,52 +341,53 @@ html, body {
   background: transparent;
 }
 .margin-note {
-  background: #f8fafc;
-  border: 1.5px dashed #cbd5e1;
+  background: linear-gradient(180deg, #f8fafc 0%, #f0fdfa 100%);
+  border: 2px solid #99f6e4;
+  border-left: 5px solid #0f766e;
   border-radius: 14px;
-  padding: 16px 18px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  align-self: center;
+  gap: 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 .margin-note-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .margin-note-head .cast-avatar svg {
-  width: 44px !important;
-  height: 44px !important;
+  width: 58px !important;
+  height: 58px !important;
 }
 .margin-note-who {
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: clamp(1.05rem, 1.2vw, 1.22rem);
+  font-weight: 900;
   color: #0f766e;
 }
 .margin-note-role {
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 0.86rem;
+  font-weight: 700;
   color: #64748b;
 }
 .margin-note-text {
-  font-size: 0.96rem;
-  color: #334155;
-  line-height: 1.62;
+  font-size: clamp(1.06rem, 1.24vw, 1.26rem);
+  color: #1e293b;
+  line-height: 1.65;
   font-weight: 500;
 }
-.margin-note-text strong { color: #0f172a; }
-body.dark-mode .slide-bullets > li { border-left-color: #334155; }
+.margin-note-text strong { color: #0b3c5d; }
+body.dark-mode .slide-bullets > li { border-left-color: #2dd4bf; }
 body.dark-mode .slide-bullets .b-l1 { color: #f8fafc; }
 body.dark-mode .slide-bullets .b-l1 .b-en { color: #5eead4; }
-body.dark-mode .slide-bullets .b-l2 { color: #94a3b8; }
+body.dark-mode .slide-bullets .b-l2 { color: #cbd5e1; }
 body.dark-mode .slide-bullets .b-l2 code { color: #99f6e4; }
-body.dark-mode .margin-note { background: #1e293b; border-color: #475569; }
+body.dark-mode .margin-note { background: #1e293b; border-color: #334155; border-left-color: #2dd4bf; }
 body.dark-mode .margin-note-who { color: #5eead4; }
-body.dark-mode .margin-note-text { color: #cbd5e1; }
+body.dark-mode .margin-note-text { color: #e2e8f0; }
 body.dark-mode .margin-note-text strong { color: #f8fafc; }
 @media (max-width: 900px) {
-  .slide-prose-aside { grid-template-columns: 1fr; gap: 16px; }
+  .slide-prose-aside { grid-template-columns: 1fr; gap: 18px; }
 }
 body.dark-mode .slide-prose { color: #e2e8f0; }
 body.dark-mode .slide-prose p { color: #cbd5e1; }
