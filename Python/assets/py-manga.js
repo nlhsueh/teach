@@ -1194,12 +1194,25 @@
     if (TOTAL_INTERACTIVE <= 0) return;
     const m = computeChapterMetrics();
     const dm = getDwellMetrics();
+    const ytInfo = getYtSummary();
+    const totalMedia = allYtTriggers.length + TOTAL_VOICE_ACTS;
+    const doneMedia = ytInfo.doneVideos + m.doneVoice;
     try {
       const all = JSON.parse(localStorage.getItem(CHAPTER_PROGRESS_KEY) || '{}');
       all[curFileForStats] = {
         file: curFileForStats,
         doneSlides: m.doneSlides,
         totalSlides: TOTAL_SLIDES,
+        doneCode: m.doneCode,
+        totalCode: TOTAL_CODE_ACTS,
+        doneCheck: m.doneCheck,
+        totalCheck: TOTAL_CHECK_ACTS,
+        doneMedia,
+        totalMedia,
+        doneVoice: m.doneVoice,
+        totalVoice: TOTAL_VOICE_ACTS,
+        doneYt: ytInfo.doneVideos,
+        totalYt: allYtTriggers.length,
         doneActive: m.doneActive,
         totalActive: ACTIVE_TOTAL,
         doneTotal: m.doneTotal,
@@ -2574,8 +2587,13 @@
     });
     topbarRight.insertBefore(pageStatusPill, counterEl || null);
 
-    // Quick Handout & Code links for current chapter in topbar-left
+    // Clean topbar-left: rename "Python 首頁" -> "課程首頁" & keep only "📄 講義" (code download is inside Handout)
     const topbarLeft = document.querySelector('.topbar-left');
+    if (topbarLeft) {
+      topbarLeft.querySelectorAll('a[href="../index.html"]').forEach((a) => {
+        if (a.textContent.includes('Python 首頁')) a.textContent = '← 課程首頁';
+      });
+    }
     const chMatch = (location.pathname.split('/').pop() || '').match(/^(py\d+)_/i);
     if (topbarLeft && chMatch) {
       const cid = chMatch[1].toLowerCase();
@@ -2586,15 +2604,8 @@
       handoutLink.target = '_blank';
       handoutLink.rel = 'noopener';
       handoutLink.textContent = '📄 講義';
-      handoutLink.title = '開啟本章可列印閱讀版講義';
-      const codeLink = document.createElement('a');
-      codeLink.className = 'tb-btn';
-      codeLink.href = `../Code/${cid}_examples.py`;
-      codeLink.setAttribute('download', '');
-      codeLink.textContent = '💻 程式碼';
-      codeLink.title = '下載本章完整 Python 程式碼範例 (.py)';
+      handoutLink.title = '開啟本章可列印閱讀版講義（含程式碼下載）';
       topbarLeft.insertBefore(handoutLink, titlePill || null);
-      topbarLeft.insertBefore(codeLink, titlePill || null);
     }
 
     themeBtn = document.createElement('button');
@@ -2636,7 +2647,7 @@
         mountCloudWidget();
       } else if (!document.querySelector('script[data-olearn-cloud]')) {
         const sc = document.createElement('script');
-        sc.src = '../../assets/firebase-sync.js?v=20261218c';
+        sc.src = '../../assets/firebase-sync.js?v=20261218d';
         sc.setAttribute('data-olearn-cloud', '1');
         sc.onload = mountCloudWidget;
         document.body.appendChild(sc);
@@ -2646,7 +2657,7 @@
       loadCloudScript();
     } else if (!document.querySelector('script[data-course-cfg]')) {
       const cfgSc = document.createElement('script');
-      cfgSc.src = '../course-config.js?v=20261218c';
+      cfgSc.src = '../course-config.js?v=20261218d';
       cfgSc.setAttribute('data-course-cfg', '1');
       cfgSc.onload = loadCloudScript;
       cfgSc.onerror = loadCloudScript;
@@ -2840,6 +2851,37 @@
       }
     }
   });
+
+  // Mouse-wheel slide navigation (respects scrollable inner panels & modals, throttled for trackpads)
+  let lastWheelNavAt = 0;
+  function hasScrollableAncestor(target, deltaY) {
+    let el = target && target.nodeType === 1 ? target : null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      const style = window.getComputedStyle(el);
+      const oy = style.overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 4) {
+        if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return true;
+        if (deltaY < 0 && el.scrollTop > 2) return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) return; // keep pinch-zoom intact
+    if (modal.classList.contains('open') || ytModal.classList.contains('open') || infoModal.classList.contains('open')) return;
+    if (document.querySelector('.olc-backdrop.open')) return;
+    if (tsSidebar && tsSidebar.classList.contains('open') && tsSidebar.contains(e.target)) return;
+    if (Math.abs(e.deltaY) < 24 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (hasScrollableAncestor(e.target, e.deltaY)) return;
+
+    const now = Date.now();
+    if (now - lastWheelNavAt < 450) return;
+    lastWheelNavAt = now;
+    e.preventDefault();
+    if (e.deltaY > 0) advanceSlideOrStep();
+    else goTo(current - 1);
+  }, { passive: false });
 
   const hashNum = parseInt((location.hash || '').replace('#', ''), 10);
   goTo(!isNaN(hashNum) && hashNum >= 1 && hashNum <= slides.length ? hashNum - 1 : 0);

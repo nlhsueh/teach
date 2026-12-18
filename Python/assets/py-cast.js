@@ -316,20 +316,9 @@
     }
   }, true);
 
-  // Add compact "🎭 角色" button in topbar
-  const topbarRight = document.querySelector('.topbar-right');
-  const counterRef = document.getElementById('slideCounter');
-  if (topbarRight) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'tb-btn';
-    btn.textContent = '🎭 角色';
-    btn.title = '自訂薛教授裝扮、助教與你的頭像姓名';
-    btn.addEventListener('click', openCastModal);
-    topbarRight.insertBefore(btn, counterRef || null);
-  }
+  // Topbar cast-switcher button removed to keep slide topbar clean
 
-  // Expose helper API for Reading Certificate & other widgets
+  // Expose helper API for avatars & other widgets
   window.NLH_CAST = {
     get: () => loadCast(),
     renderAvatar: (role, size) => renderAvatarHtml(role, loadCast(), size || 72),

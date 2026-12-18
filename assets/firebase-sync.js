@@ -973,7 +973,6 @@
             ? `<span class="olc-pill${enrolled ? '' : ' archived'}" title="${currentUser.email || ''}">${photo} ${cloudProfile.studentId}</span>`
             : ''}
           ${joinBtn || offeringBadge}
-          ${certLink}
           ${roleToggleBtn}
           <button type="button" class="olc-btn ghost" data-olc-signout title="登出 Google 帳號">登出</button>
         </span>
