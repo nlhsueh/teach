@@ -600,21 +600,27 @@
     return enrPayload;
   }
 
-  async function recordQuiz(quizId, score, maxScore) {
+  async function recordQuiz(quizId, score, maxScore, meta) {
     if (!fb || !currentUser || !currentEnrollment || !currentOffering || currentOffering.status !== 'active') return false;
     const qid = String(quizId || '').trim();
     if (!qid) return false;
     const { doc, updateDoc } = fb.fsMod;
     const enrRef = doc(fb.db, 'offerings', currentOffering.id, 'enrollments', currentUser.uid);
     const prev = (currentEnrollment.quizzes && currentEnrollment.quizzes[qid]) || {};
+    const m = (meta && typeof meta === 'object') ? meta : {};
     const entry = {
       score: Number(score || 0),
       maxScore: Number(maxScore || 100),
       attempts: Number(prev.attempts || 0) + 1,
+      switchCount: Number(m.switchCount || 0),
+      awaySeconds: Number(m.awaySeconds || 0),
+      elapsedSec: Number(m.elapsedSec || 0),
+      events: Array.isArray(m.events) ? m.events.slice(0, 30) : [],
       updatedAt: Date.now()
     };
     await updateDoc(enrRef, { [`quizzes.${qid}`]: entry, updatedAt: Date.now() });
     currentEnrollment.quizzes = Object.assign({}, currentEnrollment.quizzes || {}, { [qid]: entry });
+    emitSynced('quiz');
     return true;
   }
 

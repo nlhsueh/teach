@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch 01–03 隨堂小考 | Python 程式設計 · nlh·teach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #cbd5e1; --primary: #0b3c5d; --accent: #0284c7;
+      --ok: #059669; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.6;
+    }
+    .page-wrap { max-width: 900px; margin: 22px auto 64px; padding: 0 18px; }
+    .ole-card {
+      background: var(--surface); border: 2px solid #1e293b; border-radius: 16px;
+      padding: 26px 28px; box-shadow: 5px 5px 0 #1e293b;
+    }
+    .ole-kicker {
+      display: inline-block; font-size: 0.78rem; font-weight: 800; color: #0369a1;
+      background: #e0f2fe; border: 1px solid #7dd3fc; border-radius: 999px;
+      padding: 2px 10px; margin-bottom: 8px;
+    }
+    .ole-title { margin: 0 0 8px; font-size: 1.5rem; font-weight: 900; color: var(--primary); }
+    .ole-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
+    .ole-prev-box {
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
+      border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; margin-bottom: 14px;
+    }
+    .ole-rules-box {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 14px 18px; margin: 14px 0;
+    }
+    .ole-rules-box h3 { margin: 0 0 8px; font-size: 0.98rem; color: var(--primary); }
+    .ole-rules-box ul { margin: 0; padding-left: 20px; font-size: 0.9rem; color: #334155; }
+    .ole-rules-box li { margin-bottom: 6px; }
+    .ole-notice {
+      border-radius: 10px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; margin: 12px 0;
+    }
+    .ole-notice.info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; }
+    .ole-notice.warn { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .ole-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .ole-btn {
+      font-family: inherit; font-size: 0.92rem; font-weight: 800; text-decoration: none;
+      padding: 10px 18px; border-radius: 10px; border: 2px solid #1e293b;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 3px 3px 0 #1e293b; transition: transform 0.1s ease;
+    }
+    .ole-btn:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    .ole-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .ole-btn.primary { background: #0284c7; color: #fff; }
+    .ole-btn.ghost { background: #fff; color: #334155; }
+    .ole-btn.sm { padding: 5px 10px; font-size: 0.8rem; box-shadow: 2px 2px 0 #1e293b; }
+    .ole-btn.lg { padding: 13px 28px; font-size: 1rem; }
+
+    /* Active Exam */
+    .ole-topbar {
+      position: sticky; top: 10px; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.95); color: #f8fafc;
+      padding: 10px 16px; border-radius: 12px; margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    }
+    .ole-top-left, .ole-top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ole-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: rgba(255, 255, 255, 0.14); color: #f8fafc;
+    }
+    .ole-pill.ok { background: #065f46; color: #ecfdf5; }
+    .ole-pill.danger { background: #b91c1c; color: #fef2f2; }
+    .ole-pill.timer { font-family: 'JetBrains Mono', monospace; background: #0284c7; }
+    .ole-pill.timer.urgent { background: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.72; } }
+
+    .ole-qcard {
+      background: var(--surface); border: 2px solid #1e293b; border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 16px; box-shadow: 4px 4px 0 #1e293b;
+      user-select: none;
+    }
+    .ole-qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ole-qnum { font-weight: 900; color: var(--primary); font-size: 0.95rem; }
+    .ole-qunit { font-size: 0.76rem; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; }
+    .ole-qprompt { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+    .ole-qprompt code, .ole-opt-text code, .ole-exp code, .ole-ans-line code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.9em;
+      background: #f1f5f9; color: #0b3c5d; padding: 1px 5px; border-radius: 4px;
+    }
+    .ole-code {
+      background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; overflow-x: auto; margin: 0 0 12px;
+    }
+    .ole-opts { display: flex; flex-direction: column; gap: 8px; }
+    .ole-opt {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; cursor: pointer; transition: all 0.14s ease;
+    }
+    .ole-opt:hover { border-color: #0284c7; background: #f0f9ff; }
+    .ole-opt input { margin-top: 4px; accent-color: #0284c7; }
+    .ole-opt-letter { font-weight: 900; color: #0369a1; min-width: 18px; }
+    .ole-opt-text { font-size: 0.93rem; color: #1e293b; }
+    .ole-submit-bar { text-align: center; margin-top: 22px; }
+
+    /* Result & Review */
+    .ole-score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+    .ole-kpi { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .ole-kpi.warn { background: #fef2f2; border-color: #fca5a5; }
+    .ole-kpi .k { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .ole-kpi .v { font-size: 1.35rem; font-weight: 900; color: var(--primary); font-family: 'JetBrains Mono', monospace; }
+    .ole-kpi.warn .v { color: #b91c1c; }
+    .ole-evlist { margin: 6px 0 0; padding-left: 20px; font-size: 0.86rem; color: #991b1b; }
+    .ole-review-item {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border: 1.5px solid var(--border);
+    }
+    .ole-review-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .ole-review-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .ole-ans-line { font-size: 0.88rem; margin: 8px 0; color: #1e293b; }
+    .ole-exp { font-size: 0.86rem; color: #334155; background: rgba(255,255,255,0.75); padding: 8px 12px; border-radius: 8px; }
+
+    /* Warning Toast */
+    .ole-toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 12px;
+      font-size: 0.88rem; font-weight: 700; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 20000;
+      max-width: 92vw; text-align: center;
+    }
+    .ole-toast.danger { background: #b91c1c; }
+    .ole-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div id="cloudSyncBanner"></div>
+    <div id="examRoot"></div>
+  </div>
+
+  <script>
+    window.OLEARN_OFFERING = {
+      id: 'FCU115-2-PY',
+      course: 'python',
+      term: 'FCU115-2',
+      title: 'Python 程式設計與 AI 應用 (115-2)',
+      adminUrl: '../admin/teacher.html'
+    };
+  </script>
+  <script src="../assets/firebase-sync.js"></script>
+  <script src="../assets/exam-proctor.js"></script>
+  <script>
+    window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+
+    window.OLearnExam.mount('#examRoot', {
+      quizId: 'quiz_ch01_03',
+      badge: 'FCU115-2-PY · 隨堂小考 1',
+      title: 'Python Ch 01–03 隨堂小考（基礎、變數與流程控制）',
+      description: '涵蓋 Ch 01 導論與環境、Ch 02 變數型態與輸出入、Ch 03 分支與迴圈。共 10 題單選，滿分 100 分。',
+      durationMin: 15,
+      questions: [
+        {
+          id: 'q1',
+          unit: 'Ch 01 導論',
+          prompt: '關於「編譯式語言（如 C++）」與「直譯式語言（如 Python）」執行特性的比較，下列何者正確？',
+          options: [
+            '直譯式語言執行前須將整份原始碼編譯為機器碼執行檔，因此啟動與修改測試流程最耗時。',
+            '編譯式語言執行效能高但修改後須重新編譯，而 Python 透過虛擬機逐行轉譯換取開發彈性。',
+            'Python 虛擬機能讓中央處理器直接執行英文字串原始碼，執行過程不需任何位元組碼轉換。',
+            '編譯式語言天生不支援靜態型別檢查，直譯式語言則會在編譯階段攔截所有潛在型別錯誤。'
+          ],
+          answer: 1,
+          explanation: 'C/C++ 先編譯為機器碼執行檔以換取極致效能；Python 先轉為 .pyc 位元組碼交由 PVM 執行，帶來快速除錯與跨平台彈性。'
+        },
+        {
+          id: 'q2',
+          unit: 'Ch 01 環境與避坑',
+          prompt: '小明將練習檔命名為 `random.py`，並在檔案內寫了 `import random` 後呼叫 `random.randint(1, 10)`，結果發生 `AttributeError`。最可能的原因為何？',
+          options: [
+            'Python 3.12 以上版本已將標準庫的 random 模組移除，開發者必須先用套件工具安裝。',
+            'randint 函式僅接受浮點數區間作為參數，傳入兩個整數參數時會立刻引發屬性錯誤。',
+            'Python 優先載入當前資料夾自建的 random.py，進而遮蔽了系統內建的 random 模組。',
+            'import 語句必須放置於程式碼的最末端執行，寫在檔案開頭會造成模組屬性尚未載入。'
+          ],
+          answer: 2,
+          explanation: 'Python 匯入模組時會優先搜尋目前工作目錄，檔案取名與標準函式庫撞名（如 random.py、math.py）會造成模組遮蔽。'
+        },
+        {
+          id: 'q3',
+          unit: 'Ch 01 虛擬環境',
+          prompt: '在實務開發 Python 專案時，為何強烈建議為每個專案建立獨立的虛擬環境（例如 `.venv` 或使用 `uv` 管理）？',
+          options: [
+            '虛擬環境能將 Python 語法自動編譯成原生機器碼，讓程式的執行速度固定提升十倍。',
+            '隔離各專案所需的第三方套件版本，避免不同專案共用全域環境時發生套件版本衝突。',
+            '若未建立虛擬環境，Python 無法在作業系統中開啟任何文字檔或執行標準輸出入指令。',
+            '虛擬環境會自動將所有程式碼加密上傳至雲端硬碟，防止其他開發者閱讀原始碼內容。'
+          ],
+          answer: 1,
+          explanation: '不同專案常依賴不同版本的第三方套件（如 Pandas 1.x 與 2.x），透過獨立 `.venv` 或 `uv` 沙盒隔離即可避免全域版本衝突。'
+        },
+        {
+          id: 'q4',
+          unit: 'Ch 02 變數命名',
+          prompt: '下列哪一行 Python 變數指派語句完全符合語法規則，且遵循 PEP 8 推薦的命名風格？',
+          options: [
+            '`2026_final_score = 95`（以年份數字開頭標記學期）',
+            '`student-total-score = 95`（使用連字號分隔英文單字）',
+            '`student_final_score = 95`（使用全小寫搭配底線連接）',
+            '`class = "Python101"`（直接使用簡短英文名詞命名）'
+          ],
+          answer: 2,
+          explanation: '變數不可數字開頭、不可含連字號 `-`、不可用保留字 `class`；PEP 8 推薦使用小寫底線 `snake_case`。'
+        },
+        {
+          id: 'q5',
+          unit: 'Ch 02 算術與字串',
+          prompt: '執行下方程式碼後，終端機畫面會輸出哪一個結果？',
+          code: 'print(9 // 2, round(2.5), "AB" * 2)',
+          options: [
+            '`4.5 3 AB2`',
+            '`4 2 ABAB`',
+            '`4.5 2 ABAB`',
+            '`4 3 ABAB`'
+          ],
+          answer: 1,
+          explanation: '`9 // 2` 整數除法為 `4`；Python 3 的 `round(2.5)` 採銀行家捨入法靠向偶數得 `2`；`"AB" * 2` 重複字串得 `"ABAB"`。'
+        },
+        {
+          id: 'q6',
+          unit: 'Ch 02 輸入與運算',
+          prompt: '執行下方程式碼時，使用者依序輸入 `15` 與 `25`，請問螢幕最終輸出為何？',
+          code: 'a = input("數1: ")\nb = input("數2: ")\nprint(a + b)',
+          options: [
+            '輸出 `40`，因為 Python 會自動偵測純數字並做整數加法。',
+            '輸出 `1525`，因為 `input()` 永遠回傳字串而執行字串串接。',
+            '輸出 `15 25`，因為加號運算子會在兩組輸入間自動插入空白。',
+            '引發 `TypeError`，因為兩組輸入值尚未先轉為字串型別。'
+          ],
+          answer: 1,
+          explanation: '`input()` 回傳值型別恆為 `str`，`"15" + "25"` 會做字串串接得到 `"1525"`；若要相加須先 `int(a) + int(b)`。'
+        },
+        {
+          id: 'q7',
+          unit: 'Ch 03 分支陷阱',
+          prompt: '當 `score = 94` 時，執行下方條件判斷程式會輸出什麼結果？',
+          code: 'score = 94\nif score >= 60:\n    print("C")\nelif score >= 80:\n    print("B")\nelif score >= 90:\n    print("A")',
+          options: [
+            '只輸出 `A`，因為系統會自動挑選最接近 94 的條件分支執行。',
+            '依序輸出 `C`、`B`、`A` 三行，因為三個條件判斷全部皆為真。',
+            '只輸出 `C`，因為第一個 `if` 成立後便跳過所有後續 `elif`。',
+            '引發 `SyntaxError`，因為 `elif` 數值門檻必須由大到小撰寫。'
+          ],
+          answer: 2,
+          explanation: '`if-elif-else` 採由上而下互斥判斷，94 >= 60 一成立就印出 `C` 並結束判斷；嚴格條件（>= 90）應寫在最前面。'
+        },
+        {
+          id: 'q8',
+          unit: 'Ch 03 Truthy/Falsy',
+          prompt: '執行下方程式碼後，畫面會印出什麼結果？',
+          code: 'msg = " "\nif msg:\n    print("有內容")\nelse:\n    print("空的")',
+          options: [
+            '印出「空的」，因為只含半形空白的字串會被 Python 視為 False。',
+            '印出「有內容」，因為長度為 1 的非空字串在布林判斷中為 True。',
+            '印出「空的」，因為 `if msg:` 未加上 `== True` 導致條件不成立。',
+            '引發 `TypeError`，因為字串型別不能直接放在 `if` 條件後面判斷。'
+          ],
+          answer: 1,
+          explanation: '只有長度為 0 的 `""` 是 Falsy；`" "` 含有一個空白字元屬於 Truthy（過濾空白需先呼叫 `msg.strip()`）。'
+        },
+        {
+          id: 'q9',
+          unit: 'Ch 03 range 邊界',
+          prompt: '執行 `list(range(10, 2, -3))` 後，會回傳下列哪一個串列？',
+          options: [
+            '`[10, 7, 4, 1]`',
+            '`[10, 7, 4]`',
+            '`[10, 7, 4, 2]`',
+            '`[]`（空串列）'
+          ],
+          answer: 1,
+          explanation: '從 10 開始每次遞減 3：10 → 7 → 4；下一個數字 1 已小於終點 2 便停止（且不含終點），因此為 `[10, 7, 4]`。'
+        },
+        {
+          id: 'q10',
+          unit: 'Ch 03 迴圈中斷',
+          prompt: '執行下方迴圈程式後，終端機共會印出哪些數字？',
+          code: 'for i in range(1, 6):\n    if i == 3:\n        continue\n    if i == 5:\n        break\n    print(i, end=" ")',
+          options: [
+            '`1 2 3 4`',
+            '`1 2 4 5`',
+            '`1 2 4`',
+            '`1 2`'
+          ],
+          answer: 2,
+          explanation: '`i == 3` 觸發 `continue` 跳過本輪印出；`i == 5` 觸發 `break` 立即離開迴圈，故最終只印出 `1 2 4`。'
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

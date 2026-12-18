@@ -352,7 +352,14 @@
           ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
           : 0;
         const quizSummary = s.quizzes && Object.keys(s.quizzes).length
-          ? Object.entries(s.quizzes).map(([k, v]) => `${k}:${v.score}/${v.maxScore}`).join(', ')
+          ? Object.entries(s.quizzes).map(([k, v]) => {
+              const sw = Number(v.switchCount || 0);
+              const aw = Number(v.awaySeconds || 0);
+              const tag = sw > 0
+                ? `<span style="color:#b91c1c;font-weight:700;">⚠️ 切頁${sw}次/${aw}s</span>`
+                : `<span style="color:#047857;">✅ 0切頁</span>`;
+              return `<div><strong>${k}</strong>: ${v.score}/${v.maxScore} (${tag})</div>`;
+            }).join('')
           : '-';
         const hwSummary = s.submissions && Object.keys(s.submissions).length
           ? Object.entries(s.submissions).map(([k, v]) => `<a href="${v.url}" target="_blank" rel="noopener">${k}</a>`).join(', ')
@@ -488,12 +495,13 @@
     $('btnExportCsv').addEventListener('click', () => {
       const oid = $('selOffering').value;
       if (!oid || !currentEnrollments.length) { alert('目前無可匯出的學生資料。'); return; }
-      const rows = [['班級代碼', '學號', '姓名', 'Email', '已讀章節數', '累計互動數', '總成績', '評語', '最後同步時間']];
+      const rows = [['班級代碼', '學號', '姓名', 'Email', '已讀章節數', '累計互動數', 'Ch01-03小考', '小考切頁次數', '小考離席秒數', '總成績', '評語', '最後同步時間']];
       currentEnrollments.forEach((s) => {
         const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
         const interCount = s.interactions
           ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
           : 0;
+        const q1 = (s.quizzes && s.quizzes.quiz_ch01_03) || {};
         const g = (s.grades && s.grades.final) || {};
         rows.push([
           oid,
@@ -502,6 +510,9 @@
           s.email || '',
           String(chCount),
           String(interCount),
+          q1.score !== undefined ? String(q1.score) : '',
+          q1.switchCount !== undefined ? String(q1.switchCount) : '',
+          q1.awaySeconds !== undefined ? String(q1.awaySeconds) : '',
           g.score !== undefined ? String(g.score) : '',
           g.comment || '',
           fmtTime(s.updatedAt)
