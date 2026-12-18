@@ -2622,7 +2622,7 @@
         mountCloudWidget();
       } else if (!document.querySelector('script[data-olearn-cloud]')) {
         const sc = document.createElement('script');
-        sc.src = '../../assets/firebase-sync.js';
+        sc.src = '../../assets/firebase-sync.js?v=20261218b';
         sc.setAttribute('data-olearn-cloud', '1');
         sc.onload = mountCloudWidget;
         document.body.appendChild(sc);
@@ -2632,7 +2632,7 @@
       loadCloudScript();
     } else if (!document.querySelector('script[data-course-cfg]')) {
       const cfgSc = document.createElement('script');
-      cfgSc.src = '../course-config.js';
+      cfgSc.src = '../course-config.js?v=20261218b';
       cfgSc.setAttribute('data-course-cfg', '1');
       cfgSc.onload = loadCloudScript;
       cfgSc.onerror = loadCloudScript;

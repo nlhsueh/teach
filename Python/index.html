@@ -432,10 +432,19 @@
   <footer>
     nlh-teach Python 互動圖解講義 · 面向所有人的互動程式教材 · <a href="../index.html">返回 Teach 教學首頁</a>
   </footer>
-  <script src="./course-config.js"></script>
-  <script src="../assets/firebase-sync.js"></script>
+  <script src="./course-config.js?v=20261218b"></script>
+  <script src="../assets/firebase-sync.js?v=20261218b"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+    const COURSE_HOME = {
+      python: './index.html',
+      se: '../SE/index.html',
+      sqa: '../SQA/index.html',
+      ds: '../DS/index.html',
+      web: '../Web/index.html',
+      ux: '../UX/index.html'
+    };
+
     function refreshEnrolledPanel() {
       const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 程式設計與 AI 應用' };
       const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
@@ -456,23 +465,43 @@
     window.addEventListener('olearn-cloud-synced', refreshEnrolledPanel);
     refreshEnrolledPanel();
 
-    // Load all active Python offerings for quick switching
+    // Load ALL active offerings so user can switch between Python classes or jump to any other open course
     if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
-      window.OLearnCloud.listCourseOfferings('python').then((list) => {
+      window.OLearnCloud.listCourseOfferings('').then((allList) => {
         const box = document.getElementById('offeringSwitchBtns');
         const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
-        const matched = list.find((o) => o.id === curId);
+        const matched = allList.find((o) => o.id === curId);
         if (matched) {
           const infoEl = document.getElementById('offeringContextInfo');
           if (infoEl) {
             infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${matched.id}</span> — ${matched.title || matched.id}`;
           }
         }
-        if (!box || list.length <= 1) return;
-        box.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;">切換開課班級：</span>' + list.map((o) => {
-          const active = o.id === curId;
-          return `<button type="button" onclick="window.NLH_SET_ACTIVE_OFFERING('${o.id}')" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;padding:4px 10px;border-radius:7px;cursor:pointer;border:1.5px solid #1e293b;background:${active ? '#0b3c5d' : '#ffffff'};color:${active ? '#ffffff' : '#0f172a'};">${active ? '✓ ' : ''}${o.id}</button>`;
+        if (!box || !allList.length) return;
+        const opts = allList.map((o) => {
+          const sel = o.id === curId ? ' selected' : '';
+          return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
         }).join('');
+        box.innerHTML = `
+          <label for="offeringQuickSelect" style="font-size:0.78rem;font-weight:800;color:#334155;">切換開課班級：</label>
+          <select id="offeringQuickSelect" style="font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:700;padding:4px 10px;border-radius:8px;border:1.8px solid #1e293b;background:#ffffff;color:#0f172a;cursor:pointer;">
+            ${opts}
+          </select>
+        `;
+        const selEl = document.getElementById('offeringQuickSelect');
+        if (selEl) {
+          selEl.addEventListener('change', () => {
+            const opt = selEl.options[selEl.selectedIndex];
+            const nextId = selEl.value;
+            const nextCourse = (opt && opt.getAttribute('data-course')) || 'python';
+            if (nextCourse === 'python') {
+              window.NLH_SET_ACTIVE_OFFERING(nextId);
+            } else {
+              const target = COURSE_HOME[nextCourse] || '../index.html';
+              location.href = `${target}?offering=${encodeURIComponent(nextId)}`;
+            }
+          });
+        }
       }).catch(() => {});
     }
   </script>
