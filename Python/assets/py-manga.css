@@ -139,19 +139,19 @@ html, body {
 .slide {
   display: none;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1240px;
   height: 100%;
-  max-height: calc(100vh - 124px);
+  max-height: calc(100vh - 120px);
   background: var(--paper);
   border: 2.5px solid var(--ink);
   border-radius: 14px;
   box-shadow: 6px 6px 0 rgba(15, 23, 42, 0.16);
-  padding: 20px 26px 18px;
+  padding: 18px 28px 16px;
   position: relative;
   overflow-y: auto;
   flex-direction: column;
   justify-content: space-between;
-  gap: 11px;
+  gap: 10px;
 }
 .slide.active { display: flex; animation: slideIn 0.16s ease-out; }
 @keyframes slideIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -172,7 +172,7 @@ html, body {
 .slide-tag.tag-qa { background: #faf5ff; color: #6b21a8; border-color: #7e22ce; }
 .slide-tag.tag-quiz { background: #eff6ff; color: #1d4ed8; border-color: #2563eb; }
 
-.slide-h2 { font-size: 1.52rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.slide-h2 { font-size: 1.66rem; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
 .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; min-height: 0; }
 
 /* Cover Slide — Editorial Tech-Manga */
@@ -220,16 +220,121 @@ html, body {
   border: 1.5px solid #0f766e; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.03em;
 }
 .comic-bubble {
-  background: #ffffff; border: 1.8px solid #334155; border-radius: 11px;
-  padding: 13px 16px; font-size: 1.06rem; font-weight: 500; color: var(--ink); line-height: 1.68;
+  background: #ffffff; border: 1.8px solid #334155; border-radius: 10px;
+  padding: 10px 14px; font-size: 1.13rem; font-weight: 500; color: var(--ink); line-height: 1.62;
 }
-.speaker-name { font-size: 0.82rem; font-weight: 800; color: #0f766e; margin-bottom: 4px; letter-spacing: 0.02em; }
+.speaker-name { font-size: 0.84rem; font-weight: 800; color: #0f766e; margin-bottom: 3px; letter-spacing: 0.02em; }
 
 .key-points {
   background: #f8fafc; border-left: 4px solid #0f766e; border-radius: 7px;
-  padding: 11px 14px; font-size: 0.97rem; color: #334155; line-height: 1.65;
+  padding: 10px 14px; font-size: 1.05rem; color: #334155; line-height: 1.6;
 }
 .key-points ul { margin-left: 1.2rem; display: flex; flex-direction: column; gap: 5px; }
+
+/* Option A: Compact avatars inside content slides to free up room for larger text */
+.slide:not(.slide-cover) .manga-split .cast-avatar svg,
+.slide:not(.slide-cover) .manga-grid-2 .cast-avatar svg {
+  width: 48px !important;
+  height: 48px !important;
+}
+.sensei-tip .cast-avatar svg {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+/* Option B: Single-Column Knowledge Lecture Layout (Clean Presentation Style) */
+.lecture-lead {
+  background: linear-gradient(90deg, #f0fdfa 0%, #f8fafc 100%);
+  border-left: 5px solid #0f766e;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 1.16rem;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.58;
+}
+.lecture-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.lecture-cards-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.lecture-card {
+  background: #ffffff;
+  border: 1.8px solid #cbd5e1;
+  border-top: 4px solid #0f766e;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+.lecture-card.accent-indigo { border-top-color: #4f46e5; }
+.lecture-card.accent-amber { border-top-color: #d97706; }
+.lecture-card.accent-sky { border-top-color: #0284c7; }
+.lecture-card-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lecture-card-en {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0f766e;
+}
+.lecture-card-body {
+  font-size: 1.02rem;
+  color: #334155;
+  line-height: 1.55;
+}
+.lecture-card-code {
+  margin-top: 4px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  padding: 7px 11px;
+  border-radius: 7px;
+  line-height: 1.48;
+}
+.lecture-callout {
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  border-left: 5px solid #d97706;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 1.02rem;
+  color: #334155;
+  line-height: 1.55;
+}
+body.dark-mode .lecture-lead {
+  background: linear-gradient(90deg, #102a29 0%, #1b2538 100%);
+  color: #f8fafc;
+}
+body.dark-mode .lecture-card {
+  background: #1b2538;
+  border-color: #334155;
+}
+body.dark-mode .lecture-card-title { color: #f8fafc; }
+body.dark-mode .lecture-card-en { color: #5eead4; }
+body.dark-mode .lecture-card-body { color: #cbd5e1; }
+body.dark-mode .lecture-callout {
+  background: #2b2112;
+  border-color: #78350f;
+  color: #fde68a;
+}
+@media (max-width: 900px) {
+  .lecture-cards-3, .lecture-cards-2 { grid-template-columns: 1fr; }
+}
 
 /* Interactive Python Code Runner Card */
 .py-runner {
@@ -284,8 +389,8 @@ html, body {
 .py-code-lines {
   padding: 10px 0;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.98rem;
-  line-height: 1.58;
+  font-size: 1.04rem;
+  line-height: 1.56;
   color: #f8fafc;
   max-height: min(48vh, 405px);
   overflow-x: auto;
