@@ -587,8 +587,12 @@ html, body {
 
 /* Bottom Bar */
 .deck-bottombar {
+  position: relative;
   height: 52px; background: #fff; border-top: 2px solid var(--ink);
-  display: flex; align-items: center; justify-content: space-between; padding: 0 20px; gap: 14px;
+  display: flex; align-items: center; justify-content: center; padding: 0 96px 0 20px; gap: 22px;
+}
+.deck-bottombar .slide-counter {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
 }
 .bottom-nav-group { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .tb-btn.ch-btn { background: #f0fdfa; color: #0f766e; border-color: #0f766e; font-size: 0.8rem; padding: 5px 10px; }
@@ -1592,7 +1596,7 @@ body.dark-mode .badge-left-student {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  flex: 1;
+  flex: 0 1 auto;
   max-width: 560px;
   overflow-x: auto;
   padding: 2px 4px;
