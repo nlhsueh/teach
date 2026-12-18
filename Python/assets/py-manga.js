@@ -2609,6 +2609,15 @@
     topbarRight.insertBefore(themeBtn, counterEl || null);
 
     // Mount Firebase Cloud Sync button in topbar (loads shared ../../assets/firebase-sync.js lazily)
+    if (!window.OLEARN_OFFERING) {
+      window.OLEARN_OFFERING = {
+        id: 'FCU115-2-PY',
+        course: 'python',
+        term: 'FCU115-2',
+        title: 'Python 程式設計與 AI 應用 (115-2)',
+        adminUrl: '../../admin/teacher.html'
+      };
+    }
     const cloudMount = document.createElement('span');
     cloudMount.id = 'pyCloudMount';
     topbarRight.insertBefore(cloudMount, themeBtn);

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oLearn 教師總控台 | nlh·teach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #0b3c5d; --accent: #0284c7;
+      --ok: #059669; --warn: #d97706; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.55;
+    }
+    header {
+      background: var(--primary); color: #ffffff;
+      padding: 16px 28px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand a { color: #bae6fd; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+    .brand h1 { margin: 0; font-size: 1.25rem; font-weight: 900; }
+    .hdr-actions { display: flex; align-items: center; gap: 10px; }
+    main { max-width: 1240px; margin: 24px auto; padding: 0 20px 60px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 170px; flex: 1; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .field input, .field select {
+      font-family: inherit; font-size: 0.92rem; padding: 8px 11px;
+      border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--ink);
+    }
+    .btn {
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      padding: 8px 14px; border-radius: 8px; border: 1.5px solid transparent;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-ok:hover { background: #047857; }
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-warn:hover { background: #fde68a; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-ghost { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .pill.active { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+    .pill.archived { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+    .kpi .k-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .kpi .k-val { font-size: 1.45rem; font-weight: 900; color: var(--primary); font-family: 'JetBrains Mono', monospace; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f1f5f9; color: var(--primary); font-weight: 800; white-space: nowrap; }
+    tbody tr:hover { background: #f8fafc; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; }
+    .msg { font-size: 0.86rem; font-weight: 700; margin-top: 10px; min-height: 1.2em; }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--danger); }
+    .hidden { display: none !important; }
+    .gate-box { text-align: center; padding: 48px 20px; }
+    .gate-box h2 { justify-content: center; font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="../index.html">nlh·teach</a>
+      <h1>🎓 oLearn 全課程教師總控台</h1>
+    </div>
+    <div class="hdr-actions">
+      <span id="hdrUser" style="font-size:0.86rem; opacity:0.9;">尚未登入</span>
+      <button id="btnSignIn" class="btn btn-primary" type="button">🔑 教師 Google 登入</button>
+      <button id="btnSignOut" class="btn btn-ghost hidden" type="button">登出</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="gateCard" class="card gate-box">
+      <h2>🔒 僅限授課教師（nlhsueh@gmail.com）登入存取</h2>
+      <p style="color:var(--muted); max-width:520px; margin:8px auto 18px;">
+        使用您的教師 Google 帳號登入，即可跨課程（Python / SE / SQA / DS / UX）管理學期班級、設定 Join Code、封存歷史學期、查看全班進度並匯出 CSV 成績單。
+      </p>
+      <button id="btnGateSignIn" class="btn btn-primary" type="button">🔑 使用 Google 帳號登入</button>
+      <div id="gateMsg" class="msg err"></div>
+    </div>
+
+    <div id="consoleApp" class="hidden">
+      <!-- 1. Select / Manage Offering -->
+      <section class="card">
+        <h2>📚 1. 選擇學期班級（Offerings）</h2>
+        <div class="row">
+          <div class="field" style="flex:2; min-width:260px;">
+            <label for="selOffering">目前檢視班級</label>
+            <select id="selOffering"></select>
+          </div>
+          <button id="btnRefresh" class="btn btn-ghost" type="button">🔄 重新整理</button>
+          <button id="btnToggleArchive" class="btn btn-warn" type="button">📦 封存 / 啟用</button>
+          <button id="btnExportCsv" class="btn btn-ok" type="button">⬇️ 匯出全班 CSV（iLearn 相容）</button>
+        </div>
+
+        <div id="offeringMeta" class="kpi-grid hidden">
+          <div class="kpi"><div class="k-lbl">班級狀態</div><div class="k-val" id="kpiStatus">-</div></div>
+          <div class="kpi"><div class="k-lbl">班級加入碼 (Join Code)</div><div class="k-val" id="kpiJoinCode">-</div></div>
+          <div class="kpi"><div class="k-lbl">修課人數</div><div class="k-val" id="kpiCount">0</div></div>
+          <div class="kpi"><div class="k-lbl">快照章節數</div><div class="k-val" id="kpiChapters">0</div></div>
+        </div>
+
+        <div id="rotateRow" class="row hidden" style="margin-top:10px;">
+          <div class="field" style="max-width:240px;">
+            <label for="inpNewJoinCode">更換本班 Join Code（不影響已加入學生）</label>
+            <input id="inpNewJoinCode" type="text" placeholder="輸入新加入碼，例：PY1152B" />
+          </div>
+          <button id="btnRotateCode" class="btn btn-primary" type="button">🔑 更新加入碼</button>
+          <span id="metaMsg" class="msg"></span>
+        </div>
+      </section>
+
+      <!-- 2. Enrolled Students Table -->
+      <section class="card">
+        <h2>👥 2. 修課學生進度、測驗與成績一覽</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>學號</th>
+                <th>姓名</th>
+                <th>Email</th>
+                <th>已讀章節 / 快照數</th>
+                <th>累計互動數</th>
+                <th>測驗紀錄</th>
+                <th>作業繳交</th>
+                <th>教師給分</th>
+                <th>最後同步</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="studentTbody">
+              <tr><td colspan="10" style="text-align:center; color:var(--muted);">請先選擇或建立一個班級</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Create New Offering -->
+      <section class="card">
+        <h2>➕ 3. 開設新學期班級（自動寫入當學期課程快照）</h2>
+        <div class="row">
+          <div class="field">
+            <label for="newId">班級代碼 Offering ID</label>
+            <input id="newId" type="text" value="FCU115-2-PY" placeholder="例：FCU115-2-PY" />
+          </div>
+          <div class="field">
+            <label for="newTerm">學期 Term</label>
+            <input id="newTerm" type="text" value="FCU115-2" placeholder="例：FCU115-2" />
+          </div>
+          <div class="field">
+            <label for="newCourse">課程代號 Course</label>
+            <select id="newCourse">
+              <option value="python">python (Python 程式設計 — 含 12 章預設快照)</option>
+              <option value="se">se (軟體工程 SE)</option>
+              <option value="sqa">sqa (軟體品質保證 SQA)</option>
+              <option value="ds">ds (資料結構 DS)</option>
+              <option value="ux">ux (使用者經驗 UX)</option>
+              <option value="web">web (網頁程式設計)</option>
+            </select>
+          </div>
+          <div class="field" style="flex:1.5;">
+            <label for="newTitle">班級顯示名稱</label>
+            <input id="newTitle" type="text" value="Python 程式設計與 AI 應用 (115-2)" />
+          </div>
+          <div class="field">
+            <label for="newJoinCode">初始 Join Code</label>
+            <input id="newJoinCode" type="text" value="PY1152" placeholder="例：PY1152" />
+          </div>
+          <button id="btnCreateOffering" class="btn btn-ok" type="button">🚀 建立班級</button>
+        </div>
+        <div id="createMsg" class="msg"></div>
+      </section>
+
+      <!-- 4. Unlock Student ID -->
+      <section class="card">
+        <h2>🔓 4. 解除學生誤綁學號</h2>
+        <div class="row">
+          <div class="field" style="max-width:260px;">
+            <label for="unlockSid">輸入欲解鎖的學號（例：D1234567）</label>
+            <input id="unlockSid" type="text" placeholder="D1234567" />
+          </div>
+          <button id="btnUnlockSid" class="btn btn-danger" type="button">🔓 解除學號鎖定</button>
+          <span id="unlockMsg" class="msg"></span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const TEACHER_EMAIL = 'nlhsueh@gmail.com';
+    const FIREBASE_CONFIG = {
+      projectId: 'olearn-nlh',
+      appId: '1:31525792922:web:7b9a319374fe2ded164323',
+      storageBucket: 'olearn-nlh.firebasestorage.app',
+      apiKey: 'AIzaSyAKKao2IeHzR4K23fmLwckgh-Pfi2GxTI8',
+      authDomain: 'olearn-nlh.firebaseapp.com',
+      messagingSenderId: '31525792922'
+    };
+
+    const DEFAULT_CATALOGS = {
+      python: {
+        chapters: [
+          { id: 'py01_intro.html', title: 'Ch 01 導論與環境建置' },
+          { id: 'py02_variables.html', title: 'Ch 02 變數與資料型態' },
+          { id: 'py03_control.html', title: 'Ch 03 流程控制：選擇與迴圈' },
+          { id: 'py04_collections.html', title: 'Ch 04 容器資料結構' },
+          { id: 'py05_functions.html', title: 'Ch 05 函式與模組化' },
+          { id: 'py06_files_exceptions.html', title: 'Ch 06 檔案與例外處理' },
+          { id: 'py07_oop.html', title: 'Ch 07 物件導向設計' },
+          { id: 'py08_data_pandas.html', title: 'Ch 08 資料分析 (Pandas)' },
+          { id: 'py09_software_project.html', title: 'Ch 09 專案架構實務' },
+          { id: 'py10_web_api.html', title: 'Ch 10 Web 與 API 開發' },
+          { id: 'py11_ml_intro.html', title: 'Ch 11 機器學習入門' },
+          { id: 'py12_ai_app.html', title: 'Ch 12 AI 應用開發實戰' }
+        ],
+        assignments: []
+      }
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let offeringsMap = {};
+    let currentEnrollments = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text || '')));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return '-';
+      const d = new Date(Number(ts));
+      return d.toLocaleString('zh-TW', { hour12: false });
+    }
+
+    async function doSignIn() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await signInWithPopup(auth, provider);
+    }
+
+    $('btnSignIn').addEventListener('click', doSignIn);
+    $('btnGateSignIn').addEventListener('click', doSignIn);
+    $('btnSignOut').addEventListener('click', () => signOut(auth));
+
+    async function loadOfferings(selectId) {
+      const snap = await getDocs(collection(db, 'offerings'));
+      offeringsMap = {};
+      const sel = $('selOffering');
+      sel.innerHTML = '';
+      const list = [];
+      snap.forEach((d) => {
+        const obj = Object.assign({ id: d.id }, d.data());
+        offeringsMap[d.id] = obj;
+        list.push(obj);
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!list.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '（尚無班級，請於下方建立第一個班級）';
+        sel.appendChild(opt);
+        $('offeringMeta').classList.add('hidden');
+        $('rotateRow').classList.add('hidden');
+        $('studentTbody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);">尚無班級資料</td></tr>';
+        return;
+      }
+
+      list.forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = `[${o.status === 'archived' ? '已封存' : '開課中'}] ${o.id} — ${o.title || ''}`;
+        sel.appendChild(opt);
+      });
+
+      if (selectId && offeringsMap[selectId]) sel.value = selectId;
+      await loadSelectedOffering();
+    }
+
+    async function loadSelectedOffering() {
+      const oid = $('selOffering').value;
+      if (!oid || !offeringsMap[oid]) return;
+      const off = offeringsMap[oid];
+
+      $('offeringMeta').classList.remove('hidden');
+      $('rotateRow').classList.remove('hidden');
+      $('kpiStatus').innerHTML = off.status === 'archived'
+        ? '<span class="pill archived">📦 已封存（唯讀）</span>'
+        : '<span class="pill active">✅ 開課中</span>';
+      $('kpiChapters').textContent = String((off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0));
+
+      // Load plaintext join code from teacher-only private/config
+      try {
+        const privSnap = await getDoc(doc(db, 'offerings', oid, 'private', 'config'));
+        $('kpiJoinCode').textContent = privSnap.exists() ? (privSnap.data().joinCode || '(未設定)') : '(未設定)';
+      } catch (_) {
+        $('kpiJoinCode').textContent = '(讀取失敗)';
+      }
+
+      const enrSnap = await getDocs(collection(db, 'offerings', oid, 'enrollments'));
+      currentEnrollments = [];
+      enrSnap.forEach((d) => currentEnrollments.push(Object.assign({ uid: d.id }, d.data())));
+      currentEnrollments.sort((a, b) => String(a.studentId || '').localeCompare(String(b.studentId || '')));
+      $('kpiCount').textContent = String(currentEnrollments.length);
+
+      renderStudentTable(oid, off);
+    }
+
+    function renderStudentTable(oid, off) {
+      const tbody = $('studentTbody');
+      if (!currentEnrollments.length) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);">目前尚無學生加入此班級</td></tr>';
+        return;
+      }
+      const totalCh = (off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0) || 12;
+      tbody.innerHTML = currentEnrollments.map((s) => {
+        const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
+        const interCount = s.interactions
+          ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
+          : 0;
+        const quizSummary = s.quizzes && Object.keys(s.quizzes).length
+          ? Object.entries(s.quizzes).map(([k, v]) => `${k}:${v.score}/${v.maxScore}`).join(', ')
+          : '-';
+        const hwSummary = s.submissions && Object.keys(s.submissions).length
+          ? Object.entries(s.submissions).map(([k, v]) => `<a href="${v.url}" target="_blank" rel="noopener">${k}</a>`).join(', ')
+          : '-';
+        const gradeVal = (s.grades && s.grades.final && s.grades.final.score !== undefined) ? s.grades.final.score : '-';
+        return `
+          <tr>
+            <td><code>${s.studentId || '-'}</code></td>
+            <td><strong>${s.studentName || '-'}</strong></td>
+            <td style="font-size:0.8rem;color:var(--muted);">${s.email || '-'}</td>
+            <td>${chCount} / ${totalCh}</td>
+            <td>${interCount}</td>
+            <td style="font-size:0.8rem;">${quizSummary}</td>
+            <td style="font-size:0.8rem;">${hwSummary}</td>
+            <td><strong>${gradeVal}</strong></td>
+            <td style="font-size:0.78rem;color:var(--muted);">${fmtTime(s.updatedAt)}</td>
+            <td><button class="btn btn-ghost" type="button" data-grade-uid="${s.uid}" data-grade-sid="${s.studentId || ''}">✏️ 給分</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    $('studentTbody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-grade-uid]');
+      if (!btn) return;
+      const oid = $('selOffering').value;
+      const uid = btn.getAttribute('data-grade-uid');
+      const sid = btn.getAttribute('data-grade-sid');
+      const raw = prompt(`請輸入學號 ${sid} 在 ${oid} 的總成績（0–100）：`);
+      if (raw === null) return;
+      const score = Number(raw);
+      if (Number.isNaN(score) || score < 0 || score > 100) {
+        alert('請輸入 0 到 100 之間的有效數字。');
+        return;
+      }
+      const comment = prompt('選填教師評語（可直接留空）：') || '';
+      await updateDoc(doc(db, 'offerings', oid, 'enrollments', uid), {
+        'grades.final': { score, maxScore: 100, comment: comment.trim(), gradedAt: Date.now() },
+        updatedAt: Date.now()
+      });
+      await loadSelectedOffering();
+    });
+
+    $('selOffering').addEventListener('change', loadSelectedOffering);
+    $('btnRefresh').addEventListener('click', () => loadOfferings($('selOffering').value));
+
+    $('btnToggleArchive').addEventListener('click', async () => {
+      const oid = $('selOffering').value;
+      if (!oid || !offeringsMap[oid]) return;
+      const isArch = offeringsMap[oid].status === 'archived';
+      const nextStatus = isArch ? 'active' : 'archived';
+      if (!confirm(`確定要將 ${oid} 切換為「${nextStatus === 'archived' ? '封存（學生唯讀）' : '開課中'}」嗎？`)) return;
+      await updateDoc(doc(db, 'offerings', oid), {
+        status: nextStatus,
+        archivedAt: nextStatus === 'archived' ? Date.now() : null,
+        updatedAt: Date.now()
+      });
+      await loadOfferings(oid);
+    });
+
+    $('btnRotateCode').addEventListener('click', async () => {
+      const oid = $('selOffering').value;
+      const code = $('inpNewJoinCode').value.trim().toUpperCase();
+      const msg = $('metaMsg');
+      msg.className = 'msg';
+      if (!oid || !code) { msg.className = 'msg err'; msg.textContent = '請輸入新加入碼'; return; }
+      const hash = await sha256Hex(code);
+      await updateDoc(doc(db, 'offerings', oid), { joinCodeHash: hash, updatedAt: Date.now() });
+      await setDoc(doc(db, 'offerings', oid, 'private', 'config'), { joinCode: code, updatedAt: Date.now() }, { merge: true });
+      $('inpNewJoinCode').value = '';
+      msg.className = 'msg ok';
+      msg.textContent = `✅ 已更新 ${oid} 加入碼為 ${code}`;
+      await loadSelectedOffering();
+    });
+
+    $('btnCreateOffering').addEventListener('click', async () => {
+      const oid = $('newId').value.trim();
+      const term = $('newTerm').value.trim();
+      const course = $('newCourse').value;
+      const title = $('newTitle').value.trim();
+      const joinCode = $('newJoinCode').value.trim().toUpperCase();
+      const msg = $('createMsg');
+      msg.className = 'msg';
+
+      if (!/^[A-Za-z0-9_-]{3,40}$/.test(oid)) {
+        msg.className = 'msg err'; msg.textContent = '班級代碼僅限英數字、- 或 _（3–40 碼）。'; return;
+      }
+      if (!joinCode) {
+        msg.className = 'msg err'; msg.textContent = '請設定初始 Join Code。'; return;
+      }
+
+      const now = Date.now();
+      const hash = await sha256Hex(joinCode);
+      const catalog = DEFAULT_CATALOGS[course] || { chapters: [], assignments: [] };
+
+      await setDoc(doc(db, 'offerings', oid), {
+        id: oid, term, course, title: title || oid,
+        status: 'active',
+        joinCodeHash: hash,
+        catalog,
+        createdAt: now,
+        updatedAt: now,
+        archivedAt: null
+      });
+      await setDoc(doc(db, 'offerings', oid, 'private', 'config'), {
+        joinCode, updatedAt: now
+      });
+
+      msg.className = 'msg ok';
+      msg.textContent = `✅ 已成功建立班級 ${oid}（Join Code: ${joinCode}）！`;
+      await loadOfferings(oid);
+    });
+
+    $('btnUnlockSid').addEventListener('click', async () => {
+      const sid = $('unlockSid').value.trim().toUpperCase();
+      const msg = $('unlockMsg');
+      msg.className = 'msg';
+      if (!sid) { msg.className = 'msg err'; msg.textContent = '請輸入學號'; return; }
+      const idRef = doc(db, 'student_ids', sid);
+      const snap = await getDoc(idRef);
+      if (!snap.exists()) { msg.className = 'msg err'; msg.textContent = `查無學號 ${sid} 的綁定紀錄`; return; }
+      const uid = snap.data().uid;
+      if (!confirm(`確定要解除學號 ${sid}（UID: ${uid}）的鎖定？學生下次登入可重新綁定。`)) return;
+      await deleteDoc(idRef);
+      if (uid) {
+        await updateDoc(doc(db, 'users', uid), { studentId: '', studentIdLocked: false, updatedAt: Date.now() }).catch(() => {});
+      }
+      $('unlockSid').value = '';
+      msg.className = 'msg ok';
+      msg.textContent = `✅ 已解除學號 ${sid} 鎖定`;
+    });
+
+    $('btnExportCsv').addEventListener('click', () => {
+      const oid = $('selOffering').value;
+      if (!oid || !currentEnrollments.length) { alert('目前無可匯出的學生資料。'); return; }
+      const rows = [['班級代碼', '學號', '姓名', 'Email', '已讀章節數', '累計互動數', '總成績', '評語', '最後同步時間']];
+      currentEnrollments.forEach((s) => {
+        const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
+        const interCount = s.interactions
+          ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
+          : 0;
+        const g = (s.grades && s.grades.final) || {};
+        rows.push([
+          oid,
+          s.studentId || '',
+          s.studentName || '',
+          s.email || '',
+          String(chCount),
+          String(interCount),
+          g.score !== undefined ? String(g.score) : '',
+          g.comment || '',
+          fmtTime(s.updatedAt)
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${oid}_grades_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        $('hdrUser').textContent = '尚未登入';
+        $('btnSignIn').classList.remove('hidden');
+        $('btnSignOut').classList.add('hidden');
+        $('gateCard').classList.remove('hidden');
+        $('consoleApp').classList.add('hidden');
+        $('gateMsg').textContent = '';
+        return;
+      }
+      $('hdrUser').textContent = user.email || user.displayName || '已登入';
+      $('btnSignIn').classList.add('hidden');
+      $('btnSignOut').classList.remove('hidden');
+
+      if (String(user.email || '').toLowerCase() !== TEACHER_EMAIL) {
+        $('gateCard').classList.remove('hidden');
+        $('consoleApp').classList.add('hidden');
+        $('gateMsg').textContent = `❌ 帳號 ${user.email} 非授權教師帳號，無法存取總控台。`;
+        return;
+      }
+
+      $('gateCard').classList.add('hidden');
+      $('consoleApp').classList.remove('hidden');
+      await loadOfferings();
+    });
+  </script>
+</body>
+</html>

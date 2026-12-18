@@ -1,4 +1,4 @@
-/* oLearn Firebase Cloud Sync (Google Sign-In + Locked Student ID + Cross-Browser Progress Sync) */
+/* oLearn Firebase Cloud Sync (Google Sign-In + Locked Student ID + Multi-Course Offerings + Join Code + Snapshot Archive) */
 (function () {
   if (window.OLearnCloud) return;
 
@@ -11,20 +11,44 @@
     messagingSenderId: '31525792922'
   };
 
+  const TEACHER_EMAIL = 'nlhsueh@gmail.com';
   const SDK_VER = '11.6.1';
   const CAST_KEY = 'nlh_py_cast_v1';
   const PY_PROGRESS_KEY = 'nlh_py_chapter_progress_v1';
   const INTERACT_PREFIX = 'nlh_py_interact_v1_';
 
   let sdkPromise = null;
-  let fb = null; // { app, auth, db, mods }
+  let fb = null; // { app, auth, db, appMod, authMod, fsMod }
   let currentUser = null;
-  let cloudProfile = null; // { studentId, studentName, studentIdLocked, ... }
+  let cloudProfile = null; // { studentId, studentName, studentIdLocked, enrolledOfferings }
+  let currentOffering = null; // Firestore doc data of offerings/{offeringId}
+  let currentEnrollment = null; // Firestore doc data of offerings/{offeringId}/enrollments/{uid}
   let syncStatus = 'idle'; // idle | syncing | synced | error
   let pushTimer = null;
   let stylesInjected = false;
   let bindModalEl = null;
+  let joinModalEl = null;
   const mountedContainers = new Set();
+
+  function getConfiguredOffering() {
+    const cfg = window.OLEARN_OFFERING;
+    if (!cfg || typeof cfg !== 'object' || !cfg.id) return null;
+    return {
+      id: String(cfg.id).trim(),
+      course: String(cfg.course || '').trim(),
+      term: String(cfg.term || '').trim(),
+      title: String(cfg.title || cfg.id).trim(),
+      adminUrl: String(cfg.adminUrl || '../admin/teacher.html').trim()
+    };
+  }
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(String(text || ''));
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuf))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
 
   function injectStyles() {
     if (stylesInjected) return;
@@ -37,7 +61,7 @@
         font-family: 'Noto Sans TC', system-ui, sans-serif;
       }
       .olc-btn {
-        font-family: inherit; cursor: pointer;
+        font-family: inherit; cursor: pointer; text-decoration: none;
         display: inline-flex; align-items: center; gap: 5px;
         padding: 4px 10px; border-radius: 8px;
         font-size: 0.78rem; font-weight: 800; line-height: 1.2;
@@ -49,6 +73,8 @@
       .olc-btn:hover { background: #fef9c3; transform: translate(-1px, -1px); }
       .olc-btn.primary { background: #2563eb; color: #ffffff; border-color: #1e293b; }
       .olc-btn.primary:hover { background: #1d4ed8; }
+      .olc-btn.success { background: #059669; color: #ffffff; border-color: #1e293b; }
+      .olc-btn.success:hover { background: #047857; }
       .olc-btn.warn { background: #f59e0b; color: #1e293b; border-color: #1e293b; }
       .olc-btn.warn:hover { background: #fbbf24; }
       .olc-btn.ghost { background: #f1f5f9; color: #475569; box-shadow: none; border-color: #cbd5e1; }
@@ -60,6 +86,8 @@
         background: #ecfdf5; color: #065f46; border: 1.5px solid #10b981;
         white-space: nowrap;
       }
+      .olc-pill.term { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+      .olc-pill.archived { background: #f1f5f9; color: #475569; border-color: #94a3b8; }
       .olc-pill.syncing { background: #eff6ff; color: #1d4ed8; border-color: #60a5fa; }
       .olc-pill.err { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
       .olc-avatar {
@@ -105,6 +133,7 @@
       .olc-modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.4rem; }
       body.dark-mode .olc-btn { background: #1e293b; color: #f8fafc; border-color: #64748b; box-shadow: 2px 2px 0 #020617; }
       body.dark-mode .olc-btn.primary { background: #2563eb; color: #ffffff; }
+      body.dark-mode .olc-btn.success { background: #059669; color: #ffffff; }
       body.dark-mode .olc-btn.warn { background: #d97706; color: #ffffff; }
       body.dark-mode .olc-btn.ghost { background: #0f172a; color: #cbd5e1; border-color: #334155; }
       body.dark-mode .olc-modal { background: #0f172a; color: #f1f5f9; border-color: #64748b; }
@@ -155,7 +184,7 @@
         if (!fname || !fname.endsWith('.html')) continue;
         const arr = JSON.parse(localStorage.getItem(k) || '[]');
         if (Array.isArray(arr) && arr.length > 0) {
-          interactions[fname] = Array.from(new Set(arr.filter(x => typeof x === 'string'))).slice(0, 400);
+          interactions[fname] = Array.from(new Set(arr.filter((x) => typeof x === 'string'))).slice(0, 400);
         }
       }
     } catch (_) {}
@@ -174,85 +203,67 @@
     if (!cloudData || typeof cloudData !== 'object') return false;
     let changed = false;
 
-    // 1. Union merge interactions per chapter
     if (cloudData.interactions && typeof cloudData.interactions === 'object') {
       Object.entries(cloudData.interactions).forEach(([fname, cloudArr]) => {
         if (!Array.isArray(cloudArr)) return;
-        const key = INTERACT_PREFIX + fname;
+        const k = INTERACT_PREFIX + fname;
         let localArr = [];
-        try { localArr = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) {}
+        try { localArr = JSON.parse(localStorage.getItem(k) || '[]'); } catch (_) {}
         if (!Array.isArray(localArr)) localArr = [];
-        const merged = Array.from(new Set([...localArr, ...cloudArr.filter(x => typeof x === 'string')]));
+        const merged = Array.from(new Set([...localArr, ...cloudArr.filter((x) => typeof x === 'string')]));
         if (merged.length !== localArr.length) {
-          try { localStorage.setItem(key, JSON.stringify(merged)); } catch (_) {}
+          try { localStorage.setItem(k, JSON.stringify(merged)); } catch (_) {}
           changed = true;
         }
       });
     }
 
-    // 2. Merge chapter progress summaries (keep higher progress / score)
     if (cloudData.chapters && typeof cloudData.chapters === 'object') {
-      let localMap = {};
-      try { localMap = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}'); } catch (_) {}
-      if (!localMap || typeof localMap !== 'object') localMap = {};
+      let localCh = {};
+      try { localCh = JSON.parse(localStorage.getItem(PY_PROGRESS_KEY) || '{}'); } catch (_) {}
+      if (!localCh || typeof localCh !== 'object') localCh = {};
       Object.entries(cloudData.chapters).forEach(([fname, cRec]) => {
         if (!cRec || typeof cRec !== 'object') return;
-        const lRec = localMap[fname];
-        const cScore = Number(cRec.score100 || 0);
-        const lScore = lRec ? Number(lRec.score100 || 0) : -1;
-        const cDone = Number(cRec.doneTotal || 0);
-        const lDone = lRec ? Number(lRec.doneTotal || 0) : -1;
-        const maxStudySec = Math.max(Number(cRec.totalStudySec || 0), Number((lRec && lRec.totalStudySec) || 0));
-        if (!lRec || cDone > lDone || (cDone === lDone && cScore > lScore)) {
-          localMap[fname] = Object.assign({}, cRec, { totalStudySec: maxStudySec });
-          changed = true;
-        } else if (lRec && maxStudySec > Number(lRec.totalStudySec || 0)) {
-          localMap[fname] = Object.assign({}, lRec, { totalStudySec: maxStudySec });
+        const lRec = localCh[fname];
+        const cDone = Number(cRec.done || 0);
+        const lDone = Number((lRec && lRec.done) || 0);
+        if (!lRec || cDone > lDone || (cDone === lDone && Number(cRec.updatedAt || 0) > Number(lRec.updatedAt || 0))) {
+          localCh[fname] = Object.assign({}, lRec || {}, cRec);
           changed = true;
         }
       });
       if (changed) {
-        try { localStorage.setItem(PY_PROGRESS_KEY, JSON.stringify(localMap)); } catch (_) {}
+        try { localStorage.setItem(PY_PROGRESS_KEY, JSON.stringify(localCh)); } catch (_) {}
       }
     }
 
-    // 3. Merge cast & locked studentId
-    const localCast = readLocalCast();
-    const nextCast = Object.assign({}, cloudData.cast && typeof cloudData.cast === 'object' ? cloudData.cast : {}, localCast);
+    const cast = readLocalCast();
+    let castChanged = false;
+    if (cloudData.cast && typeof cloudData.cast === 'object') {
+      ['profId', 'taId', 'taName', 'studentId'].forEach((k) => {
+        if (cloudData.cast[k] && !cast[k]) {
+          cast[k] = cloudData.cast[k];
+          castChanged = true;
+        }
+      });
+    }
     if (cloudData.studentIdLocked && cloudData.studentId) {
-      nextCast.studentNo = String(cloudData.studentId).toUpperCase();
-      if (cloudData.studentName) nextCast.studentName = String(cloudData.studentName);
-      nextCast.studentIdLocked = true;
-      changed = true;
-    } else if (cloudData.studentName && !nextCast.studentName) {
-      nextCast.studentName = String(cloudData.studentName);
+      if (cast.studentNo !== cloudData.studentId || !cast.studentIdLocked) {
+        cast.studentNo = cloudData.studentId;
+        cast.studentIdLocked = true;
+        castChanged = true;
+      }
+      if (cloudData.studentName && cast.studentName !== cloudData.studentName) {
+        cast.studentName = cloudData.studentName;
+        castChanged = true;
+      }
+    }
+    if (castChanged) {
+      writeLocalCast(cast);
       changed = true;
     }
-    writeLocalCast(nextCast);
-    return changed;
-  }
 
-  function buildUserPayload(user, existingProfile) {
-    const snap = collectLocalSnapshot();
-    const locked = !!(existingProfile && existingProfile.studentIdLocked && existingProfile.studentId);
-    const payload = {
-      email: String(user.email || '').slice(0, 120),
-      displayName: String(user.displayName || '').slice(0, 60),
-      photoURL: String(user.photoURL || '').slice(0, 500),
-      studentName: String((locked && existingProfile.studentName) || snap.cast.studentName || user.displayName || '').slice(0, 40),
-      cast: sanitizeCast(snap.cast),
-      chapters: snap.chapters,
-      interactions: snap.interactions,
-      updatedAt: Date.now()
-    };
-    if (locked) {
-      payload.studentId = String(existingProfile.studentId).toUpperCase();
-      payload.studentIdLocked = true;
-    } else {
-      payload.studentId = '';
-      payload.studentIdLocked = false;
-    }
-    return payload;
+    return changed;
   }
 
   function sanitizeCast(cast) {
@@ -265,13 +276,85 @@
     return out;
   }
 
+  function buildUserPayload(user, existingProfile) {
+    const snap = collectLocalSnapshot();
+    const locked = !!(existingProfile && existingProfile.studentIdLocked && existingProfile.studentId);
+    const enrolledList = Array.isArray(existingProfile && existingProfile.enrolledOfferings)
+      ? existingProfile.enrolledOfferings.slice(0, 50)
+      : [];
+    const payload = {
+      email: String(user.email || '').slice(0, 120),
+      displayName: String(user.displayName || '').slice(0, 60),
+      photoURL: String(user.photoURL || '').slice(0, 500),
+      studentName: String((locked && existingProfile.studentName) || snap.cast.studentName || user.displayName || '').slice(0, 40),
+      cast: sanitizeCast(snap.cast),
+      chapters: snap.chapters,
+      interactions: snap.interactions,
+      enrolledOfferings: enrolledList,
+      updatedAt: Date.now()
+    };
+    if (locked) {
+      payload.studentId = String(existingProfile.studentId).toUpperCase();
+      payload.studentIdLocked = true;
+    } else {
+      payload.studentId = '';
+      payload.studentIdLocked = false;
+    }
+    return payload;
+  }
+
   function emitSynced(reason) {
     renderAllBars();
     window.dispatchEvent(new CustomEvent('olearn-cloud-synced', {
-      detail: { user: currentUser, profile: cloudProfile, status: syncStatus, reason }
+      detail: {
+        user: currentUser,
+        profile: cloudProfile,
+        offering: currentOffering,
+        enrollment: currentEnrollment,
+        status: syncStatus,
+        reason
+      }
     }));
     if (window.NLearnStudy && typeof window.NLearnStudy.refresh === 'function') {
       window.NLearnStudy.refresh();
+    }
+  }
+
+  async function syncOfferingState(user) {
+    currentOffering = null;
+    currentEnrollment = null;
+    const cfg = getConfiguredOffering();
+    if (!fb || !user || !cfg) return;
+
+    const { doc, getDoc, updateDoc } = fb.fsMod;
+    try {
+      const offRef = doc(fb.db, 'offerings', cfg.id);
+      const offSnap = await getDoc(offRef);
+      if (!offSnap.exists()) {
+        currentOffering = null;
+        return;
+      }
+      currentOffering = Object.assign({ id: cfg.id }, offSnap.data());
+
+      const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', user.uid);
+      const enrSnap = await getDoc(enrRef);
+      if (enrSnap.exists()) {
+        currentEnrollment = enrSnap.data();
+        mergeCloudIntoLocal(currentEnrollment);
+        // Push merged progress back only if offering is active (never write when archived)
+        if (currentOffering.status === 'active') {
+          const snap = collectLocalSnapshot();
+          await updateDoc(enrRef, {
+            studentName: String((cloudProfile && cloudProfile.studentName) || user.displayName || '').slice(0, 40),
+            email: String(user.email || '').slice(0, 120),
+            chapters: snap.chapters,
+            interactions: snap.interactions,
+            updatedAt: Date.now()
+          });
+        }
+      }
+    } catch (err) {
+      console.warn('[OLearnCloud] offering sync error:', err);
     }
   }
 
@@ -288,18 +371,26 @@
         cloudProfile = {
           studentId: data.studentId || '',
           studentName: data.studentName || '',
-          studentIdLocked: !!data.studentIdLocked
+          studentIdLocked: !!data.studentIdLocked,
+          enrolledOfferings: Array.isArray(data.enrolledOfferings) ? data.enrolledOfferings : []
         };
         mergeCloudIntoLocal(data);
-        // Push merged union back so cloud also gets any local progress made before login
         const payload = buildUserPayload(user, cloudProfile);
         await setDoc(uRef, payload, { merge: true });
       } else {
-        cloudProfile = { studentId: '', studentName: user.displayName || '', studentIdLocked: false };
+        cloudProfile = {
+          studentId: '',
+          studentName: user.displayName || '',
+          studentIdLocked: false,
+          enrolledOfferings: []
+        };
         const payload = buildUserPayload(user, cloudProfile);
         payload.createdAt = Date.now();
         await setDoc(uRef, payload);
       }
+
+      await syncOfferingState(user);
+
       syncStatus = 'synced';
       emitSynced('pull');
     } catch (err) {
@@ -314,10 +405,24 @@
     syncStatus = 'syncing';
     renderAllBars();
     try {
-      const { doc, setDoc } = fb.fsMod;
+      const { doc, setDoc, updateDoc } = fb.fsMod;
       const uRef = doc(fb.db, 'users', currentUser.uid);
       const payload = buildUserPayload(currentUser, cloudProfile);
       await setDoc(uRef, payload, { merge: true });
+
+      const cfg = getConfiguredOffering();
+      if (cfg && currentOffering && currentOffering.status === 'active' && currentEnrollment) {
+        const snap = collectLocalSnapshot();
+        const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', currentUser.uid);
+        await updateDoc(enrRef, {
+          studentName: String((cloudProfile && cloudProfile.studentName) || currentUser.displayName || '').slice(0, 40),
+          email: String(currentUser.email || '').slice(0, 120),
+          chapters: snap.chapters,
+          interactions: snap.interactions,
+          updatedAt: Date.now()
+        });
+      }
+
       syncStatus = 'synced';
       renderAllBars();
     } catch (err) {
@@ -349,6 +454,8 @@
         await pullAndMerge(res.user);
         if (!cloudProfile || !cloudProfile.studentIdLocked) {
           openBindModal();
+        } else if (currentOffering && currentOffering.status === 'active' && !currentEnrollment && !isTeacherUser()) {
+          openJoinModal();
         }
       }
     } catch (err) {
@@ -368,8 +475,9 @@
     await fb.authMod.signOut(fb.auth);
     currentUser = null;
     cloudProfile = null;
+    currentOffering = null;
+    currentEnrollment = null;
     syncStatus = 'idle';
-    // Clear locked flag locally on sign-out so another user on shared lab PC isn't stuck with previous ID
     const cast = readLocalCast();
     if (cast.studentIdLocked) {
       delete cast.studentIdLocked;
@@ -400,7 +508,12 @@
     }
 
     const uRef = doc(fb.db, 'users', currentUser.uid);
-    const nextProfile = { studentId: sid, studentName: sname, studentIdLocked: true };
+    const nextProfile = {
+      studentId: sid,
+      studentName: sname,
+      studentIdLocked: true,
+      enrolledOfferings: (cloudProfile && cloudProfile.enrolledOfferings) || []
+    };
     const payload = buildUserPayload(currentUser, nextProfile);
     payload.studentId = sid;
     payload.studentName = sname;
@@ -431,6 +544,104 @@
     return nextProfile;
   }
 
+  async function joinOffering(rawCode) {
+    if (!fb || !currentUser) throw new Error('請先使用 Google 帳號登入。');
+    if (!cloudProfile || !cloudProfile.studentIdLocked || !cloudProfile.studentId) {
+      throw new Error('請先完成學號綁定，再加入本學期班級。');
+    }
+    const cfg = getConfiguredOffering();
+    if (!cfg) throw new Error('此課程尚未設定學期班級代碼。');
+
+    const { doc, getDoc, setDoc } = fb.fsMod;
+    const offRef = doc(fb.db, 'offerings', cfg.id);
+    const offSnap = await getDoc(offRef);
+    if (!offSnap.exists()) {
+      throw new Error(`班級 ${cfg.id} 尚未由老師啟用，請聯絡授課教師。`);
+    }
+    const offData = offSnap.data();
+    currentOffering = Object.assign({ id: cfg.id }, offData);
+    if (offData.status !== 'active') {
+      throw new Error(`班級 ${cfg.id} 已封存，目前不開放加入。`);
+    }
+
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) throw new Error('請輸入老師提供的班級加入碼（Join Code）。');
+    const codeHash = await sha256Hex(code);
+    if (offData.joinCodeHash && codeHash !== offData.joinCodeHash) {
+      throw new Error('加入碼（Join Code）錯誤，請向老師確認後重試。');
+    }
+
+    const snap = collectLocalSnapshot();
+    const now = Date.now();
+    const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', currentUser.uid);
+    const enrPayload = {
+      uid: currentUser.uid,
+      studentId: cloudProfile.studentId,
+      studentName: cloudProfile.studentName || String(currentUser.displayName || '').slice(0, 40),
+      email: String(currentUser.email || '').slice(0, 120),
+      joinCodeHash: codeHash,
+      enrolledAt: now,
+      updatedAt: now,
+      chapters: snap.chapters,
+      interactions: snap.interactions,
+      quizzes: {},
+      submissions: {},
+      grades: {}
+    };
+    await setDoc(enrRef, enrPayload);
+
+    const nextEnrolled = Array.from(new Set([...(cloudProfile.enrolledOfferings || []), cfg.id]));
+    cloudProfile.enrolledOfferings = nextEnrolled;
+    await setDoc(doc(fb.db, 'users', currentUser.uid), { enrolledOfferings: nextEnrolled, updatedAt: now }, { merge: true });
+
+    currentEnrollment = enrPayload;
+    syncStatus = 'synced';
+    emitSynced('join');
+    return enrPayload;
+  }
+
+  async function recordQuiz(quizId, score, maxScore) {
+    if (!fb || !currentUser || !currentEnrollment || !currentOffering || currentOffering.status !== 'active') return false;
+    const qid = String(quizId || '').trim();
+    if (!qid) return false;
+    const { doc, updateDoc } = fb.fsMod;
+    const enrRef = doc(fb.db, 'offerings', currentOffering.id, 'enrollments', currentUser.uid);
+    const prev = (currentEnrollment.quizzes && currentEnrollment.quizzes[qid]) || {};
+    const entry = {
+      score: Number(score || 0),
+      maxScore: Number(maxScore || 100),
+      attempts: Number(prev.attempts || 0) + 1,
+      updatedAt: Date.now()
+    };
+    await updateDoc(enrRef, { [`quizzes.${qid}`]: entry, updatedAt: Date.now() });
+    currentEnrollment.quizzes = Object.assign({}, currentEnrollment.quizzes || {}, { [qid]: entry });
+    return true;
+  }
+
+  async function submitHomework(hwId, url, note) {
+    if (!fb || !currentUser || !currentEnrollment || !currentOffering || currentOffering.status !== 'active') {
+      throw new Error('請先登入並加入本學期班級後再繳交作業。');
+    }
+    const hid = String(hwId || '').trim();
+    const u = String(url || '').trim();
+    if (!hid || !u) throw new Error('請填寫作業編號與繳交連結。');
+    const { doc, updateDoc } = fb.fsMod;
+    const enrRef = doc(fb.db, 'offerings', currentOffering.id, 'enrollments', currentUser.uid);
+    const entry = {
+      url: u.slice(0, 500),
+      note: String(note || '').trim().slice(0, 300),
+      submittedAt: Date.now()
+    };
+    await updateDoc(enrRef, { [`submissions.${hid}`]: entry, updatedAt: Date.now() });
+    currentEnrollment.submissions = Object.assign({}, currentEnrollment.submissions || {}, { [hid]: entry });
+    emitSynced('homework');
+    return entry;
+  }
+
+  function isTeacherUser() {
+    return !!(currentUser && String(currentUser.email || '').toLowerCase() === TEACHER_EMAIL);
+  }
+
   function ensureBindModal() {
     if (bindModalEl) return bindModalEl;
     injectStyles();
@@ -438,14 +649,14 @@
     bd.className = 'olc-backdrop';
     bd.innerHTML = `
       <div class="olc-modal" role="dialog" aria-modal="true" aria-label="綁定並鎖定學號">
-        <h3>🔒 綁定學號（跨裝置同步與證書認證）</h3>
-        <p>每個 Google 帳號僅能綁定<strong>一次</strong>學號，送出後將<strong>永久鎖定不可自行修改</strong>，且同一學號無法被其他帳號重複綁定。請仔細確認後送出！</p>
+        <h3>🔒 綁定學號（跨課程共用身分）</h3>
+        <p>每個 Google 帳號僅需綁定<strong>一次</strong>學號，送出後將<strong>永久鎖定不可自行修改</strong>，日後修習本網站所有課程皆共用此身分。</p>
         <div class="olc-field">
           <label for="olcInputId">學號（英文自動大寫，例：D1234567）</label>
           <input id="olcInputId" type="text" maxlength="24" autocomplete="off" placeholder="例：D1234567">
         </div>
         <div class="olc-field">
-          <label for="olcInputName">顯示姓名（將印於學習證書）</label>
+          <label for="olcInputName">顯示姓名（將用於成績與證書）</label>
           <input id="olcInputName" type="text" maxlength="40" autocomplete="off" placeholder="例：王小明">
         </div>
         <div class="olc-err" id="olcBindErr"></div>
@@ -472,6 +683,9 @@
       try {
         await bindStudentId(idInput.value, nameInput.value);
         bd.classList.remove('open');
+        if (currentOffering && currentOffering.status === 'active' && !currentEnrollment && !isTeacherUser()) {
+          openJoinModal();
+        }
       } catch (e) {
         errEl.textContent = e.message || '綁定失敗，請再試一次。';
       } finally {
@@ -493,14 +707,75 @@
     bd.classList.add('open');
   }
 
+  function ensureJoinModal() {
+    if (joinModalEl) return joinModalEl;
+    injectStyles();
+    const bd = document.createElement('div');
+    bd.className = 'olc-backdrop';
+    bd.innerHTML = `
+      <div class="olc-modal" role="dialog" aria-modal="true" aria-label="輸入加入碼加入本學期班級">
+        <h3>🎓 加入本學期班級</h3>
+        <p id="olcJoinDesc">請輸入授課老師公布的<strong>班級加入碼（Join Code）</strong>，加入後本學期的閱讀進度、測驗與作業將自動歸檔至該學期成績表。</p>
+        <div class="olc-field">
+          <label for="olcJoinCode">班級加入碼（不分大小寫）</label>
+          <input id="olcJoinCode" type="text" maxlength="24" autocomplete="off" placeholder="例：PY1152">
+        </div>
+        <div class="olc-err" id="olcJoinErr"></div>
+        <div class="olc-modal-actions">
+          <button type="button" class="olc-btn ghost" id="olcJoinCancel">先旁聽瀏覽</button>
+          <button type="button" class="olc-btn success" id="olcJoinSubmit">✅ 驗證並加入班級</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(bd);
+
+    const codeInput = bd.querySelector('#olcJoinCode');
+    const errEl = bd.querySelector('#olcJoinErr');
+    const cancelBtn = bd.querySelector('#olcJoinCancel');
+    const submitBtn = bd.querySelector('#olcJoinSubmit');
+
+    cancelBtn.addEventListener('click', () => bd.classList.remove('open'));
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+    submitBtn.addEventListener('click', async () => {
+      errEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = '驗證加入碼…';
+      try {
+        await joinOffering(codeInput.value);
+        bd.classList.remove('open');
+      } catch (e) {
+        errEl.textContent = e.message || '加入失敗，請確認加入碼是否正確。';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '✅ 驗證並加入班級';
+      }
+    });
+
+    joinModalEl = bd;
+    return bd;
+  }
+
+  function openJoinModal() {
+    const cfg = getConfiguredOffering();
+    const bd = ensureJoinModal();
+    const label = (currentOffering && currentOffering.title) || (cfg && cfg.title) || (cfg && cfg.id) || '本學期班級';
+    bd.querySelector('#olcJoinDesc').innerHTML = `班級：<strong>${label}</strong>（<code>${cfg ? cfg.id : ''}</code>）。請輸入授課老師公布的<strong>班級加入碼（Join Code）</strong>以加入修課名單。`;
+    bd.querySelector('#olcJoinCode').value = '';
+    bd.querySelector('#olcJoinErr').textContent = '';
+    bd.classList.add('open');
+  }
+
   function renderBar(el) {
     const mode = el.getAttribute('data-olc-mode') || 'compact';
+    const cfg = getConfiguredOffering();
+
     if (!currentUser) {
       if (mode === 'banner') {
+        const termHint = cfg ? `（本學期：<strong>${cfg.id}</strong>）` : '';
         el.innerHTML = `
           <div class="olc-index-banner">
             <div class="olc-index-info">
-              <span>☁️ <strong>雲端跨瀏覽器同步</strong>：使用 Google 帳號登入並綁定學號，即可跨電腦／手機自動同步全部 12 章學習進度與徽章！</span>
+              <span>☁️ <strong>雲端跨瀏覽器同步</strong>${termHint}：使用 Google 登入、綁定學號並輸入班級加入碼，即可同步學習進度、測驗與作業！</span>
             </div>
             <div class="olc-bar">
               <button type="button" class="olc-btn primary" data-olc-signin>🔑 Google 登入同步</button>
@@ -521,16 +796,35 @@
     const stCls = syncStatus === 'syncing' ? ' syncing' : (syncStatus === 'error' ? ' err' : '');
     const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? '同步異常' : '☁️ 已同步');
 
+    let offeringBadge = '';
+    let joinBtn = '';
+    if (cfg && currentOffering) {
+      if (currentOffering.status === 'archived') {
+        offeringBadge = `<span class="olc-pill archived">📦 ${cfg.id} 已封存（唯讀）</span>`;
+      } else if (currentEnrollment) {
+        offeringBadge = `<span class="olc-pill term">🎓 ${cfg.id}</span>`;
+      } else if (locked && !isTeacherUser()) {
+        joinBtn = `<button type="button" class="olc-btn success" data-olc-join>🎓 加入 ${cfg.id}</button>`;
+      }
+    }
+
+    const teacherLink = (isTeacherUser() && cfg)
+      ? `<a class="olc-btn primary" href="${cfg.adminUrl}" target="_blank" rel="noopener">👩‍🏫 教師總控台</a>`
+      : '';
+
     if (mode === 'banner') {
       el.innerHTML = `
         <div class="olc-index-banner">
           <div class="olc-index-info">
             ${photo}
             <span>${idLabel}</span>
+            ${offeringBadge}
             <span class="olc-pill${stCls}">${stTxt}</span>
           </div>
           <div class="olc-bar">
             ${locked ? '' : '<button type="button" class="olc-btn warn" data-olc-bind>🔒 綁定學號</button>'}
+            ${joinBtn}
+            ${teacherLink}
             <button type="button" class="olc-btn" data-olc-syncnow title="立即與雲端同步">🔄 立即同步</button>
             <button type="button" class="olc-btn ghost" data-olc-signout>登出</button>
           </div>
@@ -542,6 +836,7 @@
           ${locked
             ? `<span class="olc-pill${stCls}" title="${currentUser.email || ''} · ${stTxt}">${photo} ${cloudProfile.studentId}</span>`
             : `<button type="button" class="olc-btn warn" data-olc-bind title="點擊綁定並鎖定學號">${photo} 🔒 綁定學號</button>`}
+          ${offeringBadge || joinBtn}
           <button type="button" class="olc-btn ghost" data-olc-signout title="登出 Google 帳號">登出</button>
         </span>
       `;
@@ -556,20 +851,15 @@
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-olc-signin]')) {
-      e.preventDefault();
-      e.stopPropagation();
-      signInWithGoogle();
+      e.preventDefault(); e.stopPropagation(); signInWithGoogle();
     } else if (e.target.closest('[data-olc-signout]')) {
-      e.preventDefault();
-      e.stopPropagation();
-      signOutUser();
+      e.preventDefault(); e.stopPropagation(); signOutUser();
     } else if (e.target.closest('[data-olc-bind]')) {
-      e.preventDefault();
-      e.stopPropagation();
-      openBindModal();
+      e.preventDefault(); e.stopPropagation(); openBindModal();
+    } else if (e.target.closest('[data-olc-join]')) {
+      e.preventDefault(); e.stopPropagation(); openJoinModal();
     } else if (e.target.closest('[data-olc-syncnow]')) {
-      e.preventDefault();
-      e.stopPropagation();
+      e.preventDefault(); e.stopPropagation();
       if (currentUser) pullAndMerge(currentUser);
     }
   });
@@ -593,6 +883,8 @@
           pullAndMerge(user);
         } else {
           cloudProfile = null;
+          currentOffering = null;
+          currentEnrollment = null;
           syncStatus = 'idle';
           renderAllBars();
         }
@@ -617,8 +909,16 @@
     signIn: signInWithGoogle,
     signOut: signOutUser,
     openBindModal,
+    openJoinModal,
+    joinOffering,
+    recordQuiz,
+    submitHomework,
+    sha256Hex,
     isSignedIn: () => !!currentUser,
+    isTeacher: isTeacherUser,
     isStudentIdLocked: () => !!(cloudProfile && cloudProfile.studentIdLocked && cloudProfile.studentId),
-    getProfile: () => cloudProfile
+    getProfile: () => cloudProfile,
+    getOffering: () => currentOffering,
+    getEnrollment: () => currentEnrollment
   };
 })();

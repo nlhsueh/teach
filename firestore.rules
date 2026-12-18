@@ -1,0 +1,361 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (oLearn Multi-Course Platform — olearn-nlh)
+// ===============================================================
+//
+// 1. Collection: users/{uid}
+//    Document ID: Firebase Auth UID
+//    Fields:
+//      - email: string (optional, <= 120 chars, empty or valid email)
+//      - displayName: string (optional, <= 100 chars)
+//      - photoURL: string (optional, <= 500 chars, empty or http/https URL)
+//      - studentId: string (optional, empty when unlocked, ^[A-Z0-9_-]{3,24}$ when locked; IMMUTABLE once studentIdLocked == true)
+//      - studentName: string (optional, <= 40 chars, >= 1 char when locked; IMMUTABLE once studentIdLocked == true)
+//      - studentIdLocked: bool (optional; IMMUTABLE once true for students)
+//      - cast: map (optional, <= 20 keys) - UI persona / local cast metadata
+//      - chapters: map (optional, <= 100 keys) - chapter progress summaries
+//      - interactions: map (optional, <= 100 keys) - chapter interaction completion records
+//      - enrolledOfferings: list or map (optional, <= 50 entries) - enrolled offering references
+//      - createdAt: timestamp or positive int epoch ms (optional; IMMUTABLE once set)
+//      - updatedAt: timestamp or positive int epoch ms (optional)
+//
+// 2. Collection: student_ids/{studentId}
+//    Document ID: Student ID matching ^[A-Z0-9_-]{3,24}$
+//    Fields (all required on student create, immutable for students):
+//      - uid: string (required, == request.auth.uid)
+//      - email: string (required, <= 120 chars, empty or valid email)
+//      - studentName: string (required, 1..40 chars)
+//      - lockedAt: timestamp or positive int epoch ms (required)
+//
+// 3. Collection: offerings/{offeringId}
+//    Document ID: Offering code (e.g., FCU115-2-PY)
+//    Fields (managed exclusively by teacher):
+//      - id, term, course, title, status ('active' | 'archived'),
+//        joinCodeHash (64-char SHA-256 hex), catalog (map),
+//        createdAt, updatedAt, archivedAt
+//
+// 4. Subcollection: offerings/{offeringId}/private/{docId}
+//    Fields: Teacher-only secrets (e.g., plaintext joinCode). Denied to all students.
+//
+// 5. Subcollection: offerings/{offeringId}/enrollments/{uid}
+//    Document ID: Firebase Auth UID of enrolled student
+//    Fields:
+//      - uid: string (required, == request.auth.uid; IMMUTABLE)
+//      - studentId: string (required, <= 24 chars; IMMUTABLE)
+//      - studentName: string (required, <= 40 chars)
+//      - email: string (required, <= 120 chars, empty or valid email)
+//      - joinCodeHash: string (required, 64-char hex matching offering.joinCodeHash; IMMUTABLE)
+//      - enrolledAt: timestamp or positive int epoch ms (required; IMMUTABLE)
+//      - updatedAt: timestamp or positive int epoch ms (required)
+//      - chapters: map (optional, <= 100 keys)
+//      - interactions: map (optional, <= 100 keys)
+//      - quizzes: map (optional, <= 200 keys)
+//      - submissions: map (optional, <= 200 keys)
+//      - grades: map (optional, <= 200 keys; MUST be absent or {} on student create; IMMUTABLE for students on update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isTeacher() {
+      return isAuthenticated() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'nlhsueh@gmail.com';
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 120 &&
+             email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) ||
+             (data[field] is string &&
+              (data[field] == '' || isValidEmail(data[field])));
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 500 &&
+             (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidOptionalUrl(data, field) {
+      return !(field in data) ||
+             (data[field] is string &&
+              (data[field] == '' || isValidUrl(data[field])));
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalMap(data, field, maxKeys) {
+      return !(field in data) ||
+             (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    function isValidTime(val) {
+      return val is timestamp ||
+             (val is int && val > 0 && val < 4102444800000);
+    }
+
+    function isValidOptionalTime(data, field) {
+      return !(field in data) || isValidTime(data[field]);
+    }
+
+    function isValidStudentId(sid) {
+      return sid is string && sid.matches('^[A-Z0-9_-]{3,24}$');
+    }
+
+    function isValidSha256Hex(val) {
+      return val is string &&
+             val.size() == 64 &&
+             val.matches('^[a-fA-F0-9]{64}$');
+    }
+
+    function offeringPath(offeringId) {
+      return /databases/$(database)/documents/offerings/$(offeringId);
+    }
+
+    function isActiveOffering(offeringId) {
+      return exists(offeringPath(offeringId)) &&
+             get(offeringPath(offeringId)).data.status == 'active';
+    }
+
+    function matchesActiveOfferingJoinCode(offeringId) {
+      let offering = get(offeringPath(offeringId)).data;
+      return offering.status == 'active' &&
+             'joinCodeHash' in offering &&
+             isValidSha256Hex(offering.joinCodeHash) &&
+             request.resource.data.joinCodeHash == offering.joinCodeHash;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let isLocked = ('studentIdLocked' in data) && data.studentIdLocked == true;
+      return hasOnlyAllowedFields([
+               'email',
+               'displayName',
+               'photoURL',
+               'studentId',
+               'studentName',
+               'studentIdLocked',
+               'cast',
+               'chapters',
+               'interactions',
+               'enrolledOfferings',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             isValidOptionalEmail(data, 'email') &&
+             isValidOptionalString(data, 'displayName', 100) &&
+             isValidOptionalUrl(data, 'photoURL') &&
+             (!('studentIdLocked' in data) || data.studentIdLocked is bool) &&
+             (isLocked
+               ? ('studentId' in data && isValidStudentId(data.studentId) &&
+                  'studentName' in data && data.studentName is string &&
+                  data.studentName.size() >= 1 && data.studentName.size() <= 40)
+               : ((!('studentId' in data) || data.studentId == '' || isValidStudentId(data.studentId)) &&
+                  isValidOptionalString(data, 'studentName', 40))) &&
+             isValidOptionalMap(data, 'cast', 20) &&
+             isValidOptionalMap(data, 'chapters', 100) &&
+             isValidOptionalMap(data, 'interactions', 100) &&
+             (!('enrolledOfferings' in data) ||
+               (data.enrolledOfferings is list && data.enrolledOfferings.size() <= 50) ||
+               (data.enrolledOfferings is map && data.enrolledOfferings.size() <= 50)) &&
+             isValidOptionalTime(data, 'createdAt') &&
+             isValidOptionalTime(data, 'updatedAt');
+    }
+
+    function isStudentIdLockPreserved() {
+      let wasLocked = ('studentIdLocked' in resource.data) && resource.data.studentIdLocked == true;
+      return !wasLocked || (
+        ('studentIdLocked' in request.resource.data) &&
+        request.resource.data.studentIdLocked == true &&
+        ('studentId' in request.resource.data) &&
+        request.resource.data.studentId == resource.data.studentId &&
+        ('studentName' in request.resource.data) &&
+        request.resource.data.studentName == resource.data.studentName
+      );
+    }
+
+    function isCreatedAtPreserved() {
+      return !('createdAt' in resource.data) ||
+             (('createdAt' in request.resource.data) &&
+              request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    function isValidStudentIdDoc(data) {
+      return hasOnlyAllowedFields(['uid', 'email', 'studentName', 'lockedAt']) &&
+             hasRequiredFields(['uid', 'email', 'studentName', 'lockedAt']) &&
+             data.uid is string &&
+             data.uid == request.auth.uid &&
+             data.email is string &&
+             (data.email == '' || isValidEmail(data.email)) &&
+             data.studentName is string &&
+             data.studentName.size() >= 1 &&
+             data.studentName.size() <= 40 &&
+             isValidTime(data.lockedAt);
+    }
+
+    function isValidEnrollment(data) {
+      return hasOnlyAllowedFields([
+               'uid',
+               'studentId',
+               'studentName',
+               'email',
+               'joinCodeHash',
+               'enrolledAt',
+               'updatedAt',
+               'chapters',
+               'interactions',
+               'quizzes',
+               'submissions',
+               'grades'
+             ]) &&
+             hasRequiredFields([
+               'uid',
+               'studentId',
+               'studentName',
+               'email',
+               'joinCodeHash',
+               'enrolledAt',
+               'updatedAt'
+             ]) &&
+             data.uid is string &&
+             data.uid.size() >= 1 &&
+             data.uid.size() <= 128 &&
+             data.studentId is string &&
+             data.studentId.size() <= 24 &&
+             data.studentName is string &&
+             data.studentName.size() <= 40 &&
+             data.email is string &&
+             (data.email == '' || isValidEmail(data.email)) &&
+             isValidSha256Hex(data.joinCodeHash) &&
+             isValidTime(data.enrolledAt) &&
+             isValidTime(data.updatedAt) &&
+             isValidOptionalMap(data, 'chapters', 100) &&
+             isValidOptionalMap(data, 'interactions', 100) &&
+             isValidOptionalMap(data, 'quizzes', 200) &&
+             isValidOptionalMap(data, 'submissions', 200) &&
+             isValidOptionalMap(data, 'grades', 200);
+    }
+
+    function hasNoGradesOnCreate(data) {
+      return !('grades' in data) || (data.grades is map && data.grades.size() == 0);
+    }
+
+    function isAllowedStudentEnrollmentUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+               'studentName',
+               'email',
+               'chapters',
+               'interactions',
+               'quizzes',
+               'submissions',
+               'updatedAt'
+             ]) &&
+             !changed.hasAny([
+               'uid',
+               'studentId',
+               'joinCodeHash',
+               'enrolledAt',
+               'grades'
+             ]);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User profiles
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isTeacher();
+      allow list: if isTeacher();
+      allow create: if isTeacher() ||
+                       (isOwner(uid) && isValidUser(request.resource.data));
+      allow update: if isTeacher() ||
+                       (isOwner(uid) &&
+                        isValidUser(request.resource.data) &&
+                        isStudentIdLockPreserved() &&
+                        isCreatedAtPreserved());
+      allow delete: if isTeacher();
+    }
+
+    // 2. Unique student ID reservations
+    match /student_ids/{studentId} {
+      allow get: if isAuthenticated();
+      allow list: if isTeacher();
+      allow create: if isTeacher() ||
+                       (isAuthenticated() &&
+                        isValidStudentId(studentId) &&
+                        isValidStudentIdDoc(request.resource.data));
+      allow update: if isTeacher();
+      allow delete: if isTeacher();
+    }
+
+    // 3. Course offerings
+    match /offerings/{offeringId} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if isTeacher();
+
+      // 4. Teacher-only private offering metadata (e.g., plaintext joinCode)
+      match /private/{docId} {
+        allow read, write: if isTeacher();
+      }
+
+      // 5. Student enrollments per offering
+      match /enrollments/{uid} {
+        allow get: if isOwner(uid) || isTeacher();
+        allow list: if isTeacher();
+        allow create: if isTeacher() ||
+                         (isOwner(uid) &&
+                          request.resource.data.uid == request.auth.uid &&
+                          isValidEnrollment(request.resource.data) &&
+                          hasNoGradesOnCreate(request.resource.data) &&
+                          exists(offeringPath(offeringId)) &&
+                          matchesActiveOfferingJoinCode(offeringId));
+        allow update: if isTeacher() ||
+                         (isOwner(uid) &&
+                          isActiveOffering(offeringId) &&
+                          isValidEnrollment(request.resource.data) &&
+                          isAllowedStudentEnrollmentUpdate());
+        allow delete: if isTeacher();
+      }
+    }
+
+    // 6. Default deny-all fallback for any unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
