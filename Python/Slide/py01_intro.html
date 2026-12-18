@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ch 01：導論、AI 時代的程式思維與 Python 開發環境 | nlh·teach</title>
-  <link rel="stylesheet" href="../assets/py-manga.css?v=20261218i">
+  <link rel="stylesheet" href="../assets/py-manga.css?v=20261218j">
 </head>
 <body data-floating-output="1">
   <header class="deck-topbar">
@@ -192,47 +192,46 @@
     <h2 class="slide-h2">自然語言充滿歧義：程式碼才是可驗證的精確契約</h2>
   </div>
   <div class="slide-body">
-    <div class="manga-split" style="grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;">
-      <ul class="slide-bullets">
-        <li>
-          <div class="b-l1">一句中文藏著 4 個歧義</div>
-          <div class="b-l2">「滿千打九折並四捨五入」— AI 只能用猜的，對帳時直接炸鍋</div>
-        </li>
-        <li>
-          <div class="b-l1">邊界條件模糊</div>
-          <div class="b-l2">「滿千」是 <code>&gt;= 1000</code> 還是 <code>&gt; 1000</code>？負數或 0 元要報錯嗎？</div>
-        </li>
-        <li>
-          <div class="b-l1">銀行家捨入陷阱</div>
-          <div class="b-l2">Python <code>round(2.5)</code> 回傳 <code>2</code>（偶數優先），與商業四捨五入不同！</div>
-        </li>
-        <li>
-          <div class="b-l1">可執行驗證契約</div>
-          <div class="b-l2"><code>Type Hints + Guard Clause + assert</code> 是零歧義的可驗證規格</div>
+    <div class="slide-prose">
+      <div class="quote-banner">「幫我寫一個結帳功能，滿千打九折並四捨五入。」—— 短短一句中文，卻藏著 4 個讓 AI 只能用猜的致命歧義！</div>
+
+      <div class="concept-diagram">
+        <svg viewBox="0 0 960 150" aria-label="自然語言歧義到精確契約概念圖">
+          <rect x="8" y="20" width="220" height="110" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+          <text x="118" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#92400e">模糊自然語言</text>
+          <text x="118" y="82" text-anchor="middle" font-size="13.5" fill="#475569">「滿千打九折、四捨五入」</text>
+          <text x="118" y="106" text-anchor="middle" font-size="12.5" fill="#b45309" font-weight="700">AI 只能猜測 ➔ 對帳炸鍋</text>
+
+          <line x1="234" y1="75" x2="294" y2="75" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="294,68 308,75 294,82" fill="#0f766e"/>
+
+          <rect x="312" y="12" width="320" height="126" rx="12" fill="#f8fafc" stroke="#0b3c5d" stroke-width="2.5"/>
+          <text x="472" y="38" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0b3c5d">必須拆解的 4 大規格邊界</text>
+          <text x="330" y="64" font-size="13.5" fill="#1e293b">1. 邊界：1000 元本身算不算滿千？（&gt;= vs &gt;）</text>
+          <text x="330" y="86" font-size="13.5" fill="#1e293b">2. 異常：負數、0 元或非數字要怎麼防禦？</text>
+          <text x="330" y="108" font-size="13.5" fill="#1e293b">3. 捨入：商業四捨五入 vs. 銀行家捨入（偶數優先）</text>
+          <text x="330" y="128" font-size="13.5" fill="#1e293b">4. 驗證：用 999 / 1000 / 1005 測試案例自動檢驗</text>
+
+          <line x1="638" y1="75" x2="698" y2="75" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="698,68 712,75 698,82" fill="#0f766e"/>
+
+          <rect x="716" y="20" width="236" height="110" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="834" y="54" text-anchor="middle" font-size="16" font-weight="900" fill="#0f766e">零歧義精確契約</text>
+          <text x="834" y="82" text-anchor="middle" font-size="13.5" fill="#1e293b">型別 + 邊界規則 + 測試</text>
+          <text x="834" y="106" text-anchor="middle" font-size="12.5" fill="#047857" font-weight="700">機器可自動驗證 ✅</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li>為何「程式碼」仍是不可取代的規格語言？
+          <ul>
+            <li><strong>消除隱性假設</strong>：把「大概、應該」轉為明確的輸入範圍、捨入規則與例外處理，避免系統在月底結帳或邊界資料時才出錯。</li>
+            <li><strong>可重複自動化驗證</strong>：口頭約定無法由電腦檢查，但將規則寫成規格與測試案例後，每次修改都能在 1 秒內驗證是否破壞既有邏輯。</li>
+          </ul>
         </li>
       </ul>
-      <div style="display:flex;flex-direction:column;justify-content:center;gap:12px;">
-        <div class="py-runner" data-output="所有邊界契約驗證通過！✅" data-steps="[{&quot;line&quot;: 1, &quot;prevLine&quot;: null, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 1 行：定義函式 calc_total()&quot;}, {&quot;line&quot;: 9, &quot;prevLine&quot;: 1, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 9 行：執行 assert 斷言驗證&quot;}, {&quot;line&quot;: 3, &quot;prevLine&quot;: 9, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;999&quot;}, &quot;changed&quot;: [&quot;amount&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 3 行（calc_total() 內）：先用防禦檢查排除不合法負數輸入&quot;}, {&quot;line&quot;: 5, &quot;prevLine&quot;: 3, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;999&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 5 行（calc_total() 內）：明確定義「滿千」包含 1000 本身&quot;}, {&quot;line&quot;: 7, &quot;prevLine&quot;: 5, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;999&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 7 行（calc_total() 內）：回傳結果並結束函式&quot;}, {&quot;line&quot;: 10, &quot;prevLine&quot;: 7, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 10 行：執行 assert 斷言驗證&quot;}, {&quot;line&quot;: 3, &quot;prevLine&quot;: 10, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1000&quot;}, &quot;changed&quot;: [&quot;amount&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 3 行（calc_total() 內）：先用防禦檢查排除不合法負數輸入&quot;}, {&quot;line&quot;: 5, &quot;prevLine&quot;: 3, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1000&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 5 行（calc_total() 內）：明確定義「滿千」包含 1000 本身&quot;}, {&quot;line&quot;: 6, &quot;prevLine&quot;: 5, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1000&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 6 行（calc_total() 內）：避開銀行家捨入 round(904.5)==904 的商業爭議&quot;}, {&quot;line&quot;: 11, &quot;prevLine&quot;: 6, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 11 行：執行 assert 斷言驗證&quot;}, {&quot;line&quot;: 3, &quot;prevLine&quot;: 11, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1005&quot;}, &quot;changed&quot;: [&quot;amount&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 3 行（calc_total() 內）：先用防禦檢查排除不合法負數輸入&quot;}, {&quot;line&quot;: 5, &quot;prevLine&quot;: 3, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1005&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 5 行（calc_total() 內）：明確定義「滿千」包含 1000 本身&quot;}, {&quot;line&quot;: 6, &quot;prevLine&quot;: 5, &quot;func&quot;: &quot;calc_total&quot;, &quot;locals&quot;: {&quot;amount&quot;: &quot;1005&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 6 行（calc_total() 內）：避開銀行家捨入 round(904.5)==904 的商業爭議&quot;}, {&quot;line&quot;: 12, &quot;prevLine&quot;: 6, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 12 行：契約可自動執行驗證，絕不靠口頭猜測&quot;}, {&quot;line&quot;: 0, &quot;prevLine&quot;: 12, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;所有邊界契約驗證通過！✅&quot;, &quot;note&quot;: &quot;✅ 程式執行完畢！上方顯示所有變數的最終狀態，下方為完整螢幕輸出。&quot;, &quot;done&quot;: true}]" data-explain="[&quot;在 Python 中 &lt;code&gt;round(2.5)&lt;/code&gt; 會回傳 &lt;code&gt;2&lt;/code&gt;（四捨六入五成雙），金融與電商系統通常需改用 &lt;code&gt;Decimal&lt;/code&gt; 或明確定義進位規則。&quot;, &quot;當你把規則寫成 &lt;code&gt;Type Hints + Guard Clause + assert&lt;/code&gt;，不管是人還是 AI 都能精準理解並自動驗證。&quot;]">
-  <div class="py-runner-bar">
-    <div class="py-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span>discount_contract.py</span></div>
-    <div class="py-runner-btns">
-      <button type="button" class="run-btn">▶ 執行</button>
-      <button type="button" class="step-btn" title="單步追蹤執行與變數狀態">👣 逐步追蹤</button>
-      <button type="button" class="code-explain-btn" title="開啟逐行技術解析">📖 逐行解析</button>
-      <button type="button" class="reset-btn" title="重置">↺</button>
     </div>
   </div>
-  <div class="py-code-lines"><div class="code-line"><span class="ln-num">1</span><span><span class="kw">def</span> calc_total(amount: <span class="fn">int</span>) -&gt; <span class="fn">int</span>:</span></div><div class="code-line"><span class="ln-num">2</span><span>    <span class="str">&quot;&quot;</span><span class="str">&quot;精確契約：滿 1000（含）打九折，採標準四捨五入，禁止負數&quot;</span><span class="str">&quot;&quot;</span></span></div><div class="code-line"><span class="ln-num">3</span><span>    <span class="kw">if</span> amount &lt; <span class="num">0</span>:</span></div><div class="code-line"><span class="ln-num">4</span><span>        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">&#x27;金額不可為負數&#x27;</span>)</span></div><div class="code-line"><span class="ln-num">5</span><span>    <span class="kw">if</span> amount &gt;= <span class="num">1000</span>:</span></div><div class="code-line"><span class="ln-num">6</span><span>        <span class="kw">return</span> <span class="fn">int</span>(amount * <span class="num">0.9</span> + <span class="num">0.5</span>)  <span class="cm"># 明確定義半數進位</span></span></div><div class="code-line"><span class="ln-num">7</span><span>    <span class="kw">return</span> amount</span></div><div class="code-line"><span class="ln-num">8</span><span></span></div><div class="code-line"><span class="ln-num">9</span><span><span class="kw">assert</span> calc_total(<span class="num">999</span>) == <span class="num">999</span></span></div><div class="code-line"><span class="ln-num">10</span><span><span class="kw">assert</span> calc_total(<span class="num">1000</span>) == <span class="num">900</span></span></div><div class="code-line"><span class="ln-num">11</span><span><span class="kw">assert</span> calc_total(<span class="num">1005</span>) == <span class="num">905</span>  <span class="cm"># 904.5 -&gt; 905</span></span></div><div class="code-line"><span class="ln-num">12</span><span><span class="fn">print</span>(<span class="str">&#x27;所有邊界契約驗證通過！✅&#x27;</span>)</span></div></div>
-  <div class="py-state-bar"></div>
-  <div class="py-console"></div>
-</div>
-      </div>
-    </div>
-  </div>
-  <div class="sensei-tip">
-  <span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>程式語言不是為了「討好電腦」，而是人類歷經七十年演化出「最精準、無歧義且可自動驗證」的邏輯表達工具。</div>
-</div>
 </section><section class="slide" data-title="Python 的由來與哲學：《The Zen of Python》" data-audio-id="ch01_p06">
   <div class="slide-head">
     <span class="slide-tag tag-deep">STAGE 2 · 語言哲學</span>
@@ -472,45 +471,44 @@
     <h2 class="slide-h2">線上環境實戰 ①：Google Colab（零安裝＋免費 GPU）</h2>
   </div>
   <div class="slide-body">
-    <div class="manga-split" style="grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;">
-      <ul class="slide-bullets">
-        <li>
-          <div class="b-l1">打開瀏覽器立刻寫 <span class="b-en">Zero Setup</span></div>
-          <div class="b-l2">前往 <a href="https://colab.research.google.com" target="_blank" rel="noopener" style="color:#0f766e;font-weight:800;">colab.research.google.com ↗</a>，按 <code>Shift + Enter</code> 分格執行</div>
-        </li>
-        <li>
-          <div class="b-l1">免費雲端 GPU 與 Linux 指令</div>
-          <div class="b-l2">「變更執行階段類型」啟用 T4 GPU；格內輸入 <code>!pip install</code> 操作系統</div>
-        </li>
-        <li>
-          <div class="b-l1">掛載 Google Drive 防檔案清空</div>
-          <div class="b-l2">閒置會自動回收虛擬機，重要資料務必掛載雲端硬碟保存</div>
-        </li>
-        <li>
-          <div class="b-l1">交作業鐵律：Restart &amp; Run All</div>
-          <div class="b-l2">跳著順序執行 Cell 會造成隱藏狀態錯亂，提交前務必重跑全檔確認可重現</div>
+    <div class="slide-prose">
+      <p>打開 <a href="https://colab.research.google.com" target="_blank" rel="noopener" style="color:#0f766e;font-weight:800;">colab.research.google.com ↗</a> 即可在瀏覽器免費使用雲端 Linux 虛擬機與互動筆記本：</p>
+
+      <div class="concept-diagram">
+        <svg viewBox="0 0 960 130" aria-label="Google Colab 雲端運作架構圖">
+          <rect x="10" y="18" width="225" height="94" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+          <text x="122" y="52" text-anchor="middle" font-size="16" font-weight="900" fill="#1e40af">你的瀏覽器</text>
+          <text x="122" y="78" text-anchor="middle" font-size="13.5" fill="#334155">免安裝、跨裝置開啟 .ipynb</text>
+          <text x="122" y="98" text-anchor="middle" font-size="12.5" fill="#2563eb" font-weight="700">按 Shift + Enter 分格執行</text>
+
+          <line x1="241" y1="65" x2="310" y2="65" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="310,58 324,65 310,72" fill="#0f766e"/>
+
+          <rect x="328" y="14" width="304" height="102" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.5"/>
+          <text x="480" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#0f766e">Google 雲端 Linux 虛擬機</text>
+          <text x="480" y="72" text-anchor="middle" font-size="13.5" fill="#1e293b">預裝 Python / NumPy / PyTorch</text>
+          <text x="480" y="96" text-anchor="middle" font-size="13" fill="#b45309" font-weight="700">⚡ 可切換免費 T4 GPU｜閒置自動回收</text>
+
+          <line x1="638" y1="65" x2="707" y2="65" stroke="#0f766e" stroke-width="3"/>
+          <polygon points="707,58 721,65 707,72" fill="#0f766e"/>
+
+          <rect x="725" y="18" width="225" height="94" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+          <text x="837" y="52" text-anchor="middle" font-size="16" font-weight="900" fill="#92400e">Google Drive 永久保存</text>
+          <text x="837" y="78" text-anchor="middle" font-size="13.5" fill="#334155">掛載後避免重啟清空檔案</text>
+          <text x="837" y="98" text-anchor="middle" font-size="12.5" fill="#b45309" font-weight="700">一鍵產生分享連結討論 Bug</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li>Colab 實戰三大必知操作與防雷心法
+          <ul>
+            <li><strong>啟用 GPU 與系統指令</strong>：選單「執行階段 ➔ 變更執行階段類型」可啟用免費 T4 GPU；在 Cell 內以驚嘆號開頭（如 <code>!pip install ...</code>）可直接呼叫 Linux 指令。</li>
+            <li><strong>防範「跳格執行」陷阱</strong>：Notebook 允許不按順序執行儲存格，容易造成記憶體變數與畫面不一致；交作業前務必點選<strong>「重新啟動並全部執行（Restart &amp; Run All）」</strong>確認由上到下 100% 可重現。</li>
+          </ul>
         </li>
       </ul>
-      <div style="display:flex;flex-direction:column;justify-content:center;gap:12px;">
-        <div class="py-runner" data-output="Python: 3.11.11 | OS: Linux
-班級平均：88.5 分（共 4 筆）" data-steps="[{&quot;line&quot;: 3, &quot;vars&quot;: [&quot;OS=&#x27;Linux&#x27;&quot;], &quot;note&quot;: &quot;Colab 背後其實是 Google 雲端分配給你的 Linux 虛擬機&quot;, &quot;out&quot;: &quot;Python: 3.11.11 | OS: Linux&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: [&quot;drive.mount&quot;], &quot;note&quot;: &quot;掛載後檔案會映射到 /content/drive/MyDrive/&quot;}, {&quot;line&quot;: 12, &quot;vars&quot;: [&quot;avg=88.5&quot;, &quot;len=4&quot;], &quot;note&quot;: &quot;Cell 執行完會保留變數狀態在記憶體中，供下一個 Cell 接續使用&quot;, &quot;out&quot;: &quot;班級平均：88.5 分（共 4 筆）&quot;}]" data-explain="[&quot;&lt;strong&gt;Notebook 常見陷阱&lt;/strong&gt;：如果你跳著順序執行 Cell（先跑第 5 格再回去改第 2 格），記憶體狀態會與畫面順序不一致！交作業前請務必點「重新啟動並全部執行（Restart &amp;amp; Run All）」。&quot;, &quot;Colab 支援一鍵產生分享連結，非常適合繳交實驗報告或與助教討論 Bug。&quot;]">
-  <div class="py-runner-bar">
-    <div class="py-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span>colab_quickstart.ipynb</span></div>
-    <div class="py-runner-btns">
-      <button type="button" class="code-explain-btn" title="開啟逐行技術解析">📖 逐行解析</button>
     </div>
   </div>
-  <div class="py-code-lines"><div class="code-line"><span class="ln-num">1</span><span><span class="cm"># [Cell 1] 檢查 Python 版本與硬體環境（Colab 內可用 ! 執行系統指令）</span></span></div><div class="code-line"><span class="ln-num">2</span><span><span class="kw">import</span> sys, platform</span></div><div class="code-line"><span class="ln-num">3</span><span><span class="fn">print</span>(<span class="str">&#x27;Python:&#x27;</span>, sys.version.split()[<span class="num">0</span>], <span class="str">&#x27;| OS:&#x27;</span>, platform.system())</span></div><div class="code-line"><span class="ln-num">4</span><span></span></div><div class="code-line"><span class="ln-num">5</span><span><span class="cm"># [Cell 2] 掛載 Google Drive，避免重啟後檔案消失</span></span></div><div class="code-line"><span class="ln-num">6</span><span><span class="cm"># from google.colab import drive</span></span></div><div class="code-line"><span class="ln-num">7</span><span><span class="cm"># drive.mount(&#x27;/content/drive&#x27;)</span></span></div><div class="code-line"><span class="ln-num">8</span><span></span></div><div class="code-line"><span class="ln-num">9</span><span><span class="cm"># [Cell 3] 互動格最大優勢：分段實驗並即時檢視結果</span></span></div><div class="code-line"><span class="ln-num">10</span><span>scores = [<span class="num">88</span>, <span class="num">92</span>, <span class="num">79</span>, <span class="num">95</span>]</span></div><div class="code-line"><span class="ln-num">11</span><span>avg = <span class="fn">sum</span>(scores) / <span class="fn">len</span>(scores)</span></div><div class="code-line"><span class="ln-num">12</span><span><span class="fn">print</span>(<span class="str">f&#x27;班級平均：{avg:.1f} 分（共 {len(scores)} 筆）&#x27;</span>)</span></div></div>
-  <div class="py-state-bar"></div>
-  <div class="py-console"></div>
-</div>
-      </div>
-    </div>
-  </div>
-  <div class="sensei-tip">
-  <span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>Colab 非常適合「探索與實驗」，但記住：交作業前一定要執行一次 Restart &amp; Run All，確認由上到下完全可重現！</div>
-</div>
 </section><section class="slide" data-title="線上環境實戰 ②：GitHub Codespaces、Kaggle 與 Replit" data-demo-title="GitHub Codespaces 操作 Python 教學（中文）" data-yt-id="6Z6lD9Tw5Lg" data-yt-title="GitHub Codespaces 操作 Python 教學（中文）" data-yt-goal="80" data-audio-id="ch01_p12">
   <div class="slide-head">
     <span class="slide-tag tag-deep">STAGE 3 · 線上環境 ②</span>
@@ -646,46 +644,46 @@
     <h2 class="slide-h2">地端專業配置 ②：虛擬環境（venv / uv）終結依賴地獄</h2>
   </div>
   <div class="slide-body">
-    <div class="manga-split" style="grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;">
-      <ul class="slide-bullets">
-        <li>
-          <div class="b-l1">拒絕「依賴地獄」<span class="b-en">Dependency Hell</span></div>
-          <div class="b-l2">專案 A 要 <code>numpy 1.26</code>、專案 B 要 <code>2.1</code>，全裝系統全域必炸！</div>
-        </li>
-        <li>
-          <div class="b-l1">一專案一獨立 <code>.venv</code></div>
-          <div class="b-l2">每個資料夾隔離自己的直譯器與套件庫，永遠零污染</div>
-        </li>
-        <li>
-          <div class="b-l1">現代極速首選：<code>uv</code></div>
-          <div class="b-l2">Rust 打造，安裝快 10–100 倍、自動鎖版，<code>uv run</code> 免手動啟用</div>
-        </li>
-        <li>
-          <div class="b-l1">Git 隔離鐵律</div>
-          <div class="b-l2">將 <code>.venv/</code> 加入 <code>.gitignore</code>，只提交 <code>pyproject.toml</code> 與 <code>uv.lock</code></div>
+    <div class="slide-prose">
+      <p>不同專案常需要不同版本的套件——將套件全部安裝到系統全域 Python 會互相覆寫衝突（<strong>依賴地獄 Dependency Hell</strong>）：</p>
+
+      <div class="concept-diagram">
+        <svg viewBox="0 0 960 148" aria-label="全域污染與虛擬環境隔離對比圖">
+          <!-- Left: Bad Global -->
+          <rect x="10" y="10" width="430" height="128" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="225" y="36" text-anchor="middle" font-size="15.5" font-weight="900" fill="#b91c1c">❌ 全域安裝（依賴地獄）</text>
+          <rect x="30" y="50" width="165" height="32" rx="7" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+          <text x="112" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">專案 A（要 numpy 1.26）</text>
+          <rect x="255" y="50" width="165" height="32" rx="7" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+          <text x="337" y="71" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">專案 B（要 numpy 2.1）</text>
+          <rect x="95" y="96" width="260" height="30" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="225" y="116" text-anchor="middle" font-size="13" font-weight="800" fill="#991b1b">💥 共用同一個系統 Python 互相覆寫炸開</text>
+
+          <!-- Right: Good Isolated -->
+          <rect x="470" y="10" width="480" height="128" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.2"/>
+          <text x="710" y="36" text-anchor="middle" font-size="15.5" font-weight="900" fill="#0f766e">✅ 一專案一虛擬環境（venv / uv 隔離）</text>
+          <rect x="492" y="50" width="205" height="74" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+          <text x="594" y="74" text-anchor="middle" font-size="14" font-weight="900" fill="#0b3c5d">專案 A / .venv</text>
+          <text x="594" y="96" text-anchor="middle" font-size="13" fill="#0f766e">獨立 numpy 1.26</text>
+          <text x="594" y="114" text-anchor="middle" font-size="12" fill="#64748b">互不干擾 ✅</text>
+          <rect x="722" y="50" width="205" height="74" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+          <text x="824" y="74" text-anchor="middle" font-size="14" font-weight="900" fill="#0b3c5d">專案 B / .venv</text>
+          <text x="824" y="96" text-anchor="middle" font-size="13" fill="#0f766e">獨立 numpy 2.1</text>
+          <text x="824" y="114" text-anchor="middle" font-size="12" fill="#64748b">互不干擾 ✅</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li>兩種主流隔離工具與 Git 鐵律
+          <ul>
+            <li><strong>標準內建（<code>venv + pip</code>）</strong>：<code>python3 -m venv .venv</code> 建立隔離資料夾，再以 <code>pip freeze &gt; requirements.txt</code> 記錄依賴清單。</li>
+            <li><strong>現代極速工具（<code>uv</code>）</strong>：Rust 打造，安裝速度比傳統 pip 快 10–100 倍並自動產生 <code>pyproject.toml</code> 與 <code>uv.lock</code> 鎖定檔，用 <code>uv run</code> 免手動切換環境。</li>
+            <li><strong>Git 版控鐵律</strong>：<code>.venv/</code> 體積龐大，<strong>絕對不要</strong>提交進 Git，務必加入 <code>.gitignore</code>，只提交設定檔與鎖定檔。</li>
+          </ul>
         </li>
       </ul>
-      <div style="display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0;">
-        <div class="py-runner" data-output="Resolved 12 packages in 48ms
-Installed 12 packages in 19ms
-(.venv) 環境隔離完成，零全域污染！✅" data-steps="[{&quot;line&quot;: 2, &quot;vars&quot;: [&quot;建立 .venv/&quot;], &quot;note&quot;: &quot;在專案根目錄建立獨立直譯器與 site-packages&quot;}, {&quot;line&quot;: 4, &quot;vars&quot;: [&quot;隔離安裝&quot;], &quot;note&quot;: &quot;套件只存在於此專案的 .venv，不污染其他專案&quot;}, {&quot;line&quot;: 7, &quot;vars&quot;: [&quot;uv init&quot;], &quot;note&quot;: &quot;uv 整合 Python 版本、venv、pip 與鎖定檔&quot;}, {&quot;line&quot;: 9, &quot;vars&quot;: [&quot;uv run&quot;], &quot;note&quot;: &quot;自動在隔離環境執行，免手動 activate！&quot;, &quot;out&quot;: &quot;Resolved 12 packages in 48ms\nInstalled 12 packages in 19ms\n(.venv) 環境隔離完成，零全域污染！✅&quot;}]" data-explain="[&quot;&lt;strong&gt;切記：&lt;/strong&gt;&lt;code&gt;.venv/&lt;/code&gt; 體積龐大，&lt;strong&gt;絕對不要&lt;/strong&gt;提交進 Git！請加入 &lt;code&gt;.gitignore&lt;/code&gt;，只提交 &lt;code&gt;requirements.txt&lt;/code&gt; 或 &lt;code&gt;pyproject.toml&lt;/code&gt; + &lt;code&gt;uv.lock&lt;/code&gt;。&quot;, &quot;看到 &lt;code&gt;externally-managed-environment&lt;/code&gt; 警告時，代表系統提醒你先建虛擬環境。&quot;]">
-  <div class="py-runner-bar">
-    <div class="py-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span>env_workflow.sh</span></div>
-    <div class="py-runner-btns">
-      <button type="button" class="code-explain-btn" title="開啟逐行技術解析">📖 逐行解析</button>
     </div>
   </div>
-  <div class="py-code-lines" style="font-size:0.78rem;overflow-x:auto;"><div class="code-line"><span class="ln-num">1</span><span><span class="cm"># 方案 A：內建標準 venv + pip</span></span></div><div class="code-line"><span class="ln-num">2</span><span>python3 -m venv .venv          <span class="cm"># 建虛擬環境</span></span></div><div class="code-line"><span class="ln-num">3</span><span>source .venv/bin/activate      <span class="cm"># 啟動環境</span></span></div><div class="code-line"><span class="ln-num">4</span><span>pip install requests pytest    <span class="cm"># 隔離安裝</span></span></div><div class="code-line"><span class="ln-num">5</span><span>pip freeze &gt; requirements.txt  <span class="cm"># 匯出清單</span></span></div><div class="code-line"><span class="ln-num">6</span><span><span class="cm"># 方案 B：現代極速工具 uv（推薦）</span></span></div><div class="code-line"><span class="ln-num">7</span><span>uv init my-app &amp;&amp; cd my-app    <span class="cm"># 初始化專案</span></span></div><div class="code-line"><span class="ln-num">8</span><span>uv add fastapi pytest          <span class="cm"># 自動建環境並鎖版</span></span></div><div class="code-line"><span class="ln-num">9</span><span>uv run python main.py          <span class="cm"># 免 activate 直接跑</span></span></div></div>
-  <div class="py-state-bar"></div>
-  <div class="py-console"></div>
-</div>
-      </div>
-    </div>
-  </div>
-  <div class="sensei-tip">
-  <span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>工程鐵律：養成「開新資料夾 → 建虛擬環境 → 再裝套件」的肌肉記憶，未來十年都能遠離『在我電腦上可以跑啊』的慘劇！</div>
-</div>
 </section><section class="slide" data-title="執行 Python 的三種方式與使用時機對照" data-audio-id="ch01_p15">
   <div class="slide-head">
     <span class="slide-tag tag-code">STAGE 3 · 執行模式</span>
@@ -764,50 +762,55 @@ Installed 12 packages in 19ms
 </section><section class="slide" data-title="善用 AI 學 Python ②：模糊提問 vs. 精準規格 Prompt 實戰" data-demo-title="5 步驟寫出精準 Prompt 教學（中文 5 分鐘）" data-yt-id="KZ_mdr3I3PQ" data-yt-title="5 步驟寫出精準 Prompt 教學（中文 5 分鐘）" data-yt-goal="80" data-audio-id="ch01_p17">
   <div class="slide-head">
     <span class="slide-tag tag-code">STAGE 4 · AI 協作 ②</span>
-    <h2 class="slide-h2">善用 AI 學 Python ②：精準規格 Prompt 四要素與實戰</h2>
+    <h2 class="slide-h2">善用 AI 學 Python ②：模糊提問 vs. 精準規格 Prompt</h2>
   </div>
   <div class="slide-body">
-    <div class="manga-split" style="grid-template-columns:1fr 1.15fr;gap:24px;align-items:center;">
-      <ul class="slide-bullets">
-        <li>
-          <div class="b-l1">1. 指定角色與版本</div>
-          <div class="b-l2">明確要求「Python 3.12+、遵守 PEP 8 與 Type Hints」</div>
-        </li>
-        <li>
-          <div class="b-l1">2. 定義介面契約</div>
-          <div class="b-l2">寫清楚輸入輸出型別（如 <code>list[float] -&gt; float</code>）</div>
-        </li>
-        <li>
-          <div class="b-l1">3. 明訂邊界與例外</div>
-          <div class="b-l2">空清單、負數、<code>None</code> 或超界值該回傳什麼或拋 <code>ValueError</code></div>
-        </li>
-        <li>
-          <div class="b-l1">4. 附帶可執行測試</div>
-          <div class="b-l2">要求同步附上正常與極端案例的 <code>assert</code> 驗證</div>
+    <div class="slide-prose">
+      <p>同樣使用 AI，為何有人拿到乾淨可上線的程式、新手拿到的卻一跑就炸？關鍵在於<strong>規格化 Prompt 的四大要素</strong>：</p>
+
+      <div class="concept-diagram">
+        <svg viewBox="0 0 960 132" aria-label="精準工程 Prompt 四要素流程圖">
+          <rect x="8" y="16" width="215" height="100" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+          <text x="115" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#1e40af">1. 角色與版本</text>
+          <text x="115" y="72" text-anchor="middle" font-size="13" fill="#334155">Python 3.12+</text>
+          <text x="115" y="94" text-anchor="middle" font-size="13" fill="#334155">PEP 8 + Type Hints</text>
+
+          <line x1="227" y1="66" x2="249" y2="66" stroke="#0f766e" stroke-width="2.5"/>
+          <polygon points="249,60 260,66 249,72" fill="#0f766e"/>
+
+          <rect x="262" y="16" width="215" height="100" rx="11" fill="#f0fdfa" stroke="#0f766e" stroke-width="2.2"/>
+          <text x="369" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#0f766e">2. 明確介面契約</text>
+          <text x="369" y="72" text-anchor="middle" font-size="13" fill="#334155">輸入：分數清單</text>
+          <text x="369" y="94" text-anchor="middle" font-size="13" fill="#334155">輸出：小數兩位浮點數</text>
+
+          <line x1="481" y1="66" x2="503" y2="66" stroke="#0f766e" stroke-width="2.5"/>
+          <polygon points="503,60 514,66 503,72" fill="#0f766e"/>
+
+          <rect x="516" y="16" width="215" height="100" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+          <text x="623" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#92400e">3. 邊界與例外規則</text>
+          <text x="623" y="72" text-anchor="middle" font-size="13" fill="#334155">空清單 []、負數或 &gt;100</text>
+          <text x="623" y="94" text-anchor="middle" font-size="13" fill="#334155">主動報錯 ValueError</text>
+
+          <line x1="735" y1="66" x2="757" y2="66" stroke="#0f766e" stroke-width="2.5"/>
+          <polygon points="757,60 768,66 757,72" fill="#0f766e"/>
+
+          <rect x="770" y="16" width="182" height="100" rx="11" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.2"/>
+          <text x="861" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#3730a3">4. 自動驗證測試</text>
+          <text x="861" y="72" text-anchor="middle" font-size="13" fill="#334155">附上正常＋極端值</text>
+          <text x="861" y="94" text-anchor="middle" font-size="13" fill="#334155">assert 測試案例</text>
+        </svg>
+      </div>
+
+      <ul>
+        <li>實戰對照：為什麼精準規格能一次產出高品質程式？
+          <ul>
+            <li><strong>❌ 模糊提問</strong>：「寫一個算平均的函式」➔ AI 只給 <code>sum(x)/len(x)</code>，遇到空清單 <code>[]</code> 直接當機，遇到 <code>-50</code> 分也照算不誤。</li>
+            <li><strong>✅ 規格提問</strong>：「寫一個 Python 3.12 計算分數平均的函式，限定 0～100 分，空清單或超界值主動拋出錯誤，取小數兩位並附 3 組邊界測試」➔ 一次到位！</li>
+          </ul>
         </li>
       </ul>
-      <div style="display:flex;flex-direction:column;justify-content:center;gap:12px;">
-        <div class="py-runner" data-output="邊界防護成功攔截： 分數清單不可為空" data-steps="[{&quot;line&quot;: 2, &quot;prevLine&quot;: null, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 2 行：定義函式 safe_average()&quot;}, {&quot;line&quot;: 10, &quot;prevLine&quot;: 2, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 10 行：正常案例驗證通過&quot;}, {&quot;line&quot;: 4, &quot;prevLine&quot;: 10, &quot;func&quot;: &quot;safe_average&quot;, &quot;locals&quot;: {&quot;scores&quot;: &quot;[80, 90, 95]&quot;}, &quot;changed&quot;: [&quot;scores&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 4 行（safe_average() 內）：若模糊提問，AI 常漏寫空清單檢查，導致 ZeroDivisionError 炸機&quot;}, {&quot;line&quot;: 6, &quot;prevLine&quot;: 4, &quot;func&quot;: &quot;safe_average&quot;, &quot;locals&quot;: {&quot;scores&quot;: &quot;[80, 90, 95]&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 6 行（safe_average() 內）：用生成器搭配 any() 防堵 -50 或 999 等異常髒資料&quot;}, {&quot;line&quot;: 8, &quot;prevLine&quot;: 6, &quot;func&quot;: &quot;safe_average&quot;, &quot;locals&quot;: {&quot;scores&quot;: &quot;[80, 90, 95]&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 8 行（safe_average() 內）：回傳結果並結束函式&quot;}, {&quot;line&quot;: 11, &quot;prevLine&quot;: 8, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 11 行：進入 try 錯誤保護區塊&quot;}, {&quot;line&quot;: 12, &quot;prevLine&quot;: 11, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 12 行：執行此行敘述&quot;}, {&quot;line&quot;: 4, &quot;prevLine&quot;: 12, &quot;func&quot;: &quot;safe_average&quot;, &quot;locals&quot;: {&quot;scores&quot;: &quot;[]&quot;}, &quot;changed&quot;: [&quot;scores&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 4 行（safe_average() 內）：若模糊提問，AI 常漏寫空清單檢查，導致 ZeroDivisionError 炸機&quot;}, {&quot;line&quot;: 5, &quot;prevLine&quot;: 4, &quot;func&quot;: &quot;safe_average&quot;, &quot;locals&quot;: {&quot;scores&quot;: &quot;[]&quot;}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 5 行（safe_average() 內）：主動拋出例外&quot;}, {&quot;line&quot;: 13, &quot;prevLine&quot;: 5, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 13 行：進入 except 攔截例外&quot;}, {&quot;line&quot;: 14, &quot;prevLine&quot;: 13, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {&quot;err&quot;: &quot;ValueError(&#x27;分數清單不可為空&#x27;)&quot;}, &quot;changed&quot;: [&quot;err&quot;], &quot;stdout&quot;: &quot;&quot;, &quot;note&quot;: &quot;即將執行第 14 行：邊界案例主動報錯而非靜默算出垃圾結果！&quot;}, {&quot;line&quot;: 0, &quot;prevLine&quot;: 14, &quot;func&quot;: &quot;&quot;, &quot;locals&quot;: {}, &quot;changed&quot;: [], &quot;stdout&quot;: &quot;邊界防護成功攔截： 分數清單不可為空&quot;, &quot;note&quot;: &quot;✅ 程式執行完畢！上方顯示所有變數的最終狀態，下方為完整螢幕輸出。&quot;, &quot;done&quot;: true}]" data-explain="[&quot;&lt;strong&gt;模糊 Prompt&lt;/strong&gt;：「寫一個算平均的函式」➔ AI 只寫 &lt;code&gt;sum(x)/len(x)&lt;/code&gt;，遇到空清單直接當機。&quot;, &quot;&lt;strong&gt;規格 Prompt&lt;/strong&gt;：「寫一個 Python 3.12 函式 &lt;code&gt;safe_average(scores: list[float]) -&amp;gt; float&lt;/code&gt;，空清單或超出 0~100 拋 &lt;code&gt;ValueError&lt;/code&gt;，四捨五入到小數兩位並附測試」➔ 一次產出可上線等級程式碼！&quot;]">
-  <div class="py-runner-bar">
-    <div class="py-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span><span>prompt_spec_result.py</span></div>
-    <div class="py-runner-btns">
-      <button type="button" class="run-btn">▶ 執行</button>
-      <button type="button" class="step-btn" title="單步追蹤執行與變數狀態">👣 逐步追蹤</button>
-      <button type="button" class="code-explain-btn" title="開啟逐行技術解析">📖 逐行解析</button>
-      <button type="button" class="reset-btn" title="重置">↺</button>
     </div>
   </div>
-  <div class="py-code-lines"><div class="code-line"><span class="ln-num">1</span><span><span class="cm"># 精準 Prompt 產出範例：含 Type Hints、Guard Clause 與邊界驗證</span></span></div><div class="code-line"><span class="ln-num">2</span><span><span class="kw">def</span> safe_average(scores: <span class="fn">list</span>[<span class="fn">float</span>]) -&gt; <span class="fn">float</span>:</span></div><div class="code-line"><span class="ln-num">3</span><span>    <span class="str">&quot;&quot;</span><span class="str">&quot;計算有效分數平均（0~100）；空清單或超界值主動拋出 ValueError&quot;</span><span class="str">&quot;&quot;</span></span></div><div class="code-line"><span class="ln-num">4</span><span>    <span class="kw">if</span> <span class="kw">not</span> scores:</span></div><div class="code-line"><span class="ln-num">5</span><span>        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">&#x27;分數清單不可為空&#x27;</span>)</span></div><div class="code-line"><span class="ln-num">6</span><span>    <span class="kw">if</span> <span class="fn">any</span>(<span class="kw">not</span> (<span class="num">0</span> &lt;= s &lt;= <span class="num">100</span>) <span class="kw">for</span> s <span class="kw">in</span> scores):</span></div><div class="code-line"><span class="ln-num">7</span><span>        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="str">&#x27;分數必須介於 0 到 100 之間&#x27;</span>)</span></div><div class="code-line"><span class="ln-num">8</span><span>    <span class="kw">return</span> <span class="fn">round</span>(<span class="fn">sum</span>(scores) / <span class="fn">len</span>(scores), <span class="num">2</span>)</span></div><div class="code-line"><span class="ln-num">9</span><span></span></div><div class="code-line"><span class="ln-num">10</span><span><span class="kw">assert</span> safe_average([<span class="num">80</span>, <span class="num">90</span>, <span class="num">95</span>]) == <span class="num">88.33</span></span></div><div class="code-line"><span class="ln-num">11</span><span><span class="kw">try</span>:</span></div><div class="code-line"><span class="ln-num">12</span><span>    safe_average([])  <span class="cm"># 測試空清單邊界</span></span></div><div class="code-line"><span class="ln-num">13</span><span><span class="kw">except</span> <span class="fn">ValueError</span> <span class="kw">as</span> err:</span></div><div class="code-line"><span class="ln-num">14</span><span>    <span class="fn">print</span>(<span class="str">&#x27;邊界防護成功攔截：&#x27;</span>, err)</span></div></div>
-  <div class="py-state-bar"></div>
-  <div class="py-console"></div>
-</div>
-      </div>
-    </div>
-  </div>
-  <div class="sensei-tip">
-  <span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span>
-  <div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 工程筆記：</strong>你對 Python 的規格與邊界知識越深，你寫出的 Prompt 就越精準，AI 回饋給你的程式碼品質就會呈指數級提升。</div>
-</div>
 </section><section class="slide" data-title="盲貼 AI 程式碼的四大隱形地雷 ①：套件幻覺與過時 API" data-audio-id="ch01_p18">
   <div class="slide-head">
     <span class="slide-tag tag-deep">STAGE 4 · 資安與除雷 ①</span>
