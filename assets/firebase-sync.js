@@ -681,8 +681,43 @@
     return entry;
   }
 
-  function isTeacherUser() {
+  const VIEW_AS_STUDENT_KEY = 'nlh_admin_view_as_student';
+
+  function isRealTeacher() {
     return !!(currentUser && String(currentUser.email || '').toLowerCase() === TEACHER_EMAIL);
+  }
+
+  function isViewingAsStudent() {
+    if (!isRealTeacher()) return false;
+    try { return sessionStorage.getItem(VIEW_AS_STUDENT_KEY) === '1'; } catch (_) { return false; }
+  }
+
+  function isTeacherUser() {
+    return isRealTeacher() && !isViewingAsStudent();
+  }
+
+  function setViewAsStudent(asStudent) {
+    if (!isRealTeacher()) return;
+    try {
+      if (asStudent) sessionStorage.setItem(VIEW_AS_STUDENT_KEY, '1');
+      else sessionStorage.removeItem(VIEW_AS_STUDENT_KEY);
+    } catch (_) {}
+    emitSynced('role-switch');
+  }
+
+  async function listCourseOfferings(course) {
+    const sdk = await loadSdk();
+    const { collection, getDocs } = sdk.fsMod;
+    const snap = await getDocs(collection(sdk.db, 'offerings'));
+    const list = [];
+    snap.forEach((d) => {
+      const data = Object.assign({ id: d.id }, d.data());
+      if (data.status === 'active' && (!course || data.course === course)) {
+        list.push(data);
+      }
+    });
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return list;
   }
 
   function ensureBindModal() {
@@ -839,9 +874,16 @@
       : (currentUser.email || '已登入');
     const enrolled = isEnrolled();
     const teacher = isTeacherUser();
+    const realTeacher = isRealTeacher();
+    const viewingStudent = isViewingAsStudent();
+    const offTitle = (currentOffering && currentOffering.title) || (cfg && cfg.title) || (cfg && cfg.id) || '';
 
     let statusPill = '';
-    if (enrolled) {
+    if (viewingStudent) {
+      statusPill = enrolled
+        ? `<span class="olc-pill warn" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">👀 學生視角（已加入）</span>`
+        : `<span class="olc-pill warn" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">👀 學生視角（未加入 · 不同步）</span>`;
+    } else if (enrolled) {
       const stCls = syncStatus === 'syncing' ? ' syncing' : (syncStatus === 'error' ? ' err' : '');
       const stTxt = syncStatus === 'syncing' ? '同步中…' : (syncStatus === 'error' ? ('同步異常' + (lastSyncError ? ` (${lastSyncError})` : '')) : '☁️ 進度已同步');
       statusPill = `<span class="olc-pill${stCls}">${stTxt}</span>`;
@@ -855,13 +897,16 @@
     let joinBtn = '';
     if (cfg) {
       if (currentOffering) {
+        const badgeTitle = mode === 'banner' && offTitle && offTitle !== cfg.id ? `${cfg.id} · ${offTitle}` : cfg.id;
         if (currentOffering.status === 'archived') {
-          offeringBadge = `<span class="olc-pill archived">📦 ${cfg.id} 已封存（唯讀）</span>`;
+          offeringBadge = `<span class="olc-pill archived">📦 ${badgeTitle}（已封存唯讀）</span>`;
         } else if (currentEnrollment || teacher) {
-          offeringBadge = `<span class="olc-pill term">🎓 ${cfg.id}</span>`;
+          offeringBadge = `<span class="olc-pill term">📍 ${badgeTitle}</span>`;
         } else if (locked) {
+          offeringBadge = `<span class="olc-pill archived">📍 ${badgeTitle}</span>`;
           joinBtn = `<button type="button" class="olc-btn success" data-olc-join>🎓 加入 ${cfg.id}</button>`;
         } else {
+          offeringBadge = `<span class="olc-pill archived">📍 ${badgeTitle}</span>`;
           joinBtn = `<button type="button" class="olc-btn warn" data-olc-bind>🔒 綁定學號以加入 ${cfg.id}</button>`;
         }
       } else if (teacher) {
@@ -877,6 +922,12 @@
 
     const teacherLink = (teacher && cfg)
       ? `<a class="olc-btn warn" href="${cfg.adminUrl}${currentOffering ? '?offering=' + encodeURIComponent(cfg.id) : ''}" target="_blank" rel="noopener">⚙️ ${currentOffering ? '管理本班' : '教師後台'}</a>`
+      : '';
+
+    const roleToggleBtn = realTeacher
+      ? (viewingStudent
+        ? `<button type="button" class="olc-btn warn" data-olc-toggle-role="teacher" title="切回管理者／教師視角">👩‍🏫 返回教師視角</button>`
+        : `<button type="button" class="olc-btn" data-olc-toggle-role="student" title="以一般學生視角預覽此頁面">🧑‍🎓 切換學生視角</button>`)
       : '';
 
     const syncBtn = enrolled
@@ -896,6 +947,7 @@
             ${joinBtn}
             ${certLink}
             ${teacherLink}
+            ${roleToggleBtn}
             ${syncBtn}
             <button type="button" class="olc-btn ghost" data-olc-signout>登出</button>
           </div>
@@ -907,8 +959,9 @@
           ${locked
             ? `<span class="olc-pill${enrolled ? '' : ' archived'}" title="${currentUser.email || ''}">${photo} ${cloudProfile.studentId}</span>`
             : ''}
-          ${offeringBadge || joinBtn}
+          ${joinBtn || offeringBadge}
           ${certLink}
+          ${roleToggleBtn}
           <button type="button" class="olc-btn ghost" data-olc-signout title="登出 Google 帳號">登出</button>
         </span>
       `;
@@ -933,6 +986,10 @@
     } else if (e.target.closest('[data-olc-syncnow]')) {
       e.preventDefault(); e.stopPropagation();
       if (currentUser) pullAndMerge(currentUser);
+    } else if (e.target.closest('[data-olc-toggle-role]')) {
+      e.preventDefault(); e.stopPropagation();
+      const target = e.target.closest('[data-olc-toggle-role]').getAttribute('data-olc-toggle-role');
+      setViewAsStudent(target === 'student');
     }
   });
 
@@ -988,6 +1045,10 @@
     sha256Hex,
     isSignedIn: () => !!currentUser,
     isTeacher: isTeacherUser,
+    isRealTeacher,
+    isViewingAsStudent,
+    setViewAsStudent,
+    listCourseOfferings,
     isEnrolled,
     isActiveEnrolled,
     hasCourseAccess,

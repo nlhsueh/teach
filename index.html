@@ -685,12 +685,14 @@
   <!-- Courses Container -->
   <main class="container">
     <!-- Live Active Offerings from Firestore -->
-    <section id="activeOfferingsSection" class="active-offerings-box" style="display:none;">
+    <section id="activeOfferingsSection" class="active-offerings-box">
       <div class="active-offerings-head">
         <h2>🎓 本學期開課中課程</h2>
-        <span style="font-size:0.82rem;color:#64748b;font-weight:600;">修課同學可直接點選下方班級進入教材並加入課程</span>
+        <span style="font-size:0.82rem;color:#64748b;font-weight:600;">點選下方班級即可直接進入該學期課程教材</span>
       </div>
-      <div id="activeOfferingsGrid" class="active-offerings-grid"></div>
+      <div id="activeOfferingsGrid" class="active-offerings-grid">
+        <div style="font-size:0.88rem;color:#64748b;padding:6px 0;">⏳ 正在讀取最新開課清單…</div>
+      </div>
     </section>
 
     <div class="courses-grid">
@@ -1028,7 +1030,7 @@
 
   <script type="module">
     import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     const FIREBASE_CONFIG = {
       projectId: 'olearn-nlh',
@@ -1040,30 +1042,35 @@
     };
 
     const COURSE_PATH = {
-      python: './Python/',
-      se: './SE/',
-      sqa: './SQA/',
-      ds: './DS/',
-      web: './Web/',
-      ux: './UX/'
+      python: './Python/index.html',
+      se: './SE/index.html',
+      sqa: './SQA/index.html',
+      ds: './DS/index.html',
+      web: './Web/index.html',
+      ux: './UX/index.html'
     };
 
     (async function loadActiveOfferings() {
-      const sec = document.getElementById('activeOfferingsSection');
       const grid = document.getElementById('activeOfferingsGrid');
-      if (!sec || !grid) return;
+      if (!grid) return;
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
         const db = getFirestore(app);
-        const q = query(collection(db, 'offerings'), where('status', '==', 'active'));
-        const snap = await getDocs(q);
+        const snap = await getDocs(collection(db, 'offerings'));
         const items = [];
-        snap.forEach((d) => items.push(Object.assign({ id: d.id }, d.data())));
+        snap.forEach((d) => {
+          const data = Object.assign({ id: d.id }, d.data());
+          if (data.status === 'active') items.push(data);
+        });
         items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        if (!items.length) return;
+        if (!items.length) {
+          grid.innerHTML = '<div style="font-size:0.88rem;color:#64748b;padding:4px 0;">目前尚無開課中班級（可於右上角「教師後台」建立新學期課程）。</div>';
+          return;
+        }
 
         grid.innerHTML = items.map((o) => {
-          const href = COURSE_PATH[o.course] || './';
+          const baseHref = COURSE_PATH[o.course] || './index.html';
+          const href = `${baseHref}?offering=${encodeURIComponent(o.id)}`;
           return `
             <div class="active-offering-card">
               <div>
@@ -1081,9 +1088,9 @@
             </div>
           `;
         }).join('');
-        sec.style.display = 'block';
       } catch (err) {
         console.warn('[nlh-teach] Unable to load active offerings:', err);
+        grid.innerHTML = `<div style="font-size:0.86rem;color:#b91c1c;padding:4px 0;">⚠️ 開課清單讀取失敗（${err && err.code ? err.code : '請稍後重新整理'}）。</div>`;
       }
     })();
   </script>

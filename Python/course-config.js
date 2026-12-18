@@ -1,5 +1,13 @@
 /* Single source of truth for Python active term offering & 12-chapter catalog */
 (function () {
+  const STORAGE_KEY = 'nlh_active_offering_python';
+  const DEFAULT_OFFERING = {
+    id: 'FCU-115w-PY',
+    course: 'python',
+    term: 'FCU-115w',
+    title: 'Python 程式設計與 AI 應用 (115w)'
+  };
+
   const chapters = [
     { id: 'py01_intro.html', num: 'Ch 01', code: 'PY-CH01', title: '導論：AI 時代的程式思維、Python 特色與開發環境' },
     { id: 'py02_basics.html', num: 'Ch 02', code: 'PY-CH02', title: '基本元素：變數型態、算數、字串、邏輯與檔案讀寫' },
@@ -15,17 +23,41 @@
     { id: 'py12_ai_app.html', num: 'Ch 12', code: 'PY-CH12', title: 'AI 應用開發實戰：Gemini API 與智慧點餐系統' }
   ];
 
+  // Resolve active offering ID from ?offering=... or saved selection or default
+  let activeId = DEFAULT_OFFERING.id;
+  try {
+    const urlId = new URLSearchParams(location.search).get('offering');
+    if (urlId && /^[A-Za-z0-9_-]{3,40}$/.test(urlId.trim())) {
+      activeId = urlId.trim();
+      localStorage.setItem(STORAGE_KEY, activeId);
+    } else {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && /^[A-Za-z0-9_-]{3,40}$/.test(saved.trim())) {
+        activeId = saved.trim();
+      }
+    }
+  } catch (_) {}
+
   const isInSubdir = /\/(Slide|Handout|Code)\//.test(location.pathname);
   const rootPrefix = isInSubdir ? '../../' : '../';
   const pyPrefix = isInSubdir ? '../' : './';
 
   window.OLEARN_OFFERING = {
-    id: 'FCU-115w-PY',
-    course: 'python',
-    term: 'FCU-115w',
-    title: 'Python 程式設計與 AI 應用 (115w)',
+    id: activeId,
+    course: DEFAULT_OFFERING.course,
+    term: activeId === DEFAULT_OFFERING.id ? DEFAULT_OFFERING.term : '',
+    title: activeId === DEFAULT_OFFERING.id ? DEFAULT_OFFERING.title : activeId,
     adminUrl: rootPrefix + 'admin/teacher.html',
     certUrl: pyPrefix + 'certificate.html',
     chapters
+  };
+
+  window.NLH_SET_ACTIVE_OFFERING = function (oid) {
+    if (!oid || !/^[A-Za-z0-9_-]{3,40}$/.test(String(oid).trim())) return;
+    const clean = String(oid).trim();
+    try { localStorage.setItem(STORAGE_KEY, clean); } catch (_) {}
+    const url = new URL(location.href);
+    url.searchParams.set('offering', clean);
+    location.href = url.toString();
   };
 })();

@@ -150,7 +150,7 @@
 
     window.OLearnExam.mount('#examRoot', {
       quizId: 'quiz_ch01_03',
-      badge: 'FCU-115w-PY · 隨堂小考 1',
+      badge: ((window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || 'FCU-115w-PY') + ' · 隨堂小考 1',
       title: 'Python Ch 01–03 隨堂小考（基礎、變數與流程控制）',
       description: '涵蓋 Ch 01 導論與環境、Ch 02 變數型態與輸出入、Ch 03 分支與迴圈。共 10 題單選，滿分 100 分。',
       durationMin: 15,

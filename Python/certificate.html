@@ -390,6 +390,7 @@
         const locked = !!(cloud && cloud.isStudentIdLocked && cloud.isStudentIdLocked());
         const canAccess = !!(cloud && cloud.hasCourseAccess && cloud.hasCourseAccess());
         const offering = cloud && cloud.getOffering ? cloud.getOffering() : null;
+        const activeTitle = (offering && offering.title) || cfg.title || cfg.id;
 
         if (!canAccess) {
           let title = `需要加入課程 ${cfg.id} 才能檢視學習證明`;
@@ -469,7 +470,7 @@
         };
         const meta = {
           offeringId: cfg.id,
-          offeringTitle: cfg.title,
+          offeringTitle: activeTitle,
           studentId,
           studentName
         };
@@ -496,7 +497,7 @@
             <div class="summary-top">
               <div>
                 <div class="term-badge">🎓 ${cfg.id} · ${isTeacher ? '教師檢視模式' : '已加入學期課程'}</div>
-                <h1>${cfg.title}</h1>
+                <h1>${activeTitle}</h1>
                 <div class="student-meta">學生：<strong>${studentName}</strong> ｜ 學號：<strong>${studentId}</strong>${enr.enrolledAt ? ` ｜ 加入時間：${fmtTime(enr.enrolledAt)}` : ''}</div>
               </div>
               <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">

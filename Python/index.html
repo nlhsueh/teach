@@ -107,13 +107,20 @@
   </section>
 
   <main class="container">
+    <div id="offeringContextBar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eff6ff;border:2px solid #1e293b;border-radius:12px;padding:0.65rem 1rem;margin-bottom:0.85rem;box-shadow:4px 4px 0 #1e293b;">
+      <div id="offeringContextInfo" style="font-size:0.9rem;font-weight:800;color:#0b3c5d;">
+        📍 目前所在課程班級：讀取中…
+      </div>
+      <div id="offeringSwitchBtns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
     <div id="cloudSyncBanner"></div>
 
     <div id="enrolledCoursePanel" style="display:none;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem;margin-bottom:1.25rem;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#ecfdf5;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
           <div style="font-size:0.88rem;font-weight:700;color:#065f46;">
-            🏆 <strong>學習統計與證明（FCU-115w-PY）</strong><br>
+            🏆 <strong>學習統計與證明（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
             <span style="font-size:0.8rem;font-weight:600;color:#047857;">檢視 12 章互動率、成績總覽與下載各章／全課程證書 PNG</span>
           </div>
           <a href="./certificate.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#0f766e;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🏆 查看學習證明</a>
@@ -121,7 +128,7 @@
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fffbeb;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
           <div style="font-size:0.88rem;font-weight:700;color:#1e293b;">
-            📝 <strong>隨堂小考（FCU-115w-PY）</strong><br>
+            📝 <strong>隨堂小考（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
             <span style="font-size:0.8rem;font-weight:600;color:#92400e;">Ch 01–03 基礎、變數與流程控制（10 題 · 15 分鐘 · 含切頁存證）</span>
           </div>
           <a href="./quiz_ch01_03.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#d97706;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🚀 進入 Ch 01–03 小考</a>
@@ -430,6 +437,17 @@
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
     function refreshEnrolledPanel() {
+      const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 程式設計與 AI 應用' };
+      const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
+      const activeId = (off && off.id) || cfg.id;
+      const activeTitle = (off && off.title) || cfg.title || activeId;
+
+      document.querySelectorAll('[data-active-oid]').forEach((el) => { el.textContent = activeId; });
+      const infoEl = document.getElementById('offeringContextInfo');
+      if (infoEl) {
+        infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${activeId}</span> ${activeTitle !== activeId ? '— ' + activeTitle : ''}`;
+      }
+
       const panel = document.getElementById('enrolledCoursePanel');
       if (!panel) return;
       const canAccess = !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
@@ -437,6 +455,26 @@
     }
     window.addEventListener('olearn-cloud-synced', refreshEnrolledPanel);
     refreshEnrolledPanel();
+
+    // Load all active Python offerings for quick switching
+    if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
+      window.OLearnCloud.listCourseOfferings('python').then((list) => {
+        const box = document.getElementById('offeringSwitchBtns');
+        const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
+        const matched = list.find((o) => o.id === curId);
+        if (matched) {
+          const infoEl = document.getElementById('offeringContextInfo');
+          if (infoEl) {
+            infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${matched.id}</span> — ${matched.title || matched.id}`;
+          }
+        }
+        if (!box || list.length <= 1) return;
+        box.innerHTML = '<span style="font-size:0.78rem;font-weight:700;color:#475569;">切換開課班級：</span>' + list.map((o) => {
+          const active = o.id === curId;
+          return `<button type="button" onclick="window.NLH_SET_ACTIVE_OFFERING('${o.id}')" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:800;padding:4px 10px;border-radius:7px;cursor:pointer;border:1.5px solid #1e293b;background:${active ? '#0b3c5d' : '#ffffff'};color:${active ? '#ffffff' : '#0f172a'};">${active ? '✓ ' : ''}${o.id}</button>`;
+        }).join('');
+      }).catch(() => {});
+    }
   </script>
 </body>
 </html>
