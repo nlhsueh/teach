@@ -2894,15 +2894,48 @@
     document.addEventListener('click', () => jumpMenu.classList.remove('open'));
   }
 
-  // 0b. Inject student avatar & nickname badge on Q&A card borders (populated by py-cast.js)
-  document.querySelectorAll('.qa-card').forEach((card) => {
-    if (card.querySelector('.qa-asker-chip')) return;
-    const chip = document.createElement('div');
-    chip.className = 'qa-asker-chip';
-    chip.setAttribute('data-open-cast', '1');
-    chip.title = '點擊切換學生頭像與暱稱';
-    chip.innerHTML = '<span class="cast-avatar" data-role="student" data-size="22"></span><span class="cast-name" data-role="student">宇軒</span><span class="qa-asker-verb">提問</span>';
-    card.insertBefore(chip, card.firstChild);
+  // 0b. Upgrade Q&A cards into Left (Student raising hand) -> Right (Prof / TA answering) dialogue rows
+  document.querySelectorAll('.qa-stack').forEach((stack) => {
+    const cards = Array.from(stack.querySelectorAll(':scope > .qa-card'));
+    cards.forEach((card, cIdx) => {
+      if (card.classList.contains('qa-dialogue')) return;
+      const qEl = card.querySelector('.qa-q');
+      const aEl = card.querySelector('.qa-a');
+      if (!qEl || !aEl) return;
+
+      const mentorRole = card.getAttribute('data-answer-role') || (cIdx % 2 === 1 ? 'ta' : 'prof');
+      const mentorFallbackName = mentorRole === 'ta' ? '陳助教' : '薛教授';
+
+      const studentSide = document.createElement('div');
+      studentSide.className = 'qa-side-student';
+      studentSide.innerHTML =
+        '<div class="qa-avatar-col" data-open-cast="1" title="點擊切換學生頭像與暱稱">' +
+          '<div class="qa-avatar-frame">' +
+            '<span class="cast-avatar" data-role="student" data-size="48" data-pose="hand"></span>' +
+          '</div>' +
+          '<span class="qa-role-tag qa-role-student"><span class="cast-name" data-role="student">宇軒</span></span>' +
+        '</div>' +
+        '<div class="qa-bubble qa-bubble-q"></div>';
+      studentSide.querySelector('.qa-bubble-q').appendChild(qEl);
+
+      const mentorSide = document.createElement('div');
+      mentorSide.className = 'qa-side-mentor';
+      mentorSide.setAttribute('data-mentor', mentorRole);
+      mentorSide.innerHTML =
+        '<div class="qa-avatar-col" data-open-cast="1" title="點擊切換教授或助教造型">' +
+          '<div class="qa-avatar-frame">' +
+            `<span class="cast-avatar" data-role="${mentorRole}" data-size="48"></span>` +
+          '</div>' +
+          `<span class="qa-role-tag qa-role-mentor"><span class="cast-name" data-role="${mentorRole}">${mentorFallbackName}</span></span>` +
+        '</div>' +
+        '<div class="qa-bubble qa-bubble-a"></div>';
+      mentorSide.querySelector('.qa-bubble-a').appendChild(aEl);
+
+      card.classList.add('qa-dialogue');
+      card.innerHTML = '';
+      card.appendChild(studentSide);
+      card.appendChild(mentorSide);
+    });
   });
 
   document.addEventListener('keydown', (e) => {
