@@ -4,7 +4,7 @@ window.PYTHON_COURSE_DATA = {
   "courseSubtitle": "影音 × 講義 × 線上 Python Lab 互動學習平台",
   "playlistUrl": "https://www.youtube.com/playlist?list=PLNO_ghpOCFzo",
   "totalChapters": 8,
-  "totalUnits": 29,
+  "totalUnits": 30,
   "totalVideos": 60,
   "chapters": [
     {
@@ -14,6 +14,17 @@ window.PYTHON_COURSE_DATA = {
       "title": "Ch 00：課程介紹、學習方式與系統操作",
       "desc": "開始 Ch 01 之前，先快速了解課程目的、7 大章節學習地圖、推薦學習方法，以及本平台影音、講義與線上 Python Lab 的操作方式。",
       "units": [
+        {
+          "id": "u0-0",
+          "code": "0.0",
+          "title": "角色與學習夥伴設定",
+          "summary": "自訂你的稱呼與頭像、選擇專屬助教與老師造型，打造個人化互動學習體驗。",
+          "lectureLabel": "設定學生／助教／老師角色",
+          "isCastSetup": true,
+          "videos": [],
+          "lectureHtml": "",
+          "lab": null
+        },
         {
           "id": "u0-1",
           "code": "0.1",
@@ -42,7 +53,24 @@ window.PYTHON_COURSE_DATA = {
           "lectureLabel": "學習方法與節奏建議",
           "videos": [],
           "lectureHtml": "<h2><strong>0.2.1 推薦的四步學習循環</strong></h2>\n<p>為了讓學習效果最大化，建議每進入一個新單元時，依照以下四個步驟推進：</p>\n<ol>\n<li><strong>🎬 看影片建觀念</strong>：先觀看單元教學影片，掌握老師講解的核心脈絡與範例推演（觀看達 <strong>80%</strong> 即自動標記完成）。</li>\n<li><strong>📖 讀講義補細節</strong>：搭配講義檢視語法對照表、觀念圖解與避坑重點（停留閱讀 <strong>5 秒</strong> 自動標記完成）。</li>\n<li><strong>🧪 做 Lab 練手感</strong>：進入該單元的線上 Python Lab，親手修改並執行程式碼，確認輸出符合預期並通過自動檢核。</li>\n<li><strong>📝 小考與回顧</strong>：完成階段章節後，透過課程首頁的隨堂小考檢驗吸收程度，並善用影片「互動逐字稿」搜尋快速複習。</li>\n</ol>\n<hr />\n<h2><strong>0.2.2 建議學習節奏</strong></h2>\n<blockquote>\n<p>💡 <strong>每週固定投入，勝過考前一次衝刺</strong></p>\n<ul>\n<li>建議每週安排 <strong>2～3 個時段</strong>、每次 <strong>40～60 分鐘</strong>，依序推進 1 個章節。</li>\n<li>看到講義中的範例程式時，別只用眼睛看——善用程式碼區塊右上角的 <strong>「▶ 在線上 Lab 試跑」</strong>，親手改改看數值與條件，觀察程式如何反應。</li>\n</ul>\n</blockquote>\n<hr />\n<h2><strong>0.2.3 零基礎學習者的四大黃金原則</strong></h2>\n<ul>\n<li><strong>動手敲打，拒絕只看不寫</strong>：寫程式就像學游泳或彈樂器，親手輸入並做小修改，大腦與肌肉才會真正記住語法。</li>\n<li><strong>把錯誤訊息當成提示，而不是挫折</strong>：遇到紅字報錯（如 <code>SyntaxError</code>、<code>NameError</code>）時，先看最後一行的錯誤名稱與行號，學會除錯就是進步最快的時刻。</li>\n<li><strong>先想步驟，再寫語法</strong>：卡關時先用中文條列「輸入 ➔ 處理 ➔ 輸出」的步驟，想通邏輯後再翻譯成 Python。</li>\n<li><strong>讓 AI 成為你的個人助教，而非代寫工具</strong>：遇到看不懂的錯誤訊息時，可以把自己的程式碼與錯誤訊息提供給 AI，請它用白話解釋原因，並多追問「為什麼這樣改比較好」。</li>\n</ul>",
-          "lab": null
+          "lab": null,
+          "castNotes": [
+            {
+              "role": "prof",
+              "badge": "薛教授叮嚀",
+              "text": "寫程式最忌諱「只看不敲」——就算只有 3 行範例，親手改個數字跑一次，印象就會深十倍！"
+            },
+            {
+              "role": "student",
+              "badge": "常見提問",
+              "text": "老師，我以前完全沒寫過程式，遇到英文報錯紅字會不會看不懂？"
+            },
+            {
+              "role": "ta",
+              "badge": "助教回覆",
+              "text": "完全不用怕！每個單元 Lab 與作業我都會在提示框陪你拆解錯誤，也可以把錯誤訊息貼給 AI 請它用白話解釋喔。"
+            }
+          ]
         },
         {
           "id": "u0-3",
@@ -96,7 +124,19 @@ window.PYTHON_COURSE_DATA = {
               "Python"
             ],
             "hint": "直接按下「▶ 執行 Python」，確認輸出訊息包含 Python 字樣即可通關！"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "prof",
+              "badge": "薛教授叮嚀",
+              "text": "前兩週 80% 的卡關都來自「全形標點」與「大小寫拼錯」，先把下方五大避坑指南看熟，可以少走很多冤枉路！"
+            },
+            {
+              "role": "ta",
+              "badge": "助教小提醒",
+              "text": "記得先試跑本單元的 Lab 1.0，在瀏覽器裡免安裝就能直接體驗第一支 Python 程式！"
+            }
+          ]
         },
         {
           "id": "u1-1",
@@ -121,7 +161,19 @@ window.PYTHON_COURSE_DATA = {
               "120.0"
             ],
             "hint": "觀察 sum() 與 len() 如何把「計算平均」拆解為清楚步驟。"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "student",
+              "badge": "常見提問",
+              "text": "現在 AI 寫程式這麼強，我們還需要自己學 Python 嗎？"
+            },
+            {
+              "role": "prof",
+              "badge": "薛教授解答",
+              "text": "AI 擅長產生片段程式碼，但「拆解問題、驗證結果、串接流程」的運算思維仍掌握在人腦。懂程式才能駕馭 AI，而不是被 AI 牽著走！"
+            }
+          ]
         },
         {
           "id": "u1-2",
@@ -259,7 +311,24 @@ window.PYTHON_COURSE_DATA = {
               "77.0"
             ],
             "hint": "試著改變 celsius 的數值看看輸出如何變化，再改回 25 驗證通關。"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "prof",
+              "badge": "薛教授叮嚀",
+              "text": "寫任何程式前，先在腦中畫出 Input ➔ Process ➔ Output 三步驟，思路就會非常清晰。"
+            },
+            {
+              "role": "student",
+              "badge": "常見提問",
+              "text": "為什麼一定要把輸入、處理、輸出分開寫，不能全部塞在同一行 print() 裡？"
+            },
+            {
+              "role": "ta",
+              "badge": "助教回覆",
+              "text": "分開寫成變數不只比較好讀，之後要修改公式或除錯時，也能一眼看出是哪個步驟算錯！"
+            }
+          ]
         },
         {
           "id": "u2-2",
@@ -284,7 +353,19 @@ window.PYTHON_COURSE_DATA = {
               "180"
             ],
             "hint": "若不加 int()，'85' + '95' 會變成字串串接 '8595'。"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "student",
+              "badge": "常見提問",
+              "text": "為什麼我寫 input() 讀進來的兩個數字相加，'85' + '95' 竟然變成 '8595' 而不是 180？"
+            },
+            {
+              "role": "ta",
+              "badge": "助教解答",
+              "text": "因為 input() 永遠回傳「字串 (str)」！要做數學加法，記得先用 int() 或 float() 轉型喔！"
+            }
+          ]
         },
         {
           "id": "u2-3",
@@ -309,7 +390,14 @@ window.PYTHON_COURSE_DATA = {
               "3 分 25 秒"
             ],
             "hint": "也可以使用內建函式 divmod(205, 60) 一次取得商與餘數。"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "prof",
+              "badge": "薛教授叮嚀",
+              "text": "整除 // 和取餘數 % 是寫時間換算、分頁、進位題的超級好朋友，Ch 02 線上作業 HW 2-2 馬上就會用到！"
+            }
+          ]
         },
         {
           "id": "u2-4",
@@ -334,7 +422,14 @@ window.PYTHON_COURSE_DATA = {
               "22.20"
             ],
             "hint": ":.2f 會將浮點數格式化為固定兩位小數。"
-          }
+          },
+          "castNotes": [
+            {
+              "role": "ta",
+              "badge": "助教小技巧",
+              "text": "做線上作業（OJ）時，格式差一個空白或少一位小數都會變 WA！善用 f'{bmi:.2f}' 就能精準控制小數位數。"
+            }
+          ]
         },
         {
           "id": "u2-5",

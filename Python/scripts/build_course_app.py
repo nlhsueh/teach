@@ -268,6 +268,17 @@ def build():
             "desc": "開始 Ch 01 之前，先快速了解課程目的、7 大章節學習地圖、推薦學習方法，以及本平台影音、講義與線上 Python Lab 的操作方式。",
             "units": [
                 {
+                    "id": "u0-0",
+                    "code": "0.0",
+                    "title": "角色與學習夥伴設定",
+                    "summary": "自訂你的稱呼與頭像、選擇專屬助教與老師造型，打造個人化互動學習體驗。",
+                    "lectureLabel": "設定學生／助教／老師角色",
+                    "isCastSetup": True,
+                    "videos": [],
+                    "lectureHtml": "",
+                    "lab": None,
+                },
+                {
                     "id": "u0-1",
                     "code": "0.1",
                     "title": "課程目的與課程介紹",

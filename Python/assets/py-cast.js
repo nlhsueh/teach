@@ -135,10 +135,11 @@
     });
   }
 
-  // Build Cast Customizer Modal
+  // Build Cast Customizer Modal (hidden by default even if py-manga.css is not loaded)
   const backdrop = document.createElement('div');
   backdrop.className = 'py-modal-backdrop';
   backdrop.id = 'castModal';
+  backdrop.style.display = 'none';
   backdrop.innerHTML = `
     <div class="py-modal-card" style="max-width:680px;" role="dialog" aria-modal="true" aria-label="自訂課程角色">
       <div class="py-modal-head">
@@ -315,9 +316,13 @@
 
   function openCastModal() {
     renderPickerUI();
+    backdrop.style.display = '';
     backdrop.classList.add('open');
   }
-  function closeCastModal() { backdrop.classList.remove('open'); }
+  function closeCastModal() {
+    backdrop.classList.remove('open');
+    backdrop.style.display = 'none';
+  }
 
   backdrop.querySelector('.py-modal-close').addEventListener('click', closeCastModal);
   backdrop.querySelector('#castDoneBtn').addEventListener('click', closeCastModal);
@@ -342,7 +347,17 @@
   // Expose helper API for avatars & other widgets
   window.NLH_CAST = {
     get: () => loadCast(),
-    renderAvatar: (role, size) => renderAvatarHtml(role, loadCast(), size || 72),
+    save: (nextCfg) => {
+      cfg = Object.assign(loadCast(), nextCfg || {});
+      saveCast(cfg);
+      applyCastToDeck(cfg);
+      return cfg;
+    },
+    renderAvatar: (role, size, pose) => renderAvatarHtml(role, loadCast(), size || 72, pose || ''),
+    renderAvatarWith: (role, customCfg, size, pose) => renderAvatarHtml(role, customCfg || loadCast(), size || 72, pose || ''),
+    PROF_OUTFITS,
+    TA_OPTIONS,
+    STUDENT_AVATARS,
     open: openCastModal
   };
 

@@ -251,21 +251,73 @@
     }
   }
 
+  // ===== Cast Helper (Prof / TA / Student avatars & names) =====
+  function getCastCfg() {
+    if (window.NLH_CAST && typeof window.NLH_CAST.get === 'function') {
+      return window.NLH_CAST.get();
+    }
+    return { profId: 'blazer', taId: 'ta1', taName: '陳助教', studentId: 'st1', studentName: '同學' };
+  }
+
+  function getCastDisplayName(role, cfg) {
+    const c = cfg || getCastCfg();
+    if (role === 'prof') return '薛教授';
+    if (role === 'ta') return (c.taName || '陳助教').trim() || '助教';
+    return (c.studentName || '同學').trim() || '同學';
+  }
+
+  function renderCastAvatar(role, size = 44, customCfg = null) {
+    if (window.NLH_CAST && typeof window.NLH_CAST.renderAvatarWith === 'function') {
+      return window.NLH_CAST.renderAvatarWith(role, customCfg || getCastCfg(), size, role === 'student' ? 'hand' : '');
+    }
+    if (window.NLH_CAST && typeof window.NLH_CAST.renderAvatar === 'function') {
+      return window.NLH_CAST.renderAvatar(role, size);
+    }
+    return '';
+  }
+
+  function renderCastBubbleHtml(role, badge, text, customCfg = null) {
+    const c = customCfg || getCastCfg();
+    const name = getCastDisplayName(role, c);
+    const av = renderCastAvatar(role, 46, c);
+    return `
+      <div class="cast-bubble role-${role}">
+        <div class="cast-av-wrap">${av}</div>
+        <div class="cast-body">
+          <div class="cast-meta">
+            <span class="cast-speaker">${escapeHtml(name)}</span>
+            ${badge ? `<span class="cast-badge">${escapeHtml(badge)}</span>` : ''}
+          </div>
+          <div class="cast-text">${escapeHtml(text)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderUnitCastNotesHtml(u) {
+    if (!u || !Array.isArray(u.castNotes) || !u.castNotes.length) return '';
+    return `
+      <div class="cast-notes-stack">
+        ${u.castNotes.map((n) => renderCastBubbleHtml(n.role, n.badge, n.text)).join('')}
+      </div>
+    `;
+  }
+
   // ===== Render Topbar Chapter Index & Overall Progress =====
   function renderTopbar() {
     const tabsEl = document.getElementById('chapterTabs');
     tabsEl.innerHTML = DATA.chapters.map((ch) => {
       const st = getChapterStats(ch);
+      const isActive = ch.id === state.chId;
       const cls = [
         'ch-tab',
-        ch.id === state.chId ? 'active' : '',
+        isActive ? 'active' : '',
         st.pct === 100 ? 'done' : st.done > 0 ? 'partial' : '',
       ].filter(Boolean).join(' ');
       return `
-        <button type="button" class="${cls}" data-select-ch="${ch.id}" title="${escapeHtml(ch.title)}">
+        <button type="button" class="${cls}" data-select-ch="${ch.id}" title="${escapeHtml(ch.title)}（進度 ${st.pct}%）">
           <span class="ch-dot"></span>
-          <span>${ch.num} ${escapeHtml(ch.shortTitle)}</span>
-          <span class="ch-pct">${st.pct}%</span>
+          <span>${isActive ? `${ch.num} ${escapeHtml(ch.shortTitle)}` : ch.num}</span>
         </button>
       `;
     }).join('');
@@ -519,7 +571,8 @@
         <div class="ws-container">
           <div class="video-stage">
             <div class="video-placeholder">
-              <div class="vp-badge">🎬 影片重拍製作中</div>
+              <div style="margin-bottom:2px;">${renderCastAvatar('prof', 60)}</div>
+              <div class="vp-badge">🎬 薛教授 · 影片重拍製作中</div>
               <h3>${escapeHtml(v.title)}</h3>
               <p>${escapeHtml(v.placeholderNote || '老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個單元繼續學習！')}</p>
               <div class="vp-actions">
@@ -670,6 +723,7 @@
     if (!el) return;
     if (state.videoSubTab === 'lecture') {
       el.innerHTML = `
+        ${renderUnitCastNotesHtml(u)}
         <div class="lecture-card lecture-prose">
           ${u.lectureHtml || '<p>本單元暫無額外講義內容。</p>'}
         </div>
@@ -860,13 +914,195 @@
     }
   }
 
+  // ----- Cast Customizer Inline View (Ch 00 · 0.0) -----
+  function renderCastSetupView(container, u) {
+    const castLib = window.NLH_CAST;
+    const draft = Object.assign({}, getCastCfg());
+    if (!draft.studentName || draft.studentName === '宇軒') {
+      const prof = window.OLearnCloud && window.OLearnCloud.getProfile && window.OLearnCloud.getProfile();
+      if (prof && prof.studentName) draft.studentName = prof.studentName;
+    }
+
+    const profOpts = (castLib && castLib.PROF_OUTFITS) || [];
+    const taOpts = (castLib && castLib.TA_OPTIONS) || [];
+    const stOpts = (castLib && castLib.STUDENT_AVATARS) || [];
+
+    container.innerHTML = `
+      <div class="ws-container">
+        <div class="lecture-card" style="margin-top:0;">
+          <div class="cast-setup-head">
+            <span class="oj-badge diff">🎭 開始課程前的第一件事</span>
+            <h2>設定你的學習角色與課程夥伴</h2>
+            <p>先設定你自己的稱呼與頭像、挑選一位專屬助教，以及替薛教授選一套造型！之後在各章節的<strong>教授叮嚀</strong>、<strong>助教提示</strong>與<strong>常見提問</strong>中，都會由你設定的角色陪你一起學習。</p>
+          </div>
+
+          <div class="cast-setup-grid">
+            <section class="cast-setup-box">
+              <div class="cast-box-title">1. 你自己（學生）</div>
+              <div class="cast-input-row">
+                <label for="csStudentName">你的稱呼：</label>
+                <input type="text" id="csStudentName" class="cast-text-input" maxlength="12" placeholder="輸入你的名字或暱稱" value="${escapeHtml(draft.studentName || '')}">
+              </div>
+              <div class="cast-icon-grid" id="csPickStudent"></div>
+            </section>
+
+            <section class="cast-setup-box">
+              <div class="cast-box-title">2. 你的助教（可自訂稱呼與頭像）</div>
+              <div class="cast-input-row">
+                <label for="csTaName">助教稱呼：</label>
+                <input type="text" id="csTaName" class="cast-text-input" maxlength="12" placeholder="例如：陳助教、小晴" value="${escapeHtml(draft.taName || '陳助教')}">
+              </div>
+              <div class="cast-icon-grid" id="csPickTa"></div>
+            </section>
+
+            <section class="cast-setup-box">
+              <div class="cast-box-title">3. 授課老師（可選造型，名稱固定）</div>
+              <div class="cast-input-row">
+                <label>老師名稱：</label>
+                <input type="text" class="cast-text-input locked" value="薛教授 🔒" readonly disabled title="老師名稱固定為薛教授，不可更改">
+              </div>
+              <div class="cast-icon-grid" id="csPickProf"></div>
+            </section>
+          </div>
+
+          <div class="cast-preview-sec">
+            <div class="cast-preview-title">👀 即時預覽：課程中會這樣出現</div>
+            <div class="cast-notes-stack" id="csLivePreview"></div>
+          </div>
+
+          <div class="cast-setup-footer">
+            <span id="csSaveHint" style="font-size:0.82rem;color:var(--subtle);">💾 設定會自動記憶在瀏覽器中，跨章節皆適用（之後隨時可回到 0.0 修改）</span>
+            <button type="button" class="btn primary" id="btnSaveCastAndNext">✅ 儲存設定並進入 0.1 課程介紹 →</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const stGrid = document.getElementById('csPickStudent');
+    const taGrid = document.getElementById('csPickTa');
+    const profGrid = document.getElementById('csPickProf');
+    const stInput = document.getElementById('csStudentName');
+    const taInput = document.getElementById('csTaName');
+    const previewEl = document.getElementById('csLivePreview');
+    const saveHintEl = document.getElementById('csSaveHint');
+
+    function persistDraft(showToast) {
+      if (castLib && typeof castLib.save === 'function') {
+        castLib.save(draft);
+      } else {
+        try { localStorage.setItem('nlh_py_cast_v1', JSON.stringify(draft)); } catch {}
+      }
+      if (showToast && saveHintEl) {
+        saveHintEl.textContent = '✅ 已自動儲存角色設定！';
+        setTimeout(() => {
+          if (saveHintEl) saveHintEl.textContent = '💾 設定會自動記憶在瀏覽器中，跨章節皆適用（之後隨時可回到 0.0 修改）';
+        }, 1600);
+      }
+    }
+
+    function renderPickersAndPreview() {
+      stGrid.innerHTML = stOpts.map((o) => `
+        <button type="button" class="cast-opt-btn ${draft.studentId === o.id ? 'selected' : ''}" data-pick-st="${o.id}">
+          ${o.svg.replace('<svg ', '<svg width="48" height="48" ')}
+          <span>造型 ${o.label}</span>
+        </button>
+      `).join('');
+
+      taGrid.innerHTML = taOpts.map((o) => `
+        <button type="button" class="cast-opt-btn ${draft.taId === o.id ? 'selected' : ''}" data-pick-ta="${o.id}">
+          ${o.svg.replace('<svg ', '<svg width="48" height="48" ')}
+          <span>${escapeHtml(o.name)}</span>
+        </button>
+      `).join('');
+
+      profGrid.innerHTML = profOpts.map((o) => `
+        <button type="button" class="cast-opt-btn ${draft.profId === o.id ? 'selected' : ''}" data-pick-prof="${o.id}">
+          ${o.svg.replace('<svg ', '<svg width="48" height="48" ')}
+          <span>${escapeHtml(o.label)}</span>
+        </button>
+      `).join('');
+
+      const stName = getCastDisplayName('student', draft);
+      const taName = getCastDisplayName('ta', draft);
+      previewEl.innerHTML =
+        renderCastBubbleHtml('prof', '薛教授叮嚀', `歡迎 ${stName} 加入 Python 與資料科學入門！跟著節奏邊看邊做 Lab，一定能輕鬆上手。`, draft) +
+        renderCastBubbleHtml('student', '學生提問範例', `老師、${taName}，如果我寫程式遇到紅字錯誤訊息該怎麼辦？`, draft) +
+        renderCastBubbleHtml('ta', '助教提示範例', `別擔心 ${stName}！每個 Lab 和作業裡只要按「💡 顯示提示」，我就會馬上出現給你解題方向喔！`, draft);
+    }
+
+    stGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-st]');
+      if (!btn) return;
+      draft.studentId = btn.getAttribute('data-pick-st');
+      draft.studentPhoto = '';
+      persistDraft(true);
+      renderPickersAndPreview();
+    });
+
+    taGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-ta]');
+      if (!btn) return;
+      const nextId = btn.getAttribute('data-pick-ta');
+      const prevOpt = taOpts.find((x) => x.id === draft.taId);
+      const nextOpt = taOpts.find((x) => x.id === nextId);
+      draft.taId = nextId;
+      // Auto-update TA name if user hasn't typed a custom name
+      if (nextOpt && (!draft.taName || (prevOpt && draft.taName === prevOpt.name))) {
+        draft.taName = nextOpt.name;
+        taInput.value = draft.taName;
+      }
+      persistDraft(true);
+      renderPickersAndPreview();
+    });
+
+    profGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-prof]');
+      if (!btn) return;
+      draft.profId = btn.getAttribute('data-pick-prof');
+      persistDraft(true);
+      renderPickersAndPreview();
+    });
+
+    stInput.addEventListener('input', () => {
+      draft.studentName = stInput.value.trim() || '同學';
+      persistDraft(false);
+      renderPickersAndPreview();
+    });
+
+    taInput.addEventListener('input', () => {
+      draft.taName = taInput.value.trim() || '陳助教';
+      persistDraft(false);
+      renderPickersAndPreview();
+    });
+
+    document.getElementById('btnSaveCastAndNext').addEventListener('click', () => {
+      persistDraft(false);
+      progress.lectures[u.id] = true;
+      saveProgress();
+      renderTopbar();
+      renderSidebar();
+      const idx = getCurrentFlatIndex();
+      if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
+        const next = FLAT_ITEMS[idx + 1];
+        navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
+      }
+    });
+
+    renderPickersAndPreview();
+  }
+
   // ----- Lecture View -----
   function renderLectureView(container, u) {
+    if (u.isCastSetup) {
+      renderCastSetupView(container, u);
+      return;
+    }
     const nextActionBtn = u.lab
       ? `<button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab →</button>`
       : `<button type="button" class="btn primary" id="btnLectureNext">繼續下一個項目 →</button>`;
     container.innerHTML = `
       <div class="ws-container">
+        ${renderUnitCastNotesHtml(u)}
         <div class="lecture-card lecture-prose" id="lectureProseWrap">
           ${u.lectureHtml || '<p>本單元暫無講義內容。</p>'}
         </div>
@@ -961,7 +1197,7 @@
               <button type="button" class="btn" id="btnResetLab">↺ 重設起始程式</button>
             </div>
             <div class="lab-hint-box" id="labHintBox">
-              <strong>💡 提示：</strong>${escapeHtml(lab.hint || '觀察程式輸出是否符合題目要求。')}
+              ${renderCastBubbleHtml('ta', '助教小提示', lab.hint || '觀察程式輸出是否符合題目要求。')}
             </div>
           </div>
 
@@ -1250,7 +1486,7 @@
               <button type="button" class="btn" id="btnOjReset">↺ 重設起始程式</button>
             </div>
             <div class="lab-hint-box" id="ojHintBox">
-              <strong>💡 提示：</strong>${escapeHtml(p.hint || '')}
+              ${renderCastBubbleHtml('ta', '助教解題提示', p.hint || '')}
             </div>
           </div>
 
