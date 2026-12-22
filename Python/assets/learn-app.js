@@ -14,13 +14,18 @@
   }
 
   // ===== State =====
+  const firstCh = DATA.chapters[0];
+  const firstUnit = firstCh.units[0];
+  const firstHasVideo = firstUnit.videos && firstUnit.videos.length > 0;
   const state = {
-    chId: DATA.chapters[0].id,
-    unitId: DATA.chapters[0].units[0].id,
-    itemType: 'video', // 'video' | 'lecture' | 'lab'
-    videoId: DATA.chapters[0].units[0].videos[0]?.id || '',
+    chId: firstCh.id,
+    unitId: firstUnit.id,
+    itemType: firstHasVideo ? 'video' : 'lecture', // 'video' | 'lecture' | 'lab' | 'oj'
+    videoId: firstHasVideo ? firstUnit.videos[0].id : '',
+    ojId: '',
+    ojPanelTab: 'results', // 'results' | 'custom'
     videoSubTab: 'lecture', // 'lecture' | 'transcript' | 'lab-preview'
-    openUnits: new Set([DATA.chapters[0].units[0].id]),
+    openUnits: new Set([firstUnit.id]),
     customLabCode: null,
     playbackRate: parseFloat(localStorage.getItem('nlh_py_playback_rate') || '1') || 1,
     ccEnabled: localStorage.getItem('nlh_py_cc_enabled') !== '0',
@@ -36,6 +41,10 @@
   let lectureReadTimer = null;
   let pyodideInstance = null;
   let pyodideLoading = null;
+  let ojWorker = null;
+  let ojReqSeq = 0;
+  const ojPending = new Map();
+  const OJ_TIMEOUT_MS = 4000;
   const loadedSubChapters = new Set();
   const SPEED_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
   const INTRO_SKIP_SEC = 8;
@@ -56,9 +65,10 @@
         videos: parsed.videos || {},   // { [videoId]: { done: bool, pct: number } }
         lectures: parsed.lectures || {}, // { [unitId]: true }
         labs: parsed.labs || {},       // { [unitId]: true }
+        oj: parsed.oj || {},           // { [problemId]: { done, bestScore, lastScore, verdict, code, attempts, submittedAt } }
       };
     } catch {
-      return { videos: {}, lectures: {}, labs: {} };
+      return { videos: {}, lectures: {}, labs: {}, oj: {} };
     }
   }
   function saveProgress() {
@@ -90,31 +100,47 @@
   function getVideoPct(vidId) { return (progress.videos[vidId] && progress.videos[vidId].pct) || 0; }
   function isLectureDone(unitId) { return !!progress.lectures[unitId]; }
   function isLabDone(unitId) { return !!progress.labs[unitId]; }
+  function getOjRecord(pid) { return (progress.oj && progress.oj[pid]) || null; }
+  function isOjDone(pid) { return !!(progress.oj && progress.oj[pid] && progress.oj[pid].done); }
 
   function getUnitStats(unit) {
-    let total = unit.videos.length + 2; // videos + lecture + lab
+    const vids = unit.videos || [];
+    let total = vids.length + 1 + (unit.lab ? 1 : 0); // videos + lecture + optional lab
     let done = 0;
-    unit.videos.forEach((v) => { if (isVideoDone(v.id)) done++; });
+    vids.forEach((v) => { if (isVideoDone(v.id)) done++; });
     if (isLectureDone(unit.id)) done++;
-    if (isLabDone(unit.id)) done++;
+    if (unit.lab && isLabDone(unit.id)) done++;
     return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
   }
 
   function getChapterStats(ch) {
-    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, labsDone = 0;
+    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, labsDone = 0, labsTotal = 0, ojDone = 0, ojTotal = 0;
     ch.units.forEach((u) => {
+      const vids = u.videos || [];
       const s = getUnitStats(u);
       total += s.total;
       done += s.done;
-      vidsTotal += u.videos.length;
-      u.videos.forEach((v) => { if (isVideoDone(v.id)) vidsDone++; });
-      if (isLabDone(u.id)) labsDone++;
+      vidsTotal += vids.length;
+      vids.forEach((v) => { if (isVideoDone(v.id)) vidsDone++; });
+      if (u.lab) {
+        labsTotal++;
+        if (isLabDone(u.id)) labsDone++;
+      }
+    });
+    (ch.ojProblems || []).forEach((p) => {
+      ojTotal++;
+      total++;
+      if (isOjDone(p.id)) {
+        ojDone++;
+        done++;
+      }
     });
     return {
       done, total,
       pct: total ? Math.round((done / total) * 100) : 0,
       vidsDone, vidsTotal,
-      labsDone, labsTotal: ch.units.length,
+      labsDone, labsTotal,
+      ojDone, ojTotal,
     };
   }
 
@@ -133,11 +159,16 @@
     const list = [];
     DATA.chapters.forEach((ch) => {
       ch.units.forEach((u) => {
-        u.videos.forEach((v) => {
-          list.push({ chId: ch.id, unitId: u.id, itemType: 'video', videoId: v.id });
+        (u.videos || []).forEach((v) => {
+          list.push({ chId: ch.id, unitId: u.id, itemType: 'video', videoId: v.id, ojId: '' });
         });
-        list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '' });
-        list.push({ chId: ch.id, unitId: u.id, itemType: 'lab', videoId: '' });
+        list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', ojId: '' });
+        if (u.lab) {
+          list.push({ chId: ch.id, unitId: u.id, itemType: 'lab', videoId: '', ojId: '' });
+        }
+      });
+      (ch.ojProblems || []).forEach((p) => {
+        list.push({ chId: ch.id, unitId: '__oj__', itemType: 'oj', videoId: '', ojId: p.id });
       });
     });
     return list;
@@ -148,9 +179,10 @@
     return FLAT_ITEMS.findIndex(
       (it) =>
         it.chId === state.chId &&
-        it.unitId === state.unitId &&
         it.itemType === state.itemType &&
-        (state.itemType !== 'video' || it.videoId === state.videoId)
+        (state.itemType === 'oj'
+          ? it.ojId === state.ojId
+          : it.unitId === state.unitId && (state.itemType !== 'video' || it.videoId === state.videoId))
     );
   }
 
@@ -163,11 +195,21 @@
     const u = getUnit();
     return u.videos.find((v) => v.id === state.videoId) || u.videos[0];
   }
+  function getOjProblem() {
+    const ch = getChapter();
+    const list = ch.ojProblems || [];
+    return list.find((p) => p.id === state.ojId) || list[0] || null;
+  }
 
   // ===== Hash Routing =====
   function syncHash() {
-    const parts = [state.chId, state.unitId, state.itemType];
-    if (state.itemType === 'video' && state.videoId) parts.push(state.videoId);
+    let parts;
+    if (state.itemType === 'oj') {
+      parts = [state.chId, 'oj', state.ojId];
+    } else {
+      parts = [state.chId, state.unitId, state.itemType];
+      if (state.itemType === 'video' && state.videoId) parts.push(state.videoId);
+    }
     const nextHash = '#' + parts.join('/');
     if (window.location.hash !== nextHash) {
       history.replaceState(null, '', nextHash);
@@ -177,20 +219,35 @@
   function restoreFromHash() {
     const raw = window.location.hash.replace(/^#/, '');
     if (!raw) return;
-    const [chId, unitId, itemType, videoId] = raw.split('/');
+    const [chId, seg2, seg3, seg4] = raw.split('/');
     const ch = DATA.chapters.find((c) => c.id === chId);
     if (!ch) return;
     state.chId = ch.id;
-    const u = ch.units.find((x) => x.id === unitId) || ch.units[0];
-    state.unitId = u.id;
-    state.openUnits.add(u.id);
-    if (itemType === 'lecture' || itemType === 'lab') {
-      state.itemType = itemType;
+    if (seg2 === 'oj' && ch.ojProblems && ch.ojProblems.length) {
+      const p = ch.ojProblems.find((x) => x.id === seg3) || ch.ojProblems[0];
+      state.itemType = 'oj';
+      state.unitId = '__oj__';
+      state.ojId = p.id;
       state.videoId = '';
-    } else {
+      state.openUnits.clear();
+      state.openUnits.add('__oj__' + ch.id);
+      return;
+    }
+    const u = ch.units.find((x) => x.id === seg2) || ch.units[0];
+    state.unitId = u.id;
+    state.ojId = '';
+    state.openUnits.clear();
+    state.openUnits.add(u.id);
+    if (seg3 === 'lecture' || (seg3 === 'lab' && u.lab)) {
+      state.itemType = seg3;
+      state.videoId = '';
+    } else if (u.videos && u.videos.length > 0) {
       state.itemType = 'video';
-      const v = u.videos.find((x) => x.id === videoId) || u.videos[0];
+      const v = u.videos.find((x) => x.id === seg4) || u.videos[0];
       state.videoId = v ? v.id : '';
+    } else {
+      state.itemType = 'lecture';
+      state.videoId = '';
     }
   }
 
@@ -223,15 +280,15 @@
     const ch = getChapter();
     const st = getChapterStats(ch);
 
-    document.getElementById('sbChBadge').textContent = `${ch.num} · ${ch.units.length} 單元`;
+    document.getElementById('sbChBadge').textContent = `${ch.num} · ${ch.units.length} 單元${st.ojTotal ? ` · ${st.ojTotal} 作業` : ''}`;
     document.getElementById('sbChTitle').textContent = ch.title;
     document.getElementById('sbProgressText').textContent =
-      `影片 ${st.vidsDone}/${st.vidsTotal} · Lab ${st.labsDone}/${st.labsTotal}`;
+      `影片 ${st.vidsDone}/${st.vidsTotal} · Lab ${st.labsDone}/${st.labsTotal}${st.ojTotal ? ` · 作業 ${st.ojDone}/${st.ojTotal}` : ''}`;
     document.getElementById('sbProgressPct').textContent = `${st.pct}%`;
     document.getElementById('sbBarFill').style.width = `${st.pct}%`;
 
     const listEl = document.getElementById('sbList');
-    listEl.innerHTML = ch.units.map((u) => {
+    const unitGroupsHtml = ch.units.map((u) => {
       const ust = getUnitStats(u);
       const isOpen = state.openUnits.has(u.id);
       const vidRows = u.videos.map((v) => {
@@ -254,6 +311,16 @@
       const lecIcon = isLectureDone(u.id) ? '✅' : '○';
       const labActive = state.itemType === 'lab' && state.unitId === u.id;
       const labIcon = isLabDone(u.id) ? '✅' : '○';
+      const labRow = u.lab
+        ? `
+            <button type="button" class="nav-item ${labActive ? 'active' : ''}"
+              data-nav="lab" data-unit="${u.id}">
+              <span class="nav-status">${labIcon}</span>
+              <span class="nav-type">🧪</span>
+              <span class="nav-label">${escapeHtml(u.lab.title)}</span>
+              <span class="nav-meta">Lab</span>
+            </button>`
+        : '';
 
       return `
         <div class="unit-group ${isOpen ? 'open' : ''}" data-unit-group="${u.id}">
@@ -272,20 +339,53 @@
               data-nav="lecture" data-unit="${u.id}">
               <span class="nav-status">${lecIcon}</span>
               <span class="nav-type">📖</span>
-              <span class="nav-label">單元講義與重點</span>
+              <span class="nav-label">${escapeHtml(u.lectureLabel || '單元講義與重點')}</span>
               <span class="nav-meta">講義</span>
             </button>
-            <button type="button" class="nav-item ${labActive ? 'active' : ''}"
-              data-nav="lab" data-unit="${u.id}">
-              <span class="nav-status">${labIcon}</span>
-              <span class="nav-type">🧪</span>
-              <span class="nav-label">${escapeHtml(u.lab.title)}</span>
-              <span class="nav-meta">Lab</span>
-            </button>
+            ${labRow}
           </div>
         </div>
       `;
     }).join('');
+
+    let ojGroupHtml = '';
+    if (ch.ojProblems && ch.ojProblems.length > 0) {
+      const ojGroupKey = '__oj__' + ch.id;
+      const ojOpen = state.openUnits.has(ojGroupKey);
+      const ojRows = ch.ojProblems.map((p) => {
+        const active = state.itemType === 'oj' && state.ojId === p.id;
+        const rec = getOjRecord(p.id);
+        const done = isOjDone(p.id);
+        const icon = done ? '✅' : rec ? '◐' : '○';
+        const meta = rec ? `${rec.bestScore}分` : 'OJ';
+        return `
+          <button type="button" class="nav-item ${active ? 'active' : ''}"
+            data-nav="oj" data-oj="${p.id}" title="${escapeHtml(p.code + ' ' + p.title)}">
+            <span class="nav-status">${icon}</span>
+            <span class="nav-type">📝</span>
+            <span class="nav-label">${escapeHtml(p.code + ' ' + p.title)}</span>
+            <span class="nav-meta">${meta}</span>
+          </button>
+        `;
+      }).join('');
+      ojGroupHtml = `
+        <div class="unit-group ${ojOpen ? 'open' : ''}" data-unit-group="${ojGroupKey}">
+          <button type="button" class="unit-head oj-group-head" data-toggle-unit="${ojGroupKey}">
+            <div class="unit-head-left">
+              <span class="unit-code oj-code">OJ</span>
+              <span class="unit-name">線上作業（Online Judge）</span>
+            </div>
+            <span class="unit-stat ${st.ojDone === st.ojTotal ? 'done' : ''}">
+              ${st.ojDone === st.ojTotal ? '✓' : `${st.ojDone}/${st.ojTotal}`}
+            </span>
+          </button>
+          <div class="unit-items">
+            ${ojRows}
+          </div>
+        </div>
+      `;
+    }
+    listEl.innerHTML = unitGroupsHtml + ojGroupHtml;
   }
 
   // ===== Render Main Workspace =====
@@ -317,22 +417,39 @@
     } else if (state.itemType === 'lecture') {
       itemTitle = `📖 ${u.code} 單元講義`;
       isDone = isLectureDone(u.id);
+    } else if (state.itemType === 'oj') {
+      const p = getOjProblem();
+      itemTitle = `📝 ${p.code} ${p.title}`;
+      isDone = isOjDone(p.id);
     } else {
       itemTitle = `🧪 ${u.lab.title}`;
       isDone = isLabDone(u.id);
     }
 
-    bc.innerHTML = `
-      <span>${ch.num}</span>
-      <span>›</span>
-      <span>${u.code} ${escapeHtml(u.title)}</span>
-      <span>›</span>
-      <strong>${escapeHtml(itemTitle)}</strong>
-    `;
+    if (state.itemType === 'oj') {
+      bc.innerHTML = `
+        <span>${ch.num}</span>
+        <span>›</span>
+        <span>線上作業（Online Judge）</span>
+        <span>›</span>
+        <strong>${escapeHtml(itemTitle)}</strong>
+      `;
+    } else {
+      bc.innerHTML = `
+        <span>${ch.num}</span>
+        <span>›</span>
+        <span>${u.code} ${escapeHtml(u.title)}</span>
+        <span>›</span>
+        <strong>${escapeHtml(itemTitle)}</strong>
+      `;
+    }
 
     const statusBtn = document.getElementById('wsStatusBtn');
     statusBtn.className = `status-pill ${isDone ? 'done' : ''}`;
-    statusBtn.textContent = isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）';
+    statusBtn.textContent =
+      state.itemType === 'oj'
+        ? (isDone ? '✅ 已通過 (AC)' : '○ 尚未全部通過')
+        : (isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）');
 
     document.getElementById('btnPrev').disabled = idx <= 0;
     document.getElementById('btnNext').disabled = idx < 0 || idx >= FLAT_ITEMS.length - 1;
@@ -344,6 +461,8 @@
       renderVideoView(bodyEl, u, getVideo());
     } else if (state.itemType === 'lecture') {
       renderLectureView(bodyEl, u);
+    } else if (state.itemType === 'oj') {
+      renderOjView(bodyEl, getOjProblem());
     } else {
       renderLabView(bodyEl, u);
     }
@@ -374,12 +493,70 @@
 
   // ----- Video View -----
   function renderVideoView(container, u, v) {
+    const isPlaceholder = !!(v.placeholder || !v.youtubeId);
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
     const speedBtns = SPEED_OPTIONS.map((sp) => {
       const label = sp === 1 ? '1.0x' : `${sp}x`;
       return `<button type="button" class="speed-btn ${state.playbackRate === sp ? 'active' : ''}" data-set-speed="${sp}">${label}</button>`;
     }).join('');
+
+    if (!u.lab && state.videoSubTab === 'lab-preview') {
+      state.videoSubTab = 'lecture';
+    }
+    if (isPlaceholder && state.videoSubTab === 'transcript') {
+      state.videoSubTab = 'lecture';
+    }
+    const labJumpBtnHtml = u.lab
+      ? `<button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab</button>`
+      : '';
+    const labPreviewTabHtml = u.lab
+      ? `<button type="button" class="sub-tab ${state.videoSubTab === 'lab-preview' ? 'active' : ''}" data-subtab="lab-preview">🧪 本單元 Lab 任務預覽</button>`
+      : '';
+
+    if (isPlaceholder) {
+      container.innerHTML = `
+        <div class="ws-container">
+          <div class="video-stage">
+            <div class="video-placeholder">
+              <div class="vp-badge">🎬 影片重拍製作中</div>
+              <h3>${escapeHtml(v.title)}</h3>
+              <p>${escapeHtml(v.placeholderNote || '老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個單元繼續學習！')}</p>
+              <div class="vp-actions">
+                <button type="button" class="btn primary" id="btnPlaceholderNext">前往下一個項目 →</button>
+                ${labJumpBtnHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="video-meta-bar">
+            <div>
+              <div class="video-title">${escapeHtml(v.title)}</div>
+              <div class="video-sub">狀態：重拍籌備中（佔位） · 可先閱讀下方講義或點擊右上角狀態切換</div>
+            </div>
+          </div>
+
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab ${state.videoSubTab === 'lecture' ? 'active' : ''}" data-subtab="lecture">📖 配合講義重點</button>
+            ${labPreviewTabHtml}
+          </div>
+
+          <div id="videoSubContent"></div>
+        </div>
+      `;
+      const nextBtn = document.getElementById('btnPlaceholderNext');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          const idx = getCurrentFlatIndex();
+          if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
+            const next = FLAT_ITEMS[idx + 1];
+            navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
+          }
+        });
+      }
+      renderVideoSubContent(u);
+      return;
+    }
 
     container.innerHTML = `
       <div class="ws-container">
@@ -405,7 +582,7 @@
             </button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab</button>
+            ${labJumpBtnHtml}
           </div>
         </div>
 
@@ -419,7 +596,7 @@
         <div class="sub-tabs">
           <button type="button" class="sub-tab ${state.videoSubTab === 'lecture' ? 'active' : ''}" data-subtab="lecture">📖 配合講義重點</button>
           <button type="button" class="sub-tab ${state.videoSubTab === 'transcript' ? 'active' : ''}" data-subtab="transcript">💬 互動逐字稿（點句跳轉）</button>
-          <button type="button" class="sub-tab ${state.videoSubTab === 'lab-preview' ? 'active' : ''}" data-subtab="lab-preview">🧪 本單元 Lab 任務預覽</button>
+          ${labPreviewTabHtml}
         </div>
 
         <div id="videoSubContent"></div>
@@ -469,7 +646,7 @@
           ${u.lectureHtml || '<p>本單元暫無額外講義內容。</p>'}
         </div>
       `;
-      enhanceCodeBlocks(el, u.id);
+      enhanceCodeBlocks(el, u.id, !!u.lab);
     } else if (state.videoSubTab === 'transcript') {
       const v = getVideo();
       const cues = getVideoCues(v.id);
@@ -644,6 +821,9 @@
 
   // ----- Lecture View -----
   function renderLectureView(container, u) {
+    const nextActionBtn = u.lab
+      ? `<button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab →</button>`
+      : `<button type="button" class="btn primary" id="btnLectureNext">繼續下一個項目 →</button>`;
     container.innerHTML = `
       <div class="ws-container">
         <div class="lecture-card lecture-prose" id="lectureProseWrap">
@@ -651,11 +831,21 @@
         </div>
         <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <span style="font-size:0.84rem;color:var(--subtle);">💡 停留閱讀 5 秒後將自動標記本單元講義為已完成</span>
-          <button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab →</button>
+          ${nextActionBtn}
         </div>
       </div>
     `;
-    enhanceCodeBlocks(document.getElementById('lectureProseWrap'), u.id);
+    const lecNext = document.getElementById('btnLectureNext');
+    if (lecNext) {
+      lecNext.addEventListener('click', () => {
+        const idx = getCurrentFlatIndex();
+        if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
+          const next = FLAT_ITEMS[idx + 1];
+          navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
+        }
+      });
+    }
+    enhanceCodeBlocks(document.getElementById('lectureProseWrap'), u.id, !!u.lab);
 
     if (!isLectureDone(u.id)) {
       lectureReadTimer = setTimeout(() => {
@@ -673,7 +863,7 @@
   }
 
   // Enhance <pre><code> blocks inside lecture prose with Copy & "Run in Online Lab" buttons
-  function enhanceCodeBlocks(rootEl, unitId) {
+  function enhanceCodeBlocks(rootEl, unitId, hasLab = true) {
     if (!rootEl) return;
     rootEl.querySelectorAll('pre').forEach((pre) => {
       if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
@@ -686,7 +876,7 @@
           <span>python</span>
           <div class="code-toolbar-btns">
             <button type="button" class="code-mini-btn" data-copy-code>📋 複製</button>
-            <button type="button" class="code-mini-btn" data-try-code="${unitId}">▶ 在線上 Lab 試跑</button>
+            ${hasLab ? `<button type="button" class="code-mini-btn" data-try-code="${unitId}">▶ 在線上 Lab 試跑</button>` : ''}
           </div>
         </div>
       `;
@@ -698,10 +888,13 @@
         e.currentTarget.textContent = '✅ 已複製';
         setTimeout(() => { e.currentTarget.textContent = '📋 複製'; }, 1400);
       });
-      wrap.querySelector('[data-try-code]').addEventListener('click', () => {
-        state.customLabCode = rawCode.trim() + '\n';
-        navigateTo(state.chId, unitId, 'lab', '');
-      });
+      const tryBtn = wrap.querySelector('[data-try-code]');
+      if (tryBtn) {
+        tryBtn.addEventListener('click', () => {
+          state.customLabCode = rawCode.trim() + '\n';
+          navigateTo(state.chId, unitId, 'lab', '');
+        });
+      }
     });
   }
 
@@ -871,13 +1064,430 @@
     }
   }
 
+  // ===== Online Judge (Web Worker Pyodide, Option A: Public + Hidden Tests) =====
+  function decodeB64Utf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function normalizeOjOutput(str) {
+    return String(str || '')
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+$/, ''))
+      .join('\n')
+      .trim();
+  }
+
+  function getOjWorker() {
+    if (!ojWorker) {
+      ojWorker = new Worker('./assets/py-oj-worker.js?v=20261222c');
+      ojWorker.onmessage = (ev) => {
+        const msg = ev.data || {};
+        if (msg.type === 'status') {
+          const stEl = document.getElementById('ojEngineStatus');
+          if (stEl) stEl.textContent = msg.message;
+        } else if (msg.type === 'case_result') {
+          const p = ojPending.get(msg.reqId);
+          if (p) {
+            clearTimeout(p.timer);
+            ojPending.delete(msg.reqId);
+            p.resolve(msg.result);
+          }
+        }
+      };
+      ojWorker.onerror = (err) => {
+        ojPending.forEach((p) => {
+          clearTimeout(p.timer);
+          p.resolve({ ok: false, stdout: '', stderr: '', error: String(err.message || err) });
+        });
+        ojPending.clear();
+      };
+    }
+    return ojWorker;
+  }
+
+  function runOjCaseWithTimeout(code, stdin) {
+    return new Promise((resolve) => {
+      const worker = getOjWorker();
+      const reqId = ++ojReqSeq;
+      // First load needs longer timeout for downloading Pyodide WASM; subsequent runs use 4s TLE
+      const timeoutMs = window._ojWorkerWarmed ? OJ_TIMEOUT_MS : 25000;
+      const timer = setTimeout(() => {
+        ojPending.delete(reqId);
+        try { worker.terminate(); } catch {}
+        ojWorker = null;
+        window._ojWorkerWarmed = false;
+        resolve({
+          ok: false,
+          tle: true,
+          stdout: '',
+          stderr: '',
+          error: `執行時間超過 ${OJ_TIMEOUT_MS / 1000} 秒（TLE），請檢查是否有無窮迴圈或等待多餘的 input()。`,
+        });
+      }, timeoutMs);
+      ojPending.set(reqId, {
+        timer,
+        resolve: (res) => {
+          window._ojWorkerWarmed = true;
+          resolve(res);
+        },
+      });
+      worker.postMessage({ type: 'run_case', reqId, code, stdin });
+    });
+  }
+
+  function evaluateCaseResult(res, expectedOutput) {
+    if (res.tle) return { status: 'TLE', label: '⏱️ TLE（執行逾時）', cls: 'tle' };
+    if (!res.ok) return { status: 'RE', label: '⚠️ RE（執行錯誤）', cls: 're' };
+    const actualNorm = normalizeOjOutput(res.stdout);
+    const expNorm = normalizeOjOutput(expectedOutput);
+    if (actualNorm === expNorm) {
+      return { status: 'AC', label: '✅ AC（通過）', cls: 'ac' };
+    }
+    return { status: 'WA', label: '❌ WA（輸出不符）', cls: 'wa' };
+  }
+
+  function renderOjView(container, p) {
+    if (!p) {
+      container.innerHTML = '<div class="ws-container"><div class="lecture-card">找不到作業題目。</div></div>';
+      return;
+    }
+    const rec = getOjRecord(p.id);
+    const draftKey = `nlh_py_oj_draft_${getScope()}_${p.id}`;
+    const savedDraft = localStorage.getItem(draftKey);
+    const initialCode = savedDraft != null ? savedDraft : (rec && rec.code) ? rec.code : p.starterCode;
+    const tagsHtml = (p.tags || []).map((t) => `<span class="oj-tag">${escapeHtml(t)}</span>`).join('');
+    const scoreBadgeHtml = rec
+      ? `<span class="oj-badge ${rec.done ? 'score-ac' : 'score-wa'}">${rec.done ? '✅ 已通過 AC' : `最高 ${rec.bestScore} 分`} · 已提交 ${rec.attempts || 1} 次</span>`
+      : `<span class="oj-badge">○ 尚未提交</span>`;
+
+    const samplesHtml = (p.publicTests || []).map((t, i) => `
+      <div class="oj-sample-card">
+        <div class="oj-sample-head">
+          <span>公開範例測資 #${i + 1}</span>
+          <button type="button" class="code-mini-btn" data-fill-sample="${i}">⌨️ 帶入自訂輸入</button>
+        </div>
+        <div class="oj-sample-grid">
+          <div class="oj-sample-col">
+            <div class="lbl">輸入 (stdin)</div>
+            <pre>${escapeHtml(t.input.trimEnd())}</pre>
+          </div>
+          <div class="oj-sample-col">
+            <div class="lbl">預期輸出 (stdout)</div>
+            <pre>${escapeHtml(t.output)}</pre>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="ws-container" style="max-width:1160px;">
+        <div class="oj-layout">
+          <div class="oj-brief">
+            <div class="oj-badges">
+              <span class="oj-badge">📝 ${escapeHtml(p.code)}</span>
+              <span class="oj-badge diff">${escapeHtml(p.difficulty || '練習')}</span>
+              ${scoreBadgeHtml}
+            </div>
+            <h2>${escapeHtml(p.title)}</h2>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">${tagsHtml}</div>
+            <div class="oj-desc">${p.description}</div>
+
+            <div class="oj-samples">
+              ${samplesHtml}
+            </div>
+
+            <div style="font-size:0.78rem;color:var(--subtle);margin-top:12px;">
+              🔒 本題包含 <strong>${(p.publicTests || []).length} 組公開測資</strong> ＋ <strong>${(p.hiddenTests || []).length} 組隱藏測資</strong>（每組配分相同，全部通過即為 AC）。
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button type="button" class="btn" id="btnOjHint">💡 顯示解題提示</button>
+              <button type="button" class="btn" id="btnOjReset">↺ 重設起始程式</button>
+            </div>
+            <div class="lab-hint-box" id="ojHintBox">
+              <strong>💡 提示：</strong>${escapeHtml(p.hint || '')}
+            </div>
+          </div>
+
+          <div class="lab-ide">
+            <div class="ide-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn primary" id="btnOjSelfTest" title="執行所有公開測資檢查程式（不計入提交次數）">▶ 自我測試（公開測資）</button>
+                <button type="button" class="btn oj-submit-btn" id="btnOjSubmit" title="以公開＋隱藏測資正式評分並紀錄成績">📤 正式提交（公開＋隱藏）</button>
+              </div>
+              <span class="ide-status" id="ojEngineStatus">
+                ${window._ojWorkerWarmed ? '⚡ 評測引擎就緒（Web Worker）' : '⏳ 首次測試將載入 Python 評測引擎'}
+              </span>
+            </div>
+
+            <textarea id="ojEditor" class="ide-editor" style="min-height:290px;" spellcheck="false"></textarea>
+
+            <div class="oj-panel-tabs">
+              <button type="button" class="oj-tab-btn ${state.ojPanelTab === 'results' ? 'active' : ''}" data-oj-tab="results">📋 評測結果</button>
+              <button type="button" class="oj-tab-btn ${state.ojPanelTab === 'custom' ? 'active' : ''}" data-oj-tab="custom">⌨️ 自訂輸入測試</button>
+            </div>
+
+            <div id="ojPanelResults" class="oj-results-body" style="display:${state.ojPanelTab === 'results' ? 'block' : 'none'};">
+              ${
+                rec
+                  ? `<div class="oj-summary-banner ${rec.done ? 'ac' : 'wa'}">
+                      <span>上次提交結果：${rec.verdict}（${rec.lastScore} 分，最高 ${rec.bestScore} 分 · 共提交 ${rec.attempts || 1} 次）</span>
+                      <span style="font-size:0.76rem;opacity:0.85;">${rec.cloudSynced ? '☁️ 已同步至班級雲端' : '💾 已暫存本機'}</span>
+                    </div>`
+                  : `<div style="color:var(--subtle);font-size:0.86rem;padding:8px 0;">
+                      👉 先按「<strong>▶ 自我測試（公開測資）</strong>」確認輸出格式與計算邏輯無誤，再按「<strong>📤 正式提交</strong>」接受公開＋隱藏測資完整評分！
+                    </div>`
+              }
+            </div>
+
+            <div id="ojPanelCustom" class="oj-results-body" style="display:${state.ojPanelTab === 'custom' ? 'block' : 'none'};">
+              <div class="oj-custom-wrap">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:0.8rem;font-weight:800;color:var(--muted);">自訂輸入資料 (stdin，每行對應一次 input())：</span>
+                  <button type="button" class="btn primary" id="btnOjRunCustom" style="padding:4px 12px;font-size:0.8rem;">▶ 用自訂輸入執行</button>
+                </div>
+                <textarea id="ojCustomInput" class="oj-custom-input" placeholder="輸入測試資料...">${escapeHtml((p.publicTests[0] && p.publicTests[0].input) || '')}</textarea>
+                <div id="ojCustomOutput" class="ide-console" style="min-height:80px;max-height:180px;">（按下「▶ 用自訂輸入執行」查看程式輸出）</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const editor = document.getElementById('ojEditor');
+    editor.value = initialCode;
+
+    editor.addEventListener('input', () => {
+      try { localStorage.setItem(draftKey, editor.value); } catch {}
+    });
+
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = editor.selectionStart, end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, s) + '    ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = s + 4;
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runOjSuite(p, false);
+      }
+    });
+
+    container.querySelectorAll('[data-oj-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ojPanelTab = btn.getAttribute('data-oj-tab');
+        container.querySelectorAll('[data-oj-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.getElementById('ojPanelResults').style.display = state.ojPanelTab === 'results' ? 'block' : 'none';
+        document.getElementById('ojPanelCustom').style.display = state.ojPanelTab === 'custom' ? 'block' : 'none';
+      });
+    });
+
+    container.querySelectorAll('[data-fill-sample]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-fill-sample')) || 0;
+        const sample = p.publicTests[i];
+        if (!sample) return;
+        document.getElementById('ojCustomInput').value = sample.input;
+        state.ojPanelTab = 'custom';
+        container.querySelectorAll('[data-oj-tab]').forEach((b) =>
+          b.classList.toggle('active', b.getAttribute('data-oj-tab') === 'custom')
+        );
+        document.getElementById('ojPanelResults').style.display = 'none';
+        document.getElementById('ojPanelCustom').style.display = 'block';
+      });
+    });
+
+    document.getElementById('btnOjHint').addEventListener('click', () => {
+      document.getElementById('ojHintBox').classList.toggle('show');
+    });
+    document.getElementById('btnOjReset').addEventListener('click', () => {
+      editor.value = p.starterCode;
+      try { localStorage.removeItem(draftKey); } catch {}
+    });
+    document.getElementById('btnOjSelfTest').addEventListener('click', () => runOjSuite(p, false));
+    document.getElementById('btnOjSubmit').addEventListener('click', () => runOjSuite(p, true));
+    document.getElementById('btnOjRunCustom').addEventListener('click', async () => {
+      const btn = document.getElementById('btnOjRunCustom');
+      const outEl = document.getElementById('ojCustomOutput');
+      const customIn = document.getElementById('ojCustomInput').value;
+      btn.disabled = true;
+      outEl.className = 'ide-console';
+      outEl.textContent = '執行中...';
+      const res = await runOjCaseWithTimeout(editor.value, customIn);
+      if (res.ok) {
+        outEl.textContent = res.stdout || '（程式執行完成，無輸出）';
+      } else {
+        outEl.className = 'ide-console err';
+        outEl.textContent = (res.stdout ? res.stdout + '\n' : '') + (res.error || res.stderr || '執行錯誤');
+      }
+      btn.disabled = false;
+    });
+  }
+
+  async function runOjSuite(p, isOfficialSubmit) {
+    const code = document.getElementById('ojEditor').value;
+    const btnSelf = document.getElementById('btnOjSelfTest');
+    const btnSub = document.getElementById('btnOjSubmit');
+    const resPanel = document.getElementById('ojPanelResults');
+
+    // Switch to results tab
+    state.ojPanelTab = 'results';
+    document.querySelectorAll('[data-oj-tab]').forEach((b) =>
+      b.classList.toggle('active', b.getAttribute('data-oj-tab') === 'results')
+    );
+    resPanel.style.display = 'block';
+    document.getElementById('ojPanelCustom').style.display = 'none';
+
+    btnSelf.disabled = true;
+    btnSub.disabled = true;
+    resPanel.innerHTML = `<div style="padding:10px 0;font-weight:700;color:var(--accent);">⏳ ${isOfficialSubmit ? '正在執行公開＋隱藏測資正式評分...' : '正在執行公開測資自我測試...'}</div>`;
+
+    const publicResults = [];
+    for (let i = 0; i < (p.publicTests || []).length; i++) {
+      const tc = p.publicTests[i];
+      const raw = await runOjCaseWithTimeout(code, tc.input);
+      const ev = evaluateCaseResult(raw, tc.output);
+      publicResults.push({ idx: i + 1, tc, raw, ev });
+    }
+
+    const hiddenResults = [];
+    if (isOfficialSubmit) {
+      for (let i = 0; i < (p.hiddenTests || []).length; i++) {
+        const ht = p.hiddenTests[i];
+        const inp = decodeB64Utf8(ht.inputB64);
+        const exp = decodeB64Utf8(ht.outputB64);
+        const raw = await runOjCaseWithTimeout(code, inp);
+        const ev = evaluateCaseResult(raw, exp);
+        hiddenResults.push({ idx: i + 1, ev });
+      }
+    }
+
+    const pubPassed = publicResults.filter((r) => r.ev.status === 'AC').length;
+    const pubTotal = publicResults.length;
+    const hidPassed = hiddenResults.filter((r) => r.ev.status === 'AC').length;
+    const hidTotal = hiddenResults.length;
+
+    let bannerHtml = '';
+    if (!isOfficialSubmit) {
+      const allPubOk = pubPassed === pubTotal;
+      bannerHtml = `
+        <div class="oj-summary-banner ${allPubOk ? 'ac' : 'wa'}">
+          <span>${allPubOk ? '🎉 公開測資全部通過！可以按下「📤 正式提交」進行完整評分。' : `🧪 自我測試完成：公開測資通過 ${pubPassed} / ${pubTotal} 組`}</span>
+          <span style="font-size:0.76rem;opacity:0.85;">自我測試模式（未提交）</span>
+        </div>
+      `;
+    } else {
+      const totalPassed = pubPassed + hidPassed;
+      const totalCases = pubTotal + hidTotal;
+      const score = totalCases ? Math.round((totalPassed / totalCases) * 100) : 0;
+      const allPassed = totalPassed === totalCases;
+      const firstFail = [...publicResults, ...hiddenResults].find((r) => r.ev.status !== 'AC');
+      const verdict = allPassed ? 'AC' : (firstFail ? firstFail.ev.status : 'WA');
+
+      const prev = getOjRecord(p.id) || {};
+      const attempts = (prev.attempts || 0) + 1;
+      const bestScore = Math.max(prev.bestScore || 0, score);
+      let cloudSynced = false;
+
+      if (window.OLearnCloud && typeof window.OLearnCloud.submitCodingAssignment === 'function') {
+        try {
+          const syncRes = await window.OLearnCloud.submitCodingAssignment(p.id, {
+            code,
+            verdict,
+            score,
+            passedCount: totalPassed,
+            totalCount: totalCases,
+            publicPassed: pubPassed,
+            publicTotal: pubTotal,
+            hiddenPassed: hidPassed,
+            hiddenTotal: hidTotal,
+          });
+          cloudSynced = !!(syncRes && syncRes.synced);
+        } catch (err) {
+          console.warn('[LearnApp] OJ cloud sync failed:', err);
+        }
+      }
+
+      progress.oj[p.id] = {
+        done: prev.done || allPassed,
+        bestScore,
+        lastScore: score,
+        verdict,
+        code,
+        attempts,
+        submittedAt: Date.now(),
+        cloudSynced,
+      };
+      saveProgress();
+      renderTopbar();
+      renderSidebar();
+
+      const statusBtn = document.getElementById('wsStatusBtn');
+      const isNowDone = isOjDone(p.id);
+      statusBtn.className = `status-pill ${isNowDone ? 'done' : ''}`;
+      statusBtn.textContent = isNowDone ? '✅ 已通過 (AC)' : '○ 尚未全部通過';
+
+      bannerHtml = `
+        <div class="oj-summary-banner ${allPassed ? 'ac' : verdict === 'WA' ? 'wa' : 'err'}">
+          <span>${allPassed ? '🏆 Accepted (AC)！全部測資通過' : `📤 已提交：${verdict}（通過 ${totalPassed}/${totalCases} 組）`} · 本次 ${score} 分（最高 ${bestScore} 分）</span>
+          <span style="font-size:0.76rem;opacity:0.9;">${cloudSynced ? '☁️ 已同步至班級雲端' : '💾 已儲存在本機（登入並加入班級可同步雲端）'}</span>
+        </div>
+      `;
+    }
+
+    const pubCardsHtml = publicResults.map((r) => {
+      const actualText = r.raw.ok
+        ? (r.raw.stdout || '（無輸出）')
+        : (r.raw.error || r.raw.stderr || '執行錯誤');
+      return `
+        <div class="oj-case-item ${r.ev.cls}">
+          <div class="oj-case-head">
+            <span>公開測資 #${r.idx}</span>
+            <span>${r.ev.label}</span>
+          </div>
+          <div class="oj-case-diff">
+            <div class="oj-case-box"><div class="lbl">輸入</div><pre>${escapeHtml(r.tc.input.trimEnd())}</pre></div>
+            <div class="oj-case-box"><div class="lbl">預期輸出</div><pre>${escapeHtml(r.tc.output)}</pre></div>
+            <div class="oj-case-box"><div class="lbl">你的輸出</div><pre>${escapeHtml(actualText.trimEnd())}</pre></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const hidSectionHtml = isOfficialSubmit
+      ? `
+        <div style="margin-top:12px;">
+          <div style="font-size:0.8rem;font-weight:800;color:var(--muted);">🔒 隱藏測資評測結果（${hidPassed}/${hidTotal} 通過，不公開測資內容）：</div>
+          <div class="oj-hidden-grid">
+            ${hiddenResults.map((r) => `<span class="oj-hidden-pill ${r.ev.cls}">隱藏測資 #${r.idx}：${r.ev.label}</span>`).join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+    resPanel.innerHTML = `${bannerHtml}<div class="oj-case-list">${pubCardsHtml}</div>${hidSectionHtml}`;
+    btnSelf.disabled = false;
+    btnSub.disabled = false;
+  }
+
   // ===== Navigation Helper =====
-  function navigateTo(chId, unitId, itemType, videoId) {
+  function navigateTo(chId, unitId, itemType, videoId, ojId) {
     state.chId = chId;
     state.unitId = unitId;
     state.itemType = itemType;
     state.videoId = videoId || '';
-    state.openUnits.add(unitId);
+    state.ojId = ojId || '';
+    state.openUnits.clear();
+    if (itemType === 'oj') {
+      state.openUnits.add('__oj__' + chId);
+    } else {
+      state.openUnits.add(unitId);
+    }
     syncHash();
     renderTopbar();
     renderSidebar();
@@ -895,7 +1505,11 @@
       const ch = DATA.chapters.find((c) => c.id === chBtn.getAttribute('data-select-ch'));
       if (ch) {
         const u = ch.units[0];
-        navigateTo(ch.id, u.id, 'video', u.videos[0]?.id || '');
+        if (u.videos && u.videos.length > 0) {
+          navigateTo(ch.id, u.id, 'video', u.videos[0].id);
+        } else {
+          navigateTo(ch.id, u.id, 'lecture', '');
+        }
       }
       return;
     }
@@ -903,8 +1517,12 @@
     const togUnit = e.target.closest('[data-toggle-unit]');
     if (togUnit) {
       const uid = togUnit.getAttribute('data-toggle-unit');
-      if (state.openUnits.has(uid)) state.openUnits.delete(uid);
-      else state.openUnits.add(uid);
+      if (state.openUnits.has(uid)) {
+        state.openUnits.delete(uid);
+      } else {
+        state.openUnits.clear();
+        state.openUnits.add(uid);
+      }
       renderSidebar();
       return;
     }
@@ -912,9 +1530,14 @@
     const navBtn = e.target.closest('[data-nav]');
     if (navBtn) {
       const type = navBtn.getAttribute('data-nav');
+      if (type === 'oj') {
+        const oid = navBtn.getAttribute('data-oj') || '';
+        navigateTo(state.chId, '__oj__', 'oj', '', oid);
+        return;
+      }
       const uid = navBtn.getAttribute('data-unit');
       const vid = navBtn.getAttribute('data-vid') || '';
-      navigateTo(state.chId, uid, type, vid);
+      navigateTo(state.chId, uid, type, vid, '');
       return;
     }
 
@@ -966,7 +1589,7 @@
     const idx = getCurrentFlatIndex();
     if (idx > 0) {
       const prev = FLAT_ITEMS[idx - 1];
-      navigateTo(prev.chId, prev.unitId, prev.itemType, prev.videoId);
+      navigateTo(prev.chId, prev.unitId, prev.itemType, prev.videoId, prev.ojId);
     }
   });
 
@@ -974,11 +1597,12 @@
     const idx = getCurrentFlatIndex();
     if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
       const next = FLAT_ITEMS[idx + 1];
-      navigateTo(next.chId, next.unitId, next.itemType, next.videoId);
+      navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
     }
   });
 
   document.getElementById('wsStatusBtn').addEventListener('click', () => {
+    if (state.itemType === 'oj') return; // OJ status is determined by submission verdict
     const u = getUnit();
     if (state.itemType === 'video') {
       const v = getVideo();

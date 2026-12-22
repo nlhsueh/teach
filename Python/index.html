@@ -128,9 +128,9 @@
         <a class="hero-cta" id="heroStartBtn" href="./learn.html">🚀 開始學習課程 →</a>
       </div>
       <div class="hero-stats">
-        <div class="stat-pill">📚 7 大核心章節 · 26 個單元</div>
+        <div class="stat-pill">📚 課程介紹 + 7 大核心章節 · 29 個單元</div>
         <div class="stat-pill">🎬 60 支教學影片 · 同步繁中字幕</div>
-        <div class="stat-pill">🧪 26 個瀏覽器線上 Python Lab</div>
+        <div class="stat-pill">🧪 27 個瀏覽器線上 Python Lab</div>
         <div class="stat-pill">☁️ 支援班級註冊與雲端進度同步</div>
       </div>
     </div>
@@ -178,9 +178,9 @@
     nlh·teach Python 與資料科學入門 · <a href="../index.html">返回 Teach 教學首頁</a> · <a href="./index_slides_backup.html">舊版互動簡報入口</a>
   </footer>
 
-  <script src="./course-config.js?v=20261222a"></script>
-  <script src="../assets/firebase-sync.js?v=20261222a"></script>
-  <script src="./data/course_data.js?v=20261222a"></script>
+  <script src="./course-config.js?v=20261222d"></script>
+  <script src="../assets/firebase-sync.js?v=20261222d"></script>
+  <script src="./data/course_data.js?v=20261222d"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
 
@@ -202,9 +202,9 @@
       try {
         const raw = localStorage.getItem('nlh_py_lms_progress_v1_' + getScope());
         const p = raw ? JSON.parse(raw) : {};
-        return { videos: p.videos || {}, lectures: p.lectures || {}, labs: p.labs || {} };
+        return { videos: p.videos || {}, lectures: p.lectures || {}, labs: p.labs || {}, oj: p.oj || {} };
       } catch {
-        return { videos: {}, lectures: {}, labs: {} };
+        return { videos: {}, lectures: {}, labs: {}, oj: {} };
       }
     }
 
@@ -218,48 +218,71 @@
       let firstUnfinishedHref = '';
 
       grid.innerHTML = DATA.chapters.map((ch) => {
-        let chTotal = 0, chDone = 0, chVids = 0, chVidsDone = 0, chLabsDone = 0;
+        let chTotal = 0, chDone = 0, chVids = 0, chVidsDone = 0, chLabsTotal = 0, chLabsDone = 0, chOjTotal = 0, chOjDone = 0;
         const unitChips = ch.units.map((u) => {
-          const uTotal = u.videos.length + 2;
+          const vids = u.videos || [];
+          const uTotal = vids.length + 1 + (u.lab ? 1 : 0);
           let uDone = 0;
-          u.videos.forEach((v) => {
+          vids.forEach((v) => {
             chVids++;
             if (prog.videos[v.id] && prog.videos[v.id].done) { uDone++; chVidsDone++; }
           });
           if (prog.lectures[u.id]) uDone++;
-          if (prog.labs[u.id]) { uDone++; chLabsDone++; }
+          if (u.lab) {
+            chLabsTotal++;
+            if (prog.labs[u.id]) { uDone++; chLabsDone++; }
+          }
           chTotal += uTotal;
           chDone += uDone;
 
-          const firstVid = u.videos[0] ? u.videos[0].id : '';
-          const href = `./learn.html#${ch.id}/${u.id}/video/${firstVid}`;
+          const firstVid = vids[0] ? vids[0].id : '';
+          const href = firstVid
+            ? `./learn.html#${ch.id}/${u.id}/video/${firstVid}`
+            : `./learn.html#${ch.id}/${u.id}/lecture`;
           if (!firstUnfinishedHref && uDone < uTotal) firstUnfinishedHref = href;
           const doneCls = uDone === uTotal ? ' done' : '';
           return `<a class="unit-chip${doneCls}" href="${href}">${uDone === uTotal ? '✓ ' : ''}${u.code} ${u.title}</a>`;
         }).join('');
 
+        let ojChipHtml = '';
+        if (ch.ojProblems && ch.ojProblems.length > 0) {
+          chOjTotal = ch.ojProblems.length;
+          ch.ojProblems.forEach((p) => {
+            if (prog.oj[p.id] && prog.oj[p.id].done) chOjDone++;
+          });
+          chTotal += chOjTotal;
+          chDone += chOjDone;
+          const ojHref = `./learn.html#${ch.id}/oj/${ch.ojProblems[0].id}`;
+          const ojDoneCls = chOjDone === chOjTotal ? ' done' : '';
+          ojChipHtml = `<a class="unit-chip${ojDoneCls}" style="${ojDoneCls ? '' : 'background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;'}" href="${ojHref}">📝 線上作業 OJ (${chOjDone}/${chOjTotal})</a>`;
+        }
+
         totalItems += chTotal;
         totalDone += chDone;
         const pct = chTotal ? Math.round((chDone / chTotal) * 100) : 0;
-        const chHref = `./learn.html#${ch.id}/${ch.units[0].id}/video/${ch.units[0].videos[0]?.id || ''}`;
+        const firstU = ch.units[0];
+        const firstUVid = firstU.videos && firstU.videos[0] ? firstU.videos[0].id : '';
+        const chHref = firstUVid
+          ? `./learn.html#${ch.id}/${firstU.id}/video/${firstUVid}`
+          : `./learn.html#${ch.id}/${firstU.id}/lecture`;
 
         return `
           <article class="unit-card">
             <div>
               <div class="unit-top">
                 <span class="unit-num">${ch.num}</span>
-                <span class="unit-meta">${ch.units.length} 單元 · ${chVids} 影片 · ${ch.units.length} Lab</span>
+                <span class="unit-meta">${ch.units.length} 單元 · ${chVids} 影片 · ${chLabsTotal} Lab${chOjTotal ? ` · ${chOjTotal} 作業` : ''}</span>
               </div>
               <h3>${ch.title.replace(/^Ch \d+[：:]\s*/, '')}</h3>
               <p class="unit-desc">${ch.desc}</p>
               <div class="ch-prog-wrap">
                 <div class="ch-prog-row">
-                  <span>影片 ${chVidsDone}/${chVids} · Lab ${chLabsDone}/${ch.units.length}</span>
+                  <span>影片 ${chVidsDone}/${chVids} · Lab ${chLabsDone}/${chLabsTotal}${chOjTotal ? ` · 作業 ${chOjDone}/${chOjTotal}` : ''}</span>
                   <span>${pct}%</span>
                 </div>
                 <div class="ch-prog-bar"><div class="ch-prog-fill" style="width:${pct}%"></div></div>
               </div>
-              <div class="tag-row">${unitChips}</div>
+              <div class="tag-row">${unitChips}${ojChipHtml}</div>
             </div>
             <div>
               <a class="btn-primary" href="${chHref}">${pct > 0 && pct < 100 ? '▶ 繼續 ' + ch.num + ' 學習' : '🚀 進入 ' + ch.num + ' 學習'}</a>

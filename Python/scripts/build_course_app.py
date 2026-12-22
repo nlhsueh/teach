@@ -4,12 +4,13 @@
 - Python/Legacy/Lecture/ch01_intro.md .. ch07_OOP.md (matching lecture content & diagrams)
 - Curated unit-level Online Python Labs (runnable in-browser via Pyodide)
 """
+import base64
 import json
 import re
 from pathlib import Path
 import markdown
 
-ROOT = Path("/Users/nick-mini-26/oTeach/Python")
+ROOT = Path(__file__).resolve().parent.parent
 YT_MAP_PATH = ROOT / "gPython" / "youtube_map.json"
 LECTURE_DIR = ROOT / "Legacy" / "Lecture"
 SRT_DIR = ROOT / "gPython" / "srt"
@@ -124,6 +125,17 @@ def build():
             "durationLabel": fmt_duration(v["dur_sec"]),
         }
 
+    def placeholder_vid(vid_id: str, title: str, note: str = "") -> dict:
+        return {
+            "id": vid_id,
+            "title": title,
+            "youtubeId": "",
+            "duration": 0,
+            "durationLabel": "重拍中",
+            "placeholder": True,
+            "placeholderNote": note or "老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個項目！",
+        }
+
     # Parse all 7 legacy lectures
     lec = {
         1: split_md_h2(LECTURE_DIR / "ch01_intro.md"),
@@ -135,7 +147,173 @@ def build():
         7: split_md_h2(LECTURE_DIR / "ch07_OOP.md"),
     }
 
+    ch00_u1_md = """## **0.1.1 課程目的：為什麼人人都能學 Python？**
+
+本課程為**面向所有跨領域學習者**設計的入門課程——無論你是否曾寫過程式、來自哪個科系或專業背景，都能從零開始建立完整的程式思維與資料分析能力。
+
+> 🎯 **核心學習目標**
+>
+> 1. **建立運算思維與邏輯拆解能力**：學會把日常與專業領域的複雜問題，拆解成電腦可逐步執行的清晰步驟。
+> 2. **掌握 Python 核心語法與實作能力**：從基本輸入輸出、變數型態、流程控制、集合物件、函式設計到物件導向（OOP）完整貫通。
+> 3. **銜接資料科學與真實世界實戰**：善用 `Pandas` 處理真實開放資料（如 YouBike、大專院校統計、台灣股價等），完成資料清理、統計分析與圖表繪製。
+
+---
+
+## **0.1.2 課程介紹與 7 章學習地圖**
+
+全課程在完成本單元「課程介紹」後，分為 **7 大核心章節（Ch 01–Ch 07）**，採循序漸進的模組化設計：
+
+| 章節 | 主題名稱 | 核心學習重點 | 代表實戰案例 |
+| :--- | :--- | :--- | :--- |
+| **Ch 01** | 導論與環境 | 資料科學概念、運算思維、Python 特色、IDLE / Colab / Anaconda | 第一支程式、Python 之禪 |
+| **Ch 02** | 變數與運算 | IPO 程式架構、資料型態、算術與字串運算、f-string、除錯與註解 | 溫度換算、BMI 計算 |
+| **Ch 03** | 流程控制 | `if / elif / else` 分支、`while` 與 `for` 迴圈、`break / continue` | 韓信點兵、猜數字、繪圖 |
+| **Ch 04** | 集合物件 | `List` 串列、`Tuple` 元組、`Set` 集合、`Dictionary` 字典 | 氣泡排序、iBike 開放資料 |
+| **Ch 05** | 函式與例外 | 模組化設計、參數傳遞、`lambda`、例外處理 `try / except` | 河內塔、井字遊戲、股價查詢 |
+| **Ch 06** | Pandas 資料分析 | DataFrame 操作、遺失值處理、資料表合併、資料視覺化 | 新北 YouBike 與大專學生分析 |
+| **Ch 07** | 物件導向 OOP | 類別與物件、封裝與 `@property`、特殊方法、繼承設計 | 物件導向系統架構實作 |
+
+---
+
+## **0.1.3 教材特色與評量機制**
+
+* **三合一整合體驗**：每一單元皆整合**教學影片（含繁中同步字幕）**、**重點講義**與**瀏覽器內建線上 Python Lab（免安裝即寫即跑）**。
+* **彈性自主節奏**：未登入訪客亦可自由瀏覽所有教材；加入開課班級後，系統將自動同步雲端進度，並提供階段性隨堂小考與**個人學習成就證書 PNG 下載**。
+"""
+
+    ch00_u2_md = """## **0.2.1 推薦的四步學習循環**
+
+為了讓學習效果最大化，建議每進入一個新單元時，依照以下四個步驟推進：
+
+1. **🎬 看影片建觀念**：先觀看單元教學影片，掌握老師講解的核心脈絡與範例推演（觀看達 **80%** 即自動標記完成）。
+2. **📖 讀講義補細節**：搭配講義檢視語法對照表、觀念圖解與避坑重點（停留閱讀 **5 秒** 自動標記完成）。
+3. **🧪 做 Lab 練手感**：進入該單元的線上 Python Lab，親手修改並執行程式碼，確認輸出符合預期並通過自動檢核。
+4. **📝 小考與回顧**：完成階段章節後，透過課程首頁的隨堂小考檢驗吸收程度，並善用影片「互動逐字稿」搜尋快速複習。
+
+---
+
+## **0.2.2 建議學習節奏**
+
+> 💡 **每週固定投入，勝過考前一次衝刺**
+>
+> * 建議每週安排 **2～3 個時段**、每次 **40～60 分鐘**，依序推進 1 個章節。
+> * 看到講義中的範例程式時，別只用眼睛看——善用程式碼區塊右上角的 **「▶ 在線上 Lab 試跑」**，親手改改看數值與條件，觀察程式如何反應。
+
+---
+
+## **0.2.3 零基礎學習者的四大黃金原則**
+
+* **動手敲打，拒絕只看不寫**：寫程式就像學游泳或彈樂器，親手輸入並做小修改，大腦與肌肉才會真正記住語法。
+* **把錯誤訊息當成提示，而不是挫折**：遇到紅字報錯（如 `SyntaxError`、`NameError`）時，先看最後一行的錯誤名稱與行號，學會除錯就是進步最快的時刻。
+* **先想步驟，再寫語法**：卡關時先用中文條列「輸入 ➔ 處理 ➔ 輸出」的步驟，想通邏輯後再翻譯成 Python。
+* **讓 AI 成為你的個人助教，而非代寫工具**：遇到看不懂的錯誤訊息時，可以把自己的程式碼與錯誤訊息提供給 AI，請它用白話解釋原因，並多追問「為什麼這樣改比較好」。
+"""
+
+    ch00_u3_md = """## **0.3.1 介面配置與導覽操作**
+
+本平台採用「**頂部章節列 ＋ 左側單元目錄 ＋ 右側學習工作區**」三區設計，讓你隨時掌握全局與目前位置：
+
+| 介面區域 | 功能說明 |
+| :--- | :--- |
+| **頂部章節列** | 點選 `Ch 00`～`Ch 07` 快速切換章節；圓點顏色即時反映進度（灰：未開始、黃：進行中、綠：100% 完成）。 |
+| **頂部右側工具** | 顯示全課程總進度條，並提供 **🌙／☀️ 深色與淺色護眼模式** 切換、Google 帳號登入狀態。 |
+| **左側單元目錄** | 展開任一單元即可在 🎬 影片、📖 講義、🧪 線上 Lab 間切換；點左上角 **`☰`** 可收合側欄放大閱讀空間。 |
+| **工作區頂部列** | 顯示目前所在位置麵包屑、完成狀態膠囊（可手動點擊切換完成狀態），以及 **「← 上一個 / 下一個 →」** 順讀按鈕。 |
+
+---
+
+## **0.3.2 教學影片播放器操作**
+
+* **⏩ 播放倍速**：支援 `1.0x`、`1.25x`、`1.5x`、`1.75x`、`2.0x` 五段速度，系統會自動記住你的偏好設定。
+* **💬 CC 即時字幕與互動逐字稿**：
+  * 影片下方即時同步顯示繁體中文字幕，可隨時點擊 **「💬 CC 字幕」** 開關。
+  * 切換下方 **「💬 互動逐字稿」** 分頁可輸入關鍵字搜尋，**點擊任一句字幕即可直接跳轉至該時間點播放**。
+* **⏭ 跳過片頭**：預設開啟，自動略過影片前 8 秒片頭動畫，連續看片更流暢。
+* **✅ 完成紀錄**：影片觀看達 **80%** 即自動標記完成並更新進度條。
+
+---
+
+## **0.3.3 講義閱讀與「一鍵在線上 Lab 試跑」**
+
+* 每一單元的講義頁面停留閱讀 **5 秒** 後會自動標記為已完成。
+* 講義中的程式碼區塊右上角皆附有 **「📋 複製」** 與 **「▶ 在線上 Lab 試跑」** 按鈕，點一下就會把該段範例自動載入線上 Python 環境，方便立即動手實驗。
+
+---
+
+## **0.3.4 瀏覽器內建線上 Python Lab（免安裝）**
+
+本平台內建 **Pyodide (WebAssembly)** Python 執行引擎，打開瀏覽器就能直接執行真實 Python（含 `pandas` 資料分析套件），不需先安裝任何軟體：
+
+* **快捷鍵**：在程式碼編輯區按 **`Ctrl + Enter`**（Mac 為 **`Cmd + Enter`**）即可立即執行；按 **`Tab`** 自動插入 4 格空白縮排。
+* **輔助按鈕**：卡關時可按 **「💡 顯示提示」**；想重新練習可按 **「↺ 重設起始程式」**。
+* **自動檢核**：執行結果符合任務目標後，下方會顯示綠色通關訊息並自動標記本單元 Lab 完成。
+
+---
+
+## **0.3.5 班級登入、雲端同步與學習成就**
+
+* **訪客模式**：不登入也能自由觀看影片、閱讀講義與操作線上 Lab（進度暫存於目前瀏覽器）。
+* **加入班級（建議）**：點擊右上角登入 **Google 帳號** 並輸入開課班級代碼後，所有觀看與 Lab 進度會自動同步至雲端，換電腦或手機也能無縫接續學習。
+* **學習成就與隨堂小考**：加入班級後，回到課程首頁即可進入 **「🎖️ 查看學習成就」** 檢視徽章與下載成就卡 PNG，以及參加 **「📝 隨堂小考」**。
+
+> 🧪 **馬上試試看！** 點擊下方「前往本單元線上 Lab」按鈕，親手執行一次程式，體驗完整的操作流程。
+"""
+
     chapters = [
+        {
+            "id": "ch00",
+            "num": "Ch 00",
+            "shortTitle": "課程介紹",
+            "title": "Ch 00：課程介紹、學習方式與系統操作",
+            "desc": "開始 Ch 01 之前，先快速了解課程目的、7 大章節學習地圖、推薦學習方法，以及本平台影音、講義與線上 Python Lab 的操作方式。",
+            "units": [
+                {
+                    "id": "u0-1",
+                    "code": "0.1",
+                    "title": "課程目的與課程介紹",
+                    "summary": "了解課程設計目的、適合對象、7 大核心章節學習地圖與評量方式。",
+                    "lectureLabel": "課程目的與大綱介紹",
+                    "videos": [
+                        placeholder_vid(
+                            "py0-0-0_course_intro",
+                            "Python 與資料科學入門課程簡介（新版重拍中）",
+                            "本支課程總覽影片正在重新錄製中，完成後將更新於此。請先閱讀下方「課程目的與 7 章學習地圖」講義！",
+                        )
+                    ],
+                    "lectureHtml": md_to_html(ch00_u1_md),
+                    "lab": None,
+                },
+                {
+                    "id": "u0-2",
+                    "code": "0.2",
+                    "title": "如何有效學習本課程",
+                    "summary": "掌握影片、講義、線上 Lab 的四步學習循環與 AI 時代程式學習心法。",
+                    "lectureLabel": "學習方法與節奏建議",
+                    "videos": [],
+                    "lectureHtml": md_to_html(ch00_u2_md),
+                    "lab": None,
+                },
+                {
+                    "id": "u0-3",
+                    "code": "0.3",
+                    "title": "學習平台系統操作指南",
+                    "summary": "熟悉章節導覽、倍速與字幕逐字稿、線上 Python Lab 與雲端進度同步操作。",
+                    "lectureLabel": "平台功能與操作教學",
+                    "videos": [],
+                    "lectureHtml": md_to_html(ch00_u3_md),
+                    "lab": {
+                        "title": "Lab 0.3：體驗線上 Python Lab 操作",
+                        "goal": "熟悉線上 Lab 操作流程：直接按下「▶ 執行 Python」（或按 Ctrl+Enter / Cmd+Enter），也可將 name 改成你的名字，確認輸出包含「準備開始學習 Python」即可通關！",
+                        "starterCode": (
+                            'name = "同學"\n'
+                            'print(f"哈囉 {name}，我已經熟悉系統操作，準備開始學習 Python！")\n'
+                        ),
+                        "expectedContains": ["準備開始學習 Python"],
+                        "hint": "按下編輯器上方的「▶ 執行 Python」按鈕（或使用快捷鍵 Ctrl+Enter / Cmd+Enter）即可執行並完成體驗！",
+                    },
+                },
+            ],
+        },
         {
             "id": "ch01",
             "num": "Ch 01",
@@ -146,9 +324,9 @@ def build():
                 {
                     "id": "u1-0",
                     "code": "1.0",
-                    "title": "課程導覽與學習地圖",
-                    "summary": "快速掌握本課程目標、學習節奏與第一週重點安排。",
-                    "videos": [vid("py0-0-0_course_intro"), vid("py1-0-1_week1_intro")],
+                    "title": "第一週導覽與學習建議",
+                    "summary": "快速掌握第一週重點安排、程式學習心法與初學者五大避坑指南。",
+                    "videos": [vid("py1-0-1_week1_intro")],
                     "lectureHtml": get_sections_html(lec[1], ["1.4 給學習者的建議"]),
                     "lab": {
                         "title": "Lab 1.0：你的第一支 Python 程式",
@@ -261,7 +439,14 @@ def build():
                     "code": "2.1",
                     "title": "第二週導覽與程式基本結構 (IPO)",
                     "summary": "了解 Input → Process → Output 三步驟如何構成每支程式。",
-                    "videos": [vid("py2-0-1_week2_intro"), vid("py2-1-1_program_structure")],
+                    "videos": [
+                        placeholder_vid(
+                            "py2-0-1_week2_intro",
+                            "2-0-1 第二週課程介紹（新版重拍中）",
+                            "本支第二週導覽影片正在重新錄製中，完成後將更新於此。請先觀看下一支「2-1-1 程式的基本結構」或閱讀下方講義！",
+                        ),
+                        vid("py2-1-1_program_structure"),
+                    ],
                     "lectureHtml": get_sections_html(lec[2], ["2.1 程式的基本架構"]),
                     "lab": {
                         "title": "Lab 2.1：攝氏轉華氏溫度轉換器 (IPO)",
@@ -380,6 +565,139 @@ def build():
                         "expectedContains": ["1020.0"],
                         "hint": "好的註解說明「為什麼」，而不只是重複翻譯語法。",
                     },
+                },
+            ],
+            "ojProblems": [
+                {
+                    "id": "hw2-1",
+                    "code": "HW 2-1",
+                    "title": "咖啡廳點餐結帳",
+                    "difficulty": "基礎",
+                    "tags": ["IPO", "int()", "f-string"],
+                    "description": (
+                        "<p>請撰寫一支咖啡廳結帳程式，依序讀取<strong>飲品名稱</strong>、<strong>單價（整數）</strong>與<strong>購買杯數（整數）</strong>，"
+                        "計算總金額並依指定格式輸出。</p>"
+                        "<h4>📥 輸入格式（共 3 行）</h4>"
+                        "<ul>"
+                        "<li>第 1 行：飲品名稱（字串，如 <code>拿鐵</code>）</li>"
+                        "<li>第 2 行：單價（正整數，如 <code>120</code>）</li>"
+                        "<li>第 3 行：購買杯數（正整數，如 <code>3</code>）</li>"
+                        "</ul>"
+                        "<h4>📤 輸出格式（共 2 行）</h4>"
+                        "<ul>"
+                        "<li>第 1 行：<code>品項：&lt;名稱&gt; x &lt;杯數&gt;</code>（注意 <code>x</code> 前後各有一個半形空白，冒號為全形 <code>：</code>）</li>"
+                        "<li>第 2 行：<code>總計：&lt;總金額&gt; 元</code>（注意「元」前面有一個半形空白）</li>"
+                        "</ul>"
+                    ),
+                    "starterCode": (
+                        "# 依序讀取品項名稱、單價與杯數（注意 input() 讀進來都是字串！）\n"
+                        "item = input()\n"
+                        "price = int(input())\n"
+                        "qty = int(input())\n\n"
+                        "# TODO: 計算總金額並依照規定格式輸出\n"
+                    ),
+                    "hint": "用 total = price * qty 計算總金額，再用 print(f'品項：{item} x {qty}') 與 print(f'總計：{total} 元') 輸出。",
+                    "publicTests": [
+                        {"input": "拿鐵\n120\n3\n", "output": "品項：拿鐵 x 3\n總計：360 元"},
+                        {"input": "美式咖啡\n85\n2\n", "output": "品項：美式咖啡 x 2\n總計：170 元"},
+                    ],
+                    "hiddenTests": [
+                        {"inputB64": base64.b64encode("抹茶歐蕾\n145\n4\n".encode()).decode(), "outputB64": base64.b64encode("品項：抹茶歐蕾 x 4\n總計：580 元".encode()).decode()},
+                        {"inputB64": base64.b64encode("紅茶\n40\n10\n".encode()).decode(), "outputB64": base64.b64encode("品項：紅茶 x 10\n總計：400 元".encode()).decode()},
+                        {"inputB64": base64.b64encode("手沖單品\n180\n1\n".encode()).decode(), "outputB64": base64.b64encode("品項：手沖單品 x 1\n總計：180 元".encode()).decode()},
+                    ],
+                },
+                {
+                    "id": "hw2-2",
+                    "code": "HW 2-2",
+                    "title": "秒數換算時分秒",
+                    "difficulty": "基礎",
+                    "tags": ["// 整除", "% 取餘數"],
+                    "description": (
+                        "<p>給定一個非負整數代表<strong>總秒數</strong>，請利用整除（<code>//</code>）與取餘數（<code>%</code>）運算子，"
+                        "將其換算為「小時、分鐘、秒」。</p>"
+                        "<h4>📥 輸入格式（共 1 行）</h4>"
+                        "<ul><li>第 1 行：一個非負整數 <code>total_seconds</code>（例如 <code>3665</code>）</li></ul>"
+                        "<h4>📤 輸出格式（共 1 行）</h4>"
+                        "<ul><li><code>&lt;時&gt; 小時 &lt;分&gt; 分 &lt;秒&gt; 秒</code>（數字與中文字之間各一個半形空白）</li></ul>"
+                    ),
+                    "starterCode": (
+                        "total_seconds = int(input())\n\n"
+                        "# TODO: 利用 // 與 % 算出 hours, minutes, seconds 並輸出\n"
+                    ),
+                    "hint": "1 小時 = 3600 秒：hours = total_seconds // 3600，剩下 rem = total_seconds % 3600，再算 minutes = rem // 60 與 seconds = rem % 60。",
+                    "publicTests": [
+                        {"input": "3665\n", "output": "1 小時 1 分 5 秒"},
+                        {"input": "7322\n", "output": "2 小時 2 分 2 秒"},
+                    ],
+                    "hiddenTests": [
+                        {"inputB64": base64.b64encode("0\n".encode()).decode(), "outputB64": base64.b64encode("0 小時 0 分 0 秒".encode()).decode()},
+                        {"inputB64": base64.b64encode("59\n".encode()).decode(), "outputB64": base64.b64encode("0 小時 0 分 59 秒".encode()).decode()},
+                        {"inputB64": base64.b64encode("86399\n".encode()).decode(), "outputB64": base64.b64encode("23 小時 59 分 59 秒".encode()).decode()},
+                    ],
+                },
+                {
+                    "id": "hw2-3",
+                    "code": "HW 2-3",
+                    "title": "手機號碼隱私遮罩",
+                    "difficulty": "中階",
+                    "tags": ["字串切片", "字串拼接"],
+                    "description": (
+                        "<p>為了保護會員隱私，系統在顯示 10 碼台灣手機號碼時，需要將中間 3 碼隱藏為 <code>***</code>，"
+                        "並以連字號 <code>-</code> 分隔（例如 <code>0912345678</code> ➔ <code>0912-***-678</code>）。</p>"
+                        "<h4>📥 輸入格式（共 1 行）</h4>"
+                        "<ul><li>第 1 行：一組 10 碼數字字串（例如 <code>0912345678</code>）</li></ul>"
+                        "<h4>📤 輸出格式（共 1 行）</h4>"
+                        "<ul><li><code>&lt;前4碼&gt;-***-&lt;後3碼&gt;</code></li></ul>"
+                    ),
+                    "starterCode": (
+                        "phone = input().strip()\n\n"
+                        "# TODO: 使用字串切片取出前 4 碼與後 3 碼，中間改為 *** 並輸出\n"
+                    ),
+                    "hint": "字串切片 phone[:4] 可取得前 4 碼，phone[-3:] 可取得後 3 碼，再用 f'{phone[:4]}-***-{phone[-3:]}' 組合。",
+                    "publicTests": [
+                        {"input": "0912345678\n", "output": "0912-***-678"},
+                        {"input": "0987654321\n", "output": "0987-***-321"},
+                    ],
+                    "hiddenTests": [
+                        {"inputB64": base64.b64encode("0900111222\n".encode()).decode(), "outputB64": base64.b64encode("0900-***-222".encode()).decode()},
+                        {"inputB64": base64.b64encode("0955000999\n".encode()).decode(), "outputB64": base64.b64encode("0955-***-999".encode()).decode()},
+                        {"inputB64": base64.b64encode("0919888777\n".encode()).decode(), "outputB64": base64.b64encode("0919-***-777".encode()).decode()},
+                    ],
+                },
+                {
+                    "id": "hw2-4",
+                    "code": "HW 2-4",
+                    "title": "BMI 健康指標計算器",
+                    "difficulty": "中階",
+                    "tags": ["float()", "** 次方", ":.2f 格式化"],
+                    "description": (
+                        "<p>BMI（身體質量指數）公式為 <code>體重(公斤) / (身高(公尺) ** 2)</code>。"
+                        "請讀取身高（單位：<strong>公分</strong>）與體重（單位：<strong>公斤</strong>），"
+                        "換算後計算 BMI 並格式化輸出至<strong>小數點後 2 位</strong>。</p>"
+                        "<h4>📥 輸入格式（共 2 行）</h4>"
+                        "<ul>"
+                        "<li>第 1 行：身高（公分，浮點數，如 <code>175</code>）</li>"
+                        "<li>第 2 行：體重（公斤，浮點數，如 <code>70</code>）</li>"
+                        "</ul>"
+                        "<h4>📤 輸出格式（共 1 行）</h4>"
+                        "<ul><li><code>BMI = &lt;數值&gt;</code>（固定顯示小數點後 2 位，如 <code>BMI = 22.86</code>）</li></ul>"
+                    ),
+                    "starterCode": (
+                        "height_cm = float(input())\n"
+                        "weight_kg = float(input())\n\n"
+                        "# TODO: 將身高換算成公尺，計算 BMI 並輸出至小數點後 2 位\n"
+                    ),
+                    "hint": "height_m = height_cm / 100，接著 bmi = weight_kg / (height_m ** 2)，最後使用 print(f'BMI = {bmi:.2f}')。",
+                    "publicTests": [
+                        {"input": "175\n70\n", "output": "BMI = 22.86"},
+                        {"input": "160\n52.5\n", "output": "BMI = 20.51"},
+                    ],
+                    "hiddenTests": [
+                        {"inputB64": base64.b64encode("180\n81\n".encode()).decode(), "outputB64": base64.b64encode("BMI = 25.00".encode()).decode()},
+                        {"inputB64": base64.b64encode("165.5\n58.2\n".encode()).decode(), "outputB64": base64.b64encode("BMI = 21.25".encode()).decode()},
+                        {"inputB64": base64.b64encode("150\n45\n".encode()).decode(), "outputB64": base64.b64encode("BMI = 20.00".encode()).decode()},
+                    ],
                 },
             ],
         },

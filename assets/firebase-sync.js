@@ -704,6 +704,36 @@
     return entry;
   }
 
+  async function submitCodingAssignment(problemId, payload) {
+    if (!fb || !currentUser || !currentEnrollment || !currentOffering || currentOffering.status !== 'active') {
+      return { synced: false, reason: 'not-enrolled' };
+    }
+    const pid = String(problemId || '').trim();
+    if (!pid) return { synced: false, reason: 'invalid-id' };
+    const { doc, updateDoc } = fb.fsMod;
+    const enrRef = doc(fb.db, 'offerings', currentOffering.id, 'enrollments', currentUser.uid);
+    const prev = (currentEnrollment.submissions && currentEnrollment.submissions[pid]) || {};
+    const entry = {
+      type: 'oj',
+      code: String(payload.code || '').slice(0, 12000),
+      verdict: String(payload.verdict || 'WA').slice(0, 16),
+      score: Math.max(0, Math.min(100, Number(payload.score) || 0)),
+      passedCount: Number(payload.passedCount) || 0,
+      totalCount: Number(payload.totalCount) || 0,
+      publicPassed: Number(payload.publicPassed) || 0,
+      publicTotal: Number(payload.publicTotal) || 0,
+      hiddenPassed: Number(payload.hiddenPassed) || 0,
+      hiddenTotal: Number(payload.hiddenTotal) || 0,
+      attempts: (Number(prev.attempts) || 0) + 1,
+      bestScore: Math.max(Number(prev.bestScore) || 0, Number(payload.score) || 0),
+      submittedAt: Date.now()
+    };
+    await updateDoc(enrRef, { [`submissions.${pid}`]: entry, updatedAt: Date.now() });
+    currentEnrollment.submissions = Object.assign({}, currentEnrollment.submissions || {}, { [pid]: entry });
+    emitSynced('oj-submission');
+    return { synced: true, entry };
+  }
+
   const VIEW_AS_STUDENT_KEY = 'nlh_admin_view_as_student';
 
   function isRealTeacher() {
@@ -1065,6 +1095,7 @@
     joinOffering,
     recordQuiz,
     submitHomework,
+    submitCodingAssignment,
     sha256Hex,
     isSignedIn: () => !!currentUser,
     isTeacher: isTeacherUser,
