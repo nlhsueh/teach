@@ -264,6 +264,47 @@
           "outputB64": "5biz6Jmf5bey6Y6W5a6a"
         }
       ]
+    },
+    {
+      "id": "hw3-game",
+      "code": "🎮 遊戲 3-4",
+      "title": "接金幣大作戰（if / 邊界與碰撞）",
+      "difficulty": "遊戲實戰",
+      "gameType": "coin_catcher",
+      "gameControls": "鍵盤 ← / → 或 A / D 移動籃子，接金幣 (+10) 並避開炸彈 💣！",
+      "tags": [
+        "🎮 可遊玩",
+        "if / elif",
+        "邊界限制"
+      ],
+      "description": "<p>完成下方兩個短函式後，按下 <strong>「🎮 套用邏輯並開始玩」</strong>，就能用自己的程式碼實際遊玩《接金幣大作戰》！（含音效與粒子特效）</p><h4>🧩 實作規格</h4><ul><li><code>update_player(player_x, move_dir, speed, min_x, max_x)</code>：先計算 <code>new_x = player_x + move_dir * speed</code>，若 <code>new_x &lt; min_x</code> 回傳 <code>min_x</code>；若 <code>new_x &gt; max_x</code> 回傳 <code>max_x</code>；否則回傳 <code>new_x</code>。</li><li><code>check_catch(player_x, player_w, coin_x, coin_y, player_y)</code>：當金幣水平落在籃子內（<code>player_x &lt;= coin_x &lt;= player_x + player_w</code>）且高度碰到籃子（<code>player_y - 10 &lt;= coin_y &lt;= player_y + 18</code>）時回傳 <code>True</code>，否則回傳 <code>False</code>。</li></ul>",
+      "starterCode": "def update_player(player_x, move_dir, speed, min_x, max_x):\n    # TODO 1: 根據 move_dir (-1/0/1) 與 speed 移動，並限制在 [min_x, max_x] 範圍內\n    new_x = player_x + move_dir * speed\n    if new_x < min_x:\n        return min_x\n    elif new_x > max_x:\n        return max_x\n    return new_x\n\ndef check_catch(player_x, player_w, coin_x, coin_y, player_y):\n    # TODO 2: 判斷金幣是否落在籃子範圍內（修改下方 return False）\n    return False\n",
+      "hint": "在 check_catch 中回傳 (player_x <= coin_x <= player_x + player_w) and (player_y - 10 <= coin_y <= player_y + 18)。",
+      "testHarness": "import sys\nmode, *nums = sys.stdin.read().split()\nvals = [float(x) for x in nums]\nif mode == 'move':\n    print(int(update_player(*vals)))\nelse:\n    print(bool(check_catch(*vals)))\n",
+      "publicTests": [
+        {
+          "input": "move 5 1 10 0 100\n",
+          "output": "15"
+        },
+        {
+          "input": "catch 100 72 130 265 264\n",
+          "output": "True"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "inputB64": "bW92ZSAyIC0xIDEwIDAgMTAwCg==",
+          "outputB64": "MA=="
+        },
+        {
+          "inputB64": "bW92ZSA5NSAxIDEwIDAgMTAwCg==",
+          "outputB64": "MTAw"
+        },
+        {
+          "inputB64": "Y2F0Y2ggMTAwIDcyIDIwMCAyNjUgMjY0Cg==",
+          "outputB64": "RmFsc2U="
+        }
+      ]
     }
   ],
   "ch04": [
@@ -380,6 +421,47 @@
           "outputB64": "5LiN6YeN6KSH5Zau5a2X5pW477yaMgrnm67mqJnlh7rnj77mrKHmlbjvvJox"
         }
       ]
+    },
+    {
+      "id": "hw4-game",
+      "code": "🎮 遊戲 4-4",
+      "title": "霓虹貪吃蛇（List 座標佇列）",
+      "difficulty": "遊戲實戰",
+      "gameType": "snake",
+      "gameControls": "鍵盤方向鍵或 WASD 控制蛇的方向，吃紅蘋果變長加分！",
+      "tags": [
+        "🎮 可遊玩",
+        "List",
+        "Tuple 座標"
+      ],
+      "description": "<p>貪吃蛇的身體就是一個 <code>List</code>（例如 <code>[(8, 7), (7, 7), (6, 7)]</code>，第 0 格是蛇頭）！只要寫好 <code>step_snake(snake, direction, food)</code> 就能在右側直接暢玩貪吃蛇：</p><h4>🧩 實作規格</h4><ol><li>取出蛇頭 <code>hx, hy = snake[0]</code>，依 <code>direction</code>（<code>'UP'</code>: y-1、<code>'DOWN'</code>: y+1、<code>'LEFT'</code>: x-1、<code>'RIGHT'</code>: x+1）算出新蛇頭 <code>new_head</code>。</li><li>把 <code>new_head</code> 加到串列最前面：<code>new_snake = [new_head] + list(snake)</code>。</li><li>若 <code>new_head == food</code>，代表吃到蘋果（<code>ate = True</code>，保留尾巴讓蛇變長）；否則 <code>ate = False</code> 並 <code>new_snake.pop()</code> 移除最後一格尾巴。</li><li>回傳 <code>(new_snake, ate)</code>。</li></ol>",
+      "starterCode": "def step_snake(snake, direction, food):\n    hx, hy = snake[0]\n    if direction == 'UP':\n        new_head = (hx, hy - 1)\n    elif direction == 'DOWN':\n        new_head = (hx, hy + 1)\n    elif direction == 'LEFT':\n        new_head = (hx - 1, hy)\n    else:\n        new_head = (hx + 1, hy)\n\n    # TODO: 建立 new_snake，判斷是否吃到 food（沒吃到要 pop 尾巴），回傳 (new_snake, ate)\n    new_snake = [new_head] + list(snake)\n    ate = False\n    return new_snake, ate\n",
+      "hint": "判斷 if new_head == food: ate = True else: ate = False; new_snake.pop()，最後 return new_snake, ate。",
+      "testHarness": "import sys, json\nd = json.loads(sys.stdin.read())\nns, ate = step_snake([tuple(p) for p in d['snake']], d['dir'], tuple(d['food']))\nprint(json.dumps({'snake': [list(p) for p in ns], 'ate': bool(ate)}))\n",
+      "publicTests": [
+        {
+          "input": "{\"snake\": [[5, 5], [4, 5]], \"dir\": \"RIGHT\", \"food\": [10, 5]}\n",
+          "output": "{\"snake\": [[6, 5], [5, 5]], \"ate\": false}"
+        },
+        {
+          "input": "{\"snake\": [[5, 5], [4, 5]], \"dir\": \"RIGHT\", \"food\": [6, 5]}\n",
+          "output": "{\"snake\": [[6, 5], [5, 5], [4, 5]], \"ate\": true}"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "inputB64": "eyJzbmFrZSI6IFtbMywgM10sIFszLCA0XV0sICJkaXIiOiAiVVAiLCAiZm9vZCI6IFszLCAyXX0K",
+          "outputB64": "eyJzbmFrZSI6IFtbMywgMl0sIFszLCAzXSwgWzMsIDRdXSwgImF0ZSI6IHRydWV9"
+        },
+        {
+          "inputB64": "eyJzbmFrZSI6IFtbMywgM10sIFszLCAyXV0sICJkaXIiOiAiRE9XTiIsICJmb29kIjogWzAsIDBdfQo=",
+          "outputB64": "eyJzbmFrZSI6IFtbMywgNF0sIFszLCAzXV0sICJhdGUiOiBmYWxzZX0="
+        },
+        {
+          "inputB64": "eyJzbmFrZSI6IFtbNSwgNV0sIFs2LCA1XSwgWzcsIDVdXSwgImRpciI6ICJMRUZUIiwgImZvb2QiOiBbMSwgMV19Cg==",
+          "outputB64": "eyJzbmFrZSI6IFtbNCwgNV0sIFs1LCA1XSwgWzYsIDVdXSwgImF0ZSI6IGZhbHNlfQ=="
+        }
+      ]
     }
   ],
   "ch05": [
@@ -492,6 +574,47 @@
         {
           "inputB64": "LTcuNQoyLjUK",
           "outputB64": "LTMuMDA="
+        }
+      ]
+    },
+    {
+      "id": "hw5-game",
+      "code": "🎮 遊戲 5-4",
+      "title": "霓虹打磚塊（物理反彈函式）",
+      "difficulty": "遊戲實戰",
+      "gameType": "breakout",
+      "gameControls": "移動滑鼠或鍵盤 ← / → 控制底部球拍，擊破全部 32 塊彩色磚塊！",
+      "tags": [
+        "🎮 可遊玩",
+        "def 函式",
+        "多值回傳"
+      ],
+      "description": "<p>實作打磚塊的核心物理反彈函式 <code>bounce_ball(x, y, vx, vy, width, paddle_x, paddle_w, paddle_y)</code>，按 <strong>「🎮 套用邏輯並開始玩」</strong> 就能用自己的物理引擎打磚塊！</p><h4>🧩 實作規格</h4><ol><li>先更新球的位置：<code>nx = x + vx</code>、<code>ny = y + vy</code>（速度初值 <code>nvx, nvy = vx, vy</code>）。</li><li>撞到左右牆（<code>nx &lt;= 0</code> 或 <code>nx &gt;= width</code>）：水平速度反轉 <code>nvx = -nvx</code>。</li><li>撞到上方天花板（<code>ny &lt;= 0</code>）：垂直速度反轉 <code>nvy = -nvy</code>。</li><li>球往下掉且撞到球拍（<code>nvy &gt; 0</code> 且 <code>paddle_y - 8 &lt;= ny &lt;= paddle_y + 12</code> 且 <code>paddle_x &lt;= nx &lt;= paddle_x + paddle_w</code>）：垂直速度反轉 <code>nvy = -nvy</code>。</li><li>回傳 <code>(nx, ny, nvx, nvy)</code>。</li></ol>",
+      "starterCode": "def bounce_ball(x, y, vx, vy, width, paddle_x, paddle_w, paddle_y):\n    nx = x + vx\n    ny = y + vy\n    nvx, nvy = vx, vy\n\n    # TODO 1: 撞到左右牆反彈 nvx\n    # TODO 2: 撞到天花板反彈 nvy\n    # TODO 3: 向下撞到球拍反彈 nvy\n\n    return nx, ny, nvx, nvy\n",
+      "hint": "左右牆：if nx <= 0 or nx >= width: nvx = -nvx；天花板：if ny <= 0: nvy = -nvy；球拍：if nvy > 0 and paddle_y - 8 <= ny <= paddle_y + 12 and paddle_x <= nx <= paddle_x + paddle_w: nvy = -nvy。",
+      "testHarness": "import sys\nvals = [float(v) for v in sys.stdin.read().split()]\nnx, ny, nvx, nvy = bounce_ball(*vals)\nprint(f'{nx:.1f} {ny:.1f} {nvx:.1f} {nvy:.1f}')\n",
+      "publicTests": [
+        {
+          "input": "2 50 -4 3 480 200 86 272\n",
+          "output": "-2.0 53.0 4.0 3.0"
+        },
+        {
+          "input": "240 268 3 4 480 200 86 272\n",
+          "output": "243.0 272.0 3.0 -4.0"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "inputB64": "NDc4IDUwIDQgMyA0ODAgMjAwIDg2IDI3Mgo=",
+          "outputB64": "NDgyLjAgNTMuMCAtNC4wIDMuMA=="
+        },
+        {
+          "inputB64": "MTAwIDIgMyAtNCA0ODAgMjAwIDg2IDI3Mgo=",
+          "outputB64": "MTAzLjAgLTIuMCAzLjAgNC4w"
+        },
+        {
+          "inputB64": "NTAgMjY4IDMgNCA0ODAgMjAwIDg2IDI3Mgo=",
+          "outputB64": "NTMuMCAyNzIuMCAzLjAgNC4w"
         }
       ]
     }

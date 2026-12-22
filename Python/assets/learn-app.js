@@ -513,6 +513,9 @@
 
   function clearTimers() {
     flushActiveVideoTime();
+    if (window.NLH_GAME_LAB && typeof window.NLH_GAME_LAB.stop === 'function') {
+      window.NLH_GAME_LAB.stop();
+    }
     if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
     if (ytSubTimer) { clearInterval(ytSubTimer); ytSubTimer = null; }
     if (lectureReadTimer) { clearTimeout(lectureReadTimer); lectureReadTimer = null; }
@@ -2066,12 +2069,31 @@
       </div>
     `).join('');
 
+    const gameStageHtml = p.gameType
+      ? `
+        <div class="oj-game-stage">
+          <div class="oj-game-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn primary" id="btnGamePlay" style="background:#059669;border-color:#059669;">🎮 套用邏輯並開始玩</button>
+              <button type="button" class="btn" id="btnGameStop" style="padding:4px 10px;font-size:0.78rem;">⏹ 停止</button>
+              <button type="button" class="btn" id="btnGameMute" style="padding:4px 10px;font-size:0.78rem;">${window.NLH_GAME_LAB && window.NLH_GAME_LAB.isMuted() ? '🔇 靜音' : '🔊 音效：開'}</button>
+            </div>
+            <span class="oj-game-hud" id="ojGameHud">👉 寫好下方函式後點擊「🎮 套用邏輯並開始玩」！</span>
+          </div>
+          <div class="oj-game-canvas-wrap">
+            <canvas id="ojGameCanvas" width="480" height="300"></canvas>
+          </div>
+          <div class="oj-game-controls">${escapeHtml(p.gameControls || '')}</div>
+        </div>
+      `
+      : '';
+
     container.innerHTML = `
       <div class="ws-container" style="max-width:1160px;">
         <div class="oj-layout">
           <div class="oj-brief">
             <div class="oj-badges">
-              <span class="oj-badge">📝 ${escapeHtml(p.code)}</span>
+              <span class="oj-badge">${p.gameType ? '' : '📝 '}${escapeHtml(p.code)}</span>
               <span class="oj-badge diff">${escapeHtml(p.difficulty || '練習')}</span>
               ${scoreBadgeHtml}
             </div>
@@ -2097,6 +2119,7 @@
           </div>
 
           <div class="lab-ide">
+            ${gameStageHtml}
             <div class="ide-bar">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn primary" id="btnOjSelfTest" title="執行所有公開測資檢查程式（不計入提交次數）">▶ 自我測試（公開測資）</button>
@@ -2194,6 +2217,59 @@
     });
     document.getElementById('btnOjSelfTest').addEventListener('click', () => runOjSuite(p, false));
     document.getElementById('btnOjSubmit').addEventListener('click', () => runOjSuite(p, true));
+
+    if (p.gameType && window.NLH_GAME_LAB) {
+      const playBtn = document.getElementById('btnGamePlay');
+      const stopBtn = document.getElementById('btnGameStop');
+      const muteBtn = document.getElementById('btnGameMute');
+      const hudEl = document.getElementById('ojGameHud');
+      const canvas = document.getElementById('ojGameCanvas');
+
+      // Draw initial splash screen on canvas
+      if (canvas) {
+        const gctx = canvas.getContext('2d');
+        gctx.fillStyle = '#0f172a';
+        gctx.fillRect(0, 0, canvas.width, canvas.height);
+        gctx.fillStyle = '#5eead4';
+        gctx.font = 'bold 20px Noto Sans TC, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(`🎮 ${p.title}`, canvas.width / 2, canvas.height / 2 - 10);
+        gctx.fillStyle = '#cbd5e1';
+        gctx.font = '13px Noto Sans TC, sans-serif';
+        gctx.fillText('點擊上方「🎮 套用邏輯並開始玩」立即用你的 Python 程式碼遊玩！', canvas.width / 2, canvas.height / 2 + 20);
+      }
+
+      playBtn?.addEventListener('click', async () => {
+        playBtn.disabled = true;
+        hudEl.textContent = '⏳ 正在載入你的 Python 遊戲邏輯...';
+        try {
+          const py = await ensurePyodide(p.packages || []);
+          await py.runPythonAsync(editor.value);
+          window.NLH_GAME_LAB.launch(
+            p.gameType,
+            canvas,
+            py,
+            (text) => { if (hudEl) hudEl.textContent = text; },
+            (errMsg) => { if (hudEl) hudEl.textContent = '⚠️ ' + errMsg; }
+          );
+        } catch (err) {
+          hudEl.textContent = '⚠️ 程式碼有語法錯誤：' + String(err && err.message ? err.message : err);
+        } finally {
+          playBtn.disabled = false;
+        }
+      });
+
+      stopBtn?.addEventListener('click', () => {
+        window.NLH_GAME_LAB.stop();
+        hudEl.textContent = '⏹ 遊戲已暫停停止';
+      });
+
+      muteBtn?.addEventListener('click', () => {
+        const nextMuted = !window.NLH_GAME_LAB.isMuted();
+        window.NLH_GAME_LAB.setMuted(nextMuted);
+        muteBtn.textContent = nextMuted ? '🔇 靜音' : '🔊 音效：開';
+      });
+    }
     document.getElementById('btnOjRunCustom').addEventListener('click', async () => {
       const btn = document.getElementById('btnOjRunCustom');
       const outEl = document.getElementById('ojCustomOutput');
@@ -2213,7 +2289,8 @@
   }
 
   async function runOjSuite(p, isOfficialSubmit) {
-    const code = document.getElementById('ojEditor').value;
+    const rawCode = document.getElementById('ojEditor').value;
+    const code = p.testHarness ? `${rawCode}\n\n${p.testHarness}` : rawCode;
     const btnSelf = document.getElementById('btnOjSelfTest');
     const btnSub = document.getElementById('btnOjSubmit');
     const resPanel = document.getElementById('ojPanelResults');
@@ -2280,7 +2357,7 @@
       if (window.OLearnCloud && typeof window.OLearnCloud.submitCodingAssignment === 'function') {
         try {
           const syncRes = await window.OLearnCloud.submitCodingAssignment(p.id, {
-            code,
+            code: rawCode,
             verdict,
             score,
             passedCount: totalPassed,
@@ -2301,7 +2378,7 @@
         bestScore,
         lastScore: score,
         verdict,
-        code,
+        code: rawCode,
         attempts,
         submittedAt: Date.now(),
         cloudSynced,
