@@ -82,7 +82,26 @@
     window.dispatchEvent(new CustomEvent('nlh:cast-updated', { detail: cfg }));
   }
 
-  function renderAvatarHtml(role, cfg, size) {
+  const STUDENT_HAND_STYLE = {
+    st1: { skin: '#f7d5bc', sleeve: '#0f766e' },
+    st2: { skin: '#ffedd5', sleeve: '#7e22ce' },
+    st3: { skin: '#f5d0b5', sleeve: '#2563eb' },
+    st4: { skin: '#ffedd5', sleeve: '#ea580c' },
+    st5: { skin: '#ffffff', sleeve: '#10b981' }
+  };
+
+  function injectRaisedHandSvg(svgStr, id) {
+    const st = STUDENT_HAND_STYLE[id] || STUDENT_HAND_STYLE.st1;
+    // Draw a cheerful raised hand/paw on the right side without covering the face
+    const handMarkup =
+      `<path d="M74 86 Q82 72 82 54 L90 54 Q90 74 84 88 Z" fill="${st.sleeve}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<ellipse cx="86" cy="45" rx="7.2" ry="9" transform="rotate(8 86 45)" fill="${st.skin}" stroke="#0f172a" stroke-width="1.8"/>` +
+      `<path d="M81 38 L80 31 M85 36 L85 29 M89 37 L90 31" stroke="#0f172a" stroke-width="1.7" stroke-linecap="round"/>` +
+      `<path d="M75 33 Q72 28 75 24 M94 33 Q97 28 94 24" stroke="#facc15" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    return svgStr.replace('</svg>', handMarkup + '</svg>');
+  }
+
+  function renderAvatarHtml(role, cfg, size, pose) {
     if (role === 'prof') {
       const item = PROF_OUTFITS.find(x => x.id === cfg.profId) || PROF_OUTFITS[0];
       return item.svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:block;flex-shrink:0;" `);
@@ -95,14 +114,16 @@
       return `<img src="${cfg.studentPhoto}" alt="${cfg.studentName}" style="width:${size}px;height:${size}px;border-radius:14px;object-fit:cover;border:2.5px solid #14b8a6;display:block;flex-shrink:0;">`;
     }
     const item = STUDENT_AVATARS.find(x => x.id === cfg.studentId) || STUDENT_AVATARS[0];
-    return item.svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:block;flex-shrink:0;" `);
+    const svg = pose === 'hand' ? injectRaisedHandSvg(item.svg, item.id) : item.svg;
+    return svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:block;flex-shrink:0;" `);
   }
 
   function applyCastToDeck(cfg) {
     document.querySelectorAll('.cast-avatar[data-role]').forEach(el => {
       const role = el.getAttribute('data-role');
       const size = parseInt(el.getAttribute('data-size') || '76', 10);
-      el.innerHTML = renderAvatarHtml(role, cfg, size);
+      const pose = el.getAttribute('data-pose') || '';
+      el.innerHTML = renderAvatarHtml(role, cfg, size, pose);
     });
     const taLabel = (cfg.taName || '陳助教').trim();
     const stLabel = (cfg.studentName || '宇軒').trim();

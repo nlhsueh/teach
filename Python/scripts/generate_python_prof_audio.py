@@ -150,11 +150,13 @@ def parse_html_slides(html_path: pathlib.Path) -> list[dict]:
             continue
         if 'data-audio-id="none"' in attrs:
             continue
+        audio_m = re.search(r'data-audio-id="([^"]*)"', attrs)
+        audio_id = html.unescape(audio_m.group(1)).strip() if audio_m else ""
         title_m = re.search(r'data-title="([^"]*)"', attrs)
         title = html.unescape(title_m.group(1)).strip() if title_m else f"第 {idx} 頁"
 
         speaker_roles = re.findall(
-            r'class="speaker-name"[^>]*>\s*<span class="cast-name" data-role="([^"]+)"',
+            r'class="(?:speaker-name|margin-note-who|margin-note-head)"[^>]*>\s*<span class="(?:cast-name|cast-avatar)" data-role="([^"]+)"',
             body,
         )
         is_ta = len(speaker_roles) == 1 and speaker_roles[0] == "ta"
@@ -163,6 +165,7 @@ def parse_html_slides(html_path: pathlib.Path) -> list[dict]:
         slides.append(
             {
                 "slide_no": idx,
+                "audio_id": audio_id,
                 "title": title,
                 "kind": classify_slide(title, body),
                 "role": "ta" if is_ta else "prof",
@@ -518,12 +521,23 @@ def main() -> int:
         flush=True,
     )
 
+    def _script_id_from_key(chapter: str, key: str) -> str:
+        prefix = f"{chapter}_p"
+        if key.startswith(prefix) and key[len(prefix):].isdigit():
+            return str(int(key[len(prefix):]))
+        prefix2 = f"{chapter}_"
+        return key[len(prefix2):] if key.startswith(prefix2) else key
+
+    def _sort_script_key(k: str):
+        return (0, int(k)) if k.isdigit() else (1, k)
+
     map_updates: dict[str, str] = {}
     tasks = []
     for s in targets:
         sno = s["slide_no"]
-        key = f"{args.chapter}_p{sno:02d}"
-        fname = f"p{sno:02d}.mp3"
+        key = s.get("audio_id") or f"{args.chapter}_p{sno:02d}"
+        short = key[len(args.chapter) + 1:] if key.startswith(f"{args.chapter}_") else f"p{sno:02d}"
+        fname = f"{short}.mp3"
         mp3_path = out_dir / fname
         rel_audio = f"{args.chapter}/{fname}"
         if mp3_path.exists() and mp3_path.stat().st_size > 1000 and not args.force:
@@ -536,7 +550,7 @@ def main() -> int:
     if tasks:
         def worker(item):
             s, key, rel_audio, mp3_path = item
-            sid = str(s["slide_no"])
+            sid = _script_id_from_key(args.chapter, key)
             is_ta = s["role"] == "ta"
             voice = args.ta_voice if is_ta else args.prof_voice
             director = TTS_DIRECTOR_TA_EN if is_ta else TTS_DIRECTOR_PROF_EN
@@ -566,14 +580,14 @@ def main() -> int:
                     )
                     if done % 3 == 0:
                         scripts_json_path.write_text(
-                            json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+                            json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=_sort_script_key)}, ensure_ascii=False, indent=2),
                             encoding="utf-8",
                         )
                         update_py_audio_map(map_js_path, map_updates)
         finally:
             if saved_scripts:
                 scripts_json_path.write_text(
-                    json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
+                    json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=_sort_script_key)}, ensure_ascii=False, indent=2),
                     encoding="utf-8",
                 )
             if map_updates:

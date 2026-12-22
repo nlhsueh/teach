@@ -46,7 +46,7 @@
       actions.appendChild(demoBtn);
     }
 
-    const speakerRoles = Array.from(slide.querySelectorAll('.speaker-name .cast-name[data-role]'))
+    const speakerRoles = Array.from(slide.querySelectorAll('.speaker-name .cast-name[data-role], .margin-note-who .cast-name[data-role], .margin-note-head .cast-avatar[data-role]'))
       .map(el => el.getAttribute('data-role'));
     const isTaSlide = speakerRoles.length === 1 && speakerRoles[0] === 'ta';
 
@@ -640,60 +640,50 @@
     conEl.textContent = consoleText || '(尚未輸出任何文字)';
     el.querySelector('.py-float-console-zone').classList.add('show');
 
-    // Align to the bottom of the opposite card in .manga-split (e.g., Prof/TA panel on the left)
+    // Align output dock without overlapping an open code panel (including collapsible right drawers)
     if (!floatDragged || floatActiveRunner !== runner) {
       floatDragged = false;
-      el.style.left = '';
-      el.style.top = '';
-      el.style.right = '';
-      el.style.bottom = '';
-      el.style.width = '';
-      el.classList.remove('dock-left', 'dock-right');
-
-      const split = runner.closest('.manga-split');
-      const sibling = split
-        ? Array.from(split.children).find(ch => !ch.contains(runner))
-        : null;
-
-      if (sibling && window.innerWidth > 900) {
-        const sr = sibling.getBoundingClientRect();
-        const bottomGap = Math.max(58, window.innerHeight - sr.bottom);
-        el.style.left = Math.round(sr.left) + 'px';
-        el.style.width = Math.round(sr.width) + 'px';
-        el.style.bottom = Math.round(bottomGap) + 'px';
-        el.style.maxHeight = Math.max(180, Math.round(sr.height)) + 'px';
-        el.style.right = 'auto';
-        el.style.top = 'auto';
-      } else {
-        el.style.maxHeight = '52vh';
-        const rect = runner.getBoundingClientRect();
-        const runnerCenterX = rect.left + rect.width / 2;
-        const dockOnLeft = runnerCenterX > window.innerWidth * 0.48;
-        el.classList.toggle('dock-left', dockOnLeft);
-        el.classList.toggle('dock-right', !dockOnLeft);
-      }
+      positionFloatDock(el, runner);
     }
     floatActiveRunner = runner;
     el.classList.add('open');
   }
 
-  function realignFloatDock() {
-    if (!floatDock || !floatDock.classList.contains('open') || !floatActiveRunner || floatDragged) return;
-    const el = floatDock;
-    const runner = floatActiveRunner;
+  function positionFloatDock(el, runner) {
     el.style.left = '';
     el.style.top = '';
     el.style.right = '';
     el.style.bottom = '';
     el.style.width = '';
+    el.style.maxHeight = '';
     el.classList.remove('dock-left', 'dock-right');
 
     const split = runner.closest('.manga-split');
+    const isDrawer = Boolean(split && split.classList.contains('has-code-drawer'));
+    const drawerWrap = isDrawer ? runner.closest('.code-drawer-wrap') : null;
+    const drawerOpen = Boolean(drawerWrap && drawerWrap.classList.contains('drawer-open'));
     const sibling = split
       ? Array.from(split.children).find(ch => !ch.contains(runner))
       : null;
 
-    if (sibling && window.innerWidth > 900) {
+    if (isDrawer && drawerOpen && window.innerWidth > 900) {
+      const rr = runner.getBoundingClientRect();
+      const sr = sibling ? sibling.getBoundingClientRect() : null;
+      const leftX = sr ? Math.max(24, Math.round(sr.left)) : 26;
+      const availW = Math.round(rr.left - leftX - 18);
+      const bottomGap = sr ? Math.max(58, window.innerHeight - sr.bottom) : 64;
+      if (availW >= 260) {
+        el.style.left = leftX + 'px';
+        el.style.width = Math.min(500, availW) + 'px';
+        el.style.bottom = Math.round(bottomGap) + 'px';
+        el.style.maxHeight = sr ? Math.max(220, Math.round(sr.height)) + 'px' : '70vh';
+        el.style.right = 'auto';
+        el.style.top = 'auto';
+        return;
+      }
+    }
+
+    if (!isDrawer && sibling && window.innerWidth > 900) {
       const sr = sibling.getBoundingClientRect();
       const bottomGap = Math.max(58, window.innerHeight - sr.bottom);
       el.style.left = Math.round(sr.left) + 'px';
@@ -702,14 +692,20 @@
       el.style.maxHeight = Math.max(180, Math.round(sr.height)) + 'px';
       el.style.right = 'auto';
       el.style.top = 'auto';
-    } else {
-      el.style.maxHeight = '52vh';
-      const rect = runner.getBoundingClientRect();
-      const runnerCenterX = rect.left + rect.width / 2;
-      const dockOnLeft = runnerCenterX > window.innerWidth * 0.48;
-      el.classList.toggle('dock-left', dockOnLeft);
-      el.classList.toggle('dock-right', !dockOnLeft);
+      return;
     }
+
+    el.style.maxHeight = '52vh';
+    const rect = runner.getBoundingClientRect();
+    const runnerCenterX = rect.left + rect.width / 2;
+    const dockOnLeft = rect.width > 0 ? runnerCenterX > window.innerWidth * 0.48 : true;
+    el.classList.toggle('dock-left', dockOnLeft);
+    el.classList.toggle('dock-right', !dockOnLeft);
+  }
+
+  function realignFloatDock() {
+    if (!floatDock || !floatDock.classList.contains('open') || !floatActiveRunner || floatDragged) return;
+    positionFloatDock(floatDock, floatActiveRunner);
   }
 
   function getRunnerSteps(runner) {
@@ -2819,6 +2815,10 @@
       e.stopPropagation();
       closeAllCodeDrawers();
       runnerCol.classList.add('drawer-open');
+      realignFloatDock();
+    });
+    runnerCol.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'width') realignFloatDock();
     });
     runnerCol.insertBefore(handle, runner);
 
@@ -2832,6 +2832,7 @@
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         runnerCol.classList.remove('drawer-open');
+        if (floatActiveRunner && runnerCol.contains(floatActiveRunner)) closeFloatDock();
       });
       btnsBar.appendChild(closeBtn);
     }
@@ -2893,9 +2894,55 @@
     document.addEventListener('click', () => jumpMenu.classList.remove('open'));
   }
 
+  // 0b. Upgrade Q&A cards into Left (Student raising hand) -> Right (Prof / TA answering) dialogue rows
+  document.querySelectorAll('.qa-stack').forEach((stack) => {
+    const cards = Array.from(stack.querySelectorAll(':scope > .qa-card'));
+    cards.forEach((card, cIdx) => {
+      if (card.classList.contains('qa-dialogue')) return;
+      const qEl = card.querySelector('.qa-q');
+      const aEl = card.querySelector('.qa-a');
+      if (!qEl || !aEl) return;
+
+      const mentorRole = card.getAttribute('data-answer-role') || (cIdx % 2 === 1 ? 'ta' : 'prof');
+      const mentorFallbackName = mentorRole === 'ta' ? '陳助教' : '薛教授';
+
+      const studentSide = document.createElement('div');
+      studentSide.className = 'qa-side-student';
+      studentSide.innerHTML =
+        '<div class="qa-avatar-col" data-open-cast="1" title="點擊切換學生頭像與暱稱">' +
+          '<div class="qa-avatar-frame">' +
+            '<span class="cast-avatar" data-role="student" data-size="48" data-pose="hand"></span>' +
+          '</div>' +
+          '<span class="qa-role-tag qa-role-student"><span class="cast-name" data-role="student">宇軒</span></span>' +
+        '</div>' +
+        '<div class="qa-bubble qa-bubble-q"></div>';
+      studentSide.querySelector('.qa-bubble-q').appendChild(qEl);
+
+      const mentorSide = document.createElement('div');
+      mentorSide.className = 'qa-side-mentor';
+      mentorSide.setAttribute('data-mentor', mentorRole);
+      mentorSide.innerHTML =
+        '<div class="qa-avatar-col" data-open-cast="1" title="點擊切換教授或助教造型">' +
+          '<div class="qa-avatar-frame">' +
+            `<span class="cast-avatar" data-role="${mentorRole}" data-size="48"></span>` +
+          '</div>' +
+          `<span class="qa-role-tag qa-role-mentor"><span class="cast-name" data-role="${mentorRole}">${mentorFallbackName}</span></span>` +
+        '</div>' +
+        '<div class="qa-bubble qa-bubble-a"></div>';
+      mentorSide.querySelector('.qa-bubble-a').appendChild(aEl);
+
+      card.classList.add('qa-dialogue');
+      card.innerHTML = '';
+      card.appendChild(studentSide);
+      card.appendChild(mentorSide);
+    });
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable) return;
+    const castModalEl = document.getElementById('castModal');
     if (e.key === 'Escape') {
+      if (castModalEl && castModalEl.classList.contains('open')) return;
       if (tsSidebar.classList.contains('open')) closeTranscriptSidebar();
       else if (document.querySelector('.code-drawer-wrap.drawer-open')) closeAllCodeDrawers();
       else if (infoModal.classList.contains('open')) infoModal.classList.remove('open');
@@ -2905,9 +2952,9 @@
       else window.location.href = '../index.html';
       return;
     }
-    if (modal.classList.contains('open') || ytModal.classList.contains('open') || infoModal.classList.contains('open')) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); advanceSlideOrStep(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    if (modal.classList.contains('open') || ytModal.classList.contains('open') || infoModal.classList.contains('open') || (castModalEl && castModalEl.classList.contains('open'))) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); advanceSlideOrStep(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
     else if (e.key === 'd' || e.key === 'D') { if (themeBtn) themeBtn.click(); }
     else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
