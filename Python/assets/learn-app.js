@@ -1188,7 +1188,9 @@
           <div class="lab-brief">
             <div class="lab-badge">🧪 線上 Python Lab</div>
             <h2>${escapeHtml(lab.title)}</h2>
-            <p>${escapeHtml(lab.goal)}</p>
+            <div style="margin-bottom:12px;">
+              ${renderCastBubbleHtml('ta', '助教任務指引', lab.goal)}
+            </div>
             <div style="font-size:0.8rem;color:var(--subtle);margin-bottom:12px;">
               <strong>執行環境：</strong>瀏覽器內建 Pyodide（${escapeHtml(pkgs)}）
             </div>
@@ -1316,8 +1318,16 @@
       const expected = u.lab.expectedContains || [];
       const allMatched = !stderrText && expected.every((kw) => stdoutText.includes(kw));
       if (allMatched) {
+        const stName = getCastDisplayName('student');
+        const cheers = [
+          `太棒了，${stName}！你順利通過「${u.lab.title}」的檢核，已經把本單元的核心觀念轉化成實際程式碼囉，繼續往前衝吧！`,
+          `漂亮通關！${stName} 表現得非常穩健，親手跑出正確結果的感覺很棒對吧？準備好就可以挑戰下一個單元了！`,
+          `恭喜 ${stName} 完成任務！每親手執行並驗證過一支程式，你的程式直覺就會更敏銳一分，繼續保持這個節奏！`,
+          `給 ${stName} 一個大大的讚！這題順利過關囉，也可以試著微調一下裡面的數值或文字，觀察程式不同的輸出變化！`,
+        ];
+        const hashIdx = Array.from(String(u.id || '')).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % cheers.length;
         verdict.className = 'lab-verdict pass';
-        verdict.textContent = '🎉 通過檢核！本單元線上 Lab 已標記為完成。';
+        verdict.innerHTML = renderCastBubbleHtml('ta', '🎉 檢核通過！本單元 Lab 已完成', cheers[hashIdx]);
         if (!isLabDone(u.id)) {
           progress.labs[u.id] = true;
           saveProgress();
