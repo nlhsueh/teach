@@ -627,6 +627,25 @@ body {
   border-color: #fbbf24;
   color: #fde68a;
 }
+.vc-pill.resume {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #bae6fd;
+}
+.vc-restart-link {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.35);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.vc-restart-link:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
 .vc-title {
   font-size: clamp(1.25rem, 2.4vw, 1.85rem);
   font-weight: 800;

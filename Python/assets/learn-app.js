@@ -35,6 +35,7 @@
 
   let progress = loadProgress();
   let ytPlayer = null;
+  let activeYtVideo = null;
   let ytTimer = null;
   let ytSubTimer = null;
   let ytApiReady = false;
@@ -98,6 +99,27 @@
 
   function isVideoDone(vidId) { return !!(progress.videos[vidId] && progress.videos[vidId].done); }
   function getVideoPct(vidId) { return (progress.videos[vidId] && progress.videos[vidId].pct) || 0; }
+  function getVideoResumeSec(v) {
+    if (!v) return 0;
+    const rec = progress.videos[v.id];
+    const sec = rec && typeof rec.lastSec === 'number' ? Math.floor(rec.lastSec) : 0;
+    const minStart = state.skipIntro ? INTRO_SKIP_SEC : 3;
+    const dur = v.duration || 0;
+    if (sec <= minStart) return 0;
+    if (dur > 0 && sec >= dur - 4) return 0;
+    return sec;
+  }
+  function saveVideoTime(v, curSec, durSec) {
+    if (!v || !v.id) return;
+    const cur = Math.max(0, Math.floor(curSec || 0));
+    const dur = durSec || v.duration || 0;
+    const prev = progress.videos[v.id] || { done: false, pct: 0, lastSec: 0 };
+    const nextSec = dur > 0 && cur >= dur - 4 ? 0 : cur;
+    if (prev.lastSec !== nextSec) {
+      progress.videos[v.id] = Object.assign({}, prev, { lastSec: nextSec });
+      try { localStorage.setItem(getStoreKey(), JSON.stringify(progress)); } catch {}
+    }
+  }
   function isLectureDone(unitId) { return !!progress.lectures[unitId]; }
   function isLabDone(unitId) { return !!progress.labs[unitId]; }
   function getOjRecord(pid) { return (progress.oj && progress.oj[pid]) || null; }
@@ -441,7 +463,18 @@
   }
 
   // ===== Render Main Workspace =====
+  function flushActiveVideoTime() {
+    if (ytPlayer && activeYtVideo && typeof ytPlayer.getCurrentTime === 'function') {
+      try {
+        const cur = ytPlayer.getCurrentTime() || 0;
+        const dur = (typeof ytPlayer.getDuration === 'function' ? ytPlayer.getDuration() : 0) || activeYtVideo.duration || 0;
+        saveVideoTime(activeYtVideo, cur, dur);
+      } catch {}
+    }
+  }
+
   function clearTimers() {
+    flushActiveVideoTime();
     if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
     if (ytSubTimer) { clearInterval(ytSubTimer); ytSubTimer = null; }
     if (lectureReadTimer) { clearTimeout(lectureReadTimer); lectureReadTimer = null; }
@@ -449,6 +482,7 @@
       try { ytPlayer.destroy(); } catch {}
       ytPlayer = null;
     }
+    activeYtVideo = null;
   }
 
   function renderWorkspace() {
@@ -612,10 +646,20 @@
     }
 
     const ch = getChapter();
+    const resumeSec = getVideoResumeSec(v);
     const coverStatusHtml = done
       ? '<span class="vc-pill done">✅ 已完成觀看</span>'
       : pct > 0
       ? `<span class="vc-pill partial">◐ 已觀看 ${pct}%</span>`
+      : '';
+    const resumePillHtml = resumeSec > 0
+      ? `<span class="vc-pill resume">⏯️ 上次看到 ${fmtSec(resumeSec)}</span>`
+      : '';
+    const playLabel = resumeSec > 0
+      ? `從 ${fmtSec(resumeSec)} 繼續播放`
+      : '點擊開始播放教學影片';
+    const restartBtnHtml = resumeSec > 0
+      ? `<span role="button" tabindex="0" class="vc-restart-link" id="btnCoverRestart">↺ 從頭觀看</span>`
       : '';
 
     container.innerHTML = `
@@ -626,14 +670,16 @@
             <div class="vc-top">
               <span class="vc-pill accent">${escapeHtml(ch.num)} · 單元 ${escapeHtml(u.code)}</span>
               <span class="vc-pill">⏱️ ${escapeHtml(v.durationLabel)}</span>
+              ${resumePillHtml}
               ${coverStatusHtml}
             </div>
             <div class="vc-title">${escapeHtml(v.title)}</div>
             <div class="vc-sub">${escapeHtml(u.title)}</div>
             <div class="vc-play-btn">
               <span class="vc-play-tri">▶</span>
-              <span>點擊開始播放教學影片</span>
+              <span>${playLabel}</span>
             </div>
+            ${restartBtnHtml}
             <div class="vc-footer">🐍 Python 與資料科學入門 · 繁體中文即時同步字幕</div>
           </button>
         </div>
@@ -678,10 +724,20 @@
     `;
 
     const coverBtn = document.getElementById('videoCoverBtn');
+    const restartBtn = document.getElementById('btnCoverRestart');
+    if (restartBtn && coverBtn) {
+      restartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        saveVideoTime(v, 0, v.duration || 0);
+        coverBtn.remove();
+        mountYouTubePlayer(v, { autoplay: true, startSec: state.skipIntro ? INTRO_SKIP_SEC : 0 });
+      });
+    }
     if (coverBtn) {
       coverBtn.addEventListener('click', () => {
         coverBtn.remove();
-        mountYouTubePlayer(v, { autoplay: true });
+        const startAt = resumeSec > 0 ? resumeSec : undefined;
+        mountYouTubePlayer(v, { autoplay: true, startSec: startAt });
       });
     }
 
@@ -790,6 +846,7 @@
   function mountYouTubePlayer(v, opts = {}) {
     const mount = document.getElementById('ytPlayerMount');
     if (!mount || !v || !v.youtubeId) return;
+    activeYtVideo = v;
     const autoplay = !!opts.autoplay;
     const customStart = typeof opts.startSec === 'number' ? Math.max(0, Math.floor(opts.startSec)) : null;
 
@@ -808,6 +865,9 @@
         events: {
           onReady: (ev) => {
             applyPlaybackRate(state.playbackRate);
+            if (startSec > 0 && ev.target && typeof ev.target.seekTo === 'function') {
+              try { ev.target.seekTo(startSec, true); } catch {}
+            }
             if (autoplay && ev.target && typeof ev.target.playVideo === 'function') {
               try { ev.target.playVideo(); } catch {}
             }
@@ -817,7 +877,10 @@
               applyPlaybackRate(state.playbackRate);
               startYtPolling(v);
               startSubtitleSync(v);
+            } else if (ev.data === YT.PlayerState.PAUSED) {
+              flushActiveVideoTime();
             } else if (ev.data === YT.PlayerState.ENDED) {
+              saveVideoTime(v, 0, v.duration || 0);
               markVideoProgress(v.id, 100, true);
             }
           },
@@ -887,6 +950,7 @@
       if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
       const cur = ytPlayer.getCurrentTime() || 0;
       const dur = ytPlayer.getDuration() || v.duration || 1;
+      saveVideoTime(v, cur, dur);
       const pct = Math.min(100, Math.round((cur / dur) * 100));
       if (pct > getVideoPct(v.id)) {
         markVideoProgress(v.id, pct, pct >= 80);
@@ -895,11 +959,14 @@
   }
 
   function markVideoProgress(vidId, pct, done) {
-    const prev = progress.videos[vidId] || { done: false, pct: 0 };
+    const prev = progress.videos[vidId] || { done: false, pct: 0, lastSec: 0 };
     const nextDone = prev.done || !!done;
     const nextPct = Math.max(prev.pct || 0, pct || 0);
     const changed = nextDone !== prev.done || nextPct !== prev.pct;
-    progress.videos[vidId] = { done: nextDone, pct: nextDone ? Math.max(nextPct, 80) : nextPct };
+    progress.videos[vidId] = Object.assign({}, prev, {
+      done: nextDone,
+      pct: nextDone ? Math.max(nextPct, 80) : nextPct,
+    });
     const lbl = document.getElementById('vidPctLabel');
     if (lbl) lbl.textContent = nextDone ? '100% ✅' : `${nextPct}%`;
     if (changed) {
@@ -1938,6 +2005,11 @@
     tag.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(tag);
   })();
+
+  window.addEventListener('beforeunload', flushActiveVideoTime);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushActiveVideoTime();
+  });
 
   // ===== Init =====
   if (localStorage.getItem('nlh_py_dark') === '1') {
