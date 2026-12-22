@@ -558,10 +558,31 @@
       return;
     }
 
+    const ch = getChapter();
+    const coverStatusHtml = done
+      ? '<span class="vc-pill done">✅ 已完成觀看</span>'
+      : pct > 0
+      ? `<span class="vc-pill partial">◐ 已觀看 ${pct}%</span>`
+      : '';
+
     container.innerHTML = `
       <div class="ws-container">
         <div class="video-stage">
           <div id="ytPlayerMount"></div>
+          <button type="button" class="video-cover" id="videoCoverBtn" aria-label="播放影片：${escapeHtml(v.title)}">
+            <div class="vc-top">
+              <span class="vc-pill accent">${escapeHtml(ch.num)} · 單元 ${escapeHtml(u.code)}</span>
+              <span class="vc-pill">⏱️ ${escapeHtml(v.durationLabel)}</span>
+              ${coverStatusHtml}
+            </div>
+            <div class="vc-title">${escapeHtml(v.title)}</div>
+            <div class="vc-sub">${escapeHtml(u.title)}</div>
+            <div class="vc-play-btn">
+              <span class="vc-play-tri">▶</span>
+              <span>點擊開始播放教學影片</span>
+            </div>
+            <div class="vc-footer">🐍 Python 與資料科學入門 · 繁體中文即時同步字幕</div>
+          </button>
         </div>
 
         <div id="liveSubtitleBar" class="subtitle-bar idle ${state.ccEnabled ? '' : 'hidden'}">
@@ -603,6 +624,14 @@
       </div>
     `;
 
+    const coverBtn = document.getElementById('videoCoverBtn');
+    if (coverBtn) {
+      coverBtn.addEventListener('click', () => {
+        coverBtn.remove();
+        mountYouTubePlayer(v, { autoplay: true });
+      });
+    }
+
     document.getElementById('btnToggleCC').addEventListener('click', () => {
       state.ccEnabled = !state.ccEnabled;
       localStorage.setItem('nlh_py_cc_enabled', state.ccEnabled ? '1' : '0');
@@ -634,7 +663,6 @@
     });
 
     renderVideoSubContent(u);
-    mountYouTubePlayer(v);
   }
 
   function renderVideoSubContent(u) {
@@ -705,19 +733,30 @@
     }
   }
 
-  function mountYouTubePlayer(v) {
+  function mountYouTubePlayer(v, opts = {}) {
     const mount = document.getElementById('ytPlayerMount');
-    if (!mount) return;
+    if (!mount || !v || !v.youtubeId) return;
+    const autoplay = !!opts.autoplay;
+    const customStart = typeof opts.startSec === 'number' ? Math.max(0, Math.floor(opts.startSec)) : null;
 
     function createPlayer() {
       if (!document.getElementById('ytPlayerMount')) return;
-      const startSec = state.skipIntro ? INTRO_SKIP_SEC : 0;
+      const startSec = customStart != null ? customStart : (state.skipIntro ? INTRO_SKIP_SEC : 0);
       ytPlayer = new YT.Player('ytPlayerMount', {
         videoId: v.youtubeId,
-        playerVars: { rel: 0, modestbranding: 1, hl: 'zh-TW', start: startSec },
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          hl: 'zh-TW',
+          start: startSec,
+          autoplay: autoplay ? 1 : 0,
+        },
         events: {
-          onReady: () => {
+          onReady: (ev) => {
             applyPlaybackRate(state.playbackRate);
+            if (autoplay && ev.target && typeof ev.target.playVideo === 'function') {
+              try { ev.target.playVideo(); } catch {}
+            }
           },
           onStateChange: (ev) => {
             if (ev.data === YT.PlayerState.PLAYING) {
@@ -738,8 +777,10 @@
       window._pendingYtCreate = createPlayer;
       setTimeout(() => {
         if (!ytApiReady && document.getElementById('ytPlayerMount') && !ytPlayer) {
-          const startParam = state.skipIntro ? `&start=${INTRO_SKIP_SEC}` : '';
-          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.youtubeId}?rel=0${startParam}" allowfullscreen></iframe>`;
+          const startSec = customStart != null ? customStart : (state.skipIntro ? INTRO_SKIP_SEC : 0);
+          const startParam = startSec ? `&start=${startSec}` : '';
+          const autoParam = autoplay ? '&autoplay=1' : '';
+          mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.youtubeId}?rel=0${startParam}${autoParam}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         }
       }, 3500);
     }
@@ -1569,6 +1610,10 @@
       if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
         ytPlayer.seekTo(sec, true);
         if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+      } else if (state.itemType === 'video') {
+        const coverBtn = document.getElementById('videoCoverBtn');
+        if (coverBtn) coverBtn.remove();
+        mountYouTubePlayer(getVideo(), { autoplay: true, startSec: sec });
       }
       return;
     }

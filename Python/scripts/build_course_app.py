@@ -326,7 +326,13 @@ def build():
                     "code": "1.0",
                     "title": "第一週導覽與學習建議",
                     "summary": "快速掌握第一週重點安排、程式學習心法與初學者五大避坑指南。",
-                    "videos": [vid("py1-0-1_week1_intro")],
+                    "videos": [
+                        placeholder_vid(
+                            "py1-0-1_week1_intro",
+                            "1-0-1 第一週課程介紹（新版重拍中）",
+                            "本支第一週導覽影片正在重新錄製中，完成後將更新於此。請先閱讀下方「給學習者的建議與避坑指南」講義，或前往 1.1 開始觀看！",
+                        )
+                    ],
                     "lectureHtml": get_sections_html(lec[1], ["1.4 給學習者的建議"]),
                     "lab": {
                         "title": "Lab 1.0：你的第一支 Python 程式",
@@ -439,14 +445,7 @@ def build():
                     "code": "2.1",
                     "title": "第二週導覽與程式基本結構 (IPO)",
                     "summary": "了解 Input → Process → Output 三步驟如何構成每支程式。",
-                    "videos": [
-                        placeholder_vid(
-                            "py2-0-1_week2_intro",
-                            "2-0-1 第二週課程介紹（新版重拍中）",
-                            "本支第二週導覽影片正在重新錄製中，完成後將更新於此。請先觀看下一支「2-1-1 程式的基本結構」或閱讀下方講義！",
-                        ),
-                        vid("py2-1-1_program_structure"),
-                    ],
+                    "videos": [vid("py2-0-1_week2_intro"), vid("py2-1-1_program_structure")],
                     "lectureHtml": get_sections_html(lec[2], ["2.1 程式的基本架構"]),
                     "lab": {
                         "title": "Lab 2.1：攝氏轉華氏溫度轉換器 (IPO)",

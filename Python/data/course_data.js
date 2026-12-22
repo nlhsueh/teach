@@ -79,10 +79,12 @@ window.PYTHON_COURSE_DATA = {
           "videos": [
             {
               "id": "py1-0-1_week1_intro",
-              "title": "1-0-1 第一周課程介紹",
-              "youtubeId": "RcZ3ubbD3LY",
-              "duration": 150,
-              "durationLabel": "02:30"
+              "title": "1-0-1 第一週課程介紹（新版重拍中）",
+              "youtubeId": "",
+              "duration": 0,
+              "durationLabel": "重拍中",
+              "placeholder": true,
+              "placeholderNote": "本支第一週導覽影片正在重新錄製中，完成後將更新於此。請先閱讀下方「給學習者的建議與避坑指南」講義，或前往 1.1 開始觀看！"
             }
           ],
           "lectureHtml": "<h2><strong>1.4 給學習者的建議</strong></h2>\n<p>學寫程式就像學任何一門技藝，正確的方法與心態至關重要。本節將分為兩部分：首先是所有程式學習者都應具備的通用心法；接著是針對當前 AI 世代，如何善用新工具的智慧學習策略。</p>\n<hr />\n<h3><strong>1.4.1 通用的程式學習心法</strong></h3>\n<p>這些是歷久不衰的學習原則，無論科技如何演進，它們都是建立扎實程式能力的基石。</p>\n<p><strong>1. 動手實作，拒絕只讀不動</strong>\n程式設計是一種技能，而非純粹的知識，如同游泳或騎自行車，無法光靠看書學會。你必須親身投入，讓肌肉和大腦形成記憶。\n* <strong>親手敲打程式碼</strong>：不要只是複製貼上範例程式碼。親手逐字將其輸入，這個過程能幫助你熟悉語法，並在打錯字時提前學習如何修正。\n* <strong>進行「破壞性」實驗</strong>：成功運行的範例只是起點。試著修改其中的參數、改變運算符號、刪除某一行，然後觀察結果的變化。理解程式為何會出錯，與理解它為何能成功運行同等重要。</p>\n<p><strong>2. 擁抱錯誤，學習除錯 (Debug)</strong>\n新手時期，你花在修正錯誤（Debug）上的時間，往往遠超過寫新功能的時間。錯誤不是你的敵人，而是通往更深層理解的嚮導。\n* <strong>仔細閱讀錯誤訊息</strong>：當程式崩潰時，終端機顯示的錯誤訊息是你最好的朋友。學會辨識 <code>SyntaxError</code> (語法錯誤)、<code>NameError</code> (變數名稱未定義) 等常見錯誤，並根據訊息中的行數提示，找到問題的根源。\n* <strong>學習使用除錯工具</strong>：VS Code 等專業編輯器都內建了強大的除錯器 (Debugger)。學會設定「中斷點」(Breakpoint)，讓程式在特定位置暫停，可以讓你像偵探一樣，一步步檢視變數的狀態，找出邏輯上的漏洞。</p>\n<p><strong>3. 專案導向，目標驅動</strong>\n漫無目的地學習語法，很容易感到枯燥乏味並失去方向。為自己設定一個有意義的專案目標，是維持學習動力的最佳方式。\n* <strong>選擇你熱愛的題材</strong>：專案不需宏大，但必須是你感興趣的。例如：分析你喜愛球隊的比賽數據、製作一個追蹤影集的工具、寫一個自動整理電腦檔案的腳本。\n* <strong>拆解大問題為小任務</strong>：一個看似複雜的專案，都可以被拆解成數個獨立的小功能。專注於一次完成一個小任務，能帶來持續的成就感，讓你穩步前進。</p>\n<p><strong>4. 善用社群，尋求人際互動</strong>\n學習程式的路上你並不孤單。懂得利用社群資源，能讓你少走許多冤枉路。\n* <strong>學習閱讀他人程式碼</strong>：GitHub 是全世界最大的開源專案寶庫。去看看專業開發者是如何組織專案、命名變數、撰寫註解的，這是快速提升視野與學習最佳實踐的捷徑。\n* <strong>學會如何提問</strong>：當你卡關時，可以到 Stack Overflow、Discord 等開發者社群求助。在提問前，先清楚地描述你的問題、你期望的結果，以及你已經做過的嘗試，這會讓你更容易獲得有效的幫助。</p>\n<hr />\n<h3><strong>1.4.2 AI 世代的智慧學習策略</strong></h3>\n<p>在 AI 工具普及的今天，學習方式正在發生革命性的變化。聰明的學習者不再是從零開始，而是站在 AI 的肩膀上，將精力專注於更高層次的思考。</p>\n<p><strong>1. 重新定義實作：從「被動接收」到「主動探究」</strong>\nAI 工具可以瞬間生成程式碼，但真正的學習始於你對這份答案的「反思」與「探究」。\n* <strong>把 AI 當成起點，而非終點</strong>：當 AI 給你一段可運行的程式碼時，不要就此滿足。你的任務是去理解它、質疑它。\n* <strong>向 AI 深度追問</strong>：養成追問的習慣，例如：「為什麼你選擇用 <code>dictionary</code> 而不是 <code>list</code> 來儲存資料？」、「除了這個方法，還有沒有其他更有效率的寫法？」、「這個寫法在處理大量資料時，會有什麼潛在問題？」。你的目標是挖掘 AI 答案背後的「設計考量」。</p>\n<p><strong>2. 升級除錯：讓 AI 成為你的個人化助教</strong>\nAI 徹底改變了除錯的體驗，它能針對你的程式碼提供極具上下文的解釋。\n* <strong>不再只是搜尋錯誤訊息</strong>：過去我們只能複製錯誤訊息去 Google 搜尋。現在，你可以將<strong>你的程式碼</strong>和<strong>完整的錯誤訊息</strong>一起提供給 AI，然後提問：「我是一個 Python 初學者，這段錯誤訊息是什麼意思？請用白話文解釋，並告訴我該如何修正我的程式碼。」\n* <strong>請求程式碼重構建議</strong>：當你的程式可以運行，但感覺很雜亂時，可以請求 AI 幫你「重構」(Refactor)。提問：「這段程式碼可以正常運作，但有沒有辦法讓它寫得更簡潔、更有效率或更容易閱讀？」</p>\n<p><strong>3. 培養關鍵能力：高品質提問 (Prompt Engineering)</strong>\n在 AI 時代，你與 AI 協作的成效，直接取決於你提問的品質。</p>\n<blockquote>\n<p><strong>糟糕的提問：「我的程式碼壞了。」</strong></p>\n<p><strong>優質的提問：「我正在學習 Python，我寫了一段函式希望能計算購物車的總金額。這是我目前的程式碼 (貼上程式碼)。我期望它輸出 500，但它卻輸出了 300，而且沒有任何錯誤訊息。請問我的邏輯可能錯在哪裡？」</strong>\n一個好的提問應該包含：<strong>背景、目標、已有的嘗試、期望與實際結果的差異</strong>。</p>\n</blockquote>\n<p><strong>4. 專注於高層次思維：問題拆解與系統設計</strong>\n當 AI 能處理越來越多底層的語法實作時，人類開發者的價值便體現在更高層次的抽象思考能力上。\n* <strong>讓 AI 成為你的規劃夥伴</strong>：面對一個新專案感到無從下手時，可以請 AI 協助你。例如：「我想用 Python 和 Flask 框架做一個簡單的部落格網站，身為一個初學者，我應該依循哪些主要步驟？需要建立哪些檔案？」\n* <strong>你的核心任務是「設計」</strong>：AI 可以幫你寫一個單獨的函式，但你的任務是決定需要哪些函式、它們之間如何溝通、資料該如何儲存與流動。將精力從「如何寫」轉移到「該寫什麼」和「為何這樣寫」。</p>\n<hr />\n<h3><strong>1.4.3 初學者的 5 大常見「撞牆」陷阱與避坑指南</strong></h3>\n<p>根據教學經驗，初學者在撰寫 Python 程式的前兩週，有超過 80% 的挫折感來自於以下 5 個極其微小但致命的語法陷阱。提早認識它們，能為你省下數十個小時無謂的除錯時間：</p>\n<ol>\n<li>\n<p><strong>大小寫極度敏感 (Case Sensitivity)</strong>：\n   * Python 對於英文字母的大小寫區分非常嚴格。\n   * ❌ 錯誤寫法：<code>Print(\"Hi\")</code>、<code>TRUE</code>、<code>false</code>\n   * ✅ 正確寫法：<code>print(\"Hi\")</code>、<code>True</code>、<code>False</code></p>\n</li>\n<li>\n<p><strong>中英文全形/半形標點符號混淆 (Full-width Punctuation)</strong>：\n   * 這是中文使用者最常犯的隱形錯誤。Python 只認得<strong>半形英文標點符號</strong>。\n   * ❌ 致命符號：中文冒號 <code>：</code>、中文引號 <code>”</code>、中文逗號 <code>，</code>、中文括號 <code>（）</code>\n   * 💡 <strong>解法</strong>：在寫程式時，請養成將輸入法切換為「純英文半形 (ENG)」的習慣。</p>\n</li>\n<li>\n<p><strong>縮排不一致 (IndentationError)</strong>：\n   * Python 以縮排（通常為 4 個半形空白鍵）代表程式區塊結構。\n   * ❌ 禁忌：同一份程式碼中「Tab 鍵」與「空白鍵」混用。\n   * 💡 <strong>解法</strong>：在 VS Code 中設定自動將 Tab 鍵轉為 4 個空白。</p>\n</li>\n<li>\n<p><strong>變數未定義即使用 (NameError)</strong>：\n   * 電腦是自上而下逐行執行程式的。如果你在第 5 行使用變數 <code>total</code>，但直到第 8 行才宣告它，Python 會立即崩潰並提示 <code>NameError: name 'total' is not defined</code>。</p>\n</li>\n<li>\n<p><strong>檔案命名自我衝突 (Shadowing Built-in Modules)</strong>：\n   * ❌ <strong>千萬不要</strong>將你練習的檔案命名為 <code>python.py</code>、<code>math.py</code>、<code>random.py</code>、<code>string.py</code> 或 <code>test.py</code>。\n   * 當你在自己的程式中寫 <code>import random</code> 時，Python 會優先載入當前目錄下的 <code>random.py</code>，導致系統內建的標準函式庫被你覆蓋遮蔽，進而引發離奇的 <code>AttributeError</code>！</p>\n</li>\n</ol>\n<hr />",
@@ -235,12 +237,10 @@ window.PYTHON_COURSE_DATA = {
           "videos": [
             {
               "id": "py2-0-1_week2_intro",
-              "title": "2-0-1 第二週課程介紹（新版重拍中）",
-              "youtubeId": "",
-              "duration": 0,
-              "durationLabel": "重拍中",
-              "placeholder": true,
-              "placeholderNote": "本支第二週導覽影片正在重新錄製中，完成後將更新於此。請先觀看下一支「2-1-1 程式的基本結構」或閱讀下方講義！"
+              "title": "2-0-1 第二周課程介紹",
+              "youtubeId": "QpOKKmNhm2w",
+              "duration": 161,
+              "durationLabel": "02:41"
             },
             {
               "id": "py2-1-1_program_structure",
