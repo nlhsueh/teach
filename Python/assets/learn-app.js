@@ -1109,7 +1109,7 @@
       stGrid.innerHTML = stOpts.map((o) => `
         <button type="button" class="cast-opt-btn ${draft.studentId === o.id ? 'selected' : ''}" data-pick-st="${o.id}">
           ${o.svg.replace('<svg ', '<svg width="48" height="48" ')}
-          <span>造型 ${o.label}</span>
+          <span>${escapeHtml(o.label)}</span>
         </button>
       `).join('');
 

@@ -18,6 +18,14 @@
     {
       id: 'cyber', label: '極客高領',
       svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#020617" stroke="#0ea5e9" stroke-width="2.5"/><path d="M16 94 Q50 75 84 94 Z" fill="#0f172a"/><rect x="39" y="72" width="22" height="12" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/><circle cx="50" cy="48" r="23" fill="#f5d0b5" stroke="#0f172a" stroke-width="2"/><path d="M27 44 Q28 21 50 21 Q72 21 73 44 Q65 31 50 31 Q35 31 27 44 Z" fill="#334155"/><rect x="32" y="43" width="15" height="9" rx="2" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/><rect x="53" y="43" width="15" height="9" rx="2" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/><line x1="47" y1="47" x2="53" y2="47" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="47.5" r="2.3" fill="#0f172a"/><circle cx="60" cy="47.5" r="2.3" fill="#0f172a"/><path d="M44 60 Q50 63 56 60" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'polo', label: '休閒 Polo',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><path d="M16 94 Q50 74 84 94 Z" fill="#059669"/><polygon points="41,78 50,86 59,78" fill="#d1fae5"/><line x1="50" y1="86" x2="50" y2="94" stroke="#064e3b" stroke-width="2"/><circle cx="50" cy="49" r="23" fill="#f5d0b5" stroke="#0f172a" stroke-width="2"/><path d="M27 45 Q28 22 50 22 Q72 22 73 45 Q65 32 50 32 Q35 32 27 45 Z" fill="#334155"/><rect x="33" y="44" width="14" height="8" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.8"/><rect x="53" y="44" width="14" height="8" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.8"/><line x1="47" y1="48" x2="53" y2="48" stroke="#94a3b8" stroke-width="1.8"/><circle cx="40" cy="48.5" r="2.3" fill="#0f172a"/><circle cx="60" cy="48.5" r="2.3" fill="#0f172a"/><path d="M43 60 Q50 66 57 60" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'trench', label: '英倫風衣',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/><path d="M16 94 Q50 74 84 94 Z" fill="#b45309"/><path d="M36 76 Q50 85 64 76 L60 94 L40 94 Z" fill="#dc2626"/><circle cx="50" cy="49" r="23" fill="#f5d0b5" stroke="#0f172a" stroke-width="2"/><path d="M27 45 Q28 22 50 22 Q72 22 73 45 Q65 32 50 32 Q35 32 27 45 Z" fill="#334155"/><circle cx="40" cy="48.5" r="6.5" fill="rgba(255,255,255,0.16)" stroke="#0f172a" stroke-width="2"/><circle cx="60" cy="48.5" r="6.5" fill="rgba(255,255,255,0.16)" stroke="#0f172a" stroke-width="2"/><line x1="46.5" y1="48.5" x2="53.5" y2="48.5" stroke="#0f172a" stroke-width="2"/><circle cx="40" cy="48.5" r="2.3" fill="#0f172a"/><circle cx="60" cy="48.5" r="2.3" fill="#0f172a"/><path d="M44 61 Q50 64 56 61" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     }
   ];
 
@@ -42,29 +50,37 @@
     {
       id: 'ta5', name: '吳助教',
       svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#312e81" stroke="#a78bfa" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#f59e0b"/><circle cx="50" cy="51" r="22" fill="#f7d5bc" stroke="#0f172a" stroke-width="2"/><path d="M25 46 Q27 18 50 18 Q73 18 75 46 Q67 30 57 35 Q50 23 43 35 Q33 30 25 46 Z" fill="#1e293b"/><circle cx="41" cy="51" r="2.8" fill="#0f172a"/><circle cx="59" cy="51" r="2.8" fill="#0f172a"/><circle cx="42" cy="50" r="0.9" fill="#fff"/><circle cx="60" cy="50" r="0.9" fill="#fff"/><path d="M42 61 Q50 68 58 61" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'ta6', name: '張助教',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#78350f" stroke="#fbbf24" stroke-width="2.5"/><path d="M20 94 Q50 75 80 94 Z" fill="#1d4ed8"/><rect x="31" y="75" width="9" height="11" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.6"/><rect x="60" y="75" width="9" height="11" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.6"/><path d="M24 54 Q23 20 50 19 Q77 20 76 54 L72 68 Q50 73 28 68 Z" fill="#92400e"/><circle cx="50" cy="51" r="22" fill="#ffedd5" stroke="#0f172a" stroke-width="2"/><path d="M28 45 Q38 28 50 36 Q62 28 72 45 Q72 24 50 23 Q28 24 28 45 Z" fill="#92400e"/><circle cx="41" cy="51" r="2.8" fill="#0f172a"/><circle cx="59" cy="51" r="2.8" fill="#0f172a"/><circle cx="42" cy="50" r="0.9" fill="#fff"/><circle cx="60" cy="50" r="0.9" fill="#fff"/><ellipse cx="34" cy="57" rx="3.5" ry="2" fill="#fda4af"/><ellipse cx="66" cy="57" rx="3.5" ry="2" fill="#fda4af"/><path d="M43 62 Q50 67 57 62" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     }
   ];
 
   const STUDENT_AVATARS = [
     {
-      id: 'st1', label: 'A',
+      id: 'st1', label: '清爽短髮',
       svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#115e59" stroke="#14b8a6" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#0f766e"/><circle cx="50" cy="50" r="22" fill="#f7d5bc" stroke="#0f172a" stroke-width="2"/><path d="M26 46 Q27 21 50 20 Q73 21 74 46 Q64 33 50 35 Q36 33 26 46 Z" fill="#1e293b"/><circle cx="41" cy="50" r="2.6" fill="#0f172a"/><circle cx="59" cy="50" r="2.6" fill="#0f172a"/><path d="M44 60 Q50 65 56 60" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     },
     {
-      id: 'st2', label: 'B',
-      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#3b0764" stroke="#c084fc" stroke-width="2.5"/><path d="M21 58 Q21 19 50 19 Q79 19 79 58 L77 80 Q50 86 23 80 Z" fill="#1e1b4b"/><path d="M20 94 Q50 76 80 94 Z" fill="#7e22ce"/><circle cx="50" cy="50" r="22" fill="#ffedd5" stroke="#0f172a" stroke-width="2"/><path d="M28 45 Q40 29 50 37 Q60 29 72 45 Q72 24 50 23 Q28 24 28 45 Z" fill="#1e1b4b"/><circle cx="41" cy="50" r="2.8" fill="#0f172a"/><circle cx="59" cy="50" r="2.8" fill="#0f172a"/><path d="M44 61 Q50 66 56 61" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+      id: 'st2', label: '紫色長髮',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#3b0764" stroke="#c084fc" stroke-width="2.5"/><path d="M21 58 Q21 19 50 19 Q79 19 79 58 L77 80 Q50 86 23 80 Z" fill="#1e1b4b"/><path d="M20 94 Q50 76 80 94 Z" fill="#7e22ce"/><circle cx="50" cy="50" r="22" fill="#ffedd5" stroke="#0f172a" stroke-width="2"/><path d="M28 45 Q40 29 50 37 Q60 29 72 45 Q72 24 50 23 Q28 24 28 45 Z" fill="#1e1b4b"/><circle cx="41" cy="50" r="2.8" fill="#0f172a"/><circle cx="59" cy="50" r="2.8" fill="#0f172a"/><ellipse cx="34" cy="56" rx="3.4" ry="1.9" fill="#fda4af"/><ellipse cx="66" cy="56" rx="3.4" ry="1.9" fill="#fda4af"/><path d="M44 61 Q50 66 56 61" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     },
     {
-      id: 'st3', label: 'C',
-      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#2563eb"/><circle cx="50" cy="50" r="22" fill="#f5d0b5" stroke="#0f172a" stroke-width="2"/><path d="M26 45 Q28 20 50 19 Q72 20 74 45 Q62 34 50 34 Q38 34 26 45 Z" fill="#0f172a"/><rect x="33" y="45" width="14" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><rect x="53" y="45" width="14" height="8" rx="2" fill="none" stroke="#0f172a" stroke-width="1.8"/><line x1="47" y1="49" x2="53" y2="49" stroke="#0f172a" stroke-width="1.8"/><circle cx="40" cy="49" r="2.2" fill="#0f172a"/><circle cx="60" cy="49" r="2.2" fill="#0f172a"/><path d="M44 61 Q50 65 56 61" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+      id: 'st3', label: '眼鏡學霸',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#2563eb"/><circle cx="50" cy="50" r="22" fill="#f5d0b5" stroke="#0f172a" stroke-width="2"/><path d="M26 45 Q28 20 50 19 Q72 20 74 45 Q62 34 50 34 Q38 34 26 45 Z" fill="#0f172a"/><rect x="33" y="45" width="14" height="8" rx="2" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="1.8"/><rect x="53" y="45" width="14" height="8" rx="2" fill="rgba(255,255,255,0.2)" stroke="#0f172a" stroke-width="1.8"/><line x1="47" y1="49" x2="53" y2="49" stroke="#0f172a" stroke-width="1.8"/><circle cx="40" cy="49" r="2.2" fill="#0f172a"/><circle cx="60" cy="49" r="2.2" fill="#0f172a"/><path d="M44 61 Q50 65 56 61" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     },
     {
-      id: 'st4', label: 'D',
+      id: 'st4', label: '棒球帽客',
       svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#7c2d12" stroke="#fb923c" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#ea580c"/><circle cx="50" cy="51" r="22" fill="#ffedd5" stroke="#0f172a" stroke-width="2"/><path d="M24 44 Q50 16 76 44 Z" fill="#0f172a"/><rect x="24" y="39" width="52" height="6" rx="3" fill="#facc15"/><circle cx="41" cy="52" r="2.6" fill="#0f172a"/><circle cx="59" cy="52" r="2.6" fill="#0f172a"/><path d="M43 62 Q50 67 57 62" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     },
     {
-      id: 'st5', label: 'E',
-      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#10b981"/><ellipse cx="50" cy="53" rx="25" ry="22" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><polygon points="28,38 34,18 46,32" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><polygon points="72,38 66,18 54,32" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><circle cx="40" cy="51" r="3" fill="#0f172a"/><circle cx="60" cy="51" r="3" fill="#0f172a"/><path d="M45 60 Q50 65 55 60" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+      id: 'st5', label: '白貓咪',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#10b981"/><ellipse cx="50" cy="53" rx="25" ry="22" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><polygon points="28,38 34,18 46,32" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><polygon points="72,38 66,18 54,32" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/><polygon points="32,35 35,23 42,32" fill="#fda4af"/><polygon points="68,35 65,23 58,32" fill="#fda4af"/><circle cx="40" cy="51" r="3" fill="#0f172a"/><circle cx="60" cy="51" r="3" fill="#0f172a"/><path d="M45 60 Q50 65 55 60" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
+    },
+    {
+      id: 'st6', label: '耳機柴犬',
+      svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="92" height="92" rx="16" fill="#4c1d95" stroke="#f472b6" stroke-width="2.5"/><path d="M20 94 Q50 76 80 94 Z" fill="#ec4899"/><path d="M22 49 Q22 20 50 20 Q78 20 78 49" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><rect x="17" y="44" width="9" height="17" rx="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/><rect x="74" y="44" width="9" height="17" rx="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/><polygon points="29,39 34,21 45,33" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/><polygon points="71,39 66,21 55,33" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/><ellipse cx="50" cy="54" rx="23" ry="20" fill="#f59e0b" stroke="#0f172a" stroke-width="2.2"/><ellipse cx="50" cy="60" rx="15" ry="12" fill="#fef3c7"/><circle cx="41" cy="50" r="2.8" fill="#0f172a"/><circle cx="59" cy="50" r="2.8" fill="#0f172a"/><ellipse cx="50" cy="56" rx="3.2" ry="2.2" fill="#0f172a"/><path d="M45 62 Q50 66 55 62" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
     }
   ];
 
@@ -87,7 +103,8 @@
     st2: { skin: '#ffedd5', sleeve: '#7e22ce' },
     st3: { skin: '#f5d0b5', sleeve: '#2563eb' },
     st4: { skin: '#ffedd5', sleeve: '#ea580c' },
-    st5: { skin: '#ffffff', sleeve: '#10b981' }
+    st5: { skin: '#ffffff', sleeve: '#10b981' },
+    st6: { skin: '#f59e0b', sleeve: '#ec4899' }
   };
 
   function injectRaisedHandSvg(svgStr, id) {
