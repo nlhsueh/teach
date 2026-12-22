@@ -3,78 +3,340 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🐍 Python 與資料科學入門 · 影音 × 講義 × 線上 Lab | nlh·teach</title>
+  <title>🐍 Python 與資料科學入門 | nlh·teach 互動程式教材</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/learn-app.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #f8fafc; --surface: #ffffff; --ink: #0f172a; --muted: #475569; --accent: #0f766e; --accent-dark: #115e59; --ok: #059669; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink); line-height: 1.65;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px); border-bottom: 2px solid var(--ink); padding: 0.72rem 1.5rem;
+    }
+    .nav-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .nav-brand { font-weight: 800; font-size: 1.08rem; color: var(--accent-dark); text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .nav-btn {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.42rem 0.9rem;
+      border-radius: 8px; font-size: 0.86rem; font-weight: 800; color: var(--ink);
+      text-decoration: none; border: 1.8px solid #1e293b; background: #fff;
+      box-shadow: 2px 2px 0 #1e293b; transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .nav-btn:hover { transform: translate(-1px, -1px); background: #f1f5f9; }
+    .nav-btn.primary { background: var(--accent); color: #fff; }
+    .nav-btn.primary:hover { background: var(--accent-dark); }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 52%, #115e59 100%);
+      color: #fff; padding: 2.8rem 1.5rem 2.5rem; border-bottom: 2.5px solid var(--ink);
+    }
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+    .hero-badge {
+      display: inline-block; padding: 0.28rem 0.85rem; border-radius: 6px;
+      background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1.5px solid #2dd4bf;
+      font-size: 0.8rem; font-weight: 800; margin-bottom: 0.85rem; letter-spacing: 0.04em;
+    }
+    .hero h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 0.55rem; line-height: 1.3; }
+    .hero p { max-width: 780px; color: #cbd5e1; font-size: 1rem; font-weight: 500; margin-bottom: 1.3rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-bottom: 1.25rem; }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.72rem 1.35rem; border-radius: 10px;
+      background: #14b8a6; color: #0f172a; font-weight: 800; font-size: 0.98rem;
+      text-decoration: none; border: 2px solid #0f172a; box-shadow: 3px 3px 0 #0f172a;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .hero-cta:hover { transform: translate(-1px, -1px); background: #2dd4bf; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+    .stat-pill { background: rgba(255,255,255,0.11); border: 1.5px solid rgba(255,255,255,0.28); padding: 0.36rem 0.85rem; border-radius: 8px; font-size: 0.84rem; font-weight: 700; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 1.9rem 1.5rem 3.5rem; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin: 1.3rem 0 1rem;
+    }
+    .sec-head h2 { font-size: 1.28rem; font-weight: 800; }
+    .sec-sub { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.3rem; }
+    .unit-card {
+      background: var(--surface); border: 2px solid #1e293b; border-radius: 14px;
+      padding: 1.3rem 1.35rem; box-shadow: 4px 4px 0 #1e293b;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .unit-card:hover { transform: translate(-2px, -3px); box-shadow: 7px 7px 0 var(--accent); }
+    .unit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0.5rem; }
+    .unit-num { padding: 0.2rem 0.65rem; border-radius: 6px; background: #f0fdfa; color: #115e59; border: 1.5px solid var(--accent); font-weight: 800; font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+    .unit-meta { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .unit-card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 0.4rem; line-height: 1.38; }
+    .unit-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.85rem; }
+
+    .ch-prog-wrap { margin-bottom: 0.85rem; }
+    .ch-prog-row { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .ch-prog-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .ch-prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 999px; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.38rem; }
+    .unit-chip {
+      font-size: 0.75rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 6px;
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      text-decoration: none; transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .unit-chip:hover { background: #f0fdfa; border-color: var(--accent); color: var(--accent-dark); }
+    .unit-chip.done { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+
+    .btn-primary {
+      display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 0.92rem; padding: 0.62rem 1rem; border-radius: 9px;
+      border: 1.8px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    footer { text-align: center; padding: 1.8rem 1rem; color: var(--muted); font-size: 0.84rem; border-top: 2px solid var(--ink); background: #fff; font-weight: 600; }
+    footer a { color: var(--accent-dark); text-decoration: none; font-weight: 800; }
+    footer a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="tb-left">
-      <button type="button" class="icon-btn" id="btnToggleSidebar" title="展開／收合左側目錄">☰</button>
-      <a class="brand" href="./index.html" title="回 Python 課程首頁">🐍 Python 互動學習</a>
-    </div>
-
-    <nav class="chapter-tabs" id="chapterTabs" aria-label="章節導覽"></nav>
-
-    <div class="tb-right">
-      <div class="overall-pill" title="全部 7 章的影片、講義與線上 Lab 總完成率">
-        <span id="overallPctText">總進度 0%</span>
-        <span class="mini-bar"><span class="mini-bar-fill" id="overallBarFill" style="width:0%"></span></span>
-      </div>
-      <button type="button" class="icon-btn" id="btnTheme" title="切換淺色／深色模式">🌙</button>
-      <div id="cloudMount"></div>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" href="./index.html">🐍 Python 與資料科學入門</a>
+      <nav class="nav-links" id="siteNav">
+        <a class="nav-btn primary" href="./learn.html">🚀 進入互動學習平台</a>
+        <a class="nav-btn" href="../index.html">← 回 Teach 首頁</a>
+      </nav>
     </div>
   </header>
 
-  <div class="shell">
-    <aside class="sidebar" id="sidebar" aria-label="單元與學習進度目錄">
-      <div class="sb-header">
-        <div class="sb-ch-badge" id="sbChBadge">Ch 01</div>
-        <div class="sb-ch-title" id="sbChTitle">載入中...</div>
-        <div class="sb-progress-row">
-          <span id="sbProgressText">影片 0/0 · Lab 0/0</span>
-          <span id="sbProgressPct">0%</span>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">PYTHON FOR EVERYONE · 影音教學 × 對應講義 × 線上 Python Lab</div>
+      <h1>🐍 Python 與資料科學入門</h1>
+      <p>面向所有跨領域學習者的完整課程！每個章節拆分為清晰單元，結合<strong>教學影片（繁中即時同步字幕＋互動逐字稿＋倍速／跳過片頭）</strong>、<strong>系統化講義</strong>與<strong>瀏覽器內建線上 Python Lab（免安裝即寫即跑）</strong>，一眼掌握學習進度。</p>
+      <div class="hero-actions">
+        <a class="hero-cta" id="heroStartBtn" href="./learn.html">🚀 開始學習課程 →</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">📚 7 大核心章節 · 26 個單元</div>
+        <div class="stat-pill">🎬 60 支教學影片 · 同步繁中字幕</div>
+        <div class="stat-pill">🧪 26 個瀏覽器線上 Python Lab</div>
+        <div class="stat-pill">☁️ 支援班級註冊與雲端進度同步</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="offeringContextBar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eff6ff;border:2px solid #1e293b;border-radius:12px;padding:0.65rem 1rem;margin-bottom:0.85rem;box-shadow:4px 4px 0 #1e293b;">
+      <div id="offeringContextInfo" style="font-size:0.9rem;font-weight:800;color:#0b3c5d;">
+        📍 目前所在課程班級：讀取中…
+      </div>
+      <div id="offeringSwitchBtns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div id="cloudSyncBanner"></div>
+
+    <div id="enrolledCoursePanel" style="display:none;margin-top:0.85rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem;margin-bottom:0.5rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#ecfdf5;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
+          <div style="font-size:0.88rem;font-weight:700;color:#065f46;">
+            🎖️ <strong>學習成就（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
+            <span style="font-size:0.8rem;font-weight:600;color:#047857;">檢視各章互動進度、學習徽章與下載成就卡 PNG</span>
+          </div>
+          <a href="./certificate.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#0f766e;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🎖️ 查看學習成就</a>
         </div>
-        <div class="sb-bar">
-          <div class="sb-bar-fill" id="sbBarFill" style="width:0%"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fffbeb;border:2px solid #1e293b;border-radius:12px;padding:0.75rem 1.05rem;box-shadow:4px 4px 0 #1e293b;">
+          <div style="font-size:0.88rem;font-weight:700;color:#1e293b;">
+            📝 <strong>隨堂小考（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
+            <span style="font-size:0.8rem;font-weight:600;color:#92400e;">Ch 01–03 基礎、變數與流程控制（10 題 · 15 分鐘 · 含切頁存證）</span>
+          </div>
+          <a href="./quiz_ch01_03.html" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#d97706;color:#ffffff;font-size:0.84rem;font-weight:800;text-decoration:none;border:1.8px solid #1e293b;box-shadow:2px 2px 0 #1e293b;white-space:nowrap;">🚀 進入 Ch 01–03 小考</a>
         </div>
       </div>
-      <div class="sb-list" id="sbList"></div>
-    </aside>
+    </div>
 
-    <main class="workspace">
-      <div class="ws-topbar">
-        <div class="breadcrumb" id="wsBreadcrumb"></div>
-        <div class="ws-actions">
-          <button type="button" class="status-pill" id="wsStatusBtn">○ 未完成</button>
-          <button type="button" class="btn" id="btnPrev">← 上一個</button>
-          <button type="button" class="btn primary" id="btnNext">下一個 →</button>
-        </div>
-      </div>
-      <div class="ws-body" id="wsBody"></div>
-    </main>
-  </div>
+    <div class="sec-head">
+      <h2>📚 課程章節目錄（點選章節或單元直接進入學習）</h2>
+      <span class="sec-sub" id="overallSummaryText">未加入課程亦可自由觀看影片與操作線上 Lab；加入班級可同步雲端進度與成績</span>
+    </div>
 
+    <div class="unit-grid" id="chapterGrid"></div>
+  </main>
+
+  <footer>
+    nlh·teach Python 與資料科學入門 · <a href="../index.html">返回 Teach 教學首頁</a> · <a href="./index_slides_backup.html">舊版互動簡報入口</a>
+  </footer>
+
+  <script src="./course-config.js?v=20261222a"></script>
+  <script src="../assets/firebase-sync.js?v=20261222a"></script>
+  <script src="./data/course_data.js?v=20261222a"></script>
   <script>
-    window.OLEARN_OFFERING = {
-      id: (function () {
-        try {
-          const qs = new URLSearchParams(location.search).get('offering');
-          if (qs) { localStorage.setItem('nlh_py_active_offering', qs); return qs; }
-          return localStorage.getItem('nlh_py_active_offering') || 'FCU-115w-PY';
-        } catch { return 'FCU-115w-PY'; }
-      })(),
-      course: 'Python',
-      term: '115w',
-      title: 'Python 與資料科學入門',
-      adminUrl: '../admin/teacher.html',
-      certUrl: './certificate.html'
+    window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+
+    const COURSE_HOME = {
+      python: './index.html',
+      se: '../SE/index.html',
+      sqa: '../SQA/index.html',
+      ds: '../DS/index.html',
+      web: '../Web/index.html',
+      ux: '../UX/index.html'
     };
+
+    function getScope() {
+      const cfg = window.OLEARN_OFFERING;
+      return (cfg && cfg.id) ? cfg.id : 'guest';
+    }
+
+    function loadLmsProgress() {
+      try {
+        const raw = localStorage.getItem('nlh_py_lms_progress_v1_' + getScope());
+        const p = raw ? JSON.parse(raw) : {};
+        return { videos: p.videos || {}, lectures: p.lectures || {}, labs: p.labs || {} };
+      } catch {
+        return { videos: {}, lectures: {}, labs: {} };
+      }
+    }
+
+    function renderChapters() {
+      const DATA = window.PYTHON_COURSE_DATA;
+      const grid = document.getElementById('chapterGrid');
+      if (!DATA || !grid) return;
+
+      const prog = loadLmsProgress();
+      let totalItems = 0, totalDone = 0;
+      let firstUnfinishedHref = '';
+
+      grid.innerHTML = DATA.chapters.map((ch) => {
+        let chTotal = 0, chDone = 0, chVids = 0, chVidsDone = 0, chLabsDone = 0;
+        const unitChips = ch.units.map((u) => {
+          const uTotal = u.videos.length + 2;
+          let uDone = 0;
+          u.videos.forEach((v) => {
+            chVids++;
+            if (prog.videos[v.id] && prog.videos[v.id].done) { uDone++; chVidsDone++; }
+          });
+          if (prog.lectures[u.id]) uDone++;
+          if (prog.labs[u.id]) { uDone++; chLabsDone++; }
+          chTotal += uTotal;
+          chDone += uDone;
+
+          const firstVid = u.videos[0] ? u.videos[0].id : '';
+          const href = `./learn.html#${ch.id}/${u.id}/video/${firstVid}`;
+          if (!firstUnfinishedHref && uDone < uTotal) firstUnfinishedHref = href;
+          const doneCls = uDone === uTotal ? ' done' : '';
+          return `<a class="unit-chip${doneCls}" href="${href}">${uDone === uTotal ? '✓ ' : ''}${u.code} ${u.title}</a>`;
+        }).join('');
+
+        totalItems += chTotal;
+        totalDone += chDone;
+        const pct = chTotal ? Math.round((chDone / chTotal) * 100) : 0;
+        const chHref = `./learn.html#${ch.id}/${ch.units[0].id}/video/${ch.units[0].videos[0]?.id || ''}`;
+
+        return `
+          <article class="unit-card">
+            <div>
+              <div class="unit-top">
+                <span class="unit-num">${ch.num}</span>
+                <span class="unit-meta">${ch.units.length} 單元 · ${chVids} 影片 · ${ch.units.length} Lab</span>
+              </div>
+              <h3>${ch.title.replace(/^Ch \d+[：:]\s*/, '')}</h3>
+              <p class="unit-desc">${ch.desc}</p>
+              <div class="ch-prog-wrap">
+                <div class="ch-prog-row">
+                  <span>影片 ${chVidsDone}/${chVids} · Lab ${chLabsDone}/${ch.units.length}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="ch-prog-bar"><div class="ch-prog-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="tag-row">${unitChips}</div>
+            </div>
+            <div>
+              <a class="btn-primary" href="${chHref}">${pct > 0 && pct < 100 ? '▶ 繼續 ' + ch.num + ' 學習' : '🚀 進入 ' + ch.num + ' 學習'}</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const overallPct = totalItems ? Math.round((totalDone / totalItems) * 100) : 0;
+      const heroBtn = document.getElementById('heroStartBtn');
+      if (heroBtn && totalDone > 0 && firstUnfinishedHref) {
+        heroBtn.href = firstUnfinishedHref;
+        heroBtn.textContent = `▶ 繼續學習（總進度 ${overallPct}%）→`;
+      }
+    }
+
+    function refreshEnrolledPanel() {
+      const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 與資料科學入門' };
+      const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
+      const activeId = (off && off.id) || cfg.id;
+      const activeTitle = (off && off.title) || cfg.title || activeId;
+
+      document.querySelectorAll('[data-active-oid]').forEach((el) => { el.textContent = activeId; });
+      const infoEl = document.getElementById('offeringContextInfo');
+      if (infoEl) {
+        infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${activeId}</span> ${activeTitle !== activeId ? '— ' + activeTitle : ''}`;
+      }
+
+      const panel = document.getElementById('enrolledCoursePanel');
+      if (panel) {
+        const canAccess = !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
+        panel.style.display = canAccess ? 'block' : 'none';
+      }
+      renderChapters();
+    }
+
+    window.addEventListener('olearn-cloud-synced', refreshEnrolledPanel);
+    refreshEnrolledPanel();
+
+    if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
+      window.OLearnCloud.listCourseOfferings('').then((allList) => {
+        const box = document.getElementById('offeringSwitchBtns');
+        const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
+        const matched = allList.find((o) => o.id === curId);
+        if (matched) {
+          const infoEl = document.getElementById('offeringContextInfo');
+          if (infoEl) {
+            infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${matched.id}</span> — ${matched.title || matched.id}`;
+          }
+        }
+        if (!box || !allList.length) return;
+        const opts = allList.map((o) => {
+          const sel = o.id === curId ? ' selected' : '';
+          return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
+        }).join('');
+        box.innerHTML = `
+          <label for="offeringQuickSelect" style="font-size:0.78rem;font-weight:800;color:#334155;">切換開課班級：</label>
+          <select id="offeringQuickSelect" style="font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:700;padding:4px 10px;border-radius:8px;border:1.8px solid #1e293b;background:#ffffff;color:#0f172a;cursor:pointer;">
+            ${opts}
+          </select>
+        `;
+        const selEl = document.getElementById('offeringQuickSelect');
+        if (selEl) {
+          selEl.addEventListener('change', () => {
+            const opt = selEl.options[selEl.selectedIndex];
+            const nextId = selEl.value;
+            const nextCourse = (opt && opt.getAttribute('data-course')) || 'python';
+            if (nextCourse === 'python') {
+              window.NLH_SET_ACTIVE_OFFERING(nextId);
+            } else {
+              const target = COURSE_HOME[nextCourse] || '../index.html';
+              location.href = `${target}?offering=${encodeURIComponent(nextId)}`;
+            }
+          });
+        }
+      }).catch(() => {});
+    }
   </script>
-  <script src="../assets/firebase-sync.js"></script>
-  <script src="./data/course_data.js"></script>
-  <script src="./assets/learn-app.js"></script>
 </body>
 </html>

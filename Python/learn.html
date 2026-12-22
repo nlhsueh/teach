@@ -57,24 +57,9 @@
     </main>
   </div>
 
-  <script>
-    window.OLEARN_OFFERING = {
-      id: (function () {
-        try {
-          const qs = new URLSearchParams(location.search).get('offering');
-          if (qs) { localStorage.setItem('nlh_py_active_offering', qs); return qs; }
-          return localStorage.getItem('nlh_py_active_offering') || 'FCU-115w-PY';
-        } catch { return 'FCU-115w-PY'; }
-      })(),
-      course: 'Python',
-      term: '115w',
-      title: 'Python 與資料科學入門',
-      adminUrl: '../admin/teacher.html',
-      certUrl: './certificate.html'
-    };
-  </script>
-  <script src="../assets/firebase-sync.js"></script>
-  <script src="./data/course_data.js"></script>
-  <script src="./assets/learn-app.js"></script>
+  <script src="./course-config.js?v=20261222a"></script>
+  <script src="../assets/firebase-sync.js?v=20261222a"></script>
+  <script src="./data/course_data.js?v=20261222a"></script>
+  <script src="./assets/learn-app.js?v=20261222a"></script>
 </body>
 </html>
