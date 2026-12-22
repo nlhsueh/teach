@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重拍簡報 · Ch 01 第一週課程介紹 (1-0-1)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./reshoot-deck.css">
+</head>
+<body>
+  <header class="rs-topbar">
+    <div class="rs-topbar-left">
+      <a class="rs-btn" href="./index.html">← 重拍總覽</a>
+      <strong>Ch 01 · 1-0-1 第一週課程介紹（預估 2～2.5 分鐘）</strong>
+    </div>
+    <div class="rs-topbar-right">
+      <button type="button" class="rs-btn" id="btnPrev">← 上頁</button>
+      <span class="rs-counter" id="rsCounter">1 / 5</span>
+      <button type="button" class="rs-btn" id="btnNext">下頁 →</button>
+      <button type="button" class="rs-btn" id="btnToggleNotes" title="切換下方提詞講稿 (N)">📝 提詞講稿 (N)</button>
+      <button type="button" class="rs-btn" id="btnFullscreen" title="全螢幕錄影 (F)">⛶ 全螢幕 (F)</button>
+    </div>
+  </header>
+
+  <main class="rs-stage">
+    <!-- Slide 1 -->
+    <section class="rs-slide cover" data-time="00:00 – 00:20（約 20 秒）"
+      data-notes="歡迎來到 Ch 01 第一週課程！這支短片會花兩分鐘帶大家快速掌握本週的學習重點、開發工具該怎麼選，以及新手最容易踩到的五個小地雷，讓你第一週就順順利利寫出自己的第一支 Python 程式。">
+      <div class="cover-badge">WEEK 01 · CH 01 第一週導覽</div>
+      <h1>1-0-1 第一週課程介紹</h1>
+      <div class="cover-sub">認識資料科學與運算思維、體驗 Python 設計哲學，並挑選最適合你的現代開發環境。</div>
+      <div class="cover-meta">
+        <span class="cover-pill">🎯 本週單元：1.0 – 1.4</span>
+        <span class="cover-pill">🧪 包含 5 個免安裝線上 Lab</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="rs-slide" data-time="00:20 – 00:55（約 35 秒）"
+      data-notes="第一週我們安排了四個循序漸進的單元：1.1 先從生活例子認識運算思維四大基石和資料科學；1.2 帶大家認識為什麼全世界都愛用 Python，還會執行一個有趣的彩蛋 import this 看《Python 之禪》；1.3 與 1.4 則介紹開發環境，包含雲端免安裝的 Google Colab，以及地端的專業編輯器，讓大家不管在哪台電腦都能寫程式。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">WEEK 1 PLAN</span>
+          <h2>本週學習地圖（單元 1.1 – 1.4）</h2>
+        </div>
+        <span class="slide-num">2 / 5</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>1.1 程式思維與資料科學</h3>
+            <p>建立「問題拆解、模式識別、抽象化、演算法設計」四大運算思維基石。</p>
+          </div>
+          <div class="card">
+            <h3>1.2 Python 特色與 Zen 哲學</h3>
+            <p>認識 Python 簡潔易讀的精神、直譯 vs 編譯語言差異，親手執行 <code class="inline">import this</code>。</p>
+          </div>
+          <div class="card ok">
+            <h3>1.3 現代開發環境（推薦重點）</h3>
+            <p><strong>雲端首選 Google Colab</strong>（免安裝開箱即用），地端推薦 <strong>Python 3.12+ 搭配 VS Code</strong>。</p>
+          </div>
+          <div class="card warn">
+            <h3>1.4 Anaconda / Spyder 與學習資源</h3>
+            <p>補充認識資料科學套裝工具（選看即可），並學會善用官方文件與社群資源。</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 01 · 1-0-1 第一週課程介紹</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="rs-slide" data-time="00:55 – 01:30（約 35 秒）"
+      data-notes="這邊要特別給大家一個 2026 年的實用建議：本週你完全不需要因為裝軟體卡關而焦慮！剛開始可以直接用我們平台內建的「線上 Python Lab」和「講義原地執行」練手感；想寫大一點的筆記本就打開瀏覽器用 Google Colab；等到要在本機開發專案時，再安裝 Python 官方版＋VS Code 就非常夠用了！">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">TOOLKIT 2026</span>
+          <h2>開發環境怎麼選？三階段零卡關路線</h2>
+        </div>
+        <span class="slide-num">3 / 5</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card ok">
+            <h3>🟢 起步：本平台線上 Lab</h3>
+            <p><strong>零安裝、打開網頁就能跑！</strong></p>
+            <p>前幾週語法練習、講義範例原地執行與作業評測，直接在瀏覽器完成最快。</p>
+          </div>
+          <div class="card accent">
+            <h3>🔵 進階：Google Colab</h3>
+            <p><strong>雲端 Jupyter Notebook</strong></p>
+            <p>內建 Pandas、資料視覺化與免費雲端算力，做資料科學分析最順手。</p>
+          </div>
+          <div class="card">
+            <h3>🟣 專業：VS Code + uv</h3>
+            <p><strong>本機專案開發首選</strong></p>
+            <p>搭配 Microsoft Python 外掛與虛擬環境，寫實務專案與除錯最強大。</p>
+          </div>
+        </div>
+        <div class="callout">
+          📌 <strong>小提醒：</strong>單元 1.4 的 Anaconda / Spyder 影片屬於早期常見套裝介紹，現在當作補充認識即可，不必強迫安裝喔！
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 01 · 1-0-1 第一週課程介紹</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="rs-slide" data-time="01:30 – 02:05（約 35 秒）"
+      data-notes="最後送給大家初學者前兩週最常踩到的五個地雷：第一，Python 嚴格區分大小寫，Print 大寫會報錯；第二，標點符號一定要用英文半形，中文冒號跟全形引號是頭號隱形殺手；第三，縮排一律用 4 個空白，不要 Tab 跟空白混用；第四，變數要先定義才能使用；第五，千萬不要把自己的檔案取名叫 random.py 或 math.py，會蓋掉系統內建模組！">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">AVOID TRAPS</span>
+          <h2>前兩週必避的 5 大新手撞牆地雷</h2>
+        </div>
+        <span class="slide-num">4 / 5</span>
+      </div>
+      <div class="slide-body">
+        <table class="rs-table">
+          <thead>
+            <tr><th>地雷類型</th><th>常見錯誤寫法 ❌</th><th>正確做法 ✅</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. 大小寫敏感</strong></td><td><code class="inline">Print("Hi")</code>、<code class="inline">TRUE</code></td><td>一律小寫 <code class="inline">print("Hi")</code>、首字大寫 <code class="inline">True</code></td></tr>
+            <tr><td><strong>2. 全形中文標點</strong></td><td>中文 <code class="inline">：</code>、<code class="inline">（</code>、<code class="inline">”</code>、<code class="inline">，</code></td><td>寫程式時切換「英文半形 (ENG)」輸入法</td></tr>
+            <tr><td><strong>3. 縮排混用</strong></td><td>Tab 與空白鍵混打</td><td>統一使用 4 個半形空白（編輯器自動轉換）</td></tr>
+            <tr><td><strong>4. 變數先用後宣告</strong></td><td>第 2 行用 <code class="inline">total</code>、第 5 行才設值</td><td>程式由上往下執行，務必先賦值再使用</td></tr>
+            <tr><td><strong>5. 檔名撞名模組</strong></td><td>存成 <code class="inline">random.py</code>、<code class="inline">math.py</code></td><td>避免與標準函式庫同名，改用 <code class="inline">my_math.py</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Ch 01 · 1-0-1 第一週課程介紹</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="rs-slide cover" data-time="02:05 – 02:20（約 15 秒）"
+      data-notes="好，第一週的重點就是這麼清楚！現在請你先讀一下底下的學習心法講義，接著點擊「Lab 1.0」，親手印出你的開學自我介紹，我們下支影片 1.1 見！">
+      <div class="cover-badge">NEXT STEP · 立即行動</div>
+      <h1>動手完成你的第一支 Python 程式！</h1>
+      <div class="cover-sub">前往本單元「Lab 1.0：你的第一支 Python 程式」，修改你的姓名與本學期目標並按下執行！</div>
+      <div class="cover-meta">
+        <span class="cover-pill">🧪 Lab 1.0：開學自我介紹</span>
+        <span class="cover-pill">🎬 接著看：1.1 程式思維與資料科學</span>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rs-prompter show" id="rsPrompter">
+    <div class="rs-prompter-head">
+      <span>🎙️ 錄影提詞講稿（按 N 鍵可隱藏）</span>
+      <span id="rsPrompterTime"></span>
+    </div>
+    <div class="rs-prompter-text" id="rsPrompterText"></div>
+  </aside>
+
+  <script src="./reshoot-deck.js"></script>
+</body>
+</html>

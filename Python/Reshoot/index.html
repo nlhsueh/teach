@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎬 Python 課程重拍簡報、講稿與範例工作站 | nlh·teach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#f8fafc; --surface:#ffffff; --border:#e2e8f0; --ink:#0f172a; --muted:#475569; --accent:#0f766e; --accent-soft:#f0fdfa; --accent-border:#99f6e4; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Noto Sans TC',sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+    .hero { background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#115e59 100%); color:#fff; padding:2.4rem 1.5rem; }
+    .inner { max-width:1040px; margin:0 auto; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; background:rgba(20,184,166,.2); border:1px solid #2dd4bf; color:#5eead4; font-size:.78rem; font-weight:800; margin-bottom:10px; }
+    h1 { font-size:1.95rem; font-weight:800; margin-bottom:8px; }
+    .hero p { color:#cbd5e1; max-width:740px; font-size:.95rem; }
+    main { max-width:1040px; margin:0 auto; padding:2rem 1.5rem 3.5rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1.25rem; }
+    .card { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:1.3rem; box-shadow:0 2px 8px rgba(15,23,42,.05); display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .tag { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.75rem; font-weight:800; padding:2px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent-border); }
+    .card h2 { font-size:1.12rem; font-weight:800; margin:6px 0; }
+    .card p { font-size:.87rem; color:var(--muted); }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:7px 13px; border-radius:9px; font-size:.84rem; font-weight:700; text-decoration:none; border:1.5px solid var(--border); color:var(--ink); background:#fff; }
+    .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn:hover { opacity:.92; }
+    .tip { margin-top:1.5rem; padding:1rem 1.2rem; border-radius:12px; background:var(--accent-soft); border:1px solid var(--accent-border); font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="inner">
+      <div class="badge">RESHOOT STUDIO KIT · 16:9 簡報 × 提詞講稿 × 現代示範程式</div>
+      <h1>🎬 Python 課程重拍工作站</h1>
+      <p>收錄本次規劃重拍的 4 支核心影片簡報（與新版平台視覺風格 100% 統一）。進入任一份簡報後，按 <strong>F</strong> 鍵可切換乾淨全螢幕錄影，按 <strong>N</strong> 鍵可開啟／隱藏下方逐頁提詞講稿。</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <article class="card">
+        <div>
+          <span class="tag">Ch 00 · 0.1（約 2.5–3 分鐘）</span>
+          <h2>Python 與資料科學入門課程簡介</h2>
+          <p>6 頁簡報：跨領域零基礎定位、AI 時代為何學 Python、7 章學習地圖、四步學習循環與 0.0 角色設定導覽。</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./slide_ch00_course_intro.html">▶ 開啟簡報與提詞</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">Ch 01 · 1-0-1（約 2–2.5 分鐘）</span>
+          <h2>第一週課程介紹與 5 大避坑指南</h2>
+          <p>5 頁簡報：第一週單元地圖、2026 三階段零卡關開發工具路線（線上 Lab / Colab / VS Code），與初學者 5 大撞牆地雷。</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./slide_ch01_week1_intro.html">▶ 開啟簡報與提詞</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">Ch 05 · 5-6-1（約 4 分鐘）</span>
+          <h2>套件實戰：yt-dlp 現代影音下載</h2>
+          <p>6 頁簡報（取代已失效的 pytube）：安裝 yt-dlp、先查影片資訊字典、封裝安全下載函式與 try/except 例外處理。</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./slide_ch05_ytdlp_api.html">▶ 開啟簡報與提詞</a>
+          <a class="btn" href="./code/demo_ch05_ytdlp.py" target="_blank">💻 查看 .py 程式</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="tag">Ch 05 · 5-6-3（約 4.5 分鐘）</span>
+          <h2>用 Discord Webhook 推播台灣股價</h2>
+          <p>6 頁簡報（取代已停服的 LINE Notify）：30 秒取得免費 Webhook、requests 抓證交所公開 JSON 行情與 5 行程式推播通知。</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="./slide_ch05_discord_stock.html">▶ 開啟簡報與提詞</a>
+          <a class="btn" href="./code/demo_ch05_discord_stock.py" target="_blank">💻 查看 .py 程式</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="tip">
+      📝 <strong>完整可列印逐字講稿：</strong>請查看 <code>Python/Reshoot/scripts_reshoot.md</code>（與各份簡報內按 <code>N</code> 顯示的提詞內容完全一致）。錄製上傳 YouTube 後，將新的 YouTube ID 提供給我，即可直接換掉平台中的佔位卡片並同步產生繁中字幕！
+    </div>
+  </main>
+</body>
+</html>

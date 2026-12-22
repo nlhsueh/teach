@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重拍簡報 · Ch 05 套件實戰：用 Discord Webhook 自動推播台灣股價</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./reshoot-deck.css">
+</head>
+<body>
+  <header class="rs-topbar">
+    <div class="rs-topbar-left">
+      <a class="rs-btn" href="./index.html">← 重拍總覽</a>
+      <strong>Ch 05 · 5-6-3 套件實戰：用 Discord Webhook 推播台灣股價（取代 LINE Notify · 預估 4.5 分鐘）</strong>
+    </div>
+    <div class="rs-topbar-right">
+      <button type="button" class="rs-btn" id="btnPrev">← 上頁</button>
+      <span class="rs-counter" id="rsCounter">1 / 6</span>
+      <button type="button" class="rs-btn" id="btnNext">下頁 →</button>
+      <button type="button" class="rs-btn" id="btnToggleNotes">📝 提詞講稿 (N)</button>
+      <button type="button" class="rs-btn" id="btnFullscreen">⛶ 全螢幕 (F)</button>
+    </div>
+  </header>
+
+  <main class="rs-stage">
+    <!-- Slide 1 -->
+    <section class="rs-slide cover" data-time="00:00 – 00:30（約 30 秒）"
+      data-notes="各位同學好！今天這個實戰單元非常實用：我們要用 Python 自動去台灣證券交易所抓取即時股價，並且把整理好的報價自動推播到你的手機或電腦通知！以前大家常用 LINE Notify，但 LINE Notify 已經在 2025 年 3 月底正式停止服務了，所以今天我們改用現在開發者最愛用、免費又只要三行程式的 Discord Webhook！">
+      <div class="cover-badge">CH 05 · 5-6-3 套件應用（2026 現代版）</div>
+      <h1>用 Discord Webhook 自動推播台灣股價</h1>
+      <div class="cover-sub">取代已停服的 LINE Notify：結合 requests 串接證交所公開 API、解析 JSON 字典與自動訊息推播！</div>
+      <div class="cover-meta">
+        <span class="cover-pill">📦 套件：requests</span>
+        <span class="cover-pill">🔔 免費零審核：Discord Webhook</span>
+        <span class="cover-pill">💻 範例：demo_ch05_discord_stock.py</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="rs-slide" data-time="00:30 – 01:05（約 35 秒）"
+      data-notes="我們先把整支系統拆成 IPO 三個步驟：Input 是跟台灣證交所公開 API 請求 2330 台積電的即時 JSON 資料；Process 是把 JSON 轉成 Python 字典，算出漲跌與整理訊息文字；Output 則是透過 HTTP POST 把訊息送到 Discord Webhook 網址，你的 Discord 頻道就會立刻『叮咚』跳出通知！">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">01 · ARCHITECTURE</span>
+          <h2>系統流程拆解：IPO ＋ API 串接</h2>
+        </div>
+        <span class="slide-num">2 / 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>📥 1. 抓取即時股價</h3>
+            <p>使用 <code class="inline">requests.get()</code> 向台灣證交所（TWSE）公開端點請求股票即時行情 JSON。</p>
+          </div>
+          <div class="card">
+            <h3>⚙️ 2. 解析與整理報價</h3>
+            <p>用 <code class="inline">resp.json()</code> 轉成 Python 字典，取出股名、成交價、昨收價並格式化成易讀訊息。</p>
+          </div>
+          <div class="card ok">
+            <h3>📤 3. Webhook 推播通知</h3>
+            <p>使用 <code class="inline">requests.post()</code> 將 JSON 訊息送至 Discord Webhook，1 秒同步推播到手機！</p>
+          </div>
+        </div>
+        <div class="callout">
+          💡 <strong>什麼是 Webhook？</strong>就像給你一個專屬的「網路收件箱網址」，只要程式對那個網址送出 POST 請求，Discord 就會自動把訊息貼到指定頻道！
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 05 · 5-6-3 用 Discord Webhook 推播台灣股價</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="rs-slide" data-time="01:05 – 01:40（約 35 秒）"
+      data-notes="申請 Discord Webhook 只要 30 秒，而且完全免費免審核：打開自己的 Discord 伺服器，點任一個文字頻道旁邊的齒輪『編輯頻道』 ➔ 左側選『整合』 ➔ 點『Webhook』 ➔ 按『新 Webhook』並複製網址即可。唯一要注意的是：這組網址就像鑰匙，千萬不要直接寫死在程式碼裡上傳到公開的 GitHub，實務上要放進環境變數！">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">02 · SETUP</span>
+          <h2>30 秒取得免費 Discord Webhook 網址</h2>
+        </div>
+        <span class="slide-num">3 / 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>🛠️ 取得步驟（免審核、零費用）</h3>
+            <ol>
+              <li>建立一個自己的 Discord 私人伺服器</li>
+              <li>點擊文字頻道旁的 <strong>⚙️ 編輯頻道</strong></li>
+              <li>左側點選 <strong>整合 (Integrations) ➔ Webhook</strong></li>
+              <li>點 <strong>新 Webhook ➔ 複製 Webhook URL</strong></li>
+            </ol>
+          </div>
+          <div class="card warn">
+            <h3>🔒 資訊安全小叮嚀</h3>
+            <ul>
+              <li>Webhook URL 等同於發訊權限鑰匙</li>
+              <li><strong>嚴禁</strong>直接把真實網址貼到公開 GitHub 倉儲</li>
+              <li>建議用環境變數 <code class="inline">os.getenv("DISCORD_WEBHOOK_URL")</code> 讀取</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 05 · 5-6-3 用 Discord Webhook 推播台灣股價</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="rs-slide" data-time="01:40 – 02:35（約 55 秒）"
+      data-notes="我們來看第一支函式 fetch_tw_stock：呼叫證交所公開即時行情 API，帶入 tse_2330.tw 就能查台積電。收到回應後先用 raise_for_status() 確認網路正常，再用 resp.json() 把 JSON 轉成 Python 字典。裡面的鍵名 n 是股票名稱、z 是最新成交價、y 是昨日收盤價，如果盤後還沒撮合 z 可能是 '-'，我們就貼心改用昨收價當參考。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">03 · FETCH STOCK</span>
+          <h2>函式一：抓取台灣證交所即時股價</h2>
+        </div>
+        <span class="slide-num">4 / 6</span>
+      </div>
+      <div class="slide-body">
+        <pre class="rs-code">import requests
+
+def fetch_tw_stock(stock_id: str) -> dict:
+    """向台灣證交所公開 API 查詢即時股價資訊。"""
+    url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{stock_id}.tw"
+    resp = requests.get(url, timeout=10)
+    resp.raise_for_status()
+    row = resp.json()["msgArray"][0]
+    price = row["z"] if row.get("z") not in (None, "-") else row.get("y")
+    return {"id": stock_id, "name": row["n"], "price": price, "prev": row["y"]}</pre>
+        <div class="callout">
+          💡 <strong>技巧亮點：</strong>加上 <code class="inline">timeout=10</code> 避免網路卡死，再用 <code class="inline">raise_for_status()</code> 讓 HTTP 錯誤直接進到例外處理！
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 05 · 5-6-3 用 Discord Webhook 推播台灣股價</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="rs-slide" data-time="02:35 – 03:45（約 70 秒）"
+      data-notes="接著看第二支函式 send_discord_message，真的只需要短短 5 行！把要送的文字包在字典 {'content': message} 裡，用 requests.post(webhook_url, json=payload) 送出去就搞定了！底下主程式只要把兩支函式串起來，想追蹤 2330 台積電、0050 元大台灣50 都可以用一個迴圈批次查詢並一次推播。我們現在就實際執行一次，看看手機 Discord 馬上跳通知的效果！">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">04 · PUSH TO DISCORD</span>
+          <h2>函式二：5 行程式碼送出 Discord 推播</h2>
+        </div>
+        <span class="slide-num">5 / 6</span>
+      </div>
+      <div class="slide-body">
+        <pre class="rs-code">import os
+
+def send_discord(webhook_url: str, message: str) -> None:
+    resp = requests.post(webhook_url, json={"content": message}, timeout=10)
+    resp.raise_for_status()
+
+stock = fetch_tw_stock("2330")
+msg = f"📈 **{stock['id']} {stock['name']}** 最新價：`{stock['price']}` 元（昨收 {stock['prev']} 元）"
+send_discord(os.environ["DISCORD_WEBHOOK_URL"], msg)</pre>
+        <div class="callout">
+          🎬 <strong>【錄影實機 Demo 提示】</strong>此頁講完可切至終端機執行 <code class="inline">Reshoot/code/demo_ch05_discord_stock.py</code>，現場展示 Discord 跳出股價卡片！
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 05 · 5-6-3 用 Discord Webhook 推播台灣股價</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="rs-slide cover" data-time="03:45 – 04:15（約 30 秒）"
+      data-notes="是不是非常有成就感？你剛剛親手完成了一支真正能跑在日常生活裡的自動化小工具！這套模式不只可以查股價，舉凡天氣預報、搶票提醒、課程公告、匯率到價通知，只要換個 API 網址就能套用。同學們不妨試著在範例裡多加幾支你有興趣的股票，甚至設定價格門檻提醒自己！我們 Ch 06 Pandas 資料分析見！">
+      <div class="cover-badge">LEVEL UP · 延伸挑戰</div>
+      <h1>一套模式，打造各種生活自動化通知！</h1>
+      <div class="cover-sub">換個公開 API（天氣、匯率、YouBike 空位）＋ 加上 if 條件門檻，就是專屬於你的智慧助理！</div>
+      <div class="cover-meta">
+        <span class="cover-pill">📁 完整程式碼：Reshoot/code/demo_ch05_discord_stock.py</span>
+        <span class="cover-pill">👉 下一章：Ch 06 Pandas 資料分析</span>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rs-prompter show" id="rsPrompter">
+    <div class="rs-prompter-head">
+      <span>🎙️ 錄影提詞講稿（按 N 鍵可隱藏）</span>
+      <span id="rsPrompterTime"></span>
+    </div>
+    <div class="rs-prompter-text" id="rsPrompterText"></div>
+  </aside>
+
+  <script src="./reshoot-deck.js"></script>
+</body>
+</html>

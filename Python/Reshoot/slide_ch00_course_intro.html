@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>重拍簡報 · Ch 00 Python 與資料科學入門課程簡介</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./reshoot-deck.css">
+</head>
+<body>
+  <header class="rs-topbar">
+    <div class="rs-topbar-left">
+      <a class="rs-btn" href="./index.html">← 重拍總覽</a>
+      <strong>Ch 00 · Python 與資料科學入門課程簡介（預估 2.5～3 分鐘）</strong>
+    </div>
+    <div class="rs-topbar-right">
+      <button type="button" class="rs-btn" id="btnPrev">← 上頁</button>
+      <span class="rs-counter" id="rsCounter">1 / 6</span>
+      <button type="button" class="rs-btn" id="btnNext">下頁 →</button>
+      <button type="button" class="rs-btn" id="btnToggleNotes" title="切換下方提詞講稿 (N)">📝 提詞講稿 (N)</button>
+      <button type="button" class="rs-btn" id="btnFullscreen" title="全螢幕錄影 (F)">⛶ 全螢幕 (F)</button>
+    </div>
+  </header>
+
+  <main class="rs-stage">
+    <!-- Slide 1 -->
+    <section class="rs-slide cover" data-time="00:00 – 00:25（約 25 秒）"
+      data-notes="各位同學大家好，歡迎來到《Python 與資料科學入門》！這門課是專為所有跨領域學習者設計的，不管你以前有沒有寫過程式、來自哪個科系或背景，我們都會從最零基礎的生活例子出發，一步一步帶你學會用 Python 解決問題、分析真實世界資料。">
+      <div class="cover-badge">PYTHON FOR EVERYONE · CH 00 課程簡介</div>
+      <h1>🐍 Python 與資料科學入門</h1>
+      <div class="cover-sub">面向所有跨領域學習者的零基礎實戰課程——結合教學影片、系統化講義、原地執行程式碼與瀏覽器線上 Python Lab。</div>
+      <div class="cover-meta">
+        <span class="cover-pill">👨‍🏫 授課教授：薛念林</span>
+        <span class="cover-pill">📚 7 大核心章節 · 30 個單元</span>
+        <span class="cover-pill">🧪 免安裝瀏覽器直接寫程式</span>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="rs-slide" data-time="00:25 – 01:00（約 35 秒）"
+      data-notes="很多人會問：現在 AI 這麼厲害，打一句話就能生出程式碼，為什麼我們還要學 Python？答案很簡單：AI 可以幫你寫片段程式，但「把問題拆清楚、判斷結果對不對、把流程串起來」的運算思維，還是要靠你自己。學會 Python，你會從單純的 AI 使用者，升級成能駕馭 AI、打造自動化工具的創造者。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">01 · WHY PYTHON</span>
+          <h2>為什麼 AI 時代人人更需要學 Python？</h2>
+        </div>
+        <span class="slide-num">2 / 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>🧠 建立運算思維</h3>
+            <p>學會把複雜的日常與專業問題，拆解成清晰、可重複執行的步驟，訓練邏輯與結構化思考。</p>
+          </div>
+          <div class="card">
+            <h3>🛠️ 掌握核心實作力</h3>
+            <p>Python 語法最接近自然語言，從變數、流程控制、資料容器到函式與物件導向，零基礎也能穩步上手。</p>
+          </div>
+          <div class="card ok">
+            <h3>📊 銜接真實資料分析</h3>
+            <p>用 Pandas 清理與分析開放資料（YouBike、大專學生統計等），讓資料說出有價值的故事。</p>
+          </div>
+        </div>
+        <div class="callout">
+          💡 <strong>關鍵定位：</strong>只會下指令，你只能在 AI 給的框框裡做事；學會 Python，你才能把 AI 與資料串進自己的工作流程！
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 00 · Python 與資料科學入門課程簡介</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="rs-slide" data-time="01:00 – 01:35（約 35 秒）"
+      data-notes="接下來看一下這門課的 7 章學習地圖。Ch 01 到 Ch 03 打好基本功，包括資料科學概念、變數運算與流程控制；Ch 04 和 Ch 05 帶你進入集合物件、函式模組化與套件應用；最後 Ch 06 用 Pandas 做真實開放資料分析與視覺化，Ch 07 則建立物件導向設計觀念，讓你具備完整寫出中小型程式的能力。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">02 · ROADMAP</span>
+          <h2>全課程 7 大核心章節學習地圖</h2>
+        </div>
+        <span class="slide-num">3 / 6</span>
+      </div>
+      <div class="slide-body">
+        <table class="rs-table">
+          <thead>
+            <tr><th>章節</th><th>主題名稱</th><th>核心學習重點</th><th>代表實作案例</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ch 01</strong></td><td>導論與環境</td><td>資料科學、運算思維、Python 特色、Colab / VS Code</td><td>第一支程式、Python 之禪</td></tr>
+            <tr><td><strong>Ch 02</strong></td><td>變數與運算</td><td>IPO 架構、資料型態、算術與字串、f-string、除錯</td><td>結帳計算機、BMI、OJ 作業</td></tr>
+            <tr><td><strong>Ch 03</strong></td><td>流程控制</td><td>if / elif / else、while / for 迴圈、break / continue</td><td>韓信點兵、猜數字、繪圖</td></tr>
+            <tr><td><strong>Ch 04</strong></td><td>集合物件</td><td>List、Tuple、Set、Dictionary 實戰</td><td>氣泡排序、開放資料查詢</td></tr>
+            <tr><td><strong>Ch 05</strong></td><td>函式與例外</td><td>模組化設計、參數、lambda、try / except、套件</td><td>河內塔、井字遊戲、API 推播</td></tr>
+            <tr><td><strong>Ch 06</strong></td><td>Pandas 分析</td><td>DataFrame 處理、遺失值、資料表合併、圖表繪製</td><td>YouBike 與大專學生統計</td></tr>
+            <tr><td><strong>Ch 07</strong></td><td>物件導向 OOP</td><td>類別與物件、封裝 @property、特殊方法、繼承</td><td>物件導向系統設計</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Ch 00 · Python 與資料科學入門課程簡介</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="rs-slide" data-time="01:35 – 02:10（約 35 秒）"
+      data-notes="這套全新升級的學習平台，把每個單元整合成四步循環：第一步看教學影片，底下有繁中即時同步字幕、倍速與跳過片頭，還可以點互動逐字稿直接跳轉；第二步讀講義，裡面的程式碼都可以直接原地執行、甚至原地修改實驗，自我測驗也能直接點選檢查對錯；第三步做瀏覽器內建的線上 Python Lab；最後再用 Online Judge 作業與隨堂小考檢核自己。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">03 · HOW TO LEARN</span>
+          <h2>全新互動學習平台：四步高效學習循環</h2>
+        </div>
+        <span class="slide-num">4 / 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="card accent">
+            <h3>1. 🎬 看影片</h3>
+            <p>支援 1x–2x 倍速、跳過片頭、即時繁中 CC 字幕、逐字稿點句跳轉，還能自動記憶播放秒數。</p>
+          </div>
+          <div class="card">
+            <h3>2. 📖 讀講義</h3>
+            <p>範例程式碼支援<strong>原地執行與試改</strong>；隨堂自我測驗可直接點選作答，答錯引導重試。</p>
+          </div>
+          <div class="card ok">
+            <h3>3. 🧪 做 Lab</h3>
+            <p>免安裝任何軟體！瀏覽器內建 Python 引擎即寫即跑，助教隨時提供任務指引與提示。</p>
+          </div>
+          <div class="card warn">
+            <h3>4. 📝 寫作業</h3>
+            <p>內建 Online Judge 線上評測（公開＋隱藏測資）與階段性隨堂小考，即時檢驗實力。</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 00 · Python 與資料科學入門課程簡介</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="rs-slide" data-time="02:10 – 02:35（約 25 秒）"
+      data-notes="進到平台後，我強烈建議大家先做兩件小事：第一，在 0.0 角色設定頁幫自己選一個喜歡的頭像和名字、挑一位專屬助教，也可以幫我換一套造型，後面所有叮嚀和提示都會由你選的角色陪你學習；第二，記得用 Google 帳號登入並加入開課班級，這樣你跨電腦、跨手機的學習進度、作業成績與結業證書都會自動雲端同步。">
+      <div class="slide-head">
+        <div class="slide-head-left">
+          <span class="slide-tag">04 · QUICK START</span>
+          <h2>開學第一步：30 秒完成個人化設定</h2>
+        </div>
+        <span class="slide-num">5 / 6</span>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card accent">
+            <h3>🎭 Step 1：自訂你的學習夥伴（0.0）</h3>
+            <ul>
+              <li>設定自己的稱呼與 6 款頭像造型</li>
+              <li>挑選專屬助教與稱呼（Lab 與測驗全程陪跑）</li>
+              <li>幫薛教授挑選 6 款上課造型</li>
+            </ul>
+          </div>
+          <div class="card ok">
+            <h3>☁️ Step 2：登入班級同步雲端進度</h3>
+            <ul>
+              <li>未登入訪客也會在本機自動記憶進度</li>
+              <li>登入 Google 並輸入班級代碼 ➔ 跨裝置雲端同步</li>
+              <li>解鎖課程首頁的「🎖️ 學習成就證書 PNG」與「📝 隨堂小考」</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Ch 00 · Python 與資料科學入門課程簡介</span><span>nlh·teach</span></div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="rs-slide cover" data-time="02:35 – 02:55（約 20 秒）"
+      data-notes="學程式不需要天分，最重要的就是「動手試、不怕錯」。建議你現在就先讀完 0.2 和 0.3 的平台操作指南，跑一次體驗 Lab 0.3，接著我們就在 Ch 01 第一週正式見面囉！加油！">
+      <div class="cover-badge">READY TO CODE · 準備啟程</div>
+      <h1>動手寫，就是學會程式的唯一捷徑！</h1>
+      <div class="cover-sub">接下來請依序瀏覽 0.2「如何有效學習」與 0.3「平台操作指南」，體驗完 Lab 0.3 後，我們就在 Ch 01 見面！</div>
+      <div class="cover-meta">
+        <span class="cover-pill">👉 下一步：0.2 如何有效學習本課程</span>
+        <span class="cover-pill">🧪 體驗任務：Lab 0.3 熟悉線上編輯器</span>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rs-prompter show" id="rsPrompter">
+    <div class="rs-prompter-head">
+      <span>🎙️ 錄影提詞講稿（按 N 鍵可隱藏，全螢幕錄影時建議關閉提詞或移至副螢幕）</span>
+      <span id="rsPrompterTime"></span>
+    </div>
+    <div class="rs-prompter-text" id="rsPrompterText"></div>
+  </aside>
+
+  <script src="./reshoot-deck.js"></script>
+</body>
+</html>
