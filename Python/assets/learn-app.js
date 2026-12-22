@@ -784,7 +784,7 @@
           ${u.lectureHtml || '<p>本單元暫無額外講義內容。</p>'}
         </div>
       `;
-      enhanceCodeBlocks(el, u.id, !!u.lab);
+      enhanceLectureProse(el, u.id);
     } else if (state.videoSubTab === 'transcript') {
       const v = getVideo();
       const cues = getVideoCues(v.id);
@@ -1189,7 +1189,7 @@
         }
       });
     }
-    enhanceCodeBlocks(document.getElementById('lectureProseWrap'), u.id, !!u.lab);
+    enhanceLectureProse(document.getElementById('lectureProseWrap'), u.id);
 
     if (!isLectureDone(u.id)) {
       lectureReadTimer = setTimeout(() => {
@@ -1206,38 +1206,485 @@
     }
   }
 
-  // Enhance <pre><code> blocks inside lecture prose with Copy & "Run in Online Lab" buttons
-  function enhanceCodeBlocks(rootEl, unitId, hasLab = true) {
+  // ===== Lecture Progressive Enhancements: In-Place Python Runner & Interactive Self-Quizzes =====
+  function enhanceLectureProse(rootEl, unitId) {
+    if (!rootEl) return;
+    enhanceSelfQuizzes(rootEl);
+    enhanceCodeBlocks(rootEl, unitId);
+  }
+
+  function detectRequiredPackages(code) {
+    const pkgs = [];
+    if (/\b(?:import|from)\s+pandas\b/.test(code)) pkgs.push('pandas');
+    if (/\b(?:import|from)\s+numpy\b/.test(code)) pkgs.push('numpy');
+    return pkgs;
+  }
+
+  async function runInlinePython(code, outEl, runBtn) {
+    const origLabel = runBtn.textContent;
+    runBtn.disabled = true;
+    runBtn.textContent = '⏳ 執行中...';
+    outEl.className = 'inline-run-console show';
+    outEl.textContent = pyodideInstance ? '執行中...' : '⏳ 首次載入 Python 引擎（Pyodide），請稍候...';
+
+    try {
+      const pkgs = detectRequiredPackages(code);
+      const py = await ensurePyodide(pkgs);
+      let outBuf = [];
+      let errBuf = [];
+      py.setStdout({ batched: (line) => outBuf.push(line) });
+      py.setStderr({ batched: (line) => errBuf.push(line) });
+
+      // Provide interactive input() via browser prompt if lecture code uses input()
+      if (/\binput\s*\(/.test(code)) {
+        window._nlhInlinePrompt = (msg) => {
+          const val = window.prompt(msg ? String(msg) : '請輸入資料 (input)：', '');
+          if (val === null) throw new Error('已取消輸入');
+          outBuf.push((msg ? String(msg) : '') + val);
+          return val;
+        };
+        await py.runPythonAsync(
+          'import builtins, js\n' +
+          'builtins.input = lambda prompt="": str(js._nlhInlinePrompt(prompt))\n'
+        );
+      }
+
+      await py.runPythonAsync(code);
+      const stdoutText = outBuf.join('\n');
+      const stderrText = errBuf.join('\n');
+      if (stderrText) {
+        outEl.className = 'inline-run-console show err';
+        outEl.textContent = (stdoutText ? stdoutText + '\n' : '') + stderrText;
+      } else {
+        outEl.className = 'inline-run-console show';
+        outEl.textContent = stdoutText || '（程式執行完成，無標準輸出）';
+      }
+    } catch (err) {
+      outEl.className = 'inline-run-console show err';
+      outEl.textContent = String(err && err.message ? err.message : err);
+    } finally {
+      runBtn.disabled = false;
+      runBtn.textContent = origLabel;
+    }
+  }
+
+  // Enhance <pre><code> blocks inside lecture prose with Copy, Inline Edit & In-Place Run
+  function enhanceCodeBlocks(rootEl) {
     if (!rootEl) return;
     rootEl.querySelectorAll('pre').forEach((pre) => {
       if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
       const codeEl = pre.querySelector('code');
+      const cls = (codeEl && codeEl.className) || '';
       const rawCode = (codeEl ? codeEl.textContent : pre.textContent) || '';
+      const isShell = /\blanguage-(bash|sh|shell|console|text|plaintext|output)\b/i.test(cls);
+      const langLabel = isShell ? 'shell' : 'python';
+
       const wrap = document.createElement('div');
       wrap.className = 'code-wrap';
       wrap.innerHTML = `
         <div class="code-toolbar">
-          <span>python</span>
+          <span>${langLabel}</span>
           <div class="code-toolbar-btns">
             <button type="button" class="code-mini-btn" data-copy-code>📋 複製</button>
-            ${hasLab ? `<button type="button" class="code-mini-btn" data-try-code="${unitId}">▶ 在線上 Lab 試跑</button>` : ''}
+            ${
+              !isShell
+                ? `<button type="button" class="code-mini-btn" data-edit-inline>✏️ 編輯試改</button>
+                   <button type="button" class="code-mini-btn run-btn" data-run-inline>▶ 原地執行</button>`
+                : ''
+            }
           </div>
         </div>
       `;
       pre.parentNode.insertBefore(wrap, pre);
       wrap.appendChild(pre);
 
+      let editorEl = null;
+      let consoleEl = null;
+
+      function getCurrentCode() {
+        return editorEl ? editorEl.value : rawCode;
+      }
+
       wrap.querySelector('[data-copy-code]').addEventListener('click', (e) => {
-        navigator.clipboard?.writeText(rawCode);
+        navigator.clipboard?.writeText(getCurrentCode());
         e.currentTarget.textContent = '✅ 已複製';
         setTimeout(() => { e.currentTarget.textContent = '📋 複製'; }, 1400);
       });
-      const tryBtn = wrap.querySelector('[data-try-code]');
-      if (tryBtn) {
-        tryBtn.addEventListener('click', () => {
-          state.customLabCode = rawCode.trim() + '\n';
-          navigateTo(state.chId, unitId, 'lab', '');
+
+      const editBtn = wrap.querySelector('[data-edit-inline]');
+      const runBtn = wrap.querySelector('[data-run-inline]');
+
+      if (editBtn) {
+        editBtn.addEventListener('click', () => {
+          if (!editorEl) {
+            editorEl = document.createElement('textarea');
+            editorEl.className = 'inline-code-editor';
+            editorEl.spellcheck = false;
+            editorEl.value = rawCode.trimEnd();
+            const lineCount = Math.max(3, Math.min(18, editorEl.value.split('\n').length + 1));
+            editorEl.rows = lineCount;
+            editorEl.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Tab') {
+                ev.preventDefault();
+                const s = editorEl.selectionStart, end = editorEl.selectionEnd;
+                editorEl.value = editorEl.value.substring(0, s) + '    ' + editorEl.value.substring(end);
+                editorEl.selectionStart = editorEl.selectionEnd = s + 4;
+              } else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+                ev.preventDefault();
+                runBtn && runBtn.click();
+              }
+            });
+            pre.style.display = 'none';
+            pre.insertAdjacentElement('afterend', editorEl);
+            editBtn.textContent = '↺ 還原範例';
+            editorEl.focus();
+          } else {
+            editorEl.remove();
+            editorEl = null;
+            pre.style.display = '';
+            editBtn.textContent = '✏️ 編輯試改';
+          }
         });
+      }
+
+      if (runBtn) {
+        runBtn.addEventListener('click', () => {
+          if (!consoleEl) {
+            consoleEl = document.createElement('div');
+            consoleEl.className = 'inline-run-console';
+            wrap.appendChild(consoleEl);
+          }
+          runInlinePython(getCurrentCode(), consoleEl, runBtn);
+        });
+      }
+    });
+  }
+
+  // ----- Interactive Self-Quiz Progressive Enhancement -----
+  function mdInlineToHtml(md) {
+    let s = escapeHtml(String(md || '').trim());
+    s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\n\s*\*\s+/g, '<br>• ');
+    s = s.replace(/^\*\s+/, '• ');
+    s = s.replace(/\n+/g, '<br>');
+    return s;
+  }
+
+  function cleanExplanationFromDetails(detText) {
+    // Extract explanation portion from details raw markdown text
+    let body = detText.replace(/點擊查看[\s\S]*?\n/, '').trim();
+    const expMatch = body.match(/(?:詳細解析|解析|回饋)[：:]*\s*([\s\S]*)/);
+    if (expMatch) {
+      return mdInlineToHtml(expMatch[1].replace(/^\*\*\s*/, '').trim());
+    }
+    // Strip leading answer line
+    body = body.replace(/^[\*\s]*\*\*正確答案[\s\S]*?\n+/, '').trim();
+    return mdInlineToHtml(body);
+  }
+
+  function parseAbcdParagraph(pEl) {
+    if (!pEl || pEl.tagName !== 'P') return null;
+    const lines = pEl.innerHTML.split(/\n/).map((l) => l.trim()).filter(Boolean);
+    const opts = [];
+    for (const ln of lines) {
+      const m = ln.match(/^([A-D])\)\s*([\s\S]+)$/);
+      if (m) opts.push({ key: m[1], html: m[2].trim() });
+    }
+    return opts.length >= 2 ? opts : null;
+  }
+
+  function parseCheckboxOptions(el) {
+    if (!el) return null;
+    if (el.tagName === 'UL') {
+      const items = Array.from(el.querySelectorAll(':scope > li'));
+      const opts = [];
+      for (const li of items) {
+        const m = li.innerHTML.trim().match(/^\[[ xX]\]\s*([\s\S]+)$/);
+        if (m) opts.push({ text: li.textContent.replace(/^\[[ xX]\]\s*/, '').trim(), html: m[1].trim() });
+      }
+      return opts.length >= 2 ? { opts, promptHtml: '' } : null;
+    }
+    if (el.tagName === 'P' && /-\s*\[\s*\]/.test(el.textContent)) {
+      const lines = el.innerHTML.split(/\n/).map((l) => l.trim()).filter(Boolean);
+      const promptLines = [];
+      const opts = [];
+      for (const ln of lines) {
+        const m = ln.match(/^-\s*\[[ xX]\]\s*([\s\S]+)$/);
+        if (m) {
+          const tmp = document.createElement('span');
+          tmp.innerHTML = m[1].trim();
+          opts.push({ text: tmp.textContent.trim(), html: m[1].trim() });
+        } else {
+          promptLines.push(ln);
+        }
+      }
+      return opts.length >= 2 ? { opts, promptHtml: promptLines.join('<br>') } : null;
+    }
+    return null;
+  }
+
+  function normalizeQuizText(s) {
+    return String(s || '').replace(/`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function buildInteractiveChoiceCard({ options, correctKeys, isMulti, explanationHtml }) {
+    const card = document.createElement('div');
+    card.className = 'sq-card';
+    const selected = new Set();
+    let solved = false;
+
+    const hintTag = isMulti
+      ? '<div class="sq-mode-hint">☑️ 複選題（請勾選所有正確選項後點擊「檢查答案」）</div>'
+      : '<div class="sq-mode-hint">👆 單選題（直接點選選項即可作答）</div>';
+
+    const optsHtml = options.map((o, idx) => `
+      <button type="button" class="sq-opt" data-sq-key="${escapeHtml(o.key)}">
+        <span class="sq-opt-badge">${isMulti ? '☐' : escapeHtml(o.badge || String.fromCharCode(65 + idx))}</span>
+        <span class="sq-opt-text">${o.html}</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      ${hintTag}
+      <div class="sq-opts">${optsHtml}</div>
+      ${isMulti ? '<div class="sq-multi-bar"><button type="button" class="btn primary sq-check-btn">✅ 檢查答案</button></div>' : ''}
+      <div class="sq-feedback"></div>
+    `;
+
+    const fbEl = card.querySelector('.sq-feedback');
+    const optBtns = Array.from(card.querySelectorAll('.sq-opt'));
+    const correctSet = new Set(correctKeys.map(normalizeQuizText));
+
+    function showWrongFeedback(msg) {
+      fbEl.className = 'sq-feedback show wrong';
+      fbEl.innerHTML = renderCastBubbleHtml('ta', '再想想看喔！', msg || '這個答案還不太對喔～再重新看一次題目細節，試試看其他選項！');
+    }
+
+    function showCorrectFeedback() {
+      solved = true;
+      optBtns.forEach((b) => {
+        const k = normalizeQuizText(b.getAttribute('data-sq-key'));
+        b.disabled = true;
+        if (correctSet.has(k)) {
+          b.classList.remove('wrong', 'selected');
+          b.classList.add('correct');
+          if (isMulti) b.querySelector('.sq-opt-badge').textContent = '☑';
+        }
+      });
+      const checkBtn = card.querySelector('.sq-check-btn');
+      if (checkBtn) checkBtn.disabled = true;
+
+      const stName = getCastDisplayName('student');
+      fbEl.className = 'sq-feedback show right';
+      fbEl.innerHTML = `
+        ${renderCastBubbleHtml('ta', '🎉 答對了！', `太棒了，${stName}！觀念非常清楚喔！`)}
+        ${explanationHtml ? `<div class="sq-exp"><strong>💡 詳細解析：</strong><br>${explanationHtml}</div>` : ''}
+      `;
+    }
+
+    optBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (solved) return;
+        const key = normalizeQuizText(btn.getAttribute('data-sq-key'));
+        if (!isMulti) {
+          optBtns.forEach((b) => b.classList.remove('wrong'));
+          if (correctSet.has(key)) {
+            showCorrectFeedback();
+          } else {
+            btn.classList.add('wrong');
+            showWrongFeedback('這個選項不太對喔！別急著猜，再回去核對一下題目條件並重新嘗試吧！');
+          }
+        } else {
+          btn.classList.remove('wrong');
+          if (selected.has(key)) {
+            selected.delete(key);
+            btn.classList.remove('selected');
+            btn.querySelector('.sq-opt-badge').textContent = '☐';
+          } else {
+            selected.add(key);
+            btn.classList.add('selected');
+            btn.querySelector('.sq-opt-badge').textContent = '☑';
+          }
+        }
+      });
+    });
+
+    const checkBtn = card.querySelector('.sq-check-btn');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', () => {
+        if (solved) return;
+        if (selected.size === 0) {
+          showWrongFeedback('請先至少勾選一個選項再按檢查喔！');
+          return;
+        }
+        const exactMatch =
+          selected.size === correctSet.size &&
+          Array.from(selected).every((k) => correctSet.has(k));
+        if (exactMatch) {
+          showCorrectFeedback();
+        } else {
+          optBtns.forEach((b) => {
+            const k = normalizeQuizText(b.getAttribute('data-sq-key'));
+            if (selected.has(k) && !correctSet.has(k)) b.classList.add('wrong');
+          });
+          showWrongFeedback('勾選的組合還差一點點喔！（可能有漏選或多選）請再檢查一次每個選項後重試！');
+        }
+      });
+    }
+
+    return card;
+  }
+
+  function buildInteractiveShortAnswerCard({ correctAnswers, explanationHtml }) {
+    const card = document.createElement('div');
+    card.className = 'sq-card';
+    let solved = false;
+    card.innerHTML = `
+      <div class="sq-mode-hint">✏️ 簡答／追蹤輸出題（輸入你的答案後點擊「檢查答案」）</div>
+      <div class="sq-short-row">
+        <input type="text" class="sq-short-input" placeholder="請輸入你的答案...">
+        <button type="button" class="btn primary sq-check-btn">✅ 檢查答案</button>
+      </div>
+      <div class="sq-feedback"></div>
+    `;
+    const input = card.querySelector('.sq-short-input');
+    const btn = card.querySelector('.sq-check-btn');
+    const fbEl = card.querySelector('.sq-feedback');
+    const validSet = new Set(correctAnswers.map(normalizeQuizText));
+
+    function checkShort() {
+      if (solved) return;
+      const val = normalizeQuizText(input.value);
+      if (!val) {
+        fbEl.className = 'sq-feedback show wrong';
+        fbEl.innerHTML = renderCastBubbleHtml('ta', '還沒填答案喔', '請先在上方輸入框填寫你推演出的結果再檢查！');
+        return;
+      }
+      if (validSet.has(val)) {
+        solved = true;
+        input.disabled = true;
+        btn.disabled = true;
+        const stName = getCastDisplayName('student');
+        fbEl.className = 'sq-feedback show right';
+        fbEl.innerHTML = `
+          ${renderCastBubbleHtml('ta', '🎉 答對了！', `完全正確，${stName}！你的程式追蹤邏輯非常準確！`)}
+          ${explanationHtml ? `<div class="sq-exp"><strong>💡 詳細解析：</strong><br>${explanationHtml}</div>` : ''}
+        `;
+      } else {
+        fbEl.className = 'sq-feedback show wrong';
+        fbEl.innerHTML = renderCastBubbleHtml('ta', '再算一次看看！', '答案還不太對喔！建議一步步追蹤變數每次迴圈的值，再試一次看看！');
+      }
+    }
+
+    btn.addEventListener('click', checkShort);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkShort(); });
+    return card;
+  }
+
+  function enhanceSelfQuizzes(rootEl) {
+    if (!rootEl) return;
+    const detailsList = Array.from(rootEl.querySelectorAll('details'));
+    detailsList.forEach((det) => {
+      const summaryEl = det.querySelector('summary');
+      const summaryText = summaryEl ? summaryEl.textContent : '';
+      // Skip non-quiz code solution disclosures
+      if (/參考解答|Solution/i.test(summaryText)) return;
+      const bodyClone = det.cloneNode(true);
+      bodyClone.querySelectorAll('summary').forEach((s) => s.remove());
+      const rawText = (bodyClone.textContent || '').trim();
+      if (det.querySelector('pre code') && !/正確答案|第一題/.test(rawText)) return;
+
+      // Case A: Multi-question block (e.g., 第一題 / 第二題 / 第三題 sharing one <details>)
+      const multiMatches = Array.from(rawText.matchAll(/第([一二三四五])題[：:]\s*([A-D])\)/g));
+      if (multiMatches.length >= 2) {
+        // Walk backwards to collect preceding A/B/C/D option paragraphs
+        const abcdParas = [];
+        let cur = det.previousElementSibling;
+        while (cur && abcdParas.length < multiMatches.length) {
+          if (parseAbcdParagraph(cur)) abcdParas.unshift(cur);
+          cur = cur.previousElementSibling;
+        }
+        if (abcdParas.length === multiMatches.length) {
+          const feedbackParts = rawText.split(/\*\s*\*\*第[一二三四五]題/).slice(1);
+          abcdParas.forEach((pEl, i) => {
+            const opts = parseAbcdParagraph(pEl);
+            const ansKey = multiMatches[i][2];
+            const fbRaw = feedbackParts[i] || '';
+            const fbM = fbRaw.match(/回饋[：:]*\s*([\s\S]*)/);
+            const expHtml = fbM ? mdInlineToHtml(fbM[1].replace(/^\*\*\s*/, '').trim()) : '';
+            const card = buildInteractiveChoiceCard({
+              options: opts.map((o) => ({ key: o.key, badge: o.key, html: o.html })),
+              correctKeys: [ansKey],
+              isMulti: false,
+              explanationHtml: expHtml,
+            });
+            pEl.replaceWith(card);
+          });
+          det.remove();
+          return;
+        }
+      }
+
+      // Find nearest non-hr previous sibling
+      let prev = det.previousElementSibling;
+      while (prev && prev.tagName === 'HR') prev = prev.previousElementSibling;
+
+      // Case B: Standard A/B/C/D single-choice
+      const abcdOpts = parseAbcdParagraph(prev);
+      const ansLetterM = rawText.match(/正確答案[：:]\s*([A-D])/);
+      if (abcdOpts && ansLetterM) {
+        const card = buildInteractiveChoiceCard({
+          options: abcdOpts.map((o) => ({ key: o.key, badge: o.key, html: o.html })),
+          correctKeys: [ansLetterM[1]],
+          isMulti: false,
+          explanationHtml: cleanExplanationFromDetails(rawText),
+        });
+        prev.replaceWith(card);
+        det.remove();
+        return;
+      }
+
+      // Case C: Checkbox single-choice or multi-select (- [ ] ... or <ul><li>[ ] ...</li></ul>)
+      const cbParsed = parseCheckboxOptions(prev);
+      if (cbParsed) {
+        // Extract backtick-wrapped correct answers before 詳細解析
+        const ansSection = rawText.split(/詳細解析|解析/)[0] || rawText;
+        const tickMatches = Array.from(ansSection.matchAll(/`([^`]+)`/g)).map((m) => m[1].trim());
+        const correctKeys = tickMatches.length ? tickMatches : [];
+        if (correctKeys.length > 0) {
+          const isMulti = correctKeys.length > 1 || /複選/.test(prev.textContent || '');
+          const card = buildInteractiveChoiceCard({
+            options: cbParsed.opts.map((o, idx) => ({
+              key: o.text,
+              badge: String.fromCharCode(65 + idx),
+              html: o.html,
+            })),
+            correctKeys,
+            isMulti,
+            explanationHtml: cleanExplanationFromDetails(rawText),
+          });
+          if (cbParsed.promptHtml) {
+            const promptP = document.createElement('p');
+            promptP.innerHTML = cbParsed.promptHtml;
+            prev.replaceWith(promptP, card);
+          } else {
+            prev.replaceWith(card);
+          }
+          det.remove();
+          return;
+        }
+      }
+
+      // Case D: Fill-in-the-blank / short-answer quiz
+      const ansSection = rawText.split(/詳細解析|解析/)[0] || rawText;
+      const shortTick = Array.from(ansSection.matchAll(/`([^`]+)`/g)).map((m) => m[1].trim());
+      if (shortTick.length >= 1) {
+        const card = buildInteractiveShortAnswerCard({
+          correctAnswers: shortTick,
+          explanationHtml: cleanExplanationFromDetails(rawText),
+        });
+        det.replaceWith(card);
       }
     });
   }
