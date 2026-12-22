@@ -1155,8 +1155,17 @@ def build():
         },
     ]
 
+    # Merge external curated OJ problems (Ch 02 - Ch 07) from data/oj_problems.json if present
+    oj_json_path = ROOT / "data" / "oj_problems.json"
+    if oj_json_path.exists():
+        oj_map = json.loads(oj_json_path.read_text(encoding="utf-8"))
+        for c in chapters:
+            if c["id"] in oj_map:
+                c["ojProblems"] = oj_map[c["id"]]
+
     total_videos = sum(len(u["videos"]) for c in chapters for u in c["units"])
     total_units = sum(len(c["units"]) for c in chapters)
+    total_oj = sum(len(c.get("ojProblems", [])) for c in chapters)
 
     payload = {
         "courseTitle": "Python 與資料科學入門",
@@ -1165,6 +1174,7 @@ def build():
         "totalChapters": len(chapters),
         "totalUnits": total_units,
         "totalVideos": total_videos,
+        "totalOjProblems": total_oj,
         "chapters": chapters,
     }
 

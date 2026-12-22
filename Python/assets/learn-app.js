@@ -1960,7 +1960,7 @@
 
   function getOjWorker() {
     if (!ojWorker) {
-      ojWorker = new Worker('./assets/py-oj-worker.js?v=20261222c');
+      ojWorker = new Worker('./assets/py-oj-worker.js?v=20261223a');
       ojWorker.onmessage = (ev) => {
         const msg = ev.data || {};
         if (msg.type === 'status') {
@@ -1986,17 +1986,19 @@
     return ojWorker;
   }
 
-  function runOjCaseWithTimeout(code, stdin) {
+  function runOjCaseWithTimeout(code, stdin, packages = []) {
     return new Promise((resolve) => {
       const worker = getOjWorker();
       const reqId = ++ojReqSeq;
-      // First load needs longer timeout for downloading Pyodide WASM; subsequent runs use 4s TLE
-      const timeoutMs = window._ojWorkerWarmed ? OJ_TIMEOUT_MS : 25000;
+      const needsPkgLoad = Array.isArray(packages) && packages.length && !packages.every((pk) => window._ojLoadedPkgs && window._ojLoadedPkgs.has(pk));
+      // First load or package download needs longer timeout; subsequent runs use 4s TLE
+      const timeoutMs = (!window._ojWorkerWarmed || needsPkgLoad) ? 45000 : OJ_TIMEOUT_MS;
       const timer = setTimeout(() => {
         ojPending.delete(reqId);
         try { worker.terminate(); } catch {}
         ojWorker = null;
         window._ojWorkerWarmed = false;
+        window._ojLoadedPkgs = new Set();
         resolve({
           ok: false,
           tle: true,
@@ -2009,10 +2011,14 @@
         timer,
         resolve: (res) => {
           window._ojWorkerWarmed = true;
+          if (Array.isArray(packages) && packages.length) {
+            window._ojLoadedPkgs = window._ojLoadedPkgs || new Set();
+            packages.forEach((pk) => window._ojLoadedPkgs.add(pk));
+          }
           resolve(res);
         },
       });
-      worker.postMessage({ type: 'run_case', reqId, code, stdin });
+      worker.postMessage({ type: 'run_case', reqId, code, stdin, packages: packages || [] });
     });
   }
 
@@ -2195,7 +2201,7 @@
       btn.disabled = true;
       outEl.className = 'ide-console';
       outEl.textContent = '執行中...';
-      const res = await runOjCaseWithTimeout(editor.value, customIn);
+      const res = await runOjCaseWithTimeout(editor.value, customIn, p.packages || []);
       if (res.ok) {
         outEl.textContent = res.stdout || '（程式執行完成，無輸出）';
       } else {
@@ -2227,7 +2233,7 @@
     const publicResults = [];
     for (let i = 0; i < (p.publicTests || []).length; i++) {
       const tc = p.publicTests[i];
-      const raw = await runOjCaseWithTimeout(code, tc.input);
+      const raw = await runOjCaseWithTimeout(code, tc.input, p.packages || []);
       const ev = evaluateCaseResult(raw, tc.output);
       publicResults.push({ idx: i + 1, tc, raw, ev });
     }
@@ -2238,7 +2244,7 @@
         const ht = p.hiddenTests[i];
         const inp = decodeB64Utf8(ht.inputB64);
         const exp = decodeB64Utf8(ht.outputB64);
-        const raw = await runOjCaseWithTimeout(code, inp);
+        const raw = await runOjCaseWithTimeout(code, inp, p.packages || []);
         const ev = evaluateCaseResult(raw, exp);
         hiddenResults.push({ idx: i + 1, ev });
       }

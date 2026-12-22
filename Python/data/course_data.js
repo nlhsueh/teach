@@ -759,6 +759,121 @@ window.PYTHON_COURSE_DATA = {
             "hint": "找到第一個符合條件的數字後，用 break 立即結束迴圈！"
           }
         }
+      ],
+      "ojProblems": [
+        {
+          "id": "hw3-1",
+          "code": "HW 3-1",
+          "title": "電影票分齡計價",
+          "difficulty": "基礎",
+          "tags": [
+            "if / elif / else",
+            "區間判斷"
+          ],
+          "description": "<p>電影院依據觀眾年齡收取不同票價，請讀取一個非負整數 <code>age</code>，輸出對應票種與金額：</p><ul><li>未滿 6 歲（<code>age &lt; 6</code>）：<code>免費</code></li><li>6 ～ 17 歲：<code>半票 150 元</code></li><li>18 ～ 64 歲：<code>全票 300 元</code></li><li>65 歲（含）以上：<code>敬老票 120 元</code></li></ul><h4>📥 輸入格式</h4><ul><li>第 1 行：一個非負整數 <code>age</code></li></ul><h4>📤 輸出格式</h4><ul><li>依規定輸出票價字串（注意數字前後半形空白）</li></ul>",
+          "starterCode": "age = int(input())\n\n# TODO: 使用 if / elif / else 判斷年齡區間並輸出對應票價\n",
+          "hint": "由小到大依序判斷：if age < 6: ... elif age <= 17: ... elif age <= 64: ... else: ...",
+          "publicTests": [
+            {
+              "input": "5\n",
+              "output": "免費"
+            },
+            {
+              "input": "20\n",
+              "output": "全票 300 元"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "Ngo=",
+              "outputB64": "5Y2K56WoIDE1MCDlhYM="
+            },
+            {
+              "inputB64": "MTcK",
+              "outputB64": "5Y2K56WoIDE1MCDlhYM="
+            },
+            {
+              "inputB64": "NjUK",
+              "outputB64": "5pWs6ICB56WoIDEyMCDlhYM="
+            }
+          ]
+        },
+        {
+          "id": "hw3-2",
+          "code": "HW 3-2",
+          "title": "區間偶數總和",
+          "difficulty": "基礎",
+          "tags": [
+            "for 迴圈",
+            "range()",
+            "% 偶數判斷"
+          ],
+          "description": "<p>給定兩個整數 <code>a</code> 與 <code>b</code>（保證 <code>a &lt;= b</code>），請計算從 <code>a</code> 到 <code>b</code>（<strong>包含兩端點</strong>）之間所有偶數的總和。</p><h4>📥 輸入格式（共 2 行）</h4><ul><li>第 1 行：起始整數 <code>a</code></li><li>第 2 行：結束整數 <code>b</code></li></ul><h4>📤 輸出格式</h4><ul><li>輸出一個整數代表偶數總和</li></ul>",
+          "starterCode": "a = int(input())\nb = int(input())\n\n# TODO: 用 for i in range(a, b + 1) 累加偶數並印出總和\n",
+          "hint": "注意 range(a, b + 1) 才會包含結尾的 b；用 i % 2 == 0 判斷是否為偶數。",
+          "publicTests": [
+            {
+              "input": "1\n10\n",
+              "output": "30"
+            },
+            {
+              "input": "3\n7\n",
+              "output": "10"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MgoyCg==",
+              "outputB64": "Mg=="
+            },
+            {
+              "inputB64": "NQo1Cg==",
+              "outputB64": "MA=="
+            },
+            {
+              "inputB64": "LTQKNAo=",
+              "outputB64": "MA=="
+            }
+          ]
+        },
+        {
+          "id": "hw3-3",
+          "code": "HW 3-3",
+          "title": "密碼驗證模擬（最多 3 次）",
+          "difficulty": "中階",
+          "tags": [
+            "while / for",
+            "break",
+            "狀態旗標"
+          ],
+          "description": "<p>模擬系統密碼登入：最多允許嘗試 <strong>3 次</strong>。一旦輸入與正確密碼相符，立即輸出 <code>登入成功</code> 並結束；若連續 3 次都輸入錯誤，輸出 <code>帳號已鎖定</code>。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：正確密碼字串</li><li>接著 1～3 行：使用者每次嘗試輸入的密碼</li></ul><h4>📤 輸出格式</h4><ul><li><code>登入成功</code> 或 <code>帳號已鎖定</code></li></ul>",
+          "starterCode": "secret = input().strip()\n\n# TODO: 最多讀取 3 次輸入，答對立即輸出「登入成功」並 break，3 次都錯輸出「帳號已鎖定」\n",
+          "hint": "可以用 for _ in range(3): 讀取 attempt = input().strip()，若相等印出登入成功並 break；迴圈結束若都沒成功（或用 for...else）印出帳號已鎖定。",
+          "publicTests": [
+            {
+              "input": "py2026\n1234\npy2026\n",
+              "output": "登入成功"
+            },
+            {
+              "input": "open123\n111\n222\n333\n",
+              "output": "帳號已鎖定"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "YWJjCmFiYwo=",
+              "outputB64": "55m75YWl5oiQ5Yqf"
+            },
+            {
+              "inputB64": "cGFzcwp4CnkKcGFzcwo=",
+              "outputB64": "55m75YWl5oiQ5Yqf"
+            },
+            {
+              "inputB64": "QWRtaW4KYWRtaW4KQURNSU4KQWRtaU4K",
+              "outputB64": "5biz6Jmf5bey6Y6W5a6a"
+            }
+          ]
+        }
       ]
     },
     {
@@ -878,6 +993,122 @@ window.PYTHON_COURSE_DATA = {
             ],
             "hint": "結合 dict 欄位存取與 max(..., key=...) 可一行找到最大值紀錄。"
           }
+        }
+      ],
+      "ojProblems": [
+        {
+          "id": "hw4-1",
+          "code": "HW 4-1",
+          "title": "成績統計分析（List）",
+          "difficulty": "基礎",
+          "tags": [
+            "List",
+            "split()",
+            "max / min / sum"
+          ],
+          "description": "<p>讀取一行以半形空白分隔的多個整數成績，計算並輸出最高分、最低分與平均分數（保留小數點後 2 位）。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：多個以空白分隔的整數（至少 1 個）</li></ul><h4>📤 輸出格式（共 3 行）</h4><ul><li>第 1 行：<code>最高分：&lt;整數&gt;</code></li><li>第 2 行：<code>最低分：&lt;整數&gt;</code></li><li>第 3 行：<code>平均：&lt;浮點數保留2位&gt;</code></li></ul>",
+          "starterCode": "scores = [int(x) for x in input().split()]\n\n# TODO: 計算最高分、最低分與平均並依格式輸出\n",
+          "hint": "直接使用內建函式 max(scores)、min(scores) 與 sum(scores) / len(scores)，平均用 :.2f 格式化。",
+          "publicTests": [
+            {
+              "input": "75 92 60 88 100\n",
+              "output": "最高分：100\n最低分：60\n平均：83.00"
+            },
+            {
+              "input": "80 85 90\n",
+              "output": "最高分：90\n最低分：80\n平均：85.00"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "NzAgNzEgNzIK",
+              "outputB64": "5pyA6auY5YiG77yaNzIK5pyA5L2O5YiG77yaNzAK5bmz5Z2H77yaNzEuMDA="
+            },
+            {
+              "inputB64": "MTAwCg==",
+              "outputB64": "5pyA6auY5YiG77yaMTAwCuacgOS9juWIhu+8mjEwMArlubPlnYfvvJoxMDAuMDA="
+            },
+            {
+              "inputB64": "NTUgNjggNzkgOTEK",
+              "outputB64": "5pyA6auY5YiG77yaOTEK5pyA5L2O5YiG77yaNTUK5bmz5Z2H77yaNzMuMjU="
+            }
+          ]
+        },
+        {
+          "id": "hw4-2",
+          "code": "HW 4-2",
+          "title": "共同修課名單（Set 交集）",
+          "difficulty": "中階",
+          "tags": [
+            "Set",
+            "交集 &",
+            "sorted()"
+          ],
+          "description": "<p>給定「Python 班」與「資料科學班」兩份學生名單，請找出<strong>同時修習兩門課</strong>的學生，依姓名由小到大排序後以半形空白連接輸出；若沒有共同修課者則輸出 <code>NONE</code>。</p><h4>📥 輸入格式（共 2 行）</h4><ul><li>第 1 行：第一班學生姓名（以空白分隔）</li><li>第 2 行：第二班學生姓名（以空白分隔）</li></ul><h4>📤 輸出格式</h4><ul><li>排序後的共同名單（空白分隔），或 <code>NONE</code></li></ul>",
+          "starterCode": "class_a = set(input().split())\nclass_b = set(input().split())\n\n# TODO: 求交集並排序輸出，若為空則輸出 NONE\n",
+          "hint": "common = sorted(class_a & class_b)，接著判斷 if common: print(' '.join(common)) else: print('NONE')。",
+          "publicTests": [
+            {
+              "input": "Alice Bob Cindy David\nCindy Eve Alice Frank\n",
+              "output": "Alice Cindy"
+            },
+            {
+              "input": "Amy Ben\nCarl Dora\n",
+              "output": "NONE"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "Wm9lIE1pYSBMZW8KTGVvIE1pYSBab2UK",
+              "outputB64": "TGVvIE1pYSBab2U="
+            },
+            {
+              "inputB64": "QSBCIEEgQwpDIEQgQwo=",
+              "outputB64": "Qw=="
+            },
+            {
+              "inputB64": "S2VuCktlbiBJdnkK",
+              "outputB64": "S2Vu"
+            }
+          ]
+        },
+        {
+          "id": "hw4-3",
+          "code": "HW 4-3",
+          "title": "英文單字詞頻統計（Dict）",
+          "difficulty": "中階",
+          "tags": [
+            "Dictionary",
+            "lower()",
+            ".get()"
+          ],
+          "description": "<p>讀取一行英文單字（大小寫不拘，統計前請<strong>統一轉為小寫</strong>）與一個查詢單字，計算該行共有幾個「不重複單字」以及目標單字出現的次數。</p><h4>📥 輸入格式（共 2 行）</h4><ul><li>第 1 行：以空白分隔的英文單字</li><li>第 2 行：要查詢的目標單字</li></ul><h4>📤 輸出格式（共 2 行）</h4><ul><li>第 1 行：<code>不重複單字數：&lt;整數&gt;</code></li><li>第 2 行：<code>目標出現次數：&lt;整數&gt;</code></li></ul>",
+          "starterCode": "words = input().lower().split()\ntarget = input().strip().lower()\n\n# TODO: 用字典統計詞頻並輸出結果\n",
+          "hint": "建立 counts = {}，迴圈中用 counts[w] = counts.get(w, 0) + 1；不重複數即 len(counts)，目標次數用 counts.get(target, 0)。",
+          "publicTests": [
+            {
+              "input": "Python is fun and python is easy\nPYTHON\n",
+              "output": "不重複單字數：5\n目標出現次數：2"
+            },
+            {
+              "input": "data science with python\njava\n",
+              "output": "不重複單字數：4\n目標出現次數：0"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "QUkgYWkgQWkgYUkKYWkK",
+              "outputB64": "5LiN6YeN6KSH5Zau5a2X5pW477yaMQrnm67mqJnlh7rnj77mrKHmlbjvvJo0"
+            },
+            {
+              "inputB64": "YXBwbGUgYmFuYW5hIGFwcGxlIG9yYW5nZSBiYW5hbmEgYXBwbGUKYXBwbGUK",
+              "outputB64": "5LiN6YeN6KSH5Zau5a2X5pW477yaMwrnm67mqJnlh7rnj77mrKHmlbjvvJoz"
+            },
+            {
+              "inputB64": "aGVsbG8gd29ybGQKd29ybGQK",
+              "outputB64": "5LiN6YeN6KSH5Zau5a2X5pW477yaMgrnm67mqJnlh7rnj77mrKHmlbjvvJox"
+            }
+          ]
         }
       ]
     },
@@ -1045,6 +1276,120 @@ window.PYTHON_COURSE_DATA = {
             }
           ]
         }
+      ],
+      "ojProblems": [
+        {
+          "id": "hw5-1",
+          "code": "HW 5-1",
+          "title": "質數篩選函式（def）",
+          "difficulty": "基礎",
+          "tags": [
+            "def 函式",
+            "質數判斷"
+          ],
+          "description": "<p>請撰寫一個函式 <code>is_prime(n)</code> 判斷正整數是否為質數（注意 1 不是質數），並將輸入的一串整數中所有質數依原本順序以半形空白連接輸出；若沒有任何質數則輸出 <code>NONE</code>。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：以空白分隔的多個正整數</li></ul><h4>📤 輸出格式</h4><ul><li>篩選出的質數（空白分隔），或 <code>NONE</code></li></ul>",
+          "starterCode": "def is_prime(n):\n    # TODO: 判斷 n 是否為質數，回傳 True 或 False\n    pass\n\nnums = [int(x) for x in input().split()]\n# TODO: 呼叫 is_prime 篩選質數並輸出\n",
+          "hint": "若 n < 2 回傳 False；接著從 2 檢查到 int(n ** 0.5) + 1，只要能整除就回傳 False，否則回傳 True。",
+          "publicTests": [
+            {
+              "input": "1 2 3 4 5 9 11\n",
+              "output": "2 3 5 11"
+            },
+            {
+              "input": "1 4 6 8 9 10\n",
+              "output": "NONE"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MiAxNyAxOSAyMSAyMwo=",
+              "outputB64": "MiAxNyAxOSAyMw=="
+            },
+            {
+              "inputB64": "OTcgMTAwIDEwMQo=",
+              "outputB64": "OTcgMTAx"
+            },
+            {
+              "inputB64": "MTUgMjUgMzUgNDkK",
+              "outputB64": "Tk9ORQ=="
+            }
+          ]
+        },
+        {
+          "id": "hw5-2",
+          "code": "HW 5-2",
+          "title": "商品價格排序（Lambda）",
+          "difficulty": "中階",
+          "tags": [
+            "lambda",
+            "sorted(key=...)"
+          ],
+          "description": "<p>讀取 <code>n</code> 筆商品名稱與價格，請使用 <code>sorted()</code> 搭配 <code>lambda</code>，依照<strong>價格由低到高</strong>排序；若價格相同，則依<strong>商品名稱由小到大</strong>排序。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：整數 <code>n</code></li><li>接著 <code>n</code> 行：<code>商品名稱 價格</code>（空白分隔）</li></ul><h4>📤 輸出格式</h4><ul><li>排序後每行輸出 <code>商品名稱: 價格</code></li></ul>",
+          "starterCode": "n = int(input())\nitems = []\nfor _ in range(n):\n    name, price = input().split()\n    items.append((name, int(price)))\n\n# TODO: 用 sorted(items, key=lambda ...) 排序並逐行輸出\n",
+          "hint": "key=lambda x: (x[1], x[0]) 會先比較價格 x[1]，相同時再比較名稱 x[0]。",
+          "publicTests": [
+            {
+              "input": "3\nLatte 120\nTea 60\nMocha 120\n",
+              "output": "Tea: 60\nLatte: 120\nMocha: 120"
+            },
+            {
+              "input": "2\nPen 25\nBook 180\n",
+              "output": "Pen: 25\nBook: 180"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MwpDIDUwCkEgNTAKQiA1MAo=",
+              "outputB64": "QTogNTAKQjogNTAKQzogNTA="
+            },
+            {
+              "inputB64": "NApNaWxrIDkwCkVnZyA2MApCcmVhZCA0NQpDYWtlIDE1MAo=",
+              "outputB64": "QnJlYWQ6IDQ1CkVnZzogNjAKTWlsazogOTAKQ2FrZTogMTUw"
+            },
+            {
+              "inputB64": "MQpXYXRlciAyMAo=",
+              "outputB64": "V2F0ZXI6IDIw"
+            }
+          ]
+        },
+        {
+          "id": "hw5-3",
+          "code": "HW 5-3",
+          "title": "安全除法計算器（try / except）",
+          "difficulty": "中階",
+          "tags": [
+            "try / except",
+            "ValueError",
+            "ZeroDivisionError"
+          ],
+          "description": "<p>讀取兩行輸入 <code>a</code> 與 <code>b</code>，嘗試轉成浮點數並計算 <code>a / b</code>（保留小數點後 2 位）：</p><ul><li>若任一輸入無法轉成數字（<code>ValueError</code>）：輸出 <code>格式錯誤</code></li><li>若除數為 0（<code>ZeroDivisionError</code>）：輸出 <code>不可除以零</code></li><li>正常計算完成：輸出商（如 <code>2.50</code>）</li></ul><h4>📥 輸入格式（共 2 行）</h4><ul><li>第 1 行：被除數 <code>a</code></li><li>第 2 行：除數 <code>b</code></li></ul>",
+          "starterCode": "a_str = input()\nb_str = input()\n\n# TODO: 使用 try / except 處理 ValueError 與 ZeroDivisionError\n",
+          "hint": "在 try 區塊做 a = float(a_str)、b = float(b_str)、ans = a / b，再用兩個 except 分別攔截 ValueError 與 ZeroDivisionError。",
+          "publicTests": [
+            {
+              "input": "10\n4\n",
+              "output": "2.50"
+            },
+            {
+              "input": "10\n0\n",
+              "output": "不可除以零"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "YWJjCjUK",
+              "outputB64": "5qC85byP6Yyv6Kqk"
+            },
+            {
+              "inputB64": "OQp4eXoK",
+              "outputB64": "5qC85byP6Yyv6Kqk"
+            },
+            {
+              "inputB64": "LTcuNQoyLjUK",
+              "outputB64": "LTMuMDA="
+            }
+          ]
+        }
       ]
     },
     {
@@ -1197,6 +1542,131 @@ window.PYTHON_COURSE_DATA = {
             }
           ]
         }
+      ],
+      "ojProblems": [
+        {
+          "id": "hw6-1",
+          "code": "HW 6-1",
+          "title": "DataFrame 條件篩選與平均",
+          "difficulty": "基礎",
+          "tags": [
+            "Pandas",
+            "DataFrame",
+            "條件篩選"
+          ],
+          "packages": [
+            "pandas"
+          ],
+          "description": "<p>使用 <code>pandas.DataFrame</code> 讀入 <code>n</code> 位同學的姓名與成績，篩選出分數 <strong>&gt;= 門檻</strong> 的資料，輸出達標人數與達標平均（若達標人數為 0，平均輸出 <code>0.00</code>）。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：整數 <code>n</code></li><li>接著 <code>n</code> 行：<code>姓名 分數</code></li><li>最後 1 行：整數門檻 <code>threshold</code></li></ul><h4>📤 輸出格式（共 2 行）</h4><ul><li>第 1 行：<code>達標人數：&lt;整數&gt;</code></li><li>第 2 行：<code>達標平均：&lt;小數2位&gt;</code></li></ul>",
+          "starterCode": "import pandas as pd\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    name, score = input().split()\n    rows.append({'name': name, 'score': int(score)})\nthreshold = int(input())\n\ndf = pd.DataFrame(rows)\n# TODO: 用 df[df['score'] >= threshold] 篩選並輸出人數與平均\n",
+          "hint": "passed = df[df['score'] >= threshold]，人數為 len(passed)，若人數 > 0 平均為 passed['score'].mean()，否則 0.0。",
+          "publicTests": [
+            {
+              "input": "4\nAmy 80\nBob 55\nCindy 90\nDavid 60\n60\n",
+              "output": "達標人數：3\n達標平均：76.67"
+            },
+            {
+              "input": "2\nA 40\nB 50\n60\n",
+              "output": "達標人數：0\n達標平均：0.00"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MwpYIDEwMApZIDgwClogNjAKODAK",
+              "outputB64": "6YGU5qiZ5Lq65pW477yaMgrpgZTmqJnlubPlnYfvvJo5MC4wMA=="
+            },
+            {
+              "inputB64": "MwpBIDcwCkIgNzAKQyA3MAo3MAo=",
+              "outputB64": "6YGU5qiZ5Lq65pW477yaMwrpgZTmqJnlubPlnYfvvJo3MC4wMA=="
+            },
+            {
+              "inputB64": "MQpTb2xvIDk1Cjk1Cg==",
+              "outputB64": "6YGU5qiZ5Lq65pW477yaMQrpgZTmqJnlubPlnYfvvJo5NS4wMA=="
+            }
+          ]
+        },
+        {
+          "id": "hw6-2",
+          "code": "HW 6-2",
+          "title": "遺失值填補與加總（fillna）",
+          "difficulty": "中階",
+          "tags": [
+            "Pandas",
+            "Series",
+            "fillna()"
+          ],
+          "packages": [
+            "pandas"
+          ],
+          "description": "<p>給定一行以逗號分隔的數值資料，其中遺失值以 <code>NA</code> 標記（例如 <code>10,NA,20,30,NA</code>）。請將其轉為 Pandas <code>Series</code>，以有效數值的<strong>平均數</strong>填補所有遺失值，再輸出填補後的總和（保留小數點後 2 位）。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：以逗號分隔的數值與 <code>NA</code>（保證至少有一個有效數值）</li></ul><h4>📤 輸出格式</h4><ul><li>填補後的總和（保留 2 位小數，如 <code>100.00</code>）</li></ul>",
+          "starterCode": "import pandas as pd\n\ntokens = input().strip().split(',')\ns = pd.Series([None if t.strip() == 'NA' else float(t) for t in tokens])\n\n# TODO: 用 s.fillna(s.mean()) 填補遺失值並輸出總和（:.2f）\n",
+          "hint": "filled = s.fillna(s.mean())，再使用 print(f'{filled.sum():.2f}')。",
+          "publicTests": [
+            {
+              "input": "10,NA,20,30,NA\n",
+              "output": "100.00"
+            },
+            {
+              "input": "5,15,25\n",
+              "output": "45.00"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "TkEsOCxOQSwxMgo=",
+              "outputB64": "NDAuMDA="
+            },
+            {
+              "inputB64": "MTAwLE5BCg==",
+              "outputB64": "MjAwLjAw"
+            },
+            {
+              "inputB64": "MS41LDIuNSxOQSw1LjAK",
+              "outputB64": "MTIuMDA="
+            }
+          ]
+        },
+        {
+          "id": "hw6-3",
+          "code": "HW 6-3",
+          "title": "部門業績分組統計（GroupBy）",
+          "difficulty": "進階",
+          "tags": [
+            "Pandas",
+            "groupby()",
+            "sum()"
+          ],
+          "packages": [
+            "pandas"
+          ],
+          "description": "<p>讀取 <code>n</code> 筆業績紀錄（<code>部門 金額</code>），請利用 Pandas 的 <code>groupby()</code> 計算各部門總業績，並依<strong>部門名稱由小到大</strong>逐行輸出。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：整數 <code>n</code></li><li>接著 <code>n</code> 行：<code>部門名稱 整數金額</code></li></ul><h4>📤 輸出格式</h4><ul><li>每行輸出 <code>部門名稱: 總金額</code></li></ul>",
+          "starterCode": "import pandas as pd\n\nn = int(input())\nrows = []\nfor _ in range(n):\n    dept, sales = input().split()\n    rows.append({'dept': dept, 'sales': int(sales)})\n\ndf = pd.DataFrame(rows)\n# TODO: 使用 df.groupby('dept')['sales'].sum() 計算並逐行輸出\n",
+          "hint": "grouped = df.groupby('dept')['sales'].sum() 預設即會依部門名稱排序，用 for dept, total in grouped.items(): 印出即可。",
+          "publicTests": [
+            {
+              "input": "4\nIT 100\nHR 50\nIT 200\nHR 80\n",
+              "output": "HR: 130\nIT: 300"
+            },
+            {
+              "input": "3\nSales 500\nSales 250\nRD 400\n",
+              "output": "RD: 400\nSales: 750"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MwpCIDEwCkEgMjAKQyAzMAo=",
+              "outputB64": "QTogMjAKQjogMTAKQzogMzA="
+            },
+            {
+              "inputB64": "NQpNS1QgMTAKTUtUIDIwCk1LVCAzMApGSU4gNDAKRklOIDYwCg==",
+              "outputB64": "RklOOiAxMDAKTUtUOiA2MA=="
+            },
+            {
+              "inputB64": "MQpPcHMgOTk5Cg==",
+              "outputB64": "T3BzOiA5OTk="
+            }
+          ]
+        }
       ]
     },
     {
@@ -1284,8 +1754,124 @@ window.PYTHON_COURSE_DATA = {
             "hint": "子類別 Dog 覆寫了 speak()，而 print(pet) 會自動呼叫繼承來的 __str__()。"
           }
         }
+      ],
+      "ojProblems": [
+        {
+          "id": "hw7-1",
+          "code": "HW 7-1",
+          "title": "銀行帳戶類別（封裝與方法）",
+          "difficulty": "基礎",
+          "tags": [
+            "class",
+            "__init__",
+            "方法封裝"
+          ],
+          "description": "<p>設計一個 <code>BankAccount</code> 類別，具備初始餘額與 <code>deposit(amount)</code>、<code>withdraw(amount)</code> 方法（若提款金額大於目前餘額，則拒絕該筆交易、餘額不變）。執行完所有操作後輸出最終餘額。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：初始餘額（整數）</li><li>第 2 行：操作次數 <code>n</code></li><li>接著 <code>n</code> 行：<code>deposit 金額</code> 或 <code>withdraw 金額</code></li></ul><h4>📤 輸出格式</h4><ul><li><code>最終餘額：&lt;整數&gt;</code></li></ul>",
+          "starterCode": "class BankAccount:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def deposit(self, amount):\n        # TODO\n        pass\n\n    def withdraw(self, amount):\n        # TODO: 餘額足夠才扣款\n        pass\n\nacc = BankAccount(int(input()))\nn = int(input())\nfor _ in range(n):\n    cmd, val = input().split()\n    if cmd == 'deposit':\n        acc.deposit(int(val))\n    elif cmd == 'withdraw':\n        acc.withdraw(int(val))\nprint(f'最終餘額：{acc.balance}')\n",
+          "hint": "deposit 中寫 self.balance += amount；withdraw 中先判斷 if amount <= self.balance: self.balance -= amount。",
+          "publicTests": [
+            {
+              "input": "1000\n3\ndeposit 500\nwithdraw 300\nwithdraw 2000\n",
+              "output": "最終餘額：1200"
+            },
+            {
+              "input": "500\n2\nwithdraw 500\ndeposit 250\n",
+              "output": "最終餘額：250"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MAoyCndpdGhkcmF3IDEwMApkZXBvc2l0IDMwMAo=",
+              "outputB64": "5pyA57WC6aSY6aGN77yaMzAw"
+            },
+            {
+              "inputB64": "MTAwCjAK",
+              "outputB64": "5pyA57WC6aSY6aGN77yaMTAw"
+            },
+            {
+              "inputB64": "MjAwCjMKZGVwb3NpdCAxMDAKd2l0aGRyYXcgMTUwCndpdGhkcmF3IDE1MAo=",
+              "outputB64": "5pyA57WC6aSY6aGN77yaMA=="
+            }
+          ]
+        },
+        {
+          "id": "hw7-2",
+          "code": "HW 7-2",
+          "title": "矩形物件與特殊方法（@property / __str__）",
+          "difficulty": "中階",
+          "tags": [
+            "@property",
+            "__str__",
+            "物件比較"
+          ],
+          "description": "<p>設計 <code>Rectangle(w, h)</code> 類別，以 <code>@property</code> 提供 <code>area</code> 屬性，並實作 <code>__str__</code> 回傳 <code>Rectangle(w, h) area=面積</code>。讀取兩個矩形的寬與高，輸出面積較大者（相等時輸出第一個）與兩者總面積。</p><h4>📥 輸入格式（共 2 行）</h4><ul><li>每行兩個正整數 <code>w h</code></li></ul><h4>📤 輸出格式（共 2 行）</h4><ul><li>第 1 行：<code>Rectangle(w, h) area=面積</code></li><li>第 2 行：<code>總面積：&lt;整數&gt;</code></li></ul>",
+          "starterCode": "class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    @property\n    def area(self):\n        return self.w * self.h\n\n    def __str__(self):\n        # TODO: 回傳規定格式字串\n        pass\n\nw1, h1 = map(int, input().split())\nw2, h2 = map(int, input().split())\nr1, r2 = Rectangle(w1, h1), Rectangle(w2, h2)\n# TODO: 輸出面積較大者與總面積\n",
+          "hint": "__str__ 回傳 f'Rectangle({self.w}, {self.h}) area={self.area}'；比較時用 bigger = r1 if r1.area >= r2.area else r2。",
+          "publicTests": [
+            {
+              "input": "3 4\n5 2\n",
+              "output": "Rectangle(3, 4) area=12\n總面積：22"
+            },
+            {
+              "input": "2 6\n4 5\n",
+              "output": "Rectangle(4, 5) area=20\n總面積：32"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "NCAzCjIgNgo=",
+              "outputB64": "UmVjdGFuZ2xlKDQsIDMpIGFyZWE9MTIK57i96Z2i56mN77yaMjQ="
+            },
+            {
+              "inputB64": "MSAxCjEwIDEwCg==",
+              "outputB64": "UmVjdGFuZ2xlKDEwLCAxMCkgYXJlYT0xMDAK57i96Z2i56mN77yaMTAx"
+            },
+            {
+              "inputB64": "NyA1CjYgNgo=",
+              "outputB64": "UmVjdGFuZ2xlKDYsIDYpIGFyZWE9MzYK57i96Z2i56mN77yaNzE="
+            }
+          ]
+        },
+        {
+          "id": "hw7-3",
+          "code": "HW 7-3",
+          "title": "員工薪資繼承與多型（Inheritance）",
+          "difficulty": "進階",
+          "tags": [
+            "繼承",
+            "方法覆寫",
+            "多型"
+          ],
+          "description": "<p>設計基底類別 <code>Employee</code> 與兩個子類別 <code>FullTime</code>（月薪制）、<code>PartTime</code>（時薪制），各自實作 <code>calc_pay()</code> 計算薪資。讀取 <code>n</code> 位員工資料，輸出總薪資支出與最高薪員工。</p><h4>📥 輸入格式</h4><ul><li>第 1 行：整數 <code>n</code></li><li>接著 <code>n</code> 行：全職為 <code>F 姓名 月薪</code>；兼職為 <code>P 姓名 時薪 時數</code></li></ul><h4>📤 輸出格式（共 2 行）</h4><ul><li>第 1 行：<code>總薪資支出：&lt;整數&gt;</code></li><li>第 2 行：<code>最高薪員工：&lt;姓名&gt; (&lt;薪資&gt;)</code></li></ul>",
+          "starterCode": "class Employee:\n    def __init__(self, name):\n        self.name = name\n    def calc_pay(self):\n        return 0\n\nclass FullTime(Employee):\n    def __init__(self, name, salary):\n        super().__init__(name)\n        self.salary = salary\n    def calc_pay(self):\n        return self.salary\n\nclass PartTime(Employee):\n    # TODO: 實作 __init__(self, name, rate, hours) 與 calc_pay()\n    pass\n\n# TODO: 讀取 n 筆資料建立物件串列，計算總薪資與最高薪員工\n",
+          "hint": "PartTime.calc_pay() 回傳 self.rate * self.hours；用 top = max(staff, key=lambda e: e.calc_pay()) 找出最高薪員工。",
+          "publicTests": [
+            {
+              "input": "3\nF Amy 45000\nP Bob 200 80\nF Cindy 52000\n",
+              "output": "總薪資支出：113000\n最高薪員工：Cindy (52000)"
+            },
+            {
+              "input": "2\nP Ken 250 100\nF Mia 22000\n",
+              "output": "總薪資支出：47000\n最高薪員工：Ken (25000)"
+            }
+          ],
+          "hiddenTests": [
+            {
+              "inputB64": "MQpQIFNvbG8gMTg1IDQwCg==",
+              "outputB64": "57i96Jaq6LOH5pSv5Ye677yaNzQwMArmnIDpq5jolqrlk6Hlt6XvvJpTb2xvICg3NDAwKQ=="
+            },
+            {
+              "inputB64": "MwpGIEEgMzAwMDAKUCBCIDMwMCAxMjAKUCBDIDIwMCA1MAo=",
+              "outputB64": "57i96Jaq6LOH5pSv5Ye677yaNzYwMDAK5pyA6auY6Jaq5ZOh5bel77yaQiAoMzYwMDAp"
+            },
+            {
+              "inputB64": "MgpGIFggNDAwMDAKRiBZIDQwMDAwCg==",
+              "outputB64": "57i96Jaq6LOH5pSv5Ye677yaODAwMDAK5pyA6auY6Jaq5ZOh5bel77yaWCAoNDAwMDAp"
+            }
+          ]
+        }
       ]
     }
   ],
-  "totalOjProblems": 4
+  "totalOjProblems": 19
 };

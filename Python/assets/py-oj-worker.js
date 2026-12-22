@@ -78,9 +78,14 @@ self.onmessage = async function (ev) {
   }
 
   if (msg.type === 'run_case') {
-    const { reqId, code, stdin } = msg;
+    const { reqId, code, stdin, packages } = msg;
     try {
       const py = await initPyodide();
+      if (Array.isArray(packages) && packages.length) {
+        self.postMessage({ type: 'status', message: `⏳ 載入套件：${packages.join(', ')}...` });
+        await py.loadPackage(packages);
+        self.postMessage({ type: 'status', message: '⚡ Python 評測引擎就緒' });
+      }
       if (!runnerInstalled) {
         await py.runPythonAsync(RUNNER_PY);
         runnerInstalled = true;
