@@ -63,13 +63,15 @@
       const raw = localStorage.getItem(getStoreKey());
       const parsed = raw ? JSON.parse(raw) : {};
       return {
-        videos: parsed.videos || {},   // { [videoId]: { done: bool, pct: number } }
+        videos: parsed.videos || {},     // { [videoId]: { done: bool, pct: number, lastSec: number } }
         lectures: parsed.lectures || {}, // { [unitId]: true }
-        labs: parsed.labs || {},       // { [unitId]: true }
-        oj: parsed.oj || {},           // { [problemId]: { done, bestScore, lastScore, verdict, code, attempts, submittedAt } }
+        labs: parsed.labs || {},         // { [unitId]: true }
+        oj: parsed.oj || {},             // { [problemId]: { done, bestScore, lastScore, verdict, code, attempts, submittedAt } }
+        quizzes: parsed.quizzes || {},   // { [unitId_qIdx]: { solved: true, selected: [...] } }
+        lastLoc: parsed.lastLoc || null, // { chId, unitId, itemType, videoId, ojId }
       };
     } catch {
-      return { videos: {}, lectures: {}, labs: {}, oj: {} };
+      return { videos: {}, lectures: {}, labs: {}, oj: {}, quizzes: {}, lastLoc: null };
     }
   }
   function saveProgress() {
@@ -240,7 +242,43 @@
 
   function restoreFromHash() {
     const raw = window.location.hash.replace(/^#/, '');
-    if (!raw) return;
+    if (!raw) {
+      // No hash in URL: restore last visited location for seamless resume (works for anonymous/guest users too)
+      const last = progress.lastLoc;
+      if (last && last.chId) {
+        const ch = DATA.chapters.find((c) => c.id === last.chId);
+        if (ch) {
+          state.chId = ch.id;
+          if (last.itemType === 'oj' && ch.ojProblems && ch.ojProblems.length) {
+            const p = ch.ojProblems.find((x) => x.id === last.ojId) || ch.ojProblems[0];
+            state.itemType = 'oj';
+            state.unitId = '__oj__';
+            state.ojId = p.id;
+            state.videoId = '';
+            state.openUnits.clear();
+            state.openUnits.add('__oj__' + ch.id);
+            return;
+          }
+          const u = ch.units.find((x) => x.id === last.unitId) || ch.units[0];
+          state.unitId = u.id;
+          state.ojId = '';
+          state.openUnits.clear();
+          state.openUnits.add(u.id);
+          if (last.itemType === 'lecture' || (last.itemType === 'lab' && u.lab)) {
+            state.itemType = last.itemType;
+            state.videoId = '';
+          } else if (u.videos && u.videos.length > 0) {
+            state.itemType = 'video';
+            const v = u.videos.find((x) => x.id === last.videoId) || u.videos[0];
+            state.videoId = v ? v.id : '';
+          } else {
+            state.itemType = 'lecture';
+            state.videoId = '';
+          }
+        }
+      }
+      return;
+    }
     const [chId, seg2, seg3, seg4] = raw.split('/');
     const ch = DATA.chapters.find((c) => c.id === chId);
     if (!ch) return;
@@ -1209,7 +1247,7 @@
   // ===== Lecture Progressive Enhancements: In-Place Python Runner & Interactive Self-Quizzes =====
   function enhanceLectureProse(rootEl, unitId) {
     if (!rootEl) return;
-    enhanceSelfQuizzes(rootEl);
+    enhanceSelfQuizzes(rootEl, unitId);
     enhanceCodeBlocks(rootEl, unitId);
   }
 
@@ -1428,7 +1466,7 @@
     return String(s || '').replace(/`/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
-  function buildInteractiveChoiceCard({ options, correctKeys, isMulti, explanationHtml }) {
+  function buildInteractiveChoiceCard({ quizKey, options, correctKeys, isMulti, explanationHtml }) {
     const card = document.createElement('div');
     card.className = 'sq-card';
     const selected = new Set();
@@ -1461,7 +1499,7 @@
       fbEl.innerHTML = renderCastBubbleHtml('ta', '再想想看喔！', msg || '這個答案還不太對喔～再重新看一次題目細節，試試看其他選項！');
     }
 
-    function showCorrectFeedback() {
+    function showCorrectFeedback(skipSave) {
       solved = true;
       optBtns.forEach((b) => {
         const k = normalizeQuizText(b.getAttribute('data-sq-key'));
@@ -1475,12 +1513,21 @@
       const checkBtn = card.querySelector('.sq-check-btn');
       if (checkBtn) checkBtn.disabled = true;
 
+      if (!skipSave && quizKey) {
+        progress.quizzes[quizKey] = { solved: true, solvedAt: Date.now() };
+        saveProgress();
+      }
+
       const stName = getCastDisplayName('student');
       fbEl.className = 'sq-feedback show right';
       fbEl.innerHTML = `
         ${renderCastBubbleHtml('ta', '🎉 答對了！', `太棒了，${stName}！觀念非常清楚喔！`)}
         ${explanationHtml ? `<div class="sq-exp"><strong>💡 詳細解析：</strong><br>${explanationHtml}</div>` : ''}
       `;
+    }
+
+    if (quizKey && progress.quizzes && progress.quizzes[quizKey] && progress.quizzes[quizKey].solved) {
+      showCorrectFeedback(true);
     }
 
     optBtns.forEach((btn) => {
@@ -1536,7 +1583,7 @@
     return card;
   }
 
-  function buildInteractiveShortAnswerCard({ correctAnswers, explanationHtml }) {
+  function buildInteractiveShortAnswerCard({ quizKey, correctAnswers, explanationHtml }) {
     const card = document.createElement('div');
     card.className = 'sq-card';
     let solved = false;
@@ -1553,6 +1600,27 @@
     const fbEl = card.querySelector('.sq-feedback');
     const validSet = new Set(correctAnswers.map(normalizeQuizText));
 
+    function markSolved(valText, skipSave) {
+      solved = true;
+      input.value = valText || correctAnswers[0] || '';
+      input.disabled = true;
+      btn.disabled = true;
+      if (!skipSave && quizKey) {
+        progress.quizzes[quizKey] = { solved: true, answer: input.value, solvedAt: Date.now() };
+        saveProgress();
+      }
+      const stName = getCastDisplayName('student');
+      fbEl.className = 'sq-feedback show right';
+      fbEl.innerHTML = `
+        ${renderCastBubbleHtml('ta', '🎉 答對了！', `完全正確，${stName}！你的程式追蹤邏輯非常準確！`)}
+        ${explanationHtml ? `<div class="sq-exp"><strong>💡 詳細解析：</strong><br>${explanationHtml}</div>` : ''}
+      `;
+    }
+
+    if (quizKey && progress.quizzes && progress.quizzes[quizKey] && progress.quizzes[quizKey].solved) {
+      markSolved(progress.quizzes[quizKey].answer || correctAnswers[0], true);
+    }
+
     function checkShort() {
       if (solved) return;
       const val = normalizeQuizText(input.value);
@@ -1562,15 +1630,7 @@
         return;
       }
       if (validSet.has(val)) {
-        solved = true;
-        input.disabled = true;
-        btn.disabled = true;
-        const stName = getCastDisplayName('student');
-        fbEl.className = 'sq-feedback show right';
-        fbEl.innerHTML = `
-          ${renderCastBubbleHtml('ta', '🎉 答對了！', `完全正確，${stName}！你的程式追蹤邏輯非常準確！`)}
-          ${explanationHtml ? `<div class="sq-exp"><strong>💡 詳細解析：</strong><br>${explanationHtml}</div>` : ''}
-        `;
+        markSolved(input.value.trim(), false);
       } else {
         fbEl.className = 'sq-feedback show wrong';
         fbEl.innerHTML = renderCastBubbleHtml('ta', '再算一次看看！', '答案還不太對喔！建議一步步追蹤變數每次迴圈的值，再試一次看看！');
@@ -1582,9 +1642,10 @@
     return card;
   }
 
-  function enhanceSelfQuizzes(rootEl) {
+  function enhanceSelfQuizzes(rootEl, unitId) {
     if (!rootEl) return;
     const detailsList = Array.from(rootEl.querySelectorAll('details'));
+    let quizSeq = 0;
     detailsList.forEach((det) => {
       const summaryEl = det.querySelector('summary');
       const summaryText = summaryEl ? summaryEl.textContent : '';
@@ -1613,7 +1674,9 @@
             const fbRaw = feedbackParts[i] || '';
             const fbM = fbRaw.match(/回饋[：:]*\s*([\s\S]*)/);
             const expHtml = fbM ? mdInlineToHtml(fbM[1].replace(/^\*\*\s*/, '').trim()) : '';
+            const qKey = `${unitId || state.unitId}_q${++quizSeq}`;
             const card = buildInteractiveChoiceCard({
+              quizKey: qKey,
               options: opts.map((o) => ({ key: o.key, badge: o.key, html: o.html })),
               correctKeys: [ansKey],
               isMulti: false,
@@ -1634,7 +1697,9 @@
       const abcdOpts = parseAbcdParagraph(prev);
       const ansLetterM = rawText.match(/正確答案[：:]\s*([A-D])/);
       if (abcdOpts && ansLetterM) {
+        const qKey = `${unitId || state.unitId}_q${++quizSeq}`;
         const card = buildInteractiveChoiceCard({
+          quizKey: qKey,
           options: abcdOpts.map((o) => ({ key: o.key, badge: o.key, html: o.html })),
           correctKeys: [ansLetterM[1]],
           isMulti: false,
@@ -1654,7 +1719,9 @@
         const correctKeys = tickMatches.length ? tickMatches : [];
         if (correctKeys.length > 0) {
           const isMulti = correctKeys.length > 1 || /複選/.test(prev.textContent || '');
+          const qKey = `${unitId || state.unitId}_q${++quizSeq}`;
           const card = buildInteractiveChoiceCard({
+            quizKey: qKey,
             options: cbParsed.opts.map((o, idx) => ({
               key: o.text,
               badge: String.fromCharCode(65 + idx),
@@ -1680,7 +1747,9 @@
       const ansSection = rawText.split(/詳細解析|解析/)[0] || rawText;
       const shortTick = Array.from(ansSection.matchAll(/`([^`]+)`/g)).map((m) => m[1].trim());
       if (shortTick.length >= 1) {
+        const qKey = `${unitId || state.unitId}_q${++quizSeq}`;
         const card = buildInteractiveShortAnswerCard({
+          quizKey: qKey,
           correctAnswers: shortTick,
           explanationHtml: cleanExplanationFromDetails(rawText),
         });
@@ -1692,7 +1761,9 @@
   // ----- Online Lab View (Pyodide) -----
   function renderLabView(container, u) {
     const lab = u.lab;
-    const codeToShow = state.customLabCode != null ? state.customLabCode : lab.starterCode;
+    const labDraftKey = `nlh_py_lab_draft_${getScope()}_${u.id}`;
+    const savedLabDraft = localStorage.getItem(labDraftKey);
+    const codeToShow = state.customLabCode != null ? state.customLabCode : (savedLabDraft != null ? savedLabDraft : lab.starterCode);
     state.customLabCode = null;
     const pkgs = Array.isArray(lab.packages) && lab.packages.length ? lab.packages.join(', ') : 'Python 標準函式庫';
 
@@ -1741,6 +1812,10 @@
     const editor = document.getElementById('labEditor');
     editor.value = codeToShow;
 
+    editor.addEventListener('input', () => {
+      try { localStorage.setItem(labDraftKey, editor.value); } catch {}
+    });
+
     editor.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -1756,6 +1831,7 @@
     document.getElementById('btnRunPy').addEventListener('click', () => runLabCode(u));
     document.getElementById('btnResetLab').addEventListener('click', () => {
       editor.value = lab.starterCode;
+      try { localStorage.removeItem(labDraftKey); } catch {}
       document.getElementById('labVerdict').className = 'lab-verdict';
     });
     document.getElementById('btnToggleHint').addEventListener('click', () => {
@@ -2289,6 +2365,14 @@
     } else {
       state.openUnits.add(unitId);
     }
+    progress.lastLoc = {
+      chId: state.chId,
+      unitId: state.unitId,
+      itemType: state.itemType,
+      videoId: state.videoId,
+      ojId: state.ojId,
+    };
+    try { localStorage.setItem(getStoreKey(), JSON.stringify(progress)); } catch {}
     syncHash();
     renderTopbar();
     renderSidebar();

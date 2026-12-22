@@ -207,9 +207,9 @@
     nlh·teach Python 與資料科學入門 · <a href="../index.html">返回 Teach 教學首頁</a> · <a href="./index_slides_backup.html">舊版互動簡報入口</a>
   </footer>
 
-  <script src="./course-config.js?v=20261222g"></script>
-  <script src="../assets/firebase-sync.js?v=20261222g"></script>
-  <script src="./data/course_data.js?v=20261222g"></script>
+  <script src="./course-config.js?v=20261222k"></script>
+  <script src="../assets/firebase-sync.js?v=20261222k"></script>
+  <script src="./data/course_data.js?v=20261222k"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
 
@@ -349,6 +349,8 @@
     }
 
     window.addEventListener('olearn-cloud-synced', refreshEnrolledPanel);
+    window.addEventListener('pageshow', renderChapters);
+    window.addEventListener('storage', renderChapters);
     refreshEnrolledPanel();
 
     if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
