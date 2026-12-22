@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐍 Python 與資料科學入門 · 影音 × 講義 × 線上 Lab | nlh·teach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/learn-app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <button type="button" class="icon-btn" id="btnToggleSidebar" title="展開／收合左側目錄">☰</button>
+      <a class="brand" href="./index.html" title="回 Python 課程首頁">🐍 Python 互動學習</a>
+    </div>
+
+    <nav class="chapter-tabs" id="chapterTabs" aria-label="章節導覽"></nav>
+
+    <div class="tb-right">
+      <div class="overall-pill" title="全部 7 章的影片、講義與線上 Lab 總完成率">
+        <span id="overallPctText">總進度 0%</span>
+        <span class="mini-bar"><span class="mini-bar-fill" id="overallBarFill" style="width:0%"></span></span>
+      </div>
+      <button type="button" class="icon-btn" id="btnTheme" title="切換淺色／深色模式">🌙</button>
+      <div id="cloudMount"></div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="單元與學習進度目錄">
+      <div class="sb-header">
+        <div class="sb-ch-badge" id="sbChBadge">Ch 01</div>
+        <div class="sb-ch-title" id="sbChTitle">載入中...</div>
+        <div class="sb-progress-row">
+          <span id="sbProgressText">影片 0/0 · Lab 0/0</span>
+          <span id="sbProgressPct">0%</span>
+        </div>
+        <div class="sb-bar">
+          <div class="sb-bar-fill" id="sbBarFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="sb-list" id="sbList"></div>
+    </aside>
+
+    <main class="workspace">
+      <div class="ws-topbar">
+        <div class="breadcrumb" id="wsBreadcrumb"></div>
+        <div class="ws-actions">
+          <button type="button" class="status-pill" id="wsStatusBtn">○ 未完成</button>
+          <button type="button" class="btn" id="btnPrev">← 上一個</button>
+          <button type="button" class="btn primary" id="btnNext">下一個 →</button>
+        </div>
+      </div>
+      <div class="ws-body" id="wsBody"></div>
+    </main>
+  </div>
+
+  <script>
+    window.OLEARN_OFFERING = {
+      id: (function () {
+        try {
+          const qs = new URLSearchParams(location.search).get('offering');
+          if (qs) { localStorage.setItem('nlh_py_active_offering', qs); return qs; }
+          return localStorage.getItem('nlh_py_active_offering') || 'FCU-115w-PY';
+        } catch { return 'FCU-115w-PY'; }
+      })(),
+      course: 'Python',
+      term: '115w',
+      title: 'Python 與資料科學入門',
+      adminUrl: '../admin/teacher.html',
+      certUrl: './certificate.html'
+    };
+  </script>
+  <script src="../assets/firebase-sync.js"></script>
+  <script src="./data/course_data.js"></script>
+  <script src="./assets/learn-app.js"></script>
+</body>
+</html>
