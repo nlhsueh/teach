@@ -291,7 +291,11 @@
         cast.studentIdLocked = true;
         castChanged = true;
       }
-      if (cloudData.studentName && cast.studentName !== cloudData.studentName) {
+      if (
+        cloudData.studentName &&
+        !cast.studentNameCustom &&
+        (!cast.studentName || cast.studentName === '宇軒' || cast.studentName === '同學')
+      ) {
         cast.studentName = cloudData.studentName;
         castChanged = true;
       }

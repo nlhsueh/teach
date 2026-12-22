@@ -1173,6 +1173,7 @@
 
     stInput.addEventListener('input', () => {
       draft.studentName = stInput.value.trim() || '同學';
+      draft.studentNameCustom = true;
       persistDraft(false);
       renderPickersAndPreview();
     });
