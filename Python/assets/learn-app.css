@@ -21,7 +21,7 @@
   --code-bg: #0f172a;
   --code-ink: #e2e8f0;
   --topbar-h: 58px;
-  --sidebar-w: 316px;
+  --sidebar-w: 264px;
   --radius: 12px;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
@@ -2175,6 +2175,120 @@ html.dark .interact-chip.next-jump {
   background: rgba(16, 185, 129, 0.18);
   color: #6ee7b7;
   border-color: rgba(16, 185, 129, 0.45);
+}
+
+/* Flat Unit-Level Sidebar Cards (Chapter in topbar -> Unit in sidebar -> Sub-unit tabs in workspace) */
+.sb-unit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 11px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.sb-unit-card:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.sb-unit-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
+}
+.sb-unit-card.oj-card.active {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+html.dark .sb-unit-card.oj-card.active {
+  background: rgba(217, 119, 6, 0.14);
+}
+.sb-unit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sb-unit-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.sb-unit-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--subtle);
+}
+.sb-unit-sub .done-txt {
+  color: #059669;
+}
+html.dark .sb-unit-sub .done-txt {
+  color: #6ee7b7;
+}
+
+/* Horizontal Sub-Unit Tab Bar at top of Workspace */
+.subnav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.subnav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.subnav-tab:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.subnav-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+}
+.subnav-tab-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: var(--muted);
+}
+.subnav-tab.active .subnav-tab-meta {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+html.dark .subnav-tab-meta {
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
 }
 .code-status-tag {
   display: inline-flex;

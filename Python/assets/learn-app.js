@@ -270,6 +270,10 @@
       pill.textContent = st.isDone ? '✅ 本節講義已閱讀' : '📖 閱讀本節講義重點';
     }
     renderLectureChecklist(scopeKey, html, lab);
+    const activeTabMeta = document.querySelector(`.subnav-tab[data-vid="${scopeKey}"] .subnav-tab-meta`);
+    if (activeTabMeta && st.total > 0) {
+      activeTabMeta.textContent = `⚡${st.done}/${st.total}`;
+    }
   }
 
   function isLectureDone(scopeKey) { return !!progress.lectures[scopeKey]; }
@@ -692,113 +696,60 @@
     }
 
     const listEl = document.getElementById('sbList');
-    const unitGroupsHtml = ch.units.map((u) => {
+    const unitCardsHtml = ch.units.map((u) => {
       const ust = getUnitStats(u);
-      const isOpen = state.openUnits.has(u.id);
-      let itemsHtml = '';
-      if (u.videos && u.videos.length > 0) {
-        itemsHtml = u.videos.map((v) => {
-          const vidActive = state.itemType === 'video' && state.unitId === u.id && state.videoId === v.id;
-          const vDone = isVideoDone(v.id);
-          const vPct = getVideoPct(v.id);
-          const vIcon = vDone ? '✅' : vPct > 0 ? '◐' : '○';
-
-          const vLecHtml = v.lectureHtml || u.lectureHtml || '';
-          const vLab = v.lab || null;
-          const lst = getLectureInteractiveState(v.id, vLecHtml, vLab);
-          const lecActive = state.itemType === 'vlecture' && state.unitId === u.id && state.videoId === v.id;
-          const lIcon = lst.isDone ? '✅' : (lst.done > 0 ? '◐' : '○');
-          const lMeta = lst.total > 0 ? `${lst.done}/${lst.total}` : (lst.isDone ? '已讀' : '講義');
-
-          return `
-            <button type="button" class="nav-item ${vidActive ? 'active' : ''}"
-              data-nav="video" data-unit="${u.id}" data-vid="${v.id}" title="${escapeHtml(v.title)}">
-              <span class="nav-status">${vIcon}</span>
-              <span class="nav-type">🎬</span>
-              <span class="nav-label">${escapeHtml(v.title)}</span>
-              <span class="nav-meta">${v.durationLabel}</span>
-            </button>
-            <button type="button" class="nav-item nav-item-sub ${lecActive ? 'active' : ''}"
-              data-nav="vlecture" data-unit="${u.id}" data-vid="${v.id}" title="講義與互動：${escapeHtml(v.title)}">
-              <span class="nav-status">${lIcon}</span>
-              <span class="nav-type">📖</span>
-              <span class="nav-label">講義與互動</span>
-              <span class="nav-meta">${lMeta}</span>
-            </button>
-          `;
-        }).join('');
-      } else {
-        const lecActive = state.itemType === 'lecture' && state.unitId === u.id;
+      const isActive = state.itemType !== 'oj' && state.unitId === u.id;
+      const vids = u.videos || [];
+      let vDone = 0, iDone = 0, iTot = 0;
+      if (vids.length === 0) {
         const lst = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null);
-        const lIcon = lst.isDone ? '✅' : (lst.done > 0 ? '◐' : '○');
-        const lMeta = lst.total > 0 ? `${lst.done}/${lst.total}` : (lst.isDone ? '已讀' : '講義');
-        itemsHtml = `
-          <button type="button" class="nav-item ${lecActive ? 'active' : ''}"
-            data-nav="lecture" data-unit="${u.id}">
-            <span class="nav-status">${lIcon}</span>
-            <span class="nav-type">📖</span>
-            <span class="nav-label">${escapeHtml(u.lectureLabel || '講義與互動')}</span>
-            <span class="nav-meta">${lMeta}</span>
-          </button>
-        `;
+        iDone += lst.done; iTot += lst.total;
+      } else {
+        vids.forEach((v) => {
+          if (isVideoDone(v.id)) vDone++;
+          const lst = getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null);
+          iDone += lst.done; iTot += lst.total;
+        });
       }
+      const allDone = ust.total > 0 && ust.done === ust.total;
+      const vPart = vids.length > 0
+        ? `<span class="${vDone === vids.length ? 'done-txt' : ''}">🎬 ${vDone}/${vids.length}</span>`
+        : '';
+      const iPart = iTot > 0
+        ? `<span class="${iDone >= iTot ? 'done-txt' : ''}">⚡ ${iDone}/${iTot}</span>`
+        : (vids.length === 0 ? `<span class="${allDone ? 'done-txt' : ''}">📖 ${allDone ? '已完成' : '閱讀'}</span>` : '');
+      const subCountPart = vids.length > 1 ? `<span>📑 ${vids.length} 小節</span>` : '';
 
       return `
-        <div class="unit-group ${isOpen ? 'open' : ''}" data-unit-group="${u.id}">
-          <button type="button" class="unit-head" data-toggle-unit="${u.id}">
-            <div class="unit-head-left">
-              <span class="unit-code">${u.code}</span>
-              <span class="unit-name">${escapeHtml(u.title)}</span>
-            </div>
-            <span class="unit-stat ${ust.done === ust.total ? 'done' : ''}">
-              ${ust.done === ust.total ? '✓' : `${ust.done}/${ust.total}`}
-            </span>
-          </button>
-          <div class="unit-items">
-            ${itemsHtml}
+        <button type="button" class="sb-unit-card ${isActive ? 'active' : ''}" data-select-unit="${u.id}">
+          <div class="sb-unit-top">
+            <span class="unit-code">${escapeHtml(u.code)}</span>
+            <span class="unit-stat ${allDone ? 'done' : ''}">${allDone ? '✓' : `${ust.pct}%`}</span>
           </div>
-        </div>
+          <div class="sb-unit-title">${escapeHtml(u.title)}</div>
+          <div class="sb-unit-sub">${vPart}${iPart}${subCountPart}</div>
+        </button>
       `;
     }).join('');
 
-    let ojGroupHtml = '';
+    let ojCardHtml = '';
     if (ch.ojProblems && ch.ojProblems.length > 0) {
-      const ojGroupKey = '__oj__' + ch.id;
-      const ojOpen = state.openUnits.has(ojGroupKey);
-      const ojRows = ch.ojProblems.map((p) => {
-        const active = state.itemType === 'oj' && state.ojId === p.id;
-        const rec = getOjRecord(p.id);
-        const done = isOjDone(p.id);
-        const icon = done ? '✅' : rec ? '◐' : '○';
-        const meta = rec ? `${rec.bestScore}分` : 'OJ';
-        return `
-          <button type="button" class="nav-item ${active ? 'active' : ''}"
-            data-nav="oj" data-oj="${p.id}" title="${escapeHtml(p.code + ' ' + p.title)}">
-            <span class="nav-status">${icon}</span>
-            <span class="nav-type">📝</span>
-            <span class="nav-label">${escapeHtml(p.code + ' ' + p.title)}</span>
-            <span class="nav-meta">${meta}</span>
-          </button>
-        `;
-      }).join('');
-      ojGroupHtml = `
-        <div class="unit-group ${ojOpen ? 'open' : ''}" data-unit-group="${ojGroupKey}">
-          <button type="button" class="unit-head oj-group-head" data-toggle-unit="${ojGroupKey}">
-            <div class="unit-head-left">
-              <span class="unit-code oj-code">OJ</span>
-              <span class="unit-name">線上作業（Online Judge）</span>
-            </div>
-            <span class="unit-stat ${st.ojDone === st.ojTotal ? 'done' : ''}">
-              ${st.ojDone === st.ojTotal ? '✓' : `${st.ojDone}/${st.ojTotal}`}
-            </span>
-          </button>
-          <div class="unit-items">
-            ${ojRows}
+      const isOjActive = state.itemType === 'oj';
+      const ojAllDone = st.ojTotal > 0 && st.ojDone === st.ojTotal;
+      ojCardHtml = `
+        <button type="button" class="sb-unit-card oj-card ${isOjActive ? 'active' : ''}" data-nav="oj" data-oj="${ch.ojProblems[0].id}">
+          <div class="sb-unit-top">
+            <span class="unit-code oj-code">OJ</span>
+            <span class="unit-stat ${ojAllDone ? 'done' : ''}">${ojAllDone ? '✓' : `${st.ojDone}/${st.ojTotal}`}</span>
           </div>
-        </div>
+          <div class="sb-unit-title">📝 線上作業（Online Judge）</div>
+          <div class="sb-unit-sub">
+            <span class="${st.ojMetric.full ? 'done-txt' : ''}">💻 通過 ${st.ojDone}/${st.ojTotal}${st.ojMetric.full ? ' 🏆100分' : ''}</span>
+          </div>
+        </button>
       `;
     }
-    listEl.innerHTML = unitGroupsHtml + ojGroupHtml;
+    listEl.innerHTML = unitCardsHtml + ojCardHtml;
   }
 
   // ===== Render Main Workspace =====
@@ -909,8 +860,52 @@
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
+  // Horizontal Sub-Unit Tab Bar at top of Workspace (for multi-video units)
+  function buildSubUnitTabsHtml(u, activeVidId) {
+    const vids = u.videos || [];
+    if (vids.length <= 1) return '';
+    const tabs = vids.map((item) => {
+      const isAct = item.id === activeVidId;
+      const vDone = isVideoDone(item.id);
+      const vIcon = vDone ? '✅' : (getVideoPct(item.id) > 0 ? '◐' : '○');
+      const lst = getLectureInteractiveState(item.id, item.lectureHtml || u.lectureHtml || '', item.lab || null);
+      const meta = lst.total > 0 ? `⚡${lst.done}/${lst.total}` : (vDone ? '已看' : item.durationLabel);
+      return `
+        <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
+          data-nav="video" data-unit="${u.id}" data-vid="${item.id}" title="${escapeHtml(item.title)}">
+          <span>${vIcon}</span>
+          <span>${escapeHtml(item.title)}</span>
+          <span class="subnav-tab-meta">${meta}</span>
+        </button>
+      `;
+    }).join('');
+    return `<div class="subnav-bar" role="tablist" aria-label="本節小節導覽">${tabs}</div>`;
+  }
+
+  function buildOjTabsHtml(ch, activePid) {
+    const probs = (ch && ch.ojProblems) || [];
+    if (probs.length <= 1) return '';
+    const tabs = probs.map((p) => {
+      const isAct = p.id === activePid;
+      const rec = getOjRecord(p.id);
+      const done = isOjDone(p.id);
+      const icon = done ? '✅' : (rec ? '◐' : '○');
+      const meta = rec ? `${rec.bestScore}分` : (p.gameType ? '🎮' : 'OJ');
+      return `
+        <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
+          data-nav="oj" data-oj="${p.id}" title="${escapeHtml(p.code + ' ' + p.title)}">
+          <span>${icon}</span>
+          <span>${escapeHtml(p.code + ' ' + p.title)}</span>
+          <span class="subnav-tab-meta">${meta}</span>
+        </button>
+      `;
+    }).join('');
+    return `<div class="subnav-bar" role="tablist" aria-label="本章作業題目導覽">${tabs}</div>`;
+  }
+
   // ----- Video View (Unified Video + Matching Lecture + Fused Lab) -----
   function renderVideoView(container, u, v, scrollToLecture) {
+    const subUnitTabsHtml = buildSubUnitTabsHtml(u, v.id);
     const isPlaceholder = !!(v.placeholder || !v.youtubeId);
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
@@ -956,6 +951,7 @@
     if (isPlaceholder) {
       container.innerHTML = `
         <div class="ws-container">
+          ${subUnitTabsHtml}
           <div class="video-stage">
             <div class="video-placeholder">
               <div style="margin-bottom:2px;">${renderCastAvatar('prof', 60)}</div>
@@ -1005,6 +1001,7 @@
 
       container.innerHTML = `
         <div class="ws-container">
+          ${subUnitTabsHtml}
           <div class="video-stage">
             <div id="ytPlayerMount"></div>
             <button type="button" class="video-cover" id="videoCoverBtn" aria-label="播放影片：${escapeHtml(v.title)}">
@@ -3261,8 +3258,11 @@
       `
       : '';
 
+    const ojTabsHtml = buildOjTabsHtml(getChapter(), p.id);
+
     container.innerHTML = `
       <div class="ws-container" style="max-width:1160px;">
+        ${ojTabsHtml}
         <div class="oj-layout">
           <div class="oj-brief">
             <div class="oj-badges">
@@ -3665,6 +3665,24 @@
       return;
     }
 
+    const selUnit = e.target.closest('[data-select-unit]');
+    if (selUnit) {
+      const uid = selUnit.getAttribute('data-select-unit');
+      const ch = getChapter();
+      const u = ch.units.find((x) => x.id === uid);
+      if (u) {
+        if (u.videos && u.videos.length > 0) {
+          const keepVid = (state.unitId === u.id && u.videos.some((v) => v.id === state.videoId))
+            ? state.videoId
+            : u.videos[0].id;
+          navigateTo(state.chId, u.id, 'video', keepVid, '');
+        } else {
+          navigateTo(state.chId, u.id, 'lecture', '', '');
+        }
+      }
+      return;
+    }
+
     const navBtn = e.target.closest('[data-nav]');
     if (navBtn) {
       const type = navBtn.getAttribute('data-nav');
@@ -3951,27 +3969,6 @@
       renderWorkspace();
     }
   });
-
-  // Scroll-spy: when scrolling down from video into #lectureAnchor, move sidebar highlight to 講義與互動
-  const wsBodyScrollEl = document.getElementById('wsBody');
-  if (wsBodyScrollEl) {
-    wsBodyScrollEl.addEventListener('scroll', () => {
-      if (state.itemType !== 'video' && state.itemType !== 'vlecture') return;
-      const anchor = document.getElementById('lectureAnchor');
-      if (!anchor || !state.videoId) return;
-      const bodyRect = wsBodyScrollEl.getBoundingClientRect();
-      const anchorRect = anchor.getBoundingClientRect();
-      const inLecture = (anchorRect.top - bodyRect.top) <= 140;
-      const desiredType = inLecture ? 'vlecture' : 'video';
-      if (state.itemType !== desiredType) {
-        state.itemType = desiredType;
-        const vidBtn = document.querySelector(`#sbList [data-nav="video"][data-vid="${state.videoId}"]`);
-        const lecBtn = document.querySelector(`#sbList [data-nav="vlecture"][data-vid="${state.videoId}"]`);
-        if (vidBtn) vidBtn.classList.toggle('active', desiredType === 'video');
-        if (lecBtn) lecBtn.classList.toggle('active', desiredType === 'vlecture');
-      }
-    }, { passive: true });
-  }
 
   // ===== Init =====
   if (localStorage.getItem('nlh_py_dark') === '1') {
