@@ -317,6 +317,13 @@
     return pages;
   }
 
+  function getSectionTypeIcon(rawTitle, html) {
+    const t = String(rawTitle || '');
+    if (/自我測驗|隨堂測驗|測驗|CCQ|Quiz/i.test(t)) return '❓';
+    if (countRunnableCodeBlocksInHtml(html || '') > 0) return '⚡';
+    return '📖';
+  }
+
   function getUnitSubPages(u) {
     if (!u || u.isCastSetup) return [];
     if (_unitSubPagesCache.has(u.id)) return _unitSubPagesCache.get(u.id);
@@ -324,40 +331,71 @@
     const pages = [];
     if (vids.length === 1) {
       const v = vids[0];
-      pages.push({
-        id: 'v_' + v.id,
-        kind: 'video',
-        label: '🎬 ' + stripNumericPrefix(v.title),
-        rawTitle: v.title,
-        video: v,
-        html: '',
-      });
-      splitHtmlIntoSectionPages(u.id, u.lectureHtml || '').forEach((s) => {
-        pages.push({ id: s.id, kind: 'section', label: s.label, rawTitle: s.rawTitle, html: s.html });
-      });
+      const sections = splitHtmlIntoSectionPages(u.id, u.lectureHtml || '');
+      if (sections.length > 0) {
+        // Merge the single video into the first subsection (video at top + 1st subsection below)
+        const firstSec = sections[0];
+        pages.push({
+          id: 'v_' + v.id,
+          kind: 'video_combo',
+          icon: '🎬',
+          label: firstSec.label || stripNumericPrefix(v.title),
+          rawTitle: firstSec.rawTitle || v.title,
+          video: v,
+          html: firstSec.html,
+        });
+        sections.slice(1).forEach((s) => {
+          pages.push({
+            id: s.id,
+            kind: 'section',
+            icon: getSectionTypeIcon(s.rawTitle, s.html),
+            label: s.label,
+            rawTitle: s.rawTitle,
+            html: s.html,
+          });
+        });
+      } else {
+        pages.push({
+          id: 'v_' + v.id,
+          kind: 'video',
+          icon: '🎬',
+          label: stripNumericPrefix(v.title),
+          rawTitle: v.title,
+          video: v,
+          html: '',
+        });
+      }
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
       }
     } else if (vids.length > 1) {
       vids.forEach((v) => {
         pages.push({
           id: 'v_' + v.id,
           kind: 'video_combo',
-          label: '🎬 ' + stripNumericPrefix(v.title),
+          icon: '🎬',
+          label: stripNumericPrefix(v.title),
           rawTitle: v.title,
           video: v,
           html: v.lectureHtml || '',
         });
       });
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
       }
     } else {
       splitHtmlIntoSectionPages(u.id, u.lectureHtml || '').forEach((s) => {
-        pages.push({ id: s.id, kind: 'section', label: s.label, rawTitle: s.rawTitle, html: s.html });
+        pages.push({
+          id: s.id,
+          kind: 'section',
+          icon: getSectionTypeIcon(s.rawTitle, s.html),
+          label: s.label,
+          rawTitle: s.rawTitle,
+          html: s.html,
+        });
       });
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
       }
     }
     _unitSubPagesCache.set(u.id, pages);
@@ -1057,13 +1095,14 @@
       const isAct = p.id === activePid;
       const rec = getOjRecord(p.id);
       const done = isOjDone(p.id);
-      const icon = done ? '✅' : (rec ? '◐' : '○');
-      const meta = rec ? `${rec.bestScore}分` : (p.gameType ? '🎮' : 'OJ');
+      const statusIcon = done ? '✅' : (rec ? '◐' : '○');
+      const typeIcon = p.gameType ? '🎮' : '💻';
+      const meta = rec ? `${rec.bestScore}分` : (p.gameType ? '遊戲' : 'OJ');
       return `
         <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
           data-nav="oj" data-oj="${p.id}" title="${escapeHtml(p.code + ' ' + p.title)}">
-          <span>${icon}</span>
-          <span>${escapeHtml(p.code + ' ' + p.title)}</span>
+          <span>${statusIcon}</span>
+          <span>${typeIcon} ${escapeHtml(p.code + ' ' + p.title)}</span>
           <span class="subnav-tab-meta">${meta}</span>
         </button>
       `;
@@ -1078,13 +1117,14 @@
     const tabs = pages.map((p) => {
       const isAct = p.id === activePageId;
       const pst = getSubPageStatus(p, u.id);
-      const icon = pst.done ? '✅' : (pst.partial ? '◐' : '○');
+      const statusIcon = pst.done ? '✅' : (pst.partial ? '◐' : '○');
+      const typeIcon = p.icon || '📖';
       const metaHtml = pst.meta ? `<span class="subnav-tab-meta">${pst.meta}</span>` : '';
       return `
         <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
           data-select-subpage="${p.id}" title="${escapeHtml(p.rawTitle || p.label)}">
-          <span data-sub-icon>${icon}</span>
-          <span>${escapeHtml(p.label)}</span>
+          <span data-sub-icon>${statusIcon}</span>
+          <span>${typeIcon} ${escapeHtml(p.label)}</span>
           ${metaHtml}
         </button>
       `;
