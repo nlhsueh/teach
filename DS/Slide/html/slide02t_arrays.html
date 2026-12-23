@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>2.1 陣列 ADT、記憶體映射與動態二維陣列</strong></a><br />
 Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
-<li><a href="#6"><strong>2.2 結構 (<code>struct</code>)、聯合 (<code>union</code>) 與對齊</strong></a><br />
+<li><a href="#5"><strong>2.2 結構 (<code>struct</code>)、聯合 (<code>union</code>) 與對齊</strong></a><br />
 複合資料封裝、Tagged Union 與 Padding 觀念</li>
-<li><a href="#7"><strong>2.3 多項式 ADT 與雙指標合併 (<code>padd</code>)</strong></a><br />
+<li><a href="#6"><strong>2.3 多項式 ADT 與雙指標合併 (<code>padd</code>)</strong></a><br />
 稠密陣列 vs 稀疏非零項陣列、線性相加</li>
-<li><a href="#10"><strong>2.4 稀疏矩陣與快速轉置 (Fast Transpose)</strong></a><br />
+<li><a href="#8"><strong>2.4 稀疏矩陣與快速轉置 (Fast Transpose)</strong></a><br />
 三元組壓縮、<code>rowTerms</code>／<code>startingPos</code> 與互動模擬</li>
-<li><a href="#15"><strong>2.5 字串與 KMP 模式配對演算法</strong></a><br />
+<li><a href="#12"><strong>2.5 字串與 KMP 模式配對演算法</strong></a><br />
 失敗函數 <code>failure[]</code>、不回溯主字串與互動模擬</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 <li><strong>掌握 KMP 失敗函數</strong>：能手算任意模式字串的 <code>failure[]</code> 陣列，解釋為何主字串指標 <code>i</code> 永不回退。</li>
 <li><strong>互動與評量</strong>：
 <ul>
-<li>隨堂測驗：<a href="#5">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#14">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>互動模擬：<a href="#13">快速轉置模擬器</a> ｜ <a href="#17">KMP 模擬器</a></li>
-<li>章末評量：<a href="#19">觀念總整理</a> ｜ <a href="#20">10 題自動計分測驗</a></li>
+<li>互動模擬：<a href="#11">快速轉置模擬器</a> ｜ <a href="#14">KMP 模擬器</a></li>
+<li>章末評量：<a href="#15">觀念總整理</a></li>
 </ul>
 </li>
 </ul>
@@ -155,25 +154,7 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="2.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="C 語言採 Row-Major，Loc(A[3][2]) = 1000 + (3 × 5 + 2) × 4 = 1000 + 17 × 4 = 1068。">
-<p>已知 C 語言二維整數陣列 <code>int A[4][5]</code> 採列優先（Row-Major）配置，起始位址 <code>Loc(A[0][0]) = 1000</code>，每個 <code>int</code> 佔 <code>4</code> bytes，則 <code>A[3][2]</code> 的記憶體位址為何？</p>
-<ul>
-<li>A. 記憶體位址為 <code>1044</code>（共偏移 11 個整數位置）</li>
-<li>B. 記憶體位址為 <code>1056</code>（共偏移 14 個整數位置）</li>
-<li>C. 記憶體位址為 <code>1068</code>（共偏移 17 個整數位置）</li>
-<li>D. 記憶體位址為 <code>1080</code>（共偏移 20 個整數位置）</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.2 結構與聯合">
+</section><section class="slide" data-title="2.2 結構與聯合">
   <div class="slide-head">
     <span class="slide-tag">2.2 結構與聯合</span>
     <h2 class="slide-h2">2.2 結構 (<code>struct</code>)、聯合 (<code>union</code>) 與記憶體對齊</h2>
@@ -341,25 +322,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="2.3 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.3 CCQ 2</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="多項式 A 與 B 各只有 2 個非零項（m=2, n=2），採用稀疏非零項陣列僅需 4 格儲存空間，且雙指標合併 padd 僅需 O(m+n) = O(4) 步即可完成，與最高次方 10000 無關。">
-<p>欲儲存並相加兩個多項式 <code>A(x) = 3x<sup>10000</sup> + 5</code> 與 <code>B(x) = -3x<sup>10000</sup> + 2x<sup>50</sup></code>，採用「非零項三元組／成對陣列表示法（表示法 2）」搭配 <code>padd</code> 演算法，其最大優勢為何？</p>
-<ul>
-<li>A. 可在 <code>O(1)</code> 時間內直接以指數作為陣列索引隨機讀取任意次方係數</li>
-<li>B. 儲存空間與相加時間僅取決於非零項個數 <code>m + n</code>，與最高次方 <code>10000</code> 無關</li>
-<li>C. 系統會自動保留係數相消後的 <code>0·x<sup>10000</sup></code> 項以維持陣列長度不變</li>
-<li>D. 即使兩個多項式的指數未經排序，雙指標合併仍可在線性時間正確相加</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.4 稀疏矩陣">
+</section><section class="slide" data-title="2.4 稀疏矩陣">
   <div class="slide-head">
     <span class="slide-tag">2.4 稀疏矩陣</span>
     <h2 class="slide-h2">2.4 稀疏矩陣 (Sparse Matrix) 與三元組表示法</h2>
@@ -571,25 +534,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
   <div id="ft-aux-view" style="display:flex;gap:14px;flex-wrap:wrap;font-family:monospace;font-size:16px;background:#eef2ff;padding:8px 12px;border-radius:8px;"></div>
   <div class="sim-status" id="ft-status">👉 點擊「▶ 下一步」依序觀看 Pass 1 統計 rowTerms、Pass 2 計算 startingPos，以及 Pass 3 直接寫入 b[]！</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="2.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="Fast Transpose 依序執行 Pass 1（掃描 t 個非零項）、Pass 2（掃描 cols 行前綴和）、Pass 3（掃描 t 個非零項直接定位），總時間複雜度為 O(cols + t)。">
-<p>對一個 <code>rows × cols</code>、包含 <code>t</code> 個非零元素的稀疏矩陣執行 <code>fastTranspose</code>，其時間複雜度與額外輔助空間複雜度分別為何？</p>
-<ul>
-<li>A. 時間複雜度為 <code>O(cols × t)</code>，額外空間複雜度為 <code>O(1)</code></li>
-<li>B. 時間複雜度為 <code>O(rows × cols)</code>，額外空間複雜度為 <code>O(t)</code></li>
-<li>C. 時間複雜度為 <code>O(cols + t)</code>，額外空間複雜度為 <code>O(cols)</code></li>
-<li>D. 時間複雜度為 <code>O(t log t)</code>，額外空間複雜度為 <code>O(rows + cols)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.5 KMP 字串配對">
+</section><section class="slide" data-title="2.5 KMP 字串配對">
   <div class="slide-head">
     <span class="slide-tag">2.5 KMP 字串配對</span>
     <h2 class="slide-h2">2.5 字串模式配對：暴力法 <code>O(mn)</code> vs KMP <code>O(m + n)</code></h2>
@@ -712,25 +657,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
   <div id="kmp-board" style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 18px;font-family:monospace;font-size:21px;line-height:1.8;"></div>
   <div class="sim-status" id="kmp-status">👉 點擊「▶ 下一步」觀察失配時 i 絕不回退、僅將 j 依 failure[j-1]+1 瞬間右滑！</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="2.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="j=0:'a'(-1), j=1:'b'(-1), j=2:'a'(前綴'a'=後綴'a', k=0), j=3:'b'(前綴'ab'=後綴'ab', k=1), j=4:'a'(前綴'aba'=後綴'aba', k=2)，故為 [-1, -1, 0, 1, 2]。">
-<p>依據 Horowitz &amp; Sahni 的 0-indexed 定義，模式字串 <code>pat = &quot;ababa&quot;</code> 的失敗函數陣列 <code>failure[0..4]</code> 為何？</p>
-<ul>
-<li>A. <code>[-1, -1, 0, 1, 2]</code>（真前後綴最長結尾索引依序遞增）</li>
-<li>B. <code>[-1, 0, 1, 2, 3]</code>（從索引 <code>1</code> 起每個位置皆與前一位相符）</li>
-<li>C. <code>[0, 0, 1, 2, 3]</code>（以 <code>-1</code> 作為未配對旗標並從 <code>0</code> 開始計數）</li>
-<li>D. <code>[-1, -1, 0, -1, 0]</code>（僅比對首字元 <code>a</code> 而忽略多字元重疊）</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="觀念總整理">
+</section><section class="slide" data-title="觀念總整理">
   <div class="slide-head">
     <span class="slide-tag">觀念總整理</span>
     <h2 class="slide-h2">Ch02 觀念總整理與 Lab 02 簽退實習</h2>
@@ -795,31 +722,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10 題測驗">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10 題測驗</span>
-    <h2 class="slide-h2">📝 Ch02 自我評量：10 題測驗（即時計分／可重新練習）</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch02-tw">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. 已知二維陣列 int A[5][6] 採 Row-Major 配置，起始位址為 2000，每個 int 佔 4 bytes，則 A[2][4] 的位址為何？","opts":["A. 位址為 2048（偏移 12 個元素）","B. 位址為 2064（偏移 16 個元素）","C. 位址為 2088（偏移 22 個元素）","D. 位址為 2096（偏移 24 個元素）"],"ans":1,"exp":"Row-Major 公式：2000 + (2 × 6 + 4) × 4 = 2000 + 16 × 4 = 2064。"},
-  {"q":"2. 釋放由 make2dArray(rows, cols) 配置的動態二維陣列 int **x 時，正確的釋放順序為何？","opts":["A. 先執行 free(x)，再以迴圈逐一釋放各列 free(x[i])","B. 先以迴圈逐一釋放各列 free(x[i])，最後再執行 free(x)","C. 只需要執行一次 free(x)，系統會自動遞迴釋放所有子列","D. 只需釋放 x[0]，因為所有列在 Heap 中保證連續相鄰"],"ans":1,"exp":"必須由內而外先釋放每一列指標 x[i]，最後才釋放外層指標陣列 x，否則先 free(x) 會導致記憶體洩漏與懸空存取。"},
-  {"q":"3. 關於 C 語言中 struct 與 union 記憶體配置的比較，下列敘述何者正確？","opts":["A. union 同時為所有成員分配獨立空間，大小等於各成員總和","B. struct 所有成員共用同一塊起始位址，同一時間僅一個有效","C. union 所有成員共用同一塊記憶體，大小取決於最大成員與對齊","D. struct 絕對不會產生任何補白位元組，大小必等於成員精確總和"],"ans":2,"exp":"union 共用記憶體且大小取決於最大成員；struct 則為各成員獨立配置並可能插入對齊 Padding。"},
-  {"q":"4. 以稀疏非零項陣列表示兩個多項式（分別有 m 與 n 個非零項），執行雙指標相加演算法 padd 的時間複雜度為何？","opts":["A. O(1) 常數時間","B. O(m + n) 線性時間","C. O(m × n) 乘積時間","D. O(maxDegree) 取決於最高次方"],"ans":1,"exp":"兩多項式已依指數遞減排序，padd 每步至少前進一個指標，最多執行 m + n 步，故為 O(m + n)。"},
-  {"q":"5. 執行稀疏多項式相加 padd 時，當 A 與 B 目前項的指數相同且兩係數相加剛好等於 0，應如何處理？","opts":["A. 仍將係數 0 與該指數寫入結果陣列以維持項目對齊","B. 不寫入結果陣列，直接將 startA 與 startB 同時往前推一格","C. 立即終止整個相加迴圈並回傳錯誤代碼","D. 僅推進 startA，保留 startB 供下一輪重複比對"],"ans":1,"exp":"稀疏表示法嚴格規定只儲存非零項，係數相消為 0 時不可 attach，並同步推進兩指標。"},
-  {"q":"6. 在 Horowitz & Sahni 的稀疏矩陣三元組陣列 Term a[] 中，索引 a[0] 儲存的內容為何？","opts":["A. 矩陣中第一個非零元素的列、行與數值","B. 矩陣的總列數、總行數以及非零元素的總個數","C. 矩陣中數值最大的非零元素及其座標位置","D. 保留不用的空標頭，所有欄位固定填入 0"],"ans":1,"exp":"a[0].row 存總列數、a[0].col 存總行數、a[0].value 存非零項總數，真實非零資料從 a[1] 開始存放。"},
-  {"q":"7. 稀疏矩陣快速轉置 fastTranspose 中，輔助陣列 startingPos[col] 的計算方式為何？","opts":["A. startingPos[0] = 0，且 startingPos[i] = startingPos[i-1] + 1","B. startingPos[0] = 1，且 startingPos[i] = startingPos[i-1] + rowTerms[i-1]","C. startingPos[0] = 1，且 startingPos[i] = startingPos[i-1] + rowTerms[i]","D. startingPos[i] 直接等於原矩陣第 i 列的第一個非零元素值"],"ans":1,"exp":"因資料從 b[1] 開始放，故 startingPos[0] = 1，且第 i 行的起始位置等於前一行起始位置加上前一行個數 rowTerms[i-1]。"},
-  {"q":"8. 比較稀疏矩陣一般轉置與快速轉置的時間複雜度（cols 為行數、t 為非零項數），下列何者正確？","opts":["A. 一般轉置為 O(cols + t)，快速轉置為 O(cols × t)","B. 一般轉置為 O(cols × t)，快速轉置為 O(cols + t)","C. 兩者時間複雜度皆為 O(cols × t)，僅差在常數係數","D. 兩者時間複雜度皆為 O(t log t)，因為皆須重新排序"],"ans":1,"exp":"一般轉置對每一行都掃描 t 項需 O(cols·t)；快速轉置以 O(cols) 空間換取線性時間 O(cols + t)。"},
-  {"q":"9. 在 KMP 演算法比對主字串 string[i] 與模式字串 pat[j] 發生失配（且 j &gt; 0）時，指標 i 與 j 應如何更新？","opts":["A. i 退回起始位置下一格，j 歸零重頭比對","B. i 保持不動，j 更新為 failure[j - 1] + 1","C. i 往前進一格，j 更新為 failure[j] + 1","D. i 往回退一格，j 減一繼續比對前一個字元"],"ans":1,"exp":"KMP 的核心精髓是主字串指標 i 絕不回退；當 j &gt; 0 失配時，i 不動且 j 跳轉至 failure[j - 1] + 1。"},
-  {"q":"10. 計算模式字串 pat = \"aabaab\" 的 0-indexed 失敗函數 failure[0..5]，其結果為何？","opts":["A. [-1, 0, -1, 0, 1, 2]","B. [-1, -1, 0, 1, 2, 3]","C. [-1, 0, 0, 1, 2, 3]","D. [0, 1, 0, 1, 2, 3]"],"ans":0,"exp":"j=0('a'):-1；j=1('aa'):0；j=2('aab'):-1；j=3('aaba'):0；j=4('aabaa'):1；j=5('aabaab'):2，故為 [-1, 0, -1, 0, 1, 2]。"}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>

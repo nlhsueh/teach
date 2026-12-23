@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>1.1 System Life Cycle &amp; Five Algorithm Criteria</strong></a><br />
 Five development phases and formal algorithm definition</li>
-<li><a href="#5"><strong>1.2 Classic Algorithms &amp; Recursive Thinking</strong></a><br />
+<li><a href="#4"><strong>1.2 Classic Algorithms &amp; Recursive Thinking</strong></a><br />
 Selection Sort, Binary Search, Recursive Permutations &amp; Simulator</li>
-<li><a href="#10"><strong>1.3 Data Abstraction &amp; Abstract Data Types (ADT)</strong></a><br />
+<li><a href="#8"><strong>1.3 Data Abstraction &amp; Abstract Data Types (ADT)</strong></a><br />
 Separating specification from implementation (<code>NaturalNumber</code> ADT)</li>
-<li><a href="#11"><strong>1.4 Performance Analysis: Space &amp; Time Complexity</strong></a><br />
+<li><a href="#9"><strong>1.4 Performance Analysis: Space &amp; Time Complexity</strong></a><br />
 Fixed/variable space, recursion stack depth &amp; step count tables</li>
-<li><a href="#14"><strong>1.5 Asymptotic Notations (Big-O, Ω, Θ) &amp; Growth Hierarchy</strong></a><br />
+<li><a href="#11"><strong>1.5 Asymptotic Notations (Big-O, Ω, Θ) &amp; Growth Hierarchy</strong></a><br />
 Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 <li><strong>Quantitative Scaling</strong>: Use step counts and asymptotic bounds to predict scalability on large inputs.</li>
 <li><strong>Interactive Practice</strong>:
 <ul>
-<li>Concept Checks: <a href="#4">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#13">CCQ 3</a> ｜ <a href="#17">CCQ 4</a></li>
-<li>Simulators: <a href="#7">Sort/Search Lab</a> ｜ <a href="#16">Big-O Explorer</a></li>
-<li>Assessment: <a href="#19">Summary</a> ｜ <a href="#20">10-Question Scored Quiz</a></li>
+<li>Simulators: <a href="#6">Sort/Search Lab</a> ｜ <a href="#13">Big-O Explorer</a></li>
+<li>Assessment: <a href="#15">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -93,25 +92,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="An operating system scheduler is designed to run indefinitely without terminating, so it violates the Finiteness criterion of an algorithm; algorithms may take zero inputs but must produce at least one output.">
-<p>According to Horowitz &amp; Sahni's formal five criteria for an algorithm, which statement is correct?</p>
-<ul>
-<li>A. An algorithm must receive at least one external input and may produce zero outputs</li>
-<li>B. Any C program that compiles cleanly without syntax errors guarantees definiteness and finiteness</li>
-<li>C. The Effectiveness criterion requires the program to finish executing within one second</li>
-<li>D. A continuously running OS scheduler is a valid program, yet violates the Finiteness criterion</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.2 Selection Sort">
+</section><section class="slide" data-title="1.2 Selection Sort">
   <div class="slide-head">
     <span class="slide-tag">1.2 Selection Sort</span>
     <h2 class="slide-h2">1.2 Algorithm Paradigm 1: Selection Sort</h2>
@@ -295,25 +276,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="Since 2^20 = 1,048,576, Binary Search on 1,000,000 sorted elements requires at most ⌊log2(1,000,000)⌋ + 1 = 19 + 1 = 20 key comparisons.">
-<p>When running Binary Search on a sorted array of <code>1,000,000</code> integers, approximately how many key comparisons are required in the <strong>worst case</strong> (target absent)?</p>
-<ul>
-<li>A. Approximately <code>10</code> key comparisons are needed to conclude absence</li>
-<li>B. Approximately <code>20</code> key comparisons are needed to conclude absence</li>
-<li>C. Approximately <code>1,000</code> key comparisons are needed to conclude absence</li>
-<li>D. Approximately <code>500,000</code> key comparisons are needed to conclude absence</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.3 ADT">
+</section><section class="slide" data-title="1.3 ADT">
   <div class="slide-head">
     <span class="slide-tag">1.3 ADT</span>
     <h2 class="slide-h2">1.3 Data Abstraction &amp; Abstract Data Types (ADT)</h2>
@@ -441,25 +404,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </tbody>
 </table>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="Recursive fact(n) creates n nested activation records on the Call Stack before hitting the base case n <= 1, requiring O(n) time and O(n) auxiliary space.">
-<p>For the recursive factorial function <code>int fact(int n) { return (n &lt;= 1) ? 1 : n * fact(n - 1); }</code>, what are its time complexity and <strong>auxiliary space complexity</strong>?</p>
-<ul>
-<li>A. Time complexity <code>O(n)</code>, auxiliary space complexity <code>O(1)</code></li>
-<li>B. Time complexity <code>O(n<sup>2</sup>)</code>, auxiliary space complexity <code>O(n)</code></li>
-<li>C. Time complexity <code>O(n)</code>, auxiliary space complexity <code>O(n)</code></li>
-<li>D. Time complexity <code>O(log n)</code>, auxiliary space complexity <code>O(log n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.5 Asymptotics">
+</section><section class="slide" data-title="1.5 Asymptotics">
   <div class="slide-head">
     <span class="slide-tag">1.5 Asymptotics</span>
     <h2 class="slide-h2">1.5 Formal Definitions of Asymptotic Notations</h2>
@@ -591,25 +536,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
   <div id="bigo-bars" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;"></div>
   <div class="sim-status" id="bigo-note">👉 Drag the slider from n = 8 to n = 30 to witness how O(2ⁿ) explodes past every polynomial class!</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="1.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="The dominant term of 3n² + 100n + 50 is n². Choosing c1 = 3, c2 = 153, and n0 = 1 gives 3n² ≤ f(n) ≤ 153n², establishing the tight bound Θ(n²).">
-<p>Given step count <code>f(n) = 3n<sup>2</sup> + 100n + 50</code>, which asymptotic bound is the <strong>most precise tight bound</strong>?</p>
-<ul>
-<li>A. <code>f(n) = Θ(n<sup>2</sup>)</code>, capturing both its tight upper and lower growth rate</li>
-<li>B. <code>f(n) = Θ(n<sup>3</sup>)</code>, reserving extra headroom for future input scaling</li>
-<li>C. <code>f(n) = Θ(100n)</code>, because coefficient <code>100</code> dominates coefficient <code>3</code></li>
-<li>D. <code>f(n) = O(n)</code>, because constants and lower-order terms vanish asymptotically</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="Common Pitfalls">
+</section><section class="slide" data-title="Common Pitfalls">
   <div class="slide-head">
     <span class="slide-tag">Common Pitfalls</span>
     <h2 class="slide-h2">Four Common Pitfalls in Complexity Analysis</h2>
@@ -676,31 +603,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10-Q Quiz">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10-Q Quiz</span>
-    <h2 class="slide-h2">📝 Ch01 Self-Assessment: 10-Question Quiz (Auto-Graded)</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch01-en">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. Which statement correctly describes the Input and Output criteria of an algorithm?","opts":["A. Must take at least 1 external input and may produce 0 outputs","B. May take 0 external inputs, but must produce at least 1 output","C. Must both take at least 1 input and produce at least 1 output","D. Both external inputs and outputs are permitted to be 0"],"ans":1,"exp":"By definition, an algorithm accepts zero or more external inputs and must produce at least one output."},
-  {"q":"2. What is the comparison count of Selection Sort on an array of length n that is already sorted?","opts":["A. Only n - 1 comparisons, yielding Θ(n) time complexity","B. Exactly n log n comparisons, yielding Θ(n log n) time","C. Still n(n - 1)/2 comparisons, yielding Θ(n²) time","D. Zero comparisons are needed, yielding Θ(1) time"],"ans":2,"exp":"Selection Sort scans the entire unsorted suffix on every pass regardless of initial order, always doing n(n-1)/2 comparisons."},
-  {"q":"3. Why is mid = left + (right - left) / 2 preferred over (left + right) / 2 in Binary Search?","opts":["A. It reduces Binary Search time complexity from O(log n) to O(1)","B. It prevents signed integer overflow when left and right are very large","C. It enables Binary Search to work correctly on unsorted arrays","D. It prevents infinite recursion when the array has an even length"],"ans":1,"exp":"Adding two large indices left + right can overflow INT_MAX; left + (right - left) / 2 stays safely within bounds."},
-  {"q":"4. In recursive perm(list, i, n), why is a second SWAP(list[i], list[j]) executed after the recursive call returns?","opts":["A. To print the permutation in reverse order and halve recursive calls","B. To restore the array to its prior state for subsequent loop branches","C. To free dynamically allocated Heap memory from the deeper call","D. To move the current character to the end to trigger the base case"],"ans":1,"exp":"The second SWAP performs backtracking, restoring the array so the next iteration of the loop starts cleanly."},
-  {"q":"5. Which statement best captures the essence of an Abstract Data Type (ADT)?","opts":["A. Mandating that all data structures use linked lists internally","B. Separating object and operation specifications from implementation details","C. Guaranteeing that every operation runs in constant O(1) time","D. A concept exclusive to OOP languages that cannot be realized in C"],"ans":1,"exp":"ADTs separate 'What' (specification) from 'How' (representation/implementation), cleanly supported in C via .h/.c modularization."},
-  {"q":"6. What are the auxiliary space complexities of iterative sum(a, n) versus recursive rsum(a, n)?","opts":["A. Iterative is O(1), recursive is O(n)","B. Iterative is O(n), recursive is O(1)","C. Both iterative and recursive are O(1)","D. Both iterative and recursive are O(n)"],"ans":0,"exp":"Iterative sum uses fixed local variables O(1); recursive rsum pushes n+1 stack frames, requiring O(n) auxiliary space."},
-  {"q":"7. Which sequence orders asymptotic growth rates from slowest-growing (fastest) to fastest-growing (slowest)?","opts":["A. O(1) &lt; O(n) &lt; O(log n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)","B. O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)","C. O(log n) &lt; O(1) &lt; O(n) &lt; O(n²) &lt; O(n log n) &lt; O(2ⁿ)","D. O(1) &lt; O(log n) &lt; O(n log n) &lt; O(n) &lt; O(2ⁿ) &lt; O(n²)"],"ans":1,"exp":"The standard hierarchy is O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)."},
-  {"q":"8. Given f(n) = 5n³ + 20n² + 7, which of the following asymptotic statements is FALSE?","opts":["A. f(n) = O(n³)","B. f(n) = O(n⁴)","C. f(n) = Ω(n²)","D. f(n) = Θ(n²)"],"ans":3,"exp":"For a cubic polynomial, n³ and n⁴ are valid upper bounds and n² is a valid lower bound, but the tight bound is Θ(n³), not Θ(n²)."},
-  {"q":"9. Which statement accurately describes the relationship between Big-O and Worst-Case analysis?","opts":["A. Big-O exclusively describes worst case, while Big-Omega describes best case","B. Big-O denotes an asymptotic upper bound applicable to best, average, or worst case","C. An O(n²) worst-case algorithm must execute exactly n² steps on every input","D. Once a tight Θ bound is known, Big-O notation becomes mathematically invalid"],"ans":1,"exp":"O, Ω, and Θ are mathematical bound notations; best, average, and worst cases refer to input distributions—two orthogonal concepts."},
-  {"q":"10. Without special compiler optimization, what is the time complexity of for (int i = 0; i &lt; strlen(s); i++) on a C string of length n?","opts":["A. Constant time O(1), since the condition is a single integer comparison","B. Logarithmic time O(log n), as remaining string length halves each step","C. Linear time O(n), since the loop body executes exactly n times","D. Quadratic time O(n²), since O(n) strlen is recomputed on each iteration"],"ans":3,"exp":"C's strlen scans to '\\0' in O(n) time; calling it inside an n-iteration loop condition produces O(n²) total time."}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← Prev</button>

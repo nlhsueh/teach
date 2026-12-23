@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>3.1 堆疊 ADT 與動態倍增陣列實作</strong></a><br />
 LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
-<li><a href="#6"><strong>3.2 佇列 ADT 與環狀佇列 (Circular Queue)</strong></a><br />
+<li><a href="#5"><strong>3.2 佇列 ADT 與環狀佇列 (Circular Queue)</strong></a><br />
 解決假性溢位、取模運算與犧牲一格判滿法</li>
-<li><a href="#10"><strong>3.3 經典應用一：迷宮探索與回溯 (Maze)</strong></a><br />
+<li><a href="#8"><strong>3.3 經典應用一：迷宮探索與回溯 (Maze)</strong></a><br />
 八方位位移表、堆疊回溯與互動迷宮模擬器</li>
-<li><a href="#12"><strong>3.4 經典應用二：中序轉後序與運算式求值</strong></a><br />
+<li><a href="#10"><strong>3.4 經典應用二：中序轉後序與運算式求值</strong></a><br />
 <code>isp</code> / <code>icp</code> 優先權表、RPN 求值與互動模擬器</li>
-<li><a href="#17"><strong>3.5 單一陣列共用多重堆疊與佇列</strong></a><br />
+<li><a href="#14"><strong>3.5 單一陣列共用多重堆疊與佇列</strong></a><br />
 雙堆疊對向配置與 <code>m</code> 堆疊動態邊界移位</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
 <li><strong>理解真實軟體應用</strong>：透過 Lab 03 體會雙堆疊 Undo/Redo 編輯器、迷宮探索與後序計算機。</li>
 <li><strong>互動與評量</strong>：
 <ul>
-<li>隨堂測驗：<a href="#5">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#16">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>互動模擬：<a href="#11">迷宮堆疊模擬</a> ｜ <a href="#15">中序轉後序模擬</a></li>
-<li>章末評量：<a href="#19">觀念總整理</a> ｜ <a href="#20">10 題自動計分測驗</a></li>
+<li>互動模擬：<a href="#9">迷宮堆疊模擬</a> ｜ <a href="#13">中序轉後序模擬</a></li>
+<li>章末評量：<a href="#15">觀念總整理</a></li>
 </ul>
 </li>
 </ul>
@@ -153,25 +152,7 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="若先輸出 3，代表 1 與 2 必已依序推入堆疊且 2 在 1 上方；接下來 2 必須先於 1 彈出，絕不可能在 2 尚未彈出前就先輸出 1，故 3, 1, 2, 4 為不可能的序列。">
-<p>若整數 <code>1, 2, 3, 4</code> 依此順序進入一個初始為空的堆疊（期間可穿插任意合法的 <code>Pop</code> 操作），下列哪一個輸出序列是<strong>不可能</strong>產生的？</p>
-<ul>
-<li>A. 輸出序列為 <code>1, 2, 3, 4</code>（每推入一個立即彈出）</li>
-<li>B. 輸出序列為 <code>2, 4, 3, 1</code>（穿插推入與彈出操作）</li>
-<li>C. 輸出序列為 <code>3, 1, 2, 4</code>（先彈出 <code>3</code> 再依序彈出 <code>1, 2</code>）</li>
-<li>D. 輸出序列為 <code>4, 3, 2, 1</code>（全部推入後再依序彈出）</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.2 佇列與環狀佇列">
+</section><section class="slide" data-title="3.2 佇列與環狀佇列">
   <div class="slide-head">
     <span class="slide-tag">3.2 佇列與環狀佇列</span>
     <h2 class="slide-h2">3.2 佇列 ADT (Queue) 與線性陣列的「假性溢位」</h2>
@@ -294,25 +275,7 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="使用「犧牲一格」策略的環狀佇列最多存放 MAX - 1 個元素，即 8 - 1 = 7 個；當 front = 3, rear = 1 時，目前元素個數為 (1 - 3 + 8) % 8 = 6 個。">
-<p>一個陣列長度為 <code>MAX = 8</code> 的環狀佇列（採 Horowitz &amp; Sahni 犧牲一格法，初始 <code>front = rear = 0</code>），當目前 <code>front = 3</code> 且 <code>rear = 1</code> 時，佇列中<strong>最多可存幾個元素</strong>？且<strong>目前存有幾個元素</strong>？</p>
-<ul>
-<li>A. 最多可存 <code>8</code> 個元素，目前存有 <code>2</code> 個元素</li>
-<li>B. 最多可存 <code>7</code> 個元素，目前存有 <code>6</code> 個元素</li>
-<li>C. 最多可存 <code>7</code> 個元素，目前存有 <code>5</code> 個元素</li>
-<li>D. 最多可存 <code>8</code> 個元素，目前存有 <code>6</code> 個元素</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.3 迷宮問題">
+</section><section class="slide" data-title="3.3 迷宮問題">
   <div class="slide-head">
     <span class="slide-tag">3.3 迷宮問題</span>
     <h2 class="slide-h2">3.3 堆疊經典應用一：迷宮探索 (Mazing Problem)</h2>
@@ -580,25 +543,7 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
   </div>
   <div class="sim-status" id="rpn-status">👉 點擊「▶ 下一步」逐一讀取 Token，觀察 `(` 進棧、`+` 入棧、`)` 清出與 `-` 迫使 `*` 彈出的完整過程！</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="3.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="依序讀取：5, 3 入棧 ➔ '-' 得 5-3=2 ➔ 8 入棧 ➔ 2 入棧 ➔ '/' 得 8/2=4 ➔ '*' 得 2*4=8。">
-<p>將後序運算式（Postfix）<code>5 3 - 8 2 / *</code> 送入堆疊求值函式 <code>eval()</code>，最終計算結果為何？</p>
-<ul>
-<li>A. 最終計算結果為 <code>-8</code>（減法運算元順序反置）</li>
-<li>B. 最終計算結果為 <code>2</code>（除法優先於乘法導致截斷）</li>
-<li>C. 最終計算結果為 <code>4</code>（僅保留最後一次除法結果）</li>
-<li>D. 最終計算結果為 <code>8</code>（對應中序 <code>(5 - 3) * (8 / 2)</code>）</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.5 多重堆疊與佇列">
+</section><section class="slide" data-title="3.5 多重堆疊與佇列">
   <div class="slide-head">
     <span class="slide-tag">3.5 多重堆疊與佇列</span>
     <h2 class="slide-h2">3.5 單一陣列共用多重堆疊 (Multiple Stacks)</h2>
@@ -636,25 +581,7 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="Stack 0 從 0 往右長（初始 -1），Stack 1 從 MAX-1 往左長（初始 MAX），當兩頂端緊鄰相遇即 top0 + 1 == top1 時，整個陣列完全無空位。">
-<p>若兩個堆疊 <code>Stack 0</code> 與 <code>Stack 1</code> 採對向成長方式共用長度為 <code>MAX</code> 的一維陣列（初始 <code>top0 = -1</code>、<code>top1 = MAX</code>），下列何者為整個陣列<strong>完全已滿</strong>的充要條件？</p>
-<ul>
-<li>A. 兩個頂端索引滿足 <code>top0 + 1 == top1</code></li>
-<li>B. 兩個頂端索引滿足 <code>top0 == top1</code></li>
-<li>C. 兩個頂端索引滿足 <code>top0 + top1 == MAX</code></li>
-<li>D. 兩個頂端索引滿足 <code>top0 == MAX / 2</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="觀念總整理">
+</section><section class="slide" data-title="觀念總整理">
   <div class="slide-head">
     <span class="slide-tag">觀念總整理</span>
     <h2 class="slide-h2">Ch03 觀念總整理與 Lab 03 簽退實習</h2>
@@ -719,31 +646,7 @@ LIFO 原則、基本運算與 <code>realloc</code> 均攤 <code>O(1)</code></li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10 題測驗">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10 題測驗</span>
-    <h2 class="slide-h2">📝 Ch03 自我評量：10 題測驗（即時計分／可重新練習）</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch03-tw">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. 關於堆疊（Stack）與佇列（Queue）的存取特性，下列敘述何者正確？","opts":["A. 堆疊為 FIFO（先進先出），佇列為 LIFO（後進先出）","B. 堆疊為 LIFO（後進先出），佇列為 FIFO（先進先出）","C. 兩者皆允許在 O(1) 時間內從結構正中央任意刪除元素","D. 兩者的插入與刪除都嚴格限制在完全相同的同一端進行"],"ans":1,"exp":"堆疊在同一端 Top 進行 Push/Pop 屬 LIFO；佇列在 Rear 插入、Front 刪除屬 FIFO。"},
-  {"q":"2. 動態陣列堆疊在空間滿溢時採用「容量倍增（×2）」策略，連續執行 n 次 Push 的總時間與單次均攤時間為何？","opts":["A. 總時間 O(n²)，單次均攤 O(n)","B. 總時間 O(n log n)，單次均攤 O(log n)","C. 總時間 O(n)，單次均攤 O(1)","D. 總時間 O(1)，單次均攤 O(1)"],"ans":2,"exp":"倍增複製總量為 1 + 2 + 4 + ... + n &lt; 2n，故 n 次 Push 總時間為 O(n)，單次均攤為 O(1)。"},
-  {"q":"3. 若元素 A, B, C, D 依序進入空堆疊（期間可穿插 Pop），下列哪一個是「不可能」的輸出順序？","opts":["A. B, A, D, C","B. C, B, D, A","C. D, B, C, A","D. A, C, B, D"],"ans":2,"exp":"若 D 最先彈出，代表 A, B, C 已依序在堆疊內（C 在最上），故 C 必先於 B 彈出，D, B, C, A 不可能出現。"},
-  {"q":"4. 在犧牲一格的環狀佇列（陣列大小為 MAX，初始 front = rear = 0）中，判斷「佇列已滿」的條件為何？","opts":["A. front == rear","B. rear == MAX - 1","C. (rear + 1) % MAX == front","D. (front + 1) % MAX == rear"],"ans":2,"exp":"當 rear 的下一個環狀位置正好撞上 front 保留空位，即 (rear + 1) % MAX == front 時代表佇列已滿。"},
-  {"q":"5. 承上題，若環狀佇列陣列長度 MAX = 10，目前 front = 7、rear = 2，則佇列內目前共有幾個元素？","opts":["A. 共有 4 個元素","B. 共有 5 個元素","C. 共有 6 個元素","D. 共有 9 個元素"],"ans":1,"exp":"套用公式 (rear - front + MAX) % MAX = (2 - 7 + 10) % 10 = 5（位於索引 8, 9, 0, 1, 2）。"},
-  {"q":"6. 在 Horowitz & Sahni 迷宮探索演算法中，於迷宮四周外圍補上一圈 1（牆壁）的主要用意為何？","opts":["A. 將演算法的時間複雜度由 O(m·p) 降至 O(m + p)","B. 統一邊界條件，省去每次檢查八個方向時的陣列越界判斷","C. 確保堆疊演算法永遠能找到起點至終點的最短路徑","D. 讓程式不需要額外維護 mark[][] 走訪紀錄陣列"],"ans":1,"exp":"外圍補牆後，所有內部合法格子的八個鄰居都一定在陣列合法索引範圍內，大幅簡化程式邏輯。"},
-  {"q":"7. 中序運算式 (a + b) * (c - d) 轉換為後序（Postfix）表示法後，正確結果為何？","opts":["A. a b + c d - *","B. a b c d + - *","C. * + a b - c d","D. a b * c + d -"],"ans":0,"exp":"先算 (a+b) ➔ a b +，再算 (c-d) ➔ c d -，最後相乘得 a b + c d - *。"},
-  {"q":"8. 在中序轉後序演算法的優先權表中，為何左括號 '(' 的堆疊外優先權 icp 極大（20），而堆疊內優先權 isp 極小（0）？","opts":["A. 確保 '(' 永遠不會被推入堆疊，直接輸出到後序結果","B. 確保 '(' 進棧前能無條件入棧，進棧後不會被括號內運算子誤彈出","C. 讓 '(' 的優先權低於加減乘除，迫使先前所有運算子立即清空","D. 為了區分單目負號與二元減號之間的結合性差異"],"ans":1,"exp":"icp('(')=20 確保左括號進棧時不會彈出任何人；入棧後 isp('(')=0 確保括號內運算子進棧時不會把 '(' 彈出，直到遇見 ')'。"},
-  {"q":"9. 計算後序運算式 9 3 / 2 + 4 * 的數值結果為何？","opts":["A. 計算結果為 11","B. 計算結果為 14","C. 計算結果為 20","D. 計算結果為 24"],"ans":2,"exp":"9 3 / = 3 ➔ 3 2 + = 5 ➔ 5 4 * = 20。"},
-  {"q":"10. 將動態環狀佇列容量從 cap 倍增為 2*cap 時，若發生環繞（rear &lt; front），為何不能僅呼叫 realloc 就結束？","opts":["A. realloc 在 C 語言中無法擴大結構體內的整數陣列","B. 環繞資料會在新擴充的空間中間斷裂，必須將兩段資料重新拉直複製","C. 呼叫 realloc 會把原陣列所有元素自動清零為 0","D. 環狀佇列的容量一旦建立後在數學上永遠無法擴充"],"ans":1,"exp":"環繞時元素分佈在 [front+1..cap-1] 與 [0..rear]，直接擴大會使後半段空隙插在資料中間，須分段複製拉直並重設 front/rear。"}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>

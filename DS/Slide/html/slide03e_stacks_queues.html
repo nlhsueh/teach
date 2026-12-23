@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>3.1 Stack ADT &amp; Dynamic Doubling Array</strong></a><br />
 LIFO discipline, core ops &amp; amortized <code>O(1)</code> <code>realloc</code></li>
-<li><a href="#6"><strong>3.2 Queue ADT &amp; Circular Queue</strong></a><br />
+<li><a href="#5"><strong>3.2 Queue ADT &amp; Circular Queue</strong></a><br />
 Fixing false overflow, modulo wrap &amp; 1-slot sacrifice</li>
-<li><a href="#10"><strong>3.3 Classic App 1: Mazing Problem (Backtracking)</strong></a><br />
+<li><a href="#8"><strong>3.3 Classic App 1: Mazing Problem (Backtracking)</strong></a><br />
 8-direction offset table, stack DFS &amp; interactive maze</li>
-<li><a href="#12"><strong>3.4 Classic App 2: Infix ➔ Postfix &amp; Evaluation</strong></a><br />
+<li><a href="#10"><strong>3.4 Classic App 2: Infix ➔ Postfix &amp; Evaluation</strong></a><br />
 <code>isp</code> / <code>icp</code> precedence table, RPN eval &amp; simulator</li>
-<li><a href="#17"><strong>3.5 Multiple Stacks Sharing One Array</strong></a><br />
+<li><a href="#14"><strong>3.5 Multiple Stacks Sharing One Array</strong></a><br />
 Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 <li><strong>Connect to Real Software</strong>: Explore Lab 03's dual-stack Undo/Redo editor, interactive maze, and RPN calculator.</li>
 <li><strong>Interactive Practice</strong>:
 <ul>
-<li>Concept Checks: <a href="#5">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#16">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>Simulators: <a href="#11">Maze Stack Lab</a> ｜ <a href="#15">Infix ➔ Postfix Lab</a></li>
-<li>Assessment: <a href="#19">Summary</a> ｜ <a href="#20">10-Question Scored Quiz</a></li>
+<li>Simulators: <a href="#9">Maze Stack Lab</a> ｜ <a href="#13">Infix ➔ Postfix Lab</a></li>
+<li>Assessment: <a href="#15">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -153,25 +152,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="Popping 3 first implies 1 and 2 are already pushed onto the stack with 2 above 1; therefore 2 must be popped before 1, making 3, 1, 2, 4 impossible.">
-<p>If integers <code>1, 2, 3, 4</code> are pushed onto an initially empty stack in that order (with arbitrary legal <code>Pop</code> operations interleaved), which output sequence is <strong>impossible</strong>?</p>
-<ul>
-<li>A. Output sequence <code>1, 2, 3, 4</code> (pop immediately after each push)</li>
-<li>B. Output sequence <code>2, 4, 3, 1</code> (interleaved pushes and pops)</li>
-<li>C. Output sequence <code>3, 1, 2, 4</code> (pop <code>3</code> first, then <code>1</code>, then <code>2</code>)</li>
-<li>D. Output sequence <code>4, 3, 2, 1</code> (push all four, then pop all four)</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.2 Circular Queue">
+</section><section class="slide" data-title="3.2 Circular Queue">
   <div class="slide-head">
     <span class="slide-tag">3.2 Circular Queue</span>
     <h2 class="slide-h2">3.2 Queue ADT &amp; Linear Array &quot;False Overflow&quot;</h2>
@@ -294,25 +275,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="With the 1-slot sacrifice rule, max capacity is MAX - 1 = 7; current item count is (rear - front + MAX) % MAX = (1 - 3 + 8) % 8 = 6.">
-<p>In a Circular Queue of array size <code>MAX = 8</code> (using the 1-slot sacrifice rule, initially <code>front = rear = 0</code>), when <code>front = 3</code> and <code>rear = 1</code>, what are its <strong>maximum capacity</strong> and <strong>current element count</strong>?</p>
-<ul>
-<li>A. Maximum capacity <code>8</code> items, currently holding <code>2</code> items</li>
-<li>B. Maximum capacity <code>7</code> items, currently holding <code>6</code> items</li>
-<li>C. Maximum capacity <code>7</code> items, currently holding <code>5</code> items</li>
-<li>D. Maximum capacity <code>8</code> items, currently holding <code>6</code> items</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.3 Mazing Problem">
+</section><section class="slide" data-title="3.3 Mazing Problem">
   <div class="slide-head">
     <span class="slide-tag">3.3 Mazing Problem</span>
     <h2 class="slide-h2">3.3 Classic Stack App 1: Mazing Problem</h2>
@@ -580,25 +543,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
   </div>
   <div class="sim-status" id="rpn-status">👉 Click "▶ Next Step" to step through every token and watch `(` push, `)` flush, and `-` pop `*`!</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="3.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="Trace: push 5, 3 ➔ '-' yields 5-3=2 ➔ push 8, 2 ➔ '/' yields 8/2=4 ➔ '*' yields 2*4=8.">
-<p>When the postfix expression <code>5 3 - 8 2 / *</code> is evaluated by <code>eval()</code>, what is the final result?</p>
-<ul>
-<li>A. Final result is <code>-8</code> (reversed subtraction operand order)</li>
-<li>B. Final result is <code>2</code> (integer division truncating prematurely)</li>
-<li>C. Final result is <code>4</code> (retaining only the division sub-result)</li>
-<li>D. Final result is <code>8</code> (equivalent to infix <code>(5 - 3) * (8 / 2)</code>)</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="3.5 Multiple Stacks">
+</section><section class="slide" data-title="3.5 Multiple Stacks">
   <div class="slide-head">
     <span class="slide-tag">3.5 Multiple Stacks</span>
     <h2 class="slide-h2">3.5 Multiple Stacks Sharing One Array</h2>
@@ -636,25 +581,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="3.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">3.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="Stack 0 starts at -1 growing right and Stack 1 starts at MAX growing left; the array has zero free slots precisely when top0 + 1 == top1.">
-<p>When <code>Stack 0</code> (<code>top0 = -1</code>) and <code>Stack 1</code> (<code>top1 = MAX</code>) grow toward each other inside an array of size <code>MAX</code>, what is the exact condition for the shared array being <strong>completely full</strong>?</p>
-<ul>
-<li>A. The two tops satisfy <code>top0 + 1 == top1</code></li>
-<li>B. The two tops satisfy <code>top0 == top1</code></li>
-<li>C. The two tops satisfy <code>top0 + top1 == MAX</code></li>
-<li>D. The two tops satisfy <code>top0 == MAX / 2</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="Summary">
+</section><section class="slide" data-title="Summary">
   <div class="slide-head">
     <span class="slide-tag">Summary</span>
     <h2 class="slide-h2">Ch03 Summary &amp; Lab 03 Check-off Preview</h2>
@@ -719,31 +646,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10-Q Quiz">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10-Q Quiz</span>
-    <h2 class="slide-h2">📝 Ch03 Self-Assessment: 10-Question Quiz (Auto-Graded)</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch03-en">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. Which statement accurately describes the access disciplines of a Stack and a Queue?","opts":["A. Stack is FIFO (First-In-First-Out) and Queue is LIFO (Last-In-First-Out)","B. Stack is LIFO (Last-In-First-Out) and Queue is FIFO (First-In-First-Out)","C. Both allow O(1) deletion from the middle of the sequence","D. Both restrict insertions and deletions to the exact same single end"],"ans":1,"exp":"Stacks insert and remove at Top (LIFO); Queues insert at Rear and remove at Front (FIFO)."},
-  {"q":"2. Using capacity doubling (×2) on overflow, what are the total and amortized times for n consecutive Pushes?","opts":["A. Total O(n²), amortized O(n)","B. Total O(n log n), amortized O(log n)","C. Total O(n), amortized O(1)","D. Total O(1), amortized O(1)"],"ans":2,"exp":"Total copies sum to 1 + 2 + 4 + ... + n &lt; 2n = O(n), giving O(1) amortized time per push."},
-  {"q":"3. If A, B, C, D are pushed in order onto an empty stack (with arbitrary pops), which output order is IMPOSSIBLE?","opts":["A. B, A, D, C","B. C, B, D, A","C. D, B, C, A","D. A, C, B, D"],"ans":2,"exp":"Popping D first means A, B, C are stacked with C above B, so C must exit before B; D, B, C, A is impossible."},
-  {"q":"4. In a 1-slot-sacrifice Circular Queue of array size MAX (front = rear = 0 initially), what is the FULL condition?","opts":["A. front == rear","B. rear == MAX - 1","C. (rear + 1) % MAX == front","D. (front + 1) % MAX == rear"],"ans":2,"exp":"The queue is full when advancing rear wraps right into front's reserved empty slot: (rear + 1) % MAX == front."},
-  {"q":"5. In a Circular Queue of size MAX = 10 with front = 7 and rear = 2, how many elements are currently stored?","opts":["A. 4 elements","B. 5 elements","C. 6 elements","D. 9 elements"],"ans":1,"exp":"(rear - front + MAX) % MAX = (2 - 7 + 10) % 10 = 5 elements (at indices 8, 9, 0, 1, 2)."},
-  {"q":"6. Why does Horowitz & Sahni surround the maze with a border of 1s (walls)?","opts":["A. To reduce time complexity from O(m·p) down to O(m + p)","B. To eliminate boundary out-of-range checks when probing all 8 neighbors","C. To guarantee the stack finds the shortest possible path","D. To remove the need for a visited mark[][] array"],"ans":1,"exp":"A wall border guarantees every valid interior cell has 8 in-bounds neighbors, simplifying the loop."},
-  {"q":"7. What is the Postfix (RPN) equivalent of the infix expression (a + b) * (c - d)?","opts":["A. a b + c d - *","B. a b c d + - *","C. * + a b - c d","D. a b * c + d -"],"ans":0,"exp":"(a+b) ➔ a b +, (c-d) ➔ c d -, multiplied together ➔ a b + c d - *."},
-  {"q":"8. In infix-to-postfix conversion, why does '(' have high incoming precedence icp=20 but low in-stack precedence isp=0?","opts":["A. So '(' is never pushed onto the stack and goes straight to output","B. So '(' pushes unconditionally yet never gets popped by operators inside the parens","C. So '(' flushes all earlier operators before entering the stack","D. To distinguish unary minus from binary subtraction"],"ans":1,"exp":"icp=20 lets '(' push without popping anything; isp=0 keeps '(' on the stack until its matching ')' arrives."},
-  {"q":"9. What is the value of the postfix expression 9 3 / 2 + 4 *?","opts":["A. 11","B. 14","C. 20","D. 24"],"ans":2,"exp":"9 / 3 = 3 ➔ 3 + 2 = 5 ➔ 5 * 4 = 20."},
-  {"q":"10. When doubling a wrapped dynamic Circular Queue (rear &lt; front), why is a plain realloc insufficient?","opts":["A. realloc cannot resize integer arrays inside C structs","B. Expanding the array opens an empty gap inside the wrapped sequence unless unwrapped","C. realloc automatically zeroes all existing queue elements","D. Circular queues can never be resized dynamically"],"ans":1,"exp":"Wrapped data spans [front+1..cap-1] and [0..rear]; resizing must copy and unwrap both segments contiguously."}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← Prev</button>

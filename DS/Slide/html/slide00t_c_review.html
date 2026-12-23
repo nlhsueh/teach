@@ -31,11 +31,11 @@
 <ul>
 <li><a href="#3"><strong>0.1 記憶體模型：Stack、Heap 與指標本質</strong></a><br />
 位址運算子 <code>&amp;</code>、解參考 <code>*</code>、<code>NULL</code> 與記憶體盒狀圖</li>
-<li><a href="#6"><strong>0.2 指標運算、陣列衰變與參數傳遞</strong></a><br />
+<li><a href="#5"><strong>0.2 指標運算、陣列衰變與參數傳遞</strong></a><br />
 陣列與指標等價性、傳址呼叫與二級指標 <code>**</code></li>
-<li><a href="#9"><strong>0.3 結構 (struct)、typedef 與自我參考結構</strong></a><br />
+<li><a href="#7"><strong>0.3 結構 (struct)、typedef 與自我參考結構</strong></a><br />
 結構記憶體封裝、箭頭運算子 <code>-&gt;</code> 與節點定義</li>
-<li><a href="#10"><strong>0.4 動態記憶體配置與常見地雷</strong></a><br />
+<li><a href="#8"><strong>0.4 動態記憶體配置與常見地雷</strong></a><br />
 <code>malloc</code> / <code>calloc</code> / <code>realloc</code> / <code>free</code> 與四大指標陷阱</li>
 </ul>
 </div>
@@ -47,9 +47,8 @@
 <li><strong>零洩漏動態配置紀律</strong>：熟練配置檢查、釋放配對與釋放後歸零（<code>p = NULL</code>）。</li>
 <li><strong>互動與評量</strong>：
 <ul>
-<li>小節觀念測驗：<a href="#5">CCQ 1</a> ｜ <a href="#8">CCQ 2</a> ｜ <a href="#12">CCQ 3</a></li>
-<li>互動模擬：<a href="#13">Stack / Heap 記憶體沙盒</a></li>
-<li>章末評量：<a href="#14">全章總整理</a> ｜ <a href="#15">10 題自動計分測驗</a></li>
+<li>互動模擬：<a href="#10">Stack / Heap 記憶體沙盒</a></li>
+<li>章末評量：<a href="#11">全章總整理</a></li>
 </ul>
 </li>
 </ul>
@@ -189,30 +188,7 @@ p = &amp;y;          <span class="hljs-comment">// 改指向 y（x 的值仍為 
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="執行 p = &a 後 *p 為 5；接著 b = *p 使 b 變為 5；再執行 *p = 12 修改的是 p 所指向的變數 a（a 變為 12），b 不受影響仍為 5，故輸出 a=12, b=5。">
-<p>給定以下 C 語言片段，執行完畢後 <code>a</code> 與 <code>b</code> 的值分別為何？</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">int</span> a = <span class="hljs-number">5</span>, b = <span class="hljs-number">10</span>;
-<span class="hljs-type">int</span> *p = &amp;a;
-b = *p;
-*p = <span class="hljs-number">12</span>;
-</code></pre>
-<ul>
-<li>A. 變數 <code>a</code> 的值維持為 <code>5</code>，且變數 <code>b</code> 的值更新為 <code>12</code></li>
-<li>B. 變數 <code>a</code> 的值更新為 <code>12</code>，且變數 <code>b</code> 的值更新為 <code>12</code></li>
-<li>C. 變數 <code>a</code> 的值更新為 <code>12</code>，且變數 <code>b</code> 的值更新為 <code>5</code></li>
-<li>D. 變數 <code>a</code> 的值維持為 <code>5</code>，且變數 <code>b</code> 的值維持為 <code>10</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="0.2 陣列與參數傳遞">
+</section><section class="slide" data-title="0.2 陣列與參數傳遞">
   <div class="slide-head">
     <span class="slide-tag">0.2 陣列與參數傳遞</span>
     <h2 class="slide-h2">0.2 指標運算、陣列衰變與傳址呼叫</h2>
@@ -307,34 +283,7 @@ b = *p;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="函式 alloc_fail 採傳值方式接收指標複本 p，將複本指向新配置的 Heap 空間並不會改變呼叫端的 ptr，ptr 仍維持為 NULL（且造成該塊 Heap 記憶體洩漏）。">
-<p>若在 <code>main()</code> 中執行以下程式碼，呼叫 <code>alloc_fail(ptr)</code> 之後 <code>ptr</code> 的狀態為何？</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">void</span> <span class="hljs-title function_">alloc_fail</span><span class="hljs-params">(<span class="hljs-type">int</span> *p)</span> {
-    p = (<span class="hljs-type">int</span> *)<span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>));
-    *p = <span class="hljs-number">100</span>;
-}
-<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
-    <span class="hljs-type">int</span> *ptr = <span class="hljs-literal">NULL</span>;
-    alloc_fail(ptr);
-}
-</code></pre>
-<ul>
-<li>A. 呼叫端的 <code>ptr</code> 成功指向新配置的整數空間，且解參考值為 <code>100</code></li>
-<li>B. 呼叫端的 <code>ptr</code> 仍維持為 <code>NULL</code>，且函式內配置的空間發生記憶體洩漏</li>
-<li>C. 編譯器會在編譯階段直接報錯，禁止將 <code>NULL</code> 傳入指標參數</li>
-<li>D. 函式結束後系統會自動釋放 <code>malloc</code> 空間，並將 <code>ptr</code> 設為 <code>100</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="0.3 結構與節點">
+</section><section class="slide" data-title="0.3 結構與節點">
   <div class="slide-head">
     <span class="slide-tag">0.3 結構與節點</span>
     <h2 class="slide-h2">0.3 結構 (<code>struct</code>)、<code>typedef</code> 與自我參考結構</h2>
@@ -484,31 +433,7 @@ p = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof<
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="呼叫 free(p) 後，p 原本儲存的 Heap 位址並不會自動變成 NULL，且別名 q 也仍存著同一位址；若未歸零就解參考 *q，屬於典型的懸空指標（Dangling Pointer / Use-After-Free）錯誤。">
-<p>執行以下程式碼片段後，針對最後一行 <code>*q = 99;</code> 的敘述何者正確？</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">int</span> *p = (<span class="hljs-type">int</span> *)<span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>));
-*p = <span class="hljs-number">50</span>;
-<span class="hljs-type">int</span> *q = p;
-<span class="hljs-built_in">free</span>(p);
-*q = <span class="hljs-number">99</span>;
-</code></pre>
-<ul>
-<li>A. 產生懸空指標（Dangling Pointer）存取錯誤，屬於未定義行為</li>
-<li>B. 系統偵測到 <code>q</code> 仍指向該空間，因此會延後釋放並安全寫入 <code>99</code></li>
-<li>C. 呼叫 <code>free(p)</code> 會自動將 <code>p</code> 與 <code>q</code> 同步設為 <code>NULL</code> 以防止誤寫</li>
-<li>D. 此段程式屬於單純的記憶體洩漏錯誤，但數值 <code>99</code> 仍可保證正確</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide slide-sim" data-title="記憶體模擬器">
+</section><section class="slide slide-sim" data-title="記憶體模擬器">
   <div class="slide-head">
     <span class="slide-tag tag-code">記憶體模擬器</span>
     <h2 class="slide-h2">🧪 互動實驗室：Stack / Heap 記憶體指標模擬器</h2>
@@ -600,31 +525,7 @@ p = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof<
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10 題測驗">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10 題測驗</span>
-    <h2 class="slide-h2">📝 附錄自我評量：10 題測驗（即時計分／可重新練習）</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-app-c-tw">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. 關於 C 語言指標變數的大小 sizeof(p)（在 64 位元作業系統下），下列敘述何者正確？","opts":["A. 指向 int 的指標佔 4 bytes，指向 double 的指標佔 8 bytes","B. 不論指向哪種資料型別，指標變數本身的大小一律為 8 bytes","C. 指向 struct 的指標大小等於該 struct 所有成員大小的總和","D. 未初始化的指標變數其大小在執行期才會動態決定為 0 bytes"],"ans":1,"exp":"指標儲存的是記憶體位址，在 64 位元系統中任何型別的指標（int*、double*、struct Node*）本身一律佔 8 bytes。"},
-  {"q":"2. 若 int a[5] = {2, 4, 6, 8, 10}; 且 int *p = a;，則運算式 *(p + 3) 的值為何？","opts":["A. 結果為 5（指標位址直接加上整數 3）","B. 結果為 6（對應陣列索引 2 的元素）","C. 結果為 8（對應陣列索引 3 的元素）","D. 結果為 10（對應陣列索引 4 的元素）"],"ans":2,"exp":"指標運算 p + 3 會依 sizeof(int) 移動 3 個元素，指向 a[3]，解參考後為 8。"},
-  {"q":"3. 在宣告 int *p, q; 之後，變數 p 與 q 的資料型別分別為何？","opts":["A. p 與 q 兩者皆為指向整數的指標變數","B. p 為指向整數的指標變數，q 為一般整數變數","C. p 為一般整數變數，q 為指向整數的指標變數","D. 此宣告語法不合法，無法通過標準 C 編譯器"],"ans":1,"exp":"星號 * 在 C 語言中綁定於宣告符（declarator）而非型別，因此只有 p 是 int*，q 是一般 int。"},
-  {"q":"4. 若要在函式內修改呼叫端的指標變數 head（使 head 指向新建立的節點），函式參數應如何宣告？","opts":["A. 宣告為 Node head 並於函式內直接指派新位址","B. 宣告為 Node *head 並於函式內執行 head = newNode","C. 宣告為 Node **head 並於函式內執行 *head = newNode","D. 宣告為 const Node *head 以防止記憶體位址遺失"],"ans":2,"exp":"C 語言皆為傳值呼叫，欲修改外部 Node* 指標本身，必須傳入其位址，即使用二級指標 Node **head。"},
-  {"q":"5. 關於 malloc 與 calloc 兩者的主要差異，下列敘述何者正確？","opts":["A. malloc 會將配置空間全數清零，calloc 則保留原始垃圾值","B. calloc 會將配置空間全數清零，malloc 則保留未初始化內容","C. malloc 配置於 Stack 記憶體區，calloc 配置於 Heap 記憶體區","D. calloc 配置的記憶體在函式結束時會自動釋放，無需呼叫 free"],"ans":1,"exp":"malloc 與 calloc 皆配置於 Heap 且皆須手動 free；差別在於 calloc 會將所有位元組初始化為 0。"},
-  {"q":"6. 在撰寫自我參考結構 struct Node 時，下列哪一種成員宣告方式是合法的？","opts":["A. struct Node next;（直接包含自身結構實體）","B. Node *next;（在 typedef 完成前即使用別名）","C. struct Node *next;（包含指向自身結構的指標）","D. void next;（宣告空型別作為彈性連結欄位）"],"ans":2,"exp":"結構不可包含自身實體（大小會無限遞迴），且在結構大括號結束前 typedef 別名尚未生效，故須寫 struct Node *next;。"},
-  {"q":"7. 已知 Node *p 指向一個有效的 Node 結構，下列哪一個寫法與 p-&gt;data 完全等價？","opts":["A. *p.data（先存取成員再進行指標解參考）","B. (*p).data（先對指標解參考再存取成員）","C. &p.data（取得結構成員的記憶體起始位址）","D. p.&data（透過指標間接取得欄位偏移位址）"],"ans":1,"exp":"點號 . 的優先權高於 *，因此必須加上括號寫為 (*p).data，箭頭運算子 p-&gt;data 正是其語法糖。"},
-  {"q":"8. 呼叫 free(p); 之後，緊接著寫上 p = NULL; 的主要目的為何？","opts":["A. 強制作業系統立刻將該區塊所有位元組覆寫為零","B. 避免 p 成為懸空指標，防止後續誤用或重複釋放","C. 通知編譯器加速釋放該變數在 Stack 中的空間","D. 將原本配置的 Heap 記憶體容量擴大一倍備用"],"ans":1,"exp":"free(p) 不會修改 p 儲存的舊位址；將 p 設為 NULL 可避免後續誤判為有效指標或發生 Double Free（free(NULL) 是安全的無操作）。"},
-  {"q":"9. 下列哪一種情況最精確地描述了「記憶體洩漏（Memory Leak）」？","opts":["A. 對尚未初始化的區域指標變數執行解參考寫入","B. 對已經呼叫過 free() 的指標位址再度存取其數值","C. 動態配置了 Heap 空間卻在失去所有指向它的指標前未呼叫 free()","D. 函式遞迴呼叫層數過深導致 Stack 記憶體空間耗盡"],"ans":2,"exp":"當程式遺失指向某塊已配置 Heap 空間的最後一個指標且未釋放它，該空間在程式結束前皆無法回收，即為記憶體洩漏。"},
-  {"q":"10. 將陣列 int arr[10] 傳入函式 void foo(int a[]) 後，在 foo 內部執行 sizeof(a) 會得到什麼結果？","opts":["A. 得到整個陣列的總位元組數（例如 40 bytes）","B. 得到陣列的元素總個數（即整數 10）","C. 得到指標變數本身的大小（64 位元系統下為 8 bytes）","D. 編譯器報錯，因為函式內部禁止對參數使用 sizeof"],"ans":2,"exp":"陣列作為函式參數時會發生 Array Decay，形參 int a[] 等同於 int *a，故 sizeof(a) 回傳的是指標大小而非陣列大小。"}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>

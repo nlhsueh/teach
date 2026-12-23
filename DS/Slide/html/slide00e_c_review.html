@@ -31,11 +31,11 @@
 <ul>
 <li><a href="#3"><strong>0.1 Memory Model: Stack, Heap &amp; Pointers</strong></a><br />
 Address-of <code>&amp;</code>, dereference <code>*</code>, <code>NULL</code>, and memory box diagrams</li>
-<li><a href="#6"><strong>0.2 Pointer Arithmetic, Array Decay &amp; Parameter Passing</strong></a><br />
+<li><a href="#5"><strong>0.2 Pointer Arithmetic, Array Decay &amp; Parameter Passing</strong></a><br />
 Array-pointer equivalence, call-by-address, and double pointers <code>**</code></li>
-<li><a href="#9"><strong>0.3 Structures (struct), typedef &amp; Self-Referential Nodes</strong></a><br />
+<li><a href="#7"><strong>0.3 Structures (struct), typedef &amp; Self-Referential Nodes</strong></a><br />
 Struct layout, arrow operator <code>-&gt;</code>, and recursive node types</li>
-<li><a href="#10"><strong>0.4 Dynamic Memory Allocation &amp; Common Pitfalls</strong></a><br />
+<li><a href="#8"><strong>0.4 Dynamic Memory Allocation &amp; Common Pitfalls</strong></a><br />
 <code>malloc</code> / <code>calloc</code> / <code>realloc</code> / <code>free</code> and the four pointer hazards</li>
 </ul>
 </div>
@@ -47,9 +47,8 @@ Struct layout, arrow operator <code>-&gt;</code>, and recursive node types</li>
 <li><strong>Zero-Leak Allocation Discipline</strong>: Pair every allocation with a <code>NULL</code> check, <code>free()</code>, and pointer nullification.</li>
 <li><strong>Interactive Practice</strong>:
 <ul>
-<li>Concept Checks: <a href="#5">CCQ 1</a> ｜ <a href="#8">CCQ 2</a> ｜ <a href="#12">CCQ 3</a></li>
-<li>Interactive Lab: <a href="#13">Stack / Heap Pointer Simulator</a></li>
-<li>Assessment: <a href="#14">Summary</a> ｜ <a href="#15">10-Question Scored Quiz</a></li>
+<li>Interactive Lab: <a href="#10">Stack / Heap Pointer Simulator</a></li>
+<li>Assessment: <a href="#11">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -189,30 +188,7 @@ p = &amp;y;          <span class="hljs-comment">// Retargets p to y (x stays 35)
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="After p = &a, *p evaluates to 5. Then b = *p copies the value 5 into b. Finally, *p = 12 mutates a through p without affecting b, yielding a = 12 and b = 5.">
-<p>After executing the following C snippet, what are the final values of <code>a</code> and <code>b</code>?</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">int</span> a = <span class="hljs-number">5</span>, b = <span class="hljs-number">10</span>;
-<span class="hljs-type">int</span> *p = &amp;a;
-b = *p;
-*p = <span class="hljs-number">12</span>;
-</code></pre>
-<ul>
-<li>A. Variable <code>a</code> remains <code>5</code>, and variable <code>b</code> becomes <code>12</code></li>
-<li>B. Variable <code>a</code> becomes <code>12</code>, and variable <code>b</code> becomes <code>12</code></li>
-<li>C. Variable <code>a</code> becomes <code>12</code>, and variable <code>b</code> becomes <code>5</code></li>
-<li>D. Variable <code>a</code> remains <code>5</code>, and variable <code>b</code> remains <code>10</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="0.2 Arrays &amp;amp; Params">
+</section><section class="slide" data-title="0.2 Arrays &amp;amp; Params">
   <div class="slide-head">
     <span class="slide-tag">0.2 Arrays &amp;amp; Params</span>
     <h2 class="slide-h2">0.2 Pointer Arithmetic, Array Decay &amp; Call-by-Address</h2>
@@ -307,34 +283,7 @@ b = *p;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="alloc_fail receives a by-value copy of ptr. Reassigning local parameter p to the newly allocated Heap block never updates ptr in main(), leaving ptr as NULL and leaking the allocated memory.">
-<p>In <code>main()</code>, what is the state of <code>ptr</code> immediately after calling <code>alloc_fail(ptr)</code>?</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">void</span> <span class="hljs-title function_">alloc_fail</span><span class="hljs-params">(<span class="hljs-type">int</span> *p)</span> {
-    p = (<span class="hljs-type">int</span> *)<span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>));
-    *p = <span class="hljs-number">100</span>;
-}
-<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
-    <span class="hljs-type">int</span> *ptr = <span class="hljs-literal">NULL</span>;
-    alloc_fail(ptr);
-}
-</code></pre>
-<ul>
-<li>A. Caller's <code>ptr</code> points to the new Heap integer and <code>*ptr</code> equals <code>100</code></li>
-<li>B. Caller's <code>ptr</code> remains <code>NULL</code>, and the allocated Heap block is leaked</li>
-<li>C. The compiler rejects the code because <code>NULL</code> cannot be passed to pointers</li>
-<li>D. The runtime frees the Heap block upon return and sets <code>ptr</code> to <code>100</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="0.3 Structs &amp;amp; Nodes">
+</section><section class="slide" data-title="0.3 Structs &amp;amp; Nodes">
   <div class="slide-head">
     <span class="slide-tag">0.3 Structs &amp;amp; Nodes</span>
     <h2 class="slide-h2">0.3 <code>struct</code>, <code>typedef</code> &amp; Self-Referential Structures</h2>
@@ -484,31 +433,7 @@ p = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof<
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="0.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">0.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="free(p) immediately releases the underlying Heap block without modifying p or its alias q. Writing *q = 99 accesses freed memory, which is a Dangling Pointer (Use-After-Free) undefined behavior bug.">
-<p>After executing this code snippet, which statement accurately describes the final line <code>*q = 99;</code>?</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c"><span class="hljs-type">int</span> *p = (<span class="hljs-type">int</span> *)<span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>));
-*p = <span class="hljs-number">50</span>;
-<span class="hljs-type">int</span> *q = p;
-<span class="hljs-built_in">free</span>(p);
-*q = <span class="hljs-number">99</span>;
-</code></pre>
-<ul>
-<li>A. It triggers a Dangling Pointer (Use-After-Free) undefined behavior bug</li>
-<li>B. The runtime sees <code>q</code> still points there and safely delays deallocation</li>
-<li>C. Calling <code>free(p)</code> automatically resets both <code>p</code> and <code>q</code> to <code>NULL</code></li>
-<li>D. It causes only a harmless memory leak while guaranteeing <code>99</code> is stored</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide slide-sim" data-title="Memory Simulator">
+</section><section class="slide slide-sim" data-title="Memory Simulator">
   <div class="slide-head">
     <span class="slide-tag tag-code">Memory Simulator</span>
     <h2 class="slide-h2">🧪 Interactive Lab: Stack / Heap Pointer Simulator</h2>
@@ -600,31 +525,7 @@ p = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof<
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10-Q Quiz">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10-Q Quiz</span>
-    <h2 class="slide-h2">📝 Appendix Self-Assessment: 10-Question Quiz (Auto-Graded)</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-app-c-en">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. On a 64-bit operating system, which statement about sizeof(p) for a C pointer variable p is correct?","opts":["A. An int pointer takes 4 bytes while a double pointer takes 8 bytes","B. Regardless of target type, any pointer variable itself takes 8 bytes","C. A struct pointer size equals the sum of all fields inside the struct","D. An uninitialized pointer has a runtime size of 0 bytes until assigned"],"ans":1,"exp":"A pointer stores a memory address; on 64-bit systems every pointer (int*, double*, struct Node*) occupies 8 bytes."},
-  {"q":"2. Given int a[5] = {2, 4, 6, 8, 10}; and int *p = a;, what is the value of *(p + 3)?","opts":["A. The value 5 (adding integer 3 directly to the raw byte address)","B. The value 6 (element stored at array index 2)","C. The value 8 (element stored at array index 3)","D. The value 10 (element stored at array index 4)"],"ans":2,"exp":"Pointer arithmetic p + 3 advances by 3 * sizeof(int) bytes to point at a[3], which dereferences to 8."},
-  {"q":"3. After the declaration int *p, q;, what are the data types of p and q?","opts":["A. Both p and q are pointer variables pointing to integers","B. p is a pointer to an integer, while q is a plain integer variable","C. p is a plain integer variable, while q is a pointer to an integer","D. This declaration is a syntax error in ISO Standard C"],"ans":1,"exp":"In C, * binds to the declarator rather than the base type, so only p is int* and q is a plain int."},
-  {"q":"4. To modify a caller's pointer variable head inside a function so it points to a new node, how should the parameter be declared?","opts":["A. Declare Node head and assign the new address directly inside","B. Declare Node *head and execute head = newNode inside","C. Declare Node **head and execute *head = newNode inside","D. Declare const Node *head to protect the address during update"],"ans":2,"exp":"Because C passes all arguments by value, mutating a caller's Node* requires passing its address as Node **head."},
-  {"q":"5. What is the key difference between malloc and calloc?","opts":["A. malloc zero-initializes memory while calloc leaves garbage values","B. calloc zero-initializes memory while malloc leaves uninitialized bytes","C. malloc allocates on the Stack whereas calloc allocates on the Heap","D. calloc memory is freed automatically when the function returns"],"ans":1,"exp":"Both allocate on the Heap and require manual free(); calloc additionally sets every allocated byte to zero."},
-  {"q":"6. Which member declaration is valid inside a self-referential struct Node definition?","opts":["A. struct Node next; (embedding a direct instance of itself)","B. Node *next; (using the typedef alias before typedef completes)","C. struct Node *next; (embedding a pointer to the same struct tag)","D. void next; (declaring a typeless field for flexible linking)"],"ans":2,"exp":"A struct cannot contain itself directly (infinite size), and the typedef alias is not yet in scope inside the braces, so struct Node *next; is required."},
-  {"q":"7. If Node *p points to a valid Node struct, which expression is strictly equivalent to p-&gt;data?","opts":["A. *p.data (accessing the member before dereferencing the pointer)","B. (*p).data (dereferencing the pointer before accessing the member)","C. &p.data (taking the address of the struct member directly)","D. p.&data (indirectly computing the member byte offset)"],"ans":1,"exp":"Because dot (.) binds tighter than *, parentheses are required: (*p).data is identical to p-&gt;data."},
-  {"q":"8. Why should you immediately write p = NULL; after calling free(p);?","opts":["A. To force the OS to overwrite all freed bytes with zeros","B. To prevent p from becoming a dangling pointer or causing double free","C. To instruct the compiler to reclaim p's Stack space faster","D. To double the reserved Heap capacity for future allocations"],"ans":1,"exp":"free(p) leaves the stale address inside p; setting p = NULL prevents accidental use-after-free and makes any repeated free(NULL) a safe no-op."},
-  {"q":"9. Which scenario accurately defines a Memory Leak?","opts":["A. Dereferencing an uninitialized local pointer variable","B. Reading or writing through a pointer after calling free() on it","C. Allocating Heap memory and losing all pointers to it without calling free()","D. Exceeding Stack capacity due to infinitely deep recursion"],"ans":2,"exp":"A memory leak occurs when dynamically allocated Heap memory is no longer reachable by any pointer and was never freed."},
-  {"q":"10. When int arr[10] is passed to void foo(int a[]), what does sizeof(a) return inside foo?","opts":["A. Total byte size of the entire array (e.g., 40 bytes)","B. Total number of elements in the array (integer 10)","C. Size of a pointer variable (8 bytes on 64-bit systems)","D. A compile-time error forbidding sizeof on parameters"],"ans":2,"exp":"Array parameters decay to pointers (int *a), so sizeof(a) inside foo evaluates to sizeof(int *), which is 8 bytes on 64-bit systems."}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← Prev</button>

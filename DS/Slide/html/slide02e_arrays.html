@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>2.1 Array ADT, Memory Mapping &amp; Dynamic 2D Arrays</strong></a><br />
 Row-Major address formulas and <code>make2dArray</code> pointer layout</li>
-<li><a href="#6"><strong>2.2 Structures (<code>struct</code>), Unions (<code>union</code>) &amp; Padding</strong></a><br />
+<li><a href="#5"><strong>2.2 Structures (<code>struct</code>), Unions (<code>union</code>) &amp; Padding</strong></a><br />
 Composite records, Tagged Unions, and memory alignment</li>
-<li><a href="#7"><strong>2.3 Polynomial ADT &amp; Two-Pointer Merge (<code>padd</code>)</strong></a><br />
+<li><a href="#6"><strong>2.3 Polynomial ADT &amp; Two-Pointer Merge (<code>padd</code>)</strong></a><br />
 Dense vs. sparse non-zero term arrays, linear addition</li>
-<li><a href="#10"><strong>2.4 Sparse Matrices &amp; Fast Transpose</strong></a><br />
+<li><a href="#8"><strong>2.4 Sparse Matrices &amp; Fast Transpose</strong></a><br />
 Triplet compression, <code>rowTerms</code> / <code>startingPos</code> &amp; simulator</li>
-<li><a href="#15"><strong>2.5 Strings &amp; KMP Pattern Matching</strong></a><br />
+<li><a href="#12"><strong>2.5 Strings &amp; KMP Pattern Matching</strong></a><br />
 Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 <li><strong>Master KMP Failure Function</strong>: Hand-compute <code>failure[]</code> for any pattern and prove why text index <code>i</code> never moves backward.</li>
 <li><strong>Interactive Practice</strong>:
 <ul>
-<li>Concept Checks: <a href="#5">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#14">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>Simulators: <a href="#13">Fast Transpose Lab</a> ｜ <a href="#17">KMP Simulator</a></li>
-<li>Assessment: <a href="#19">Summary</a> ｜ <a href="#20">10-Question Scored Quiz</a></li>
+<li>Simulators: <a href="#11">Fast Transpose Lab</a> ｜ <a href="#14">KMP Simulator</a></li>
+<li>Assessment: <a href="#15">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -155,25 +154,7 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="2.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="In C Row-Major layout, Loc(A[3][2]) = 1000 + (3 × 5 + 2) × 4 = 1000 + 17 × 4 = 1068.">
-<p>Given a Row-Major C array <code>int A[4][5]</code> with base address <code>Loc(A[0][0]) = 1000</code> and <code>sizeof(int) = 4</code> bytes, what is the memory address of <code>A[3][2]</code>?</p>
-<ul>
-<li>A. Address <code>1044</code> (offset of 11 integer elements)</li>
-<li>B. Address <code>1056</code> (offset of 14 integer elements)</li>
-<li>C. Address <code>1068</code> (offset of 17 integer elements)</li>
-<li>D. Address <code>1080</code> (offset of 20 integer elements)</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.2 Structs &amp;amp; Unions">
+</section><section class="slide" data-title="2.2 Structs &amp;amp; Unions">
   <div class="slide-head">
     <span class="slide-tag">2.2 Structs &amp;amp; Unions</span>
     <h2 class="slide-h2">2.2 Structures (<code>struct</code>), Unions (<code>union</code>) &amp; Alignment</h2>
@@ -341,25 +322,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="2.3 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.3 CCQ 2</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="With only 2 non-zero terms each (m=2, n=2), the sparse representation uses 4 slots and padd runs in O(m+n) = O(4), completely independent of degree 10000.">
-<p>When storing and adding <code>A(x) = 3x<sup>10000</sup> + 5</code> and <code>B(x) = -3x<sup>10000</sup> + 2x<sup>50</sup></code> using the sparse non-zero term array (Rep 2) with <code>padd</code>, what is the primary advantage?</p>
-<ul>
-<li>A. Direct <code>O(1)</code> random access to any exponent's coefficient via array indexing</li>
-<li>B. Both storage and addition time depend only on non-zero terms <code>m + n</code>, not degree <code>10000</code></li>
-<li>C. Cancelled zero terms like <code>0·x<sup>10000</sup></code> are preserved to keep array length constant</li>
-<li>D. Unsorted exponent arrays can still be merged correctly in linear time</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.4 Sparse Matrix">
+</section><section class="slide" data-title="2.4 Sparse Matrix">
   <div class="slide-head">
     <span class="slide-tag">2.4 Sparse Matrix</span>
     <h2 class="slide-h2">2.4 Sparse Matrix &amp; Triplet Representation</h2>
@@ -571,25 +534,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
   <div id="ft-aux-view" style="display:flex;gap:14px;flex-wrap:wrap;font-family:monospace;font-size:16px;background:#eef2ff;padding:8px 12px;border-radius:8px;"></div>
   <div class="sim-status" id="ft-status">👉 Click "▶ Next Step" to watch Pass 1 (rowTerms), Pass 2 (startingPos), and Pass 3 direct placement into b[]!</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="2.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="Fast Transpose runs Pass 1 in O(t), Pass 2 in O(cols), and Pass 3 in O(t), giving O(cols + t) time using two O(cols) auxiliary arrays.">
-<p>For a <code>rows × cols</code> sparse matrix with <code>t</code> non-zero elements, what are the time and auxiliary space complexities of <code>fastTranspose</code>?</p>
-<ul>
-<li>A. Time complexity <code>O(cols × t)</code> and auxiliary space <code>O(1)</code></li>
-<li>B. Time complexity <code>O(rows × cols)</code> and auxiliary space <code>O(t)</code></li>
-<li>C. Time complexity <code>O(cols + t)</code> and auxiliary space <code>O(cols)</code></li>
-<li>D. Time complexity <code>O(t log t)</code> and auxiliary space <code>O(rows + cols)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="2.5 KMP Matching">
+</section><section class="slide" data-title="2.5 KMP Matching">
   <div class="slide-head">
     <span class="slide-tag">2.5 KMP Matching</span>
     <h2 class="slide-h2">2.5 Pattern Matching: Naive <code>O(mn)</code> vs. KMP <code>O(m + n)</code></h2>
@@ -712,25 +657,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
   <div id="kmp-board" style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 18px;font-family:monospace;font-size:21px;line-height:1.8;"></div>
   <div class="sim-status" id="kmp-status">👉 Click "▶ Next Step" to observe zero-backtracking i and instant j jumps via failure[j-1]+1!</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="2.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">2.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="j=0:'a'(-1), j=1:'b'(-1), j=2:'a'(prefix 'a'=suffix 'a', k=0), j=3:'b'(prefix 'ab'=suffix 'ab', k=1), j=4:'a'(prefix 'aba'=suffix 'aba', k=2) ➔ [-1, -1, 0, 1, 2].">
-<p>Under Horowitz &amp; Sahni's 0-indexed definition, what is the failure function array <code>failure[0..4]</code> for <code>pat = &quot;ababa&quot;</code>?</p>
-<ul>
-<li>A. <code>[-1, -1, 0, 1, 2]</code> (longest proper prefix-suffix end index grows steadily)</li>
-<li>B. <code>[-1, 0, 1, 2, 3]</code> (every index from <code>1</code> onward matches the previous position)</li>
-<li>C. <code>[0, 0, 1, 2, 3]</code> (starts counting overlap indices from <code>0</code> instead of <code>-1</code>)</li>
-<li>D. <code>[-1, -1, 0, -1, 0]</code> (tracks only single-character <code>a</code> matches without overlap)</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="Summary">
+</section><section class="slide" data-title="Summary">
   <div class="slide-head">
     <span class="slide-tag">Summary</span>
     <h2 class="slide-h2">Ch02 Summary &amp; Lab 02 Check-off Preview</h2>
@@ -795,31 +722,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10-Q Quiz">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10-Q Quiz</span>
-    <h2 class="slide-h2">📝 Ch02 Self-Assessment: 10-Question Quiz (Auto-Graded)</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch02-en">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. Given Row-Major array int A[5][6] starting at address 2000 with sizeof(int) = 4, what is the address of A[2][4]?","opts":["A. Address 2048 (offset of 12 elements)","B. Address 2064 (offset of 16 elements)","C. Address 2088 (offset of 22 elements)","D. Address 2096 (offset of 24 elements)"],"ans":1,"exp":"Row-Major: 2000 + (2 × 6 + 4) × 4 = 2000 + 16 × 4 = 2064."},
-  {"q":"2. What is the correct deallocation order for a dynamic 2D array int **x created by make2dArray(rows, cols)?","opts":["A. Call free(x) first, then loop to call free(x[i]) on each row","B. Loop to call free(x[i]) on each row first, then call free(x) last","C. Call free(x) once and the runtime recursively frees all rows","D. Free only x[0], since all rows are guaranteed contiguous"],"ans":1,"exp":"Always free inner rows x[i] before freeing the outer pointer array x to prevent memory leaks and dangling reads."},
-  {"q":"3. Which statement accurately compares struct and union memory allocation in C?","opts":["A. A union allocates separate space for every member equal to their sum","B. A struct makes all members share one starting address with one active","C. A union shares one memory block sized to its largest member plus alignment","D. A struct never inserts padding bytes between differently sized members"],"ans":2,"exp":"Unions overlap all members in one block sized to the largest member; structs allocate separate fields with alignment padding."},
-  {"q":"4. What is the time complexity of adding two sparse polynomials of m and n non-zero terms using padd?","opts":["A. O(1) constant time","B. O(m + n) linear time","C. O(m × n) quadratic product time","D. O(maxDegree) proportional to the highest exponent"],"ans":1,"exp":"Because both arrays are sorted by decreasing exponent, two-pointer merge padd finishes in O(m + n) steps."},
-  {"q":"5. In sparse polynomial padd, what should happen when A and B have equal exponents whose coefficients sum to 0?","opts":["A. Attach a zero-coefficient term to preserve index alignment","B. Skip calling attach and advance both startA and startB","C. Abort the merge loop immediately and return an error","D. Advance only startA while keeping startB for the next comparison"],"ans":1,"exp":"Sparse representation stores only non-zero terms; cancelled terms are omitted while both pointers advance."},
-  {"q":"6. In Horowitz & Sahni's sparse matrix triplet array Term a[], what is stored at index a[0]?","opts":["A. The first non-zero matrix entry's row, column, and value","B. Matrix metadata: total rows, total columns, and non-zero count","C. The largest non-zero entry and its matrix coordinates","D. An unused dummy header filled with all zeros"],"ans":1,"exp":"a[0] stores total rows, total columns, and total non-zero terms; actual entries begin at a[1]."},
-  {"q":"7. In fastTranspose, how is the startingPos[] array initialized and computed?","opts":["A. startingPos[0] = 0, and startingPos[i] = startingPos[i-1] + 1","B. startingPos[0] = 1, and startingPos[i] = startingPos[i-1] + rowTerms[i-1]","C. startingPos[0] = 1, and startingPos[i] = startingPos[i-1] + rowTerms[i]","D. startingPos[i] equals the first non-zero value in row i"],"ans":1,"exp":"Entries start at b[1], so startingPos[0] = 1, and each column's start is the previous start plus rowTerms[i-1]."},
-  {"q":"8. Comparing naive transpose vs. fastTranspose for a sparse matrix with cols columns and t non-zero terms:","opts":["A. Naive is O(cols + t); Fast Transpose is O(cols × t)","B. Naive is O(cols × t); Fast Transpose is O(cols + t)","C. Both run in O(cols × t) differing only by a constant factor","D. Both run in O(t log t) because triplets must be re-sorted"],"ans":1,"exp":"Naive scans all t terms per column O(cols·t); Fast Transpose uses O(cols) space to achieve linear O(cols + t)."},
-  {"q":"9. In KMP matching, when string[i] != pat[j] and j &gt; 0, how are indices i and j updated?","opts":["A. Reset i to the next starting position and set j = 0","B. Keep i unchanged and set j = failure[j - 1] + 1","C. Increment i by 1 and set j = failure[j] + 1","D. Decrement both i and j by 1 to re-check the prior character"],"ans":1,"exp":"Text pointer i never backtracks in KMP; on mismatch with j &gt; 0, i stays put and j jumps to failure[j - 1] + 1."},
-  {"q":"10. What is the 0-indexed failure function array failure[0..5] for pat = \"aabaab\"?","opts":["A. [-1, 0, -1, 0, 1, 2]","B. [-1, -1, 0, 1, 2, 3]","C. [-1, 0, 0, 1, 2, 3]","D. [0, 1, 0, 1, 2, 3]"],"ans":0,"exp":"j=0('a'):-1; j=1('aa'):0; j=2('aab'):-1; j=3('aaba'):0; j=4('aabaa'):1; j=5('aabaab'):2 ➔ [-1, 0, -1, 0, 1, 2]."}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← Prev</button>

@@ -1,7 +1,24 @@
 /* Data Structures (DS) Pure-HTML Manga Slide Engine (Zero Marp!) */
 (function () {
   function initDSDeck() {
-    const slides = Array.from(document.querySelectorAll('main.deck-stage > section.slide'));
+    const allSlides = Array.from(document.querySelectorAll('main.deck-stage > section.slide'));
+    if (!allSlides.length) return;
+
+    /* Optional ?range=start-end (1-indexed inclusive) for splitting a chapter into multiple LMS units */
+    let slides = allSlides;
+    const rangeMatch = window.location.search.match(/[?&]range=(\d+)(?:-(\d+))?/);
+    if (rangeMatch) {
+      const start = Math.max(1, parseInt(rangeMatch[1], 10));
+      const end = Math.min(allSlides.length, rangeMatch[2] ? parseInt(rangeMatch[2], 10) : start);
+      if (start <= end) {
+        slides = [];
+        allSlides.forEach((s, idx) => {
+          const n = idx + 1;
+          if (n >= start && n <= end) slides.push(s);
+          else s.remove();
+        });
+      }
+    }
     if (!slides.length) return;
 
     const isEn = document.documentElement.lang.toLowerCase().startsWith('en');

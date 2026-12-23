@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>4.1 單向鏈結串列與基本插刪操作</strong></a><br />
 陣列 vs 串列權衡、節點指標重接順序</li>
-<li><a href="#6"><strong>4.2 鏈結堆疊與鏈結佇列</strong></a><br />
+<li><a href="#5"><strong>4.2 鏈結堆疊與鏈結佇列</strong></a><br />
 突破固定容量限制、<code>front</code>/<code>rear</code> 雙指標維護</li>
-<li><a href="#8"><strong>4.3 串列反轉 (<code>invert</code>) 與環狀鏈結串列</strong></a><br />
+<li><a href="#7"><strong>4.3 串列反轉 (<code>invert</code>) 與環狀鏈結串列</strong></a><br />
 三指標原地反轉、<code>last</code> 指標與 <code>O(1)</code> 整條釋放 <code>cerase</code></li>
-<li><a href="#12"><strong>4.4 經典應用：鏈結多項式與等價類別</strong></a><br />
+<li><a href="#10"><strong>4.4 經典應用：鏈結多項式與等價類別</strong></a><br />
 標頭節點（Header Node）與 <code>O(m + n)</code> 等價分群</li>
-<li><a href="#14"><strong>4.5 雙向鏈結串列 (Doubly Linked List)</strong></a><br />
+<li><a href="#12"><strong>4.5 雙向鏈結串列 (Doubly Linked List)</strong></a><br />
 <code>llink</code>/<code>rlink</code> 雙向指標、<code>O(1)</code> 刪除與音樂清單模擬</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@
 <li><strong>連結真實應用</strong>：透過 Lab 04 體驗環狀雙向音樂播放清單，並以 C 完成串列反轉、有序合併與雙向刪除。</li>
 <li><strong>互動與評量</strong>：
 <ul>
-<li>隨堂測驗：<a href="#5">CCQ 1</a> ｜ <a href="#11">CCQ 2</a> ｜ <a href="#17">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>互動模擬：<a href="#9">三指標反轉模擬</a> ｜ <a href="#16">雙向播放清單模擬</a></li>
-<li>章末評量：<a href="#19">觀念總整理</a> ｜ <a href="#20">10 題自動計分測驗</a></li>
+<li>互動模擬：<a href="#8">三指標反轉模擬</a> ｜ <a href="#14">雙向播放清單模擬</a></li>
+<li>章末評量：<a href="#15">觀念總整理</a></li>
 </ul>
 </li>
 </ul>
@@ -152,28 +151,7 @@ x-&gt;link = temp;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="4.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="先執行 x->link = temp 會立刻覆蓋原本指向後半段串列的指標，接著執行 temp->link = x->link 會讓 temp->link 指向 temp 自己，形成無限自迴圈並導致後半段串列全部洩漏！">
-<p>欲在單向鏈結串列的節點 <code>x</code> 後方插入新節點 <code>temp</code>，若不小心把兩行程式碼寫反成以下順序，會發生什麼後果？</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c">x-&gt;link = temp;
-temp-&gt;link = x-&gt;link;
-</code></pre>
-<ul>
-<li>A. 程式仍可正確插入 <code>temp</code>，只是走訪順序會變成反序</li>
-<li>B. 編譯器會在編譯階段直接偵測出循環參照並拒絕編譯</li>
-<li>C. 僅會略過 <code>temp</code> 節點，原本 <code>x</code> 後方的串列仍完整保留</li>
-<li>D. 原本 <code>x</code> 後方的串列位址全部遺失，且 <code>temp-&gt;link</code> 會指向自身形成無窮迴圈</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="4.2 鏈結堆疊與佇列">
+</section><section class="slide" data-title="4.2 鏈結堆疊與佇列">
   <div class="slide-head">
     <span class="slide-tag">4.2 鏈結堆疊與佇列</span>
     <h2 class="slide-h2">4.2 鏈結堆疊 (Linked Stack) 與鏈結佇列 (Linked Queue)</h2>
@@ -392,25 +370,7 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="4.3 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.3 CCQ 2</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="若指標指向環狀串列尾節點 last，透過 last->link 即可 O(1) 存取頭節點；前端插入與尾端插入皆只需改寫常數個指標，時間皆為 O(1)。">
-<p>若有一條單向環狀鏈結串列（Singly Circular Linked List），我們僅保留<strong>單一指標 <code>last</code> 指向尾節點</strong>（不另設 <code>first</code> 指標），則在該串列的「最前端插入」與「最尾端插入」的時間複雜度分別為何？</p>
-<ul>
-<li>A. 最前端插入為 <code>O(1)</code>，最尾端插入為 <code>O(n)</code></li>
-<li>B. 最前端插入為 <code>O(1)</code>，最尾端插入為 <code>O(1)</code></li>
-<li>C. 最前端插入為 <code>O(n)</code>，最尾端插入為 <code>O(1)</code></li>
-<li>D. 最前端插入為 <code>O(n)</code>，最尾端插入為 <code>O(n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="4.4 多項式與等價類別">
+</section><section class="slide" data-title="4.4 多項式與等價類別">
   <div class="slide-head">
     <span class="slide-tag">4.4 多項式與等價類別</span>
     <h2 class="slide-h2">4.4 應用一：環狀鏈結多項式與標頭節點 (Header Node)</h2>
@@ -574,42 +534,7 @@ temp-&gt;link = x-&gt;link;
   <div id="dll-stage" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:110px;padding:12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:17px;"></div>
   <div class="sim-status" id="dll-status">👉 體驗真實軟體中的環狀雙向串列：隨時按「上一首 / 下一首」循環切換，或 O(1) 插入／刪除目前歌曲！</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="4.5 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.5 CCQ 3</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="單向鏈結串列無法往回存取前驅節點，若僅給定欲刪除節點指標 x，必須從 head 走訪 O(n) 尋找前驅；雙向鏈結串列可直接由 x->llink 取得前驅，故刪除為 O(1)。">
-<p>若我們已經握有指向某個中間節點的指標 <code>x</code>（但<strong>沒有</strong>握有其前驅節點指標），分別在「單向鏈結串列」與「雙向鏈結串列」中刪除節點 <code>x</code> 並釋放其記憶體，標準做法的時間複雜度各為何？</p>
-<ul>
-<li>A. 單向鏈結串列為 <code>O(1)</code>，雙向鏈結串列為 <code>O(1)</code></li>
-<li>B. 單向鏈結串列為 <code>O(1)</code>，雙向鏈結串列為 <code>O(n)</code></li>
-<li>C. 單向鏈結串列為 <code>O(n)</code>，雙向鏈結串列為 <code>O(1)</code></li>
-<li>D. 單向鏈結串列為 <code>O(n)</code>，雙向鏈結串列為 <code>O(n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide slide-ccq" data-title="4.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="在 while 迴圈中，若先呼叫 free(cur) 再讀取 cur->link，屬於嚴重的 Use-After-Free 懸空指標存取！正確做法必須先以 Node *next = cur->link; 備份下一個位址，再呼叫 free(cur)。">
-<p>欲完整釋放一條單向鏈結串列的所有節點，下列哪一個 C 迴圈寫法是<strong>正確且無記憶體安全錯誤</strong>的？</p>
-<ul>
-<li>A. 先存 <code>Node *next = cur-&gt;link;</code>，再 <code>free(cur);</code>，最後 <code>cur = next;</code></li>
-<li>B. 先執行 <code>free(cur);</code>，再執行 <code>cur = cur-&gt;link;</code> 繼續移動至下一節點</li>
-<li>C. 直接執行 <code>free(head);</code> 並設 <code>head = NULL;</code>，系統會自動釋放整條串列</li>
-<li>D. 僅執行 <code>head = NULL;</code> 斷開入口指標，由 C 執行期垃圾回收機制接手</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="觀念總整理">
+</section><section class="slide" data-title="觀念總整理">
   <div class="slide-head">
     <span class="slide-tag">觀念總整理</span>
     <h2 class="slide-h2">Ch04 觀念總整理與 Lab 04 簽退實習</h2>
@@ -674,31 +599,7 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10 題測驗">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10 題測驗</span>
-    <h2 class="slide-h2">📝 Ch04 自我評量：10 題測驗（即時計分／可重新練習）</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch04-tw">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. 比較連續陣列與單向鏈結串列，在「讀取第 k 個元素（隨機存取）」的時間複雜度分別為何？","opts":["A. 陣列為 O(1)，單向鏈結串列為 O(n)","B. 陣列為 O(n)，單向鏈結串列為 O(1)","C. 陣列與單向鏈結串列兩者皆為 O(1)","D. 陣列為 O(log n)，單向鏈結串列為 O(n)"],"ans":0,"exp":"陣列透過線性位址公式可直接 O(1) 隨機存取；單向鏈結串列須從頭依序走 k 步，最壞為 O(n)。"},
-  {"q":"2. 在單向鏈結串列的節點 p 後方插入新節點 temp，正確的指標賦值順序為何？","opts":["A. 先 p-&gt;link = temp; 再 temp-&gt;link = p-&gt;link;","B. 先 temp-&gt;link = p-&gt;link; 再 p-&gt;link = temp;","C. 先 temp-&gt;link = p; 再 p-&gt;link = NULL;","D. 兩行順序對調執行結果完全相同，皆可正確插入"],"ans":1,"exp":"必須先將 temp-&gt;link 接上原後繼 p-&gt;link，最後才能改寫 p-&gt;link = temp，避免後半段串列斷鏈遺失。"},
-  {"q":"3. 使用單向鏈結串列實作佇列（含 front 與 rear 指標）時，為何必須選擇「前端刪除、尾端插入」？","opts":["A. 因為前端無法在 O(1) 時間內插入新節點","B. 因為在單向串列尾端刪除節點無法 O(1) 退回前一個節點更新 rear","C. 因為 C 語言規定 malloc 配置的新節點只能掛在尾端","D. 因為頭進尾出會使佇列變成 LIFO 堆疊"],"ans":1,"exp":"單向串列在尾端插入只需 rear-&gt;link = node; rear = node;（O(1)），但在尾端刪除必須 O(n) 找前驅，故須前端刪除、尾端插入。"},
-  {"q":"4. 在鏈結佇列執行 deleteq 刪除「最後僅存的 1 個節點」後，除了更新 front = NULL 外，還必須做什麼？","opts":["A. 必須同步將 rear 設為 NULL，避免成為懸空指標","B. 必須將 rear 指標往前減一，指向前一個記憶體位址","C. 必須立刻配置一個新的空標頭節點掛在 front 上","D. 不需要做任何額外處理，rear 會在下一次 addq 自動歸零"],"ans":0,"exp":"若不將 rear = NULL，rear 會繼續指向剛被 free 的舊節點，形成懸空指標。"},
-  {"q":"5. Horowitz & Sahni 的三指標原地反轉函式 invert(lead)，其時間複雜度與額外空間複雜度為何？","opts":["A. 時間 O(n²)，額外空間 O(1)","B. 時間 O(n)，額外空間 O(n)","C. 時間 O(n)，額外空間 O(1)","D. 時間 O(log n)，額外空間 O(1)"],"ans":2,"exp":"invert 僅使用 trail、middle、lead 三個區域指標，單次走訪完 n 個節點即完成反轉，故為時間 O(n)、空間 O(1)。"},
-  {"q":"6. 在環狀鏈結串列中，利用 avail 可用空間池執行 cerase(&ptr) 釋放一整條含 n 個節點的串列，其時間複雜度為何？","opts":["A. O(1) 常數時間","B. O(log n) 對數時間","C. O(n) 線性時間","D. O(n²) 平方時間"],"ans":0,"exp":"cerase 僅需改寫 3 個指標（把環狀串列頭尾直接接回 avail 鏈頭），無論 n 多大皆為 O(1)！"},
-  {"q":"7. 在環狀鏈結多項式表示法中，於串列頭放置一個 expon = -1 的標頭節點（Header Node）的主要好處為何？","opts":["A. 可以將多項式相加的時間複雜度從 O(m+n) 降為 O(1)","B. 統一空多項式與非空多項式處理，並作為哨兵省去殘餘項收尾迴圈","C. 強制讓所有多項式最多只能儲存 100 個非零項","D. 讓多項式可以在完全不排序指數的情況下直接相加"],"ans":1,"exp":"expon = -1 既是空串列的統一結構，也是比所有合法指數（≥ 0）都小的哨兵，讓單一迴圈即可完成全部合併。"},
-  {"q":"8. 對於環狀雙向鏈結串列中的任意有效節點 p，下列哪一個指標恆等式必定成立？","opts":["A. p-&gt;llink == p-&gt;rlink 恆成立","B. p-&gt;llink-&gt;rlink == p 且 p-&gt;rlink-&gt;llink == p","C. p-&gt;llink == NULL 且 p-&gt;rlink == NULL","D. p-&gt;rlink-&gt;rlink == p 恆成立"],"ans":1,"exp":"往左一步再往右一步（或往右一步再往左一步）必定回到節點 p 自身。"},
-  {"q":"9. 在雙向鏈結串列中執行 ddelete(head, x) 刪除指定非標頭節點 x 時，需要改寫幾條指標？","opts":["A. 僅需改寫 1 條指標","B. 僅需改寫 2 條指標（x-&gt;llink-&gt;rlink 與 x-&gt;rlink-&gt;llink）","C. 必須改寫 4 條指標並從頭掃描串列","D. 必須改寫 n 條指標以平移所有後續節點"],"ans":1,"exp":"只需讓前驅的 rlink 指向後繼、後繼的 llink 指向前驅（共 2 條指標），即可 free(x)。"},
-  {"q":"10. 在等價類別演算法（Section 4.6）中，針對 n 個物件與 m 組等價關係建立鄰接串列並輸出所有分群，總時間複雜度為何？","opts":["A. O(m + n)","B. O(m × n)","C. O(n²)","D. O(m log n)"],"ans":0,"exp":"建構鄰接串列每組關係插入兩次共 O(m + n)，走訪輸出每個物件與每條邊各一次亦為 O(m + n)，總時間 O(m + n)。"}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>

@@ -591,6 +591,30 @@
       return;
     }
 
+    if (p.kind === 'interactive_lab' && typeof p.renderLab === 'function') {
+      const done = isSubPageDone(p);
+      bodyEl.innerHTML = `
+        <div class="ws-container">
+          ${tabsHtml}
+          <div class="frameless-lab" id="interactiveLabMount"></div>
+          <div class="inline-read-done-bar">
+            <span>🎮 操作上方互動實驗室後會自動記錄完成，亦可手動切換狀態</span>
+            <button type="button" class="btn ${done ? 'primary' : ''}" id="btnMarkLabDone">
+              ${done ? '✅ 已完成本小節' : '○ 標記本小節已完成'}
+            </button>
+          </div>
+          ${buildBottomNavHtml()}
+        </div>
+      `;
+      p.renderLab(document.getElementById('interactiveLabMount'), () => markSubPageDone(p.id));
+      document.getElementById('btnMarkLabDone').addEventListener('click', () => {
+        progress.done[p.id] = !progress.done[p.id];
+        saveProgress();
+        renderAll(true);
+      });
+      return;
+    }
+
     if (p.kind === 'trace') {
       bodyEl.innerHTML = `
         <div class="ws-container">

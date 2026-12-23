@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>4.1 Singly Linked Lists &amp; Pointer Rewiring</strong></a><br />
 Array vs. list trade-offs, insertion &amp; deletion order</li>
-<li><a href="#6"><strong>4.2 Linked Stacks &amp; Linked Queues</strong></a><br />
+<li><a href="#5"><strong>4.2 Linked Stacks &amp; Linked Queues</strong></a><br />
 Unbounded capacity &amp; <code>front</code>/<code>rear</code> boundary invariants</li>
-<li><a href="#8"><strong>4.3 List Inversion (<code>invert</code>) &amp; Circular Lists</strong></a><br />
+<li><a href="#7"><strong>4.3 List Inversion (<code>invert</code>) &amp; Circular Lists</strong></a><br />
 3-pointer in-place reverse, <code>last</code> pointer &amp; <code>O(1)</code> <code>cerase</code></li>
-<li><a href="#12"><strong>4.4 Applications: Polynomials &amp; Equivalence Classes</strong></a><br />
+<li><a href="#10"><strong>4.4 Applications: Polynomials &amp; Equivalence Classes</strong></a><br />
 Header sentinel nodes &amp; <code>O(m + n)</code> equivalence grouping</li>
-<li><a href="#14"><strong>4.5 Doubly Linked Lists</strong></a><br />
+<li><a href="#12"><strong>4.5 Doubly Linked Lists</strong></a><br />
 <code>llink</code>/<code>rlink</code>, <code>O(1)</code> deletion &amp; music playlist simulator</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@ Header sentinel nodes &amp; <code>O(m + n)</code> equivalence grouping</li>
 <li><strong>Real Software Connection</strong>: Interact with a circular doubly linked music playlist in Lab 04 and code C check-off tasks.</li>
 <li><strong>Interactive Practice</strong>:
 <ul>
-<li>Concept Checks: <a href="#5">CCQ 1</a> ｜ <a href="#11">CCQ 2</a> ｜ <a href="#17">CCQ 3</a> ｜ <a href="#18">CCQ 4</a></li>
-<li>Simulators: <a href="#9">3-Pointer Reversal</a> ｜ <a href="#16">Doubly Playlist Lab</a></li>
-<li>Assessment: <a href="#19">Summary</a> ｜ <a href="#20">10-Question Scored Quiz</a></li>
+<li>Simulators: <a href="#8">3-Pointer Reversal</a> ｜ <a href="#14">Doubly Playlist Lab</a></li>
+<li>Assessment: <a href="#15">Summary</a></li>
 </ul>
 </li>
 </ul>
@@ -152,28 +151,7 @@ x-&gt;link = temp;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="4.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="Executing x->link = temp first overwrites the pointer to the rest of the list; then temp->link = x->link points temp to itself, creating an infinite self-loop and leaking the remaining nodes!">
-<p>When inserting <code>temp</code> after node <code>x</code> in a singly linked list, what happens if the two assignment lines are accidentally reversed?</p>
-<pre class="ds-code" is="marp-pre" data-auto-scaling="downscale-only"><code class="language-c">x-&gt;link = temp;
-temp-&gt;link = x-&gt;link;
-</code></pre>
-<ul>
-<li>A. <code>temp</code> is still inserted properly, only reversing the traversal order</li>
-<li>B. The C compiler detects the circular reference and rejects the program</li>
-<li>C. Only <code>temp</code> is skipped while the rest of the list stays completely intact</li>
-<li>D. All nodes originally after <code>x</code> are leaked, and <code>temp-&gt;link</code> loops back to <code>temp</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="4.2 Linked Stack &amp;amp; Queue">
+</section><section class="slide" data-title="4.2 Linked Stack &amp;amp; Queue">
   <div class="slide-head">
     <span class="slide-tag">4.2 Linked Stack &amp;amp; Queue</span>
     <h2 class="slide-h2">4.2 Linked Stacks &amp; Linked Queues</h2>
@@ -392,25 +370,7 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="4.3 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.3 CCQ 2</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="Pointing to last gives O(1) access to the head via last->link; both front insertion and rear insertion require only constant-time pointer updates O(1).">
-<p>In a Singly Circular Linked List where we maintain <strong>only a single pointer <code>last</code> to the tail node</strong>, what are the time complexities of inserting at the <strong>front</strong> and inserting at the <strong>rear</strong>?</p>
-<ul>
-<li>A. Front insertion <code>O(1)</code>, rear insertion <code>O(n)</code></li>
-<li>B. Front insertion <code>O(1)</code>, rear insertion <code>O(1)</code></li>
-<li>C. Front insertion <code>O(n)</code>, rear insertion <code>O(1)</code></li>
-<li>D. Front insertion <code>O(n)</code>, rear insertion <code>O(n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="4.4 Polynomials &amp;amp; Equiv">
+</section><section class="slide" data-title="4.4 Polynomials &amp;amp; Equiv">
   <div class="slide-head">
     <span class="slide-tag">4.4 Polynomials &amp;amp; Equiv</span>
     <h2 class="slide-h2">4.4 App 1: Circular Linked Polynomials &amp; Header Nodes</h2>
@@ -574,42 +534,7 @@ temp-&gt;link = x-&gt;link;
   <div id="dll-stage" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:110px;padding:12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:17px;"></div>
   <div class="sim-status" id="dll-status">👉 Experience a real-world circular doubly linked playlist: loop Prev/Next and insert or remove tracks in O(1)!</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="4.5 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.5 CCQ 3</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="A singly linked list must scan from head in O(n) to find x's predecessor; a doubly linked list accesses x->llink directly in O(1).">
-<p>Given only a pointer <code>x</code> to an interior node (without a predecessor pointer), what are the standard time complexities to delete <code>x</code> from a <strong>Singly Linked List</strong> vs. a <strong>Doubly Linked List</strong>?</p>
-<ul>
-<li>A. Singly Linked List <code>O(1)</code>, Doubly Linked List <code>O(1)</code></li>
-<li>B. Singly Linked List <code>O(1)</code>, Doubly Linked List <code>O(n)</code></li>
-<li>C. Singly Linked List <code>O(n)</code>, Doubly Linked List <code>O(1)</code></li>
-<li>D. Singly Linked List <code>O(n)</code>, Doubly Linked List <code>O(n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide slide-ccq" data-title="4.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">4.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 Concept Check Question (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="Reading cur->link after free(cur) is a Use-After-Free undefined behavior bug. Always save Node *next = cur->link; before calling free(cur).">
-<p>Which C loop safely frees every node of a singly linked list without memory-safety bugs?</p>
-<ul>
-<li>A. Save <code>Node *next = cur-&gt;link;</code>, call <code>free(cur);</code>, then set <code>cur = next;</code></li>
-<li>B. Call <code>free(cur);</code> first, then advance with <code>cur = cur-&gt;link;</code></li>
-<li>C. Call <code>free(head); head = NULL;</code> once and let the runtime free the chain</li>
-<li>D. Simply set <code>head = NULL;</code> so C's garbage collector reclaims the nodes</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="Summary">
+</section><section class="slide" data-title="Summary">
   <div class="slide-head">
     <span class="slide-tag">Summary</span>
     <h2 class="slide-h2">Ch04 Summary &amp; Lab 04 Check-off Preview</h2>
@@ -674,31 +599,7 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10-Q Quiz">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10-Q Quiz</span>
-    <h2 class="slide-h2">📝 Ch04 Self-Assessment: 10-Question Quiz (Auto-Graded)</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch04-en">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. What are the time complexities of random access (reading the k-th item) in an Array vs. a Singly Linked List?","opts":["A. Array O(1), Singly Linked List O(n)","B. Array O(n), Singly Linked List O(1)","C. Both Array and Singly Linked List are O(1)","D. Array O(log n), Singly Linked List O(n)"],"ans":0,"exp":"Arrays compute addresses in O(1); singly linked lists traverse sequentially in O(n)."},
-  {"q":"2. What is the correct order of pointer assignments to insert temp after node p in a singly linked list?","opts":["A. First p-&gt;link = temp; then temp-&gt;link = p-&gt;link;","B. First temp-&gt;link = p-&gt;link; then p-&gt;link = temp;","C. First temp-&gt;link = p; then p-&gt;link = NULL;","D. Either order produces the exact same linked list"],"ans":1,"exp":"Attach temp-&gt;link to the successor before overwriting p-&gt;link so the tail is never lost."},
-  {"q":"3. Why must a singly linked queue delete from front (head) and insert at rear (tail)?","opts":["A. Because inserting at the head cannot be done in O(1)","B. Because deleting at the tail cannot update rear to its predecessor in O(1)","C. Because C requires malloc nodes to attach only at the tail","D. Because inserting at head turns the queue into a LIFO stack"],"ans":1,"exp":"Tail insertion is O(1), but tail deletion in a singly linked list requires O(n) to find the previous node."},
-  {"q":"4. When dequeuing the last remaining node from a linked queue (setting front = NULL), what else is required?","opts":["A. Set rear = NULL to prevent rear from becoming a dangling pointer","B. Decrement rear by 1 to point to the previous memory address","C. Immediately allocate an empty header node at front","D. Nothing else; rear automatically resets on the next enqueue"],"ans":0,"exp":"Leaving rear pointing to the freed node creates a dangling pointer bug."},
-  {"q":"5. What are the time and extra space complexities of 3-pointer in-place reversal invert(lead)?","opts":["A. Time O(n²), extra space O(1)","B. Time O(n), extra space O(n)","C. Time O(n), extra space O(1)","D. Time O(log n), extra space O(1)"],"ans":2,"exp":"invert flips all n pointers in a single pass using only 3 local pointers: O(n) time, O(1) space."},
-  {"q":"6. What is the time complexity of cerase(&ptr) reclaiming an n-node circular list into the avail pool?","opts":["A. O(1) constant time","B. O(log n) logarithmic time","C. O(n) linear time","D. O(n²) quadratic time"],"ans":0,"exp":"cerase splices the entire circular chain onto avail in just 3 pointer updates—strictly O(1)."},
-  {"q":"7. Why do circular linked polynomials place an expon = -1 Header Node at the front?","opts":["A. To reduce polynomial addition from O(m+n) to O(1)","B. To unify empty/non-empty lists and act as a sentinel removing tail loops","C. To cap every polynomial at a maximum of 100 terms","D. To allow adding unsorted exponent sequences directly"],"ans":1,"exp":"The expon = -1 sentinel eliminates empty-list checks and terminates the merge cleanly in one loop."},
-  {"q":"8. For any valid node p in a circular doubly linked list, which pointer identity always holds?","opts":["A. p-&gt;llink == p-&gt;rlink always holds","B. p-&gt;llink-&gt;rlink == p and p-&gt;rlink-&gt;llink == p","C. p-&gt;llink == NULL and p-&gt;rlink == NULL","D. p-&gt;rlink-&gt;rlink == p always holds"],"ans":1,"exp":"Stepping left then right (or right then left) always returns to node p."},
-  {"q":"9. How many pointer links must be updated in ddelete(head, x) to remove a non-header node x?","opts":["A. 1 pointer link","B. 2 pointer links (x-&gt;llink-&gt;rlink and x-&gt;rlink-&gt;llink)","C. 4 pointer links plus a full head-to-tail scan","D. n pointer links to shift remaining nodes"],"ans":1,"exp":"Only the predecessor's rlink and successor's llink are updated before freeing x."},
-  {"q":"10. What is the total time complexity of the linked Equivalence Classes algorithm for n objects and m pairs?","opts":["A. O(m + n)","B. O(m × n)","C. O(n²)","D. O(m log n)"],"ans":0,"exp":"Building adjacency lists takes O(m + n) and traversing all nodes/edges once takes O(m + n)."}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← Prev</button>

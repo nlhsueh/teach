@@ -31,13 +31,13 @@
 <ul>
 <li><a href="#3"><strong>1.1 系統生命週期與演算法五大準則</strong></a><br />
 軟體開發五階段與演算法正式定義</li>
-<li><a href="#5"><strong>1.2 演算法設計典範與遞迴思維</strong></a><br />
+<li><a href="#4"><strong>1.2 演算法設計典範與遞迴思維</strong></a><br />
 選擇排序、二元搜尋、遞迴排列與互動步進模擬</li>
-<li><a href="#10"><strong>1.3 資料抽象化與抽象資料型別 (ADT)</strong></a><br />
+<li><a href="#8"><strong>1.3 資料抽象化與抽象資料型別 (ADT)</strong></a><br />
 分離規格與實作、<code>NaturalNumber</code> ADT 範例</li>
-<li><a href="#11"><strong>1.4 效能分析：空間與時間複雜度</strong></a><br />
+<li><a href="#9"><strong>1.4 效能分析：空間與時間複雜度</strong></a><br />
 固定／變動空間、遞迴堆疊深度與步驟計數法</li>
-<li><a href="#14"><strong>1.5 漸近表示法 (Big-O, Ω, Θ) 與成長階梯</strong></a><br />
+<li><a href="#11"><strong>1.5 漸近表示法 (Big-O, Ω, Θ) 與成長階梯</strong></a><br />
 正式數學定義、成長曲線實驗與常見誤區</li>
 </ul>
 </div>
@@ -49,9 +49,8 @@
 <li><strong>量化效能評估</strong>：能透過步驟計數與漸近分析，評估演算法在大規模輸入下的可擴展性。</li>
 <li><strong>互動與評量</strong>：
 <ul>
-<li>隨堂測驗：<a href="#4">CCQ 1</a> ｜ <a href="#9">CCQ 2</a> ｜ <a href="#13">CCQ 3</a> ｜ <a href="#17">CCQ 4</a></li>
-<li>互動模擬：<a href="#7">排序／搜尋模擬器</a> ｜ <a href="#16">Big-O 成長曲線</a></li>
-<li>章末評量：<a href="#19">全章總整理</a> ｜ <a href="#20">10 題自動計分測驗</a></li>
+<li>互動模擬：<a href="#6">排序／搜尋模擬器</a> ｜ <a href="#13">Big-O 成長曲線</a></li>
+<li>章末評量：<a href="#15">全章總整理</a></li>
 </ul>
 </li>
 </ul>
@@ -93,25 +92,7 @@
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.1 CCQ 1">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.1 CCQ 1</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 1)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="D" data-explain="作業系統核心與網頁伺服器被設計為持續回應請求而不主動終止，因此不滿足演算法的「有限性（Finiteness）」準則；演算法允許 0 個輸入，但至少需要 1 個輸出。">
-<p>依據 Horowitz &amp; Sahni 對「演算法（Algorithm）」五大準則的正式定義，下列敘述何者正確？</p>
-<ul>
-<li>A. 演算法必須至少接收 1 個外部輸入參數，且可以不產生任何輸出結果</li>
-<li>B. 只要程式碼能夠通過 C 編譯器且無語法錯誤，即自動符合明確性與有限性</li>
-<li>C. 演算法的有效性（Effectiveness）要求程式執行時間必須小於一秒鐘</li>
-<li>D. 永遠持續運行的作業系統排程程式屬於合法程式，但違反演算法的有限性</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.2 選擇排序">
+</section><section class="slide" data-title="1.2 選擇排序">
   <div class="slide-head">
     <span class="slide-tag">1.2 選擇排序</span>
     <h2 class="slide-h2">1.2 演算法典範一：選擇排序 (Selection Sort)</h2>
@@ -295,25 +276,7 @@
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.2 CCQ 2">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.2 CCQ 2</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 2)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="B" data-explain="2 的 20 次方為 1,048,576，因此對 1,000,000 筆已排序資料執行二元搜尋，最壞情況下最多僅需 ⌊log2(1,000,000)⌋ + 1 = 19 + 1 = 20 次比對。">
-<p>對一個包含 <code>1,000,000</code>（一百萬）個已排序整數的陣列執行二元搜尋（Binary Search），在<strong>最壞情況（目標值不存在）</strong>下，最多約需執行幾次鍵值比對？</p>
-<ul>
-<li>A. 約需執行 <code>10</code> 次鍵值比對即可確認目標不存在</li>
-<li>B. 約需執行 <code>20</code> 次鍵值比對即可確認目標不存在</li>
-<li>C. 約需執行 <code>1,000</code> 次鍵值比對即可確認目標不存在</li>
-<li>D. 約需執行 <code>500,000</code> 次鍵值比對即可確認目標不存在</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.3 抽象資料型別">
+</section><section class="slide" data-title="1.3 抽象資料型別">
   <div class="slide-head">
     <span class="slide-tag">1.3 抽象資料型別</span>
     <h2 class="slide-h2">1.3 資料抽象化與抽象資料型別 (ADT)</h2>
@@ -441,25 +404,7 @@
 </tbody>
 </table>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="1.4 CCQ 3">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.4 CCQ 3</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 3)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="C" data-explain="遞迴函式 factorial(n) 連續呼叫 n 層，在觸及基底條件 n <= 1 之前，所有活化紀錄（Stack Frame）皆同時存在於 Call Stack 中，故額外空間複雜度為 O(n)。">
-<p>計算階乘的遞迴函式 <code>int fact(int n) { return (n &lt;= 1) ? 1 : n * fact(n - 1); }</code>，其時間複雜度與<strong>額外空間複雜度</strong>分別為何？</p>
-<ul>
-<li>A. 時間複雜度為 <code>O(n)</code>，額外空間複雜度為 <code>O(1)</code></li>
-<li>B. 時間複雜度為 <code>O(n<sup>2</sup>)</code>，額外空間複雜度為 <code>O(n)</code></li>
-<li>C. 時間複雜度為 <code>O(n)</code>，額外空間複雜度為 <code>O(n)</code></li>
-<li>D. 時間複雜度為 <code>O(log n)</code>，額外空間複雜度為 <code>O(log n)</code></li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="1.5 漸近表示法">
+</section><section class="slide" data-title="1.5 漸近表示法">
   <div class="slide-head">
     <span class="slide-tag">1.5 漸近表示法</span>
     <h2 class="slide-h2">1.5 漸近表示法正式數學定義</h2>
@@ -591,25 +536,7 @@
   <div id="bigo-bars" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;"></div>
   <div class="sim-status" id="bigo-note">👉 拖動滑桿將 n 從 8 拉到 30，觀察 O(2ⁿ) 如何瞬間碾壓所有多項式複雜度！</div>
 </div></div>
-</section>
-<section class="slide slide-ccq" data-title="1.5 CCQ 4">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">1.5 CCQ 4</span>
-    <h2 class="slide-h2">🙋 概念核對問答 (CCQ 4)</h2>
-  </div>
-  <div class="slide-body"><div class="ccq-columns">
-<div class="ccq-text ccq-box" data-answer="A" data-explain="3n² + 100n + 50 的主導項為 n²，存在正常數 c1=3, c2=153 使 3n² ≤ f(n) ≤ 153n²（對所有 n ≥ 1），故同時屬於 O(n²)、Ω(n²) 與 Θ(n²)。">
-<p>已知某演算法的步驟計數函式為 <code>f(n) = 3n<sup>2</sup> + 100n + 50</code>，下列漸近表示法何者為<strong>最精確的緊界（Tight Bound）</strong>？</p>
-<ul>
-<li>A. <code>f(n) = Θ(n<sup>2</sup>)</code>，代表其上界與下界皆與 <code>n<sup>2</sup></code> 同階</li>
-<li>B. <code>f(n) = Θ(n<sup>3</sup>)</code>，因為必須預留較寬鬆的漸近成長上界空間</li>
-<li>C. <code>f(n) = Θ(100n)</code>，因為線性項係數 <code>100</code> 遠大於平方項係數 <code>3</code></li>
-<li>D. <code>f(n) = O(n)</code>，因為常數項與低次項在漸近分析中皆可視為零</li>
-</ul>
-</div>
-</div></div>
-</section>
-<section class="slide" data-title="常見誤區">
+</section><section class="slide" data-title="常見誤區">
   <div class="slide-head">
     <span class="slide-tag">常見誤區</span>
     <h2 class="slide-h2">複雜度分析四大常見誤區（Common Pitfalls）</h2>
@@ -676,31 +603,7 @@
 </div>
 </div>
 </div>
-</section>
-<section class="slide slide-ccq" data-title="10 題測驗">
-  <div class="slide-head">
-    <span class="slide-tag tag-quiz">10 題測驗</span>
-    <h2 class="slide-h2">📝 Ch01 自我評量：10 題測驗（即時計分／可重新練習）</h2>
-  </div>
-  <div class="slide-body"><div class="chapter-quiz" data-quiz-id="ds-ch01-tw">
-<script type="application/json" class="cq-data">
-[
-  {"q":"1. 關於演算法（Algorithm）五大準則中「輸入」與「輸出」的要求，下列何者正確？","opts":["A. 至少必須有 1 個輸入，且可以有 0 個輸出","B. 可以有 0 個輸入，但至少必須有 1 個輸出","C. 輸入與輸出兩者皆必須至少有 1 個以上","D. 輸入與輸出兩者皆允許為 0 個以上"],"ans":1,"exp":"依據定義，演算法可接收 0 個或多個外部輸入，但至少必須產生 1 個輸出結果。"},
-  {"q":"2. 選擇排序（Selection Sort）對長度為 n 的陣列進行排序，在「原本就已經排好序」的最佳輸入下，其比較次數為何？","opts":["A. 只需 n - 1 次比較，時間複雜度為 Θ(n)","B. 需 n log n 次比較，時間複雜度為 Θ(n log n)","C. 仍需 n(n - 1)/2 次比較，時間複雜度為 Θ(n²)","D. 完全不需進行任何比較，時間複雜度為 Θ(1)"],"ans":2,"exp":"選擇排序每一回合皆須掃描整個未排序區找出最小值，因此不論輸入順序為何，比較次數恆為 n(n-1)/2 = Θ(n²)。"},
-  {"q":"3. 在實作二元搜尋時，將中點計算寫成 mid = left + (right - left) / 2 而非 (left + right) / 2 的主要原因為何？","opts":["A. 能夠將搜尋的時間複雜度由 O(log n) 降至 O(1)","B. 防止當 left 與 right 皆很大時相加造成整數溢位","C. 讓未排序的陣列也能直接套用二元搜尋演算法","D. 避免在陣列元素為偶數個時發生無窮遞迴呼叫"],"ans":1,"exp":"當陣列規模極大時，left + right 可能超過 32 位元有號整數上限 INT_MAX，改寫為 left + (right - left) / 2 可徹底避免溢位。"},
-  {"q":"4. 在遞迴排列函式 perm(list, i, n) 中，遞迴呼叫返回後執行第二次 SWAP(list[i], list[j]) 的作用為何？","opts":["A. 將剛印出的排列結果反向輸出以節省一半呼叫次數","B. 將陣列還原回本次交換前的狀態，確保後續迴圈分支正確","C. 強制釋放前一層遞迴在 Heap 中動態配置的暫存空間","D. 將目前字元移至陣列最尾端以便觸發基底終止條件"],"ans":1,"exp":"第二次 SWAP 是回溯法（Backtracking）的核心步驟，用來復原陣列現場，避免干擾同一層迴圈的下一個分支。"},
-  {"q":"5. 關於抽象資料型別（ADT）的核心設計精神，下列敘述何者最正確？","opts":["A. 強制規定所有資料結構底層都必須使用動態鏈結串列實作","B. 將資料物件與運算的公開規格，與底層資料表示及實作細節分離","C. 要求每個運算函式的時間複雜度皆必須控制在常數 O(1) 以內","D. 僅適用於物件導向語言，在 C 語言中完全無法表達或實作"],"ans":1,"exp":"ADT 的本質在於「規格（What）」與「實作（How）」分離，在 C 語言中可透過標頭檔與實作檔分離來落實。"},
-  {"q":"6. 比較計算陣列總和的迭代函式 sum(a, n) 與遞迴函式 rsum(a, n)，兩者的額外空間複雜度分別為何？","opts":["A. 迭代版為 O(1)，遞迴版為 O(n)","B. 迭代版為 O(n)，遞迴版為 O(1)","C. 迭代版與遞迴版兩者皆為 O(1)","D. 迭代版與遞迴版兩者皆為 O(n)"],"ans":0,"exp":"迭代版只用固定個區域變數，空間為 O(1)；遞迴版需展開 n+1 層呼叫堆疊，額外空間為 O(n)。"},
-  {"q":"7. 下列哪一個選項正確列出漸近成長率由慢到快（執行效率由快到慢）的順序？","opts":["A. O(1) &lt; O(n) &lt; O(log n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)","B. O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ)","C. O(log n) &lt; O(1) &lt; O(n) &lt; O(n²) &lt; O(n log n) &lt; O(2ⁿ)","D. O(1) &lt; O(log n) &lt; O(n log n) &lt; O(n) &lt; O(2ⁿ) &lt; O(n²)"],"ans":1,"exp":"標準複雜度階梯為 O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)。"},
-  {"q":"8. 依據正式數學定義，若 f(n) = 5n³ + 20n² + 7，則下列哪一個敘述是「錯誤」的？","opts":["A. f(n) = O(n³)","B. f(n) = O(n⁴)","C. f(n) = Ω(n²)","D. f(n) = Θ(n²)"],"ans":3,"exp":"5n³ + 20n² + 7 是三次多項式，n³ 與 n⁴ 都是合法上界，n² 是合法下界，但緊界必為 Θ(n³)，不可能是 Θ(n²)。"},
-  {"q":"9. 關於 Big-O 與「最壞情況（Worst-Case）」兩者關係的敘述，下列何者正確？","opts":["A. Big-O 永遠只用來描述最壞情況，Big-Omega 只用來描述最佳情況","B. Big-O 表示函數的漸近上界，可用於描述最佳、平均或最壞情況","C. 只要某演算法最壞情況為 O(n²)，代表所有輸入都必定執行 n² 步","D. 若演算法有明確的 Θ 緊界，就不能再使用 Big-O 表示其時間複雜度"],"ans":1,"exp":"O / Ω / Θ 是描述函數上下界的數學符號，而最佳／平均／最壞情況是指輸入資料的分佈情境，兩者屬不同維度。"},
-  {"q":"10. 在 C 語言中撰寫 for (int i = 0; i &lt; strlen(s); i++) 遍歷長度為 n 的字串 s（未經編譯器特別最佳化），其時間複雜度為何？","opts":["A. 常數時間 O(1)，因為迴圈條件只做單次整數比較","B. 對數時間 O(log n)，因為每次迭代會縮短剩餘字串長度","C. 線性時間 O(n)，因為迴圈主體總共僅執行 n 次","D. 平方時間 O(n²)，因為每次檢查條件皆呼叫 O(n) 的 strlen"],"ans":3,"exp":"C 語言的 strlen(s) 每次皆從頭掃描至 '\\0' 需 O(n) 時間，放在執行 n 次的迴圈條件中總時間退化為 O(n²)。"}
-]
-</script>
-</div>
-</div>
-</section>
-  </main>
+</section>  </main>
 
   <footer class="deck-bottombar">
     <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
