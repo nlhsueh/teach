@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS 首頁</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 章節跳頁 ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch04 鏈結串列</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="Switch to English (same slide)">🌐 EN</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch04 鏈結串列">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 04</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 04</div>
   <h1 class="cover-title">Ch04 鏈結串列</h1>
   <div class="cover-sub">Singly, Circular &amp; Doubly Linked Lists, Inversion &amp; Polynomials</div>
   <p class="cover-desc">「當資料不再被強迫擠進連續記憶體，指標賦予我們 O(1) 任意插刪的自由——鏈結串列是從線性結構邁向樹與圖的必經橋樑。」</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">宇軒</span>（你自己）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">陳助教</span>（助教）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">薛教授</span>（授課教授）</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 點此自訂薛教授裝扮、助教與你的頭像／小名（跨章自動記憶）</button>
-  </div>
 </section>
 <section class="slide" data-title="重點導讀">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">本章重點導讀 (Outline)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="4.1 單向鏈結串列">
   <div class="slide-head">
@@ -98,7 +65,7 @@
     <h2 class="slide-h2">4.1 單向鏈結串列：陣列 vs 鏈結串列權衡</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">POINTER</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>單向鏈結串列（Singly Linked List）</strong>：由零個或多個配置於 Heap 的節點（Node）串接而成，每個節點包含資料欄位 <code>data</code> 與指向下一個節點的指標 <code>link</code>（尾節點指向 <code>NULL</code>）。</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>單向鏈結串列（Singly Linked List）</strong>：由零個或多個配置於 Heap 的節點（Node）串接而成，每個節點包含資料欄位 <code>data</code> 與指向下一個節點的指標 <code>link</code>（尾節點指向 <code>NULL</code>）。</div>
 <h3 id="%F0%9F%93%8A-%E9%99%A3%E5%88%97arrayvs-%E9%8F%88%E7%B5%90%E4%B8%B2%E5%88%97linked-list%E6%A0%B8%E5%BF%83%E6%AF%94%E8%BC%83">📊 陣列（Array）vs 鏈結串列（Linked List）核心比較</h3>
 <table class="py-table">
 <thead>
@@ -137,7 +104,6 @@
 </tbody>
 </table>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="4.1 單向鏈結串列">
   <div class="slide-head">
@@ -145,7 +111,6 @@
     <h2 class="slide-h2">單向鏈結串列的插入與刪除（指標重接紀律）</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -187,7 +152,6 @@ x-&gt;link = temp;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="4.1 CCQ 1">
   <div class="slide-head">
@@ -208,7 +172,6 @@ temp-&gt;link = x-&gt;link;
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="4.2 鏈結堆疊與佇列">
   <div class="slide-head">
@@ -216,7 +179,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">4.2 鏈結堆疊 (Linked Stack) 與鏈結佇列 (Linked Queue)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -260,7 +222,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="4.2 鏈結堆疊與佇列">
   <div class="slide-head">
@@ -268,7 +229,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">鏈結佇列 C 實作的兩個必考邊界條件</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -300,7 +260,6 @@ temp-&gt;link = x-&gt;link;
 <strong>⚠️ 實習課最常踩的坑</strong>：當佇列只剩最後 1 個節點並執行 <code>deleteq</code> 時，若忘記加 <code>if (*front == NULL) *rear = NULL;</code>，<code>rear</code> 會變成指向已釋放節點的<strong>懸空指標（Dangling Pointer）</strong>！
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide" data-title="4.3 串列反轉與環狀串列">
   <div class="slide-head">
@@ -308,7 +267,7 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">4.3 經典演算法：三指標原地反轉 (<code>invert</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">POINTER</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>串列原地反轉（In-Place Inversion）</strong>：僅使用常數額外空間 <strong><code>O(1)</code></strong> 與線性時間 <strong><code>O(n)</code></strong>，透過三個相鄰指標（<code>trail</code>、<code>middle</code>、<code>lead</code>）像毛毛蟲般同步右移並逐一反轉每個節點的 <code>link</code> 方向！</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>串列原地反轉（In-Place Inversion）</strong>：僅使用常數額外空間 <strong><code>O(1)</code></strong> 與線性時間 <strong><code>O(n)</code></strong>，透過三個相鄰指標（<code>trail</code>、<code>middle</code>、<code>lead</code>）像毛毛蟲般同步右移並逐一反轉每個節點的 <code>link</code> 方向！</div>
 <div class="manga-grid-2">
 <div class="panel bg-amber">
 <h3 id="%F0%9F%92%BB-horowitz--sahni-invertprogram-416">💻 Horowitz &amp; Sahni <code>invert()</code>（Program 4.16）</h3>
@@ -377,7 +336,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide slide-sim" data-title="串列反轉模擬器">
   <div class="slide-head">
@@ -394,7 +352,6 @@ temp-&gt;link = x-&gt;link;
   <div id="inv-stage" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:130px;padding:14px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-family:monospace;font-size:18px;flex-wrap:wrap;"></div>
   <div class="sim-status" id="inv-status">👉 點擊「▶ 下一步」觀察 trail、middle、lead 三個指標如何逐步把箭頭方向全部翻轉！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide" data-title="4.3 串列反轉與環狀串列">
   <div class="slide-head">
@@ -402,7 +359,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">環狀鏈結串列與 <code>O(1)</code> 整條釋放 (<code>avail</code> / <code>cerase</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -436,7 +392,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="4.3 CCQ 2">
   <div class="slide-head">
@@ -454,7 +409,6 @@ temp-&gt;link = x-&gt;link;
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="4.4 多項式與等價類別">
   <div class="slide-head">
@@ -462,7 +416,7 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">4.4 應用一：環狀鏈結多項式與標頭節點 (Header Node)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">POLY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>標頭節點（Header Node / Dummy Node）</strong>：置於串列最前端的哨兵節點（對多項式令 <code>expon = -1</code>）。即使多項式為零多項式，串列仍保有此節點（<code>header-&gt;link = header</code>），能<strong>徹底消除所有「空串列特例」判斷</strong>！</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>標頭節點（Header Node / Dummy Node）</strong>：置於串列最前端的哨兵節點（對多項式令 <code>expon = -1</code>）。即使多項式為零多項式，串列仍保有此節點（<code>header-&gt;link = header</code>），能<strong>徹底消除所有「空串列特例」判斷</strong>！</div>
 <div class="manga-grid-2">
 <div class="panel bg-amber">
 <h3 id="%F0%9F%A7%AE-%E7%92%B0%E7%8B%80%E5%A4%9A%E9%A0%85%E5%BC%8F%E7%9B%B8%E5%8A%A0-cpadda-b">🧮 環狀多項式相加 <code>cpadd(a, b)</code></h3>
@@ -481,7 +435,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="4.4 多項式與等價類別">
   <div class="slide-head">
@@ -489,7 +442,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">4.4 應用二：等價類別分群 (Equivalence Classes)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-indigo">
@@ -523,7 +475,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide" data-title="4.5 雙向鏈結串列">
   <div class="slide-head">
@@ -531,7 +482,7 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">4.5 雙向鏈結串列 (Doubly Linked List)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">POINTER</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>雙向鏈結串列（Doubly Linked List）</strong>：每個節點皆包含兩個指標——指向前驅的 <code>llink</code>（左鏈結）與指向後繼的 <code>rlink</code>（右鏈結），支援<strong>雙向走訪</strong>與<strong>僅憑節點指標 <code>x</code> 即以 <code>O(1)</code> 刪除自身</strong>！</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>雙向鏈結串列（Doubly Linked List）</strong>：每個節點皆包含兩個指標——指向前驅的 <code>llink</code>（左鏈結）與指向後繼的 <code>rlink</code>（右鏈結），支援<strong>雙向走訪</strong>與<strong>僅憑節點指標 <code>x</code> 即以 <code>O(1)</code> 刪除自身</strong>！</div>
 <div class="manga-split">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%A7%B1-c-%E7%B5%90%E6%A7%8B%E5%AE%9A%E7%BE%A9%E8%88%87%E4%B8%8D%E8%AE%8A%E9%87%8F">🧱 C 結構定義與不變量</h3>
@@ -569,7 +520,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="4.5 雙向鏈結串列">
   <div class="slide-head">
@@ -577,7 +527,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">雙向鏈結串列：<code>dinsert</code> 與 <code>ddelete</code> 精確實作</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -608,7 +557,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-sim" data-title="雙向串列模擬器">
   <div class="slide-head">
@@ -626,7 +574,6 @@ temp-&gt;link = x-&gt;link;
   <div id="dll-stage" style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:110px;padding:12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;font-size:17px;"></div>
   <div class="sim-status" id="dll-status">👉 體驗真實軟體中的環狀雙向串列：隨時按「上一首 / 下一首」循環切換，或 O(1) 插入／刪除目前歌曲！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="4.5 CCQ 3">
   <div class="slide-head">
@@ -644,7 +591,6 @@ temp-&gt;link = x-&gt;link;
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide slide-ccq" data-title="4.5 CCQ 4">
   <div class="slide-head">
@@ -662,7 +608,6 @@ temp-&gt;link = x-&gt;link;
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="觀念總整理">
   <div class="slide-head">
@@ -670,7 +615,6 @@ temp-&gt;link = x-&gt;link;
     <h2 class="slide-h2">Ch04 觀念總整理與 Lab 04 簽退實習</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -730,7 +674,6 @@ temp-&gt;link = x-&gt;link;
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10 題測驗">
   <div class="slide-head">
@@ -754,7 +697,6 @@ temp-&gt;link = x-&gt;link;
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -767,6 +709,5 @@ temp-&gt;link = x-&gt;link;
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

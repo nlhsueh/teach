@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS Home</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 Sections ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch02 Arrays and Structures</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="切換至繁體中文版 (同頁碼)">🌐 繁</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch02 Arrays and Structures">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 02</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 02</div>
   <h1 class="cover-title">Ch02 Arrays and Structures</h1>
   <div class="cover-sub">Memory Mapping, Polynomials, Sparse Matrices &amp; KMP Matching</div>
   <p class="cover-desc">&quot;Arrays sit directly atop linear hardware memory. Mastering index mapping, sparse compression, and prefix transition tables transforms quadratic bottlenecks into linear-time algorithms.&quot;</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">Yuxuan</span> (Student)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">TA Chen</span> (TA)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span> (Prof)</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 Customize Prof, TA & Your Avatar / Name (Saved Across Chapters)</button>
-  </div>
 </section>
 <section class="slide" data-title="Outline">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">Chapter Outline</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="2.1 Arrays &amp;amp; Memory">
   <div class="slide-head">
@@ -98,7 +65,7 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
     <h2 class="slide-h2">2.1 Array ADT &amp; Multidimensional Memory Mapping</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Array ADT</strong>: A finite set of <code>&lt;index, value&gt;</code> pairs where each valid index maps uniquely to a value, supporting <strong><code>O(1)</code> Random Access</strong> backed by contiguous memory.</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Array ADT</strong>: A finite set of <code>&lt;index, value&gt;</code> pairs where each valid index maps uniquely to a value, supporting <strong><code>O(1)</code> Random Access</strong> backed by contiguous memory.</div>
 <div class="manga-split">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%93%90-address-mapping-formulas-base-%CE%B1-element-size-s">📐 Address Mapping Formulas (Base <code>α</code>, Element Size <code>s</code>)</h3>
@@ -137,7 +104,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="2.1 Arrays &amp;amp; Memory">
   <div class="slide-head">
@@ -145,7 +111,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
     <h2 class="slide-h2">Dynamically Allocated 2D Arrays (<code>make2dArray</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-amber">
@@ -190,7 +155,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.1 CCQ 1">
   <div class="slide-head">
@@ -208,7 +172,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.2 Structs &amp;amp; Unions">
   <div class="slide-head">
@@ -216,7 +179,7 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
     <h2 class="slide-h2">2.2 Structures (<code>struct</code>), Unions (<code>union</code>) &amp; Alignment</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">STRUCT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Structure & Union</strong>: A <code>struct</code> allocates <strong>separate memory</strong> for every field; a <code>union</code> makes all members <strong>share the exact same starting address</strong>, sized to the largest member, with only one active field at a time.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Structure & Union</strong>: A <code>struct</code> allocates <strong>separate memory</strong> for every field; a <code>union</code> makes all members <strong>share the exact same starting address</strong>, sized to the largest member, with only one active field at a time.</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%8F%B7%EF%B8%8F-tagged-union-pattern">🏷️ Tagged Union Pattern</h3>
@@ -266,7 +229,6 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="2.3 Polynomial ADT">
   <div class="slide-head">
@@ -274,7 +236,7 @@ Failure function <code>failure[]</code>, zero-backtrack scan &amp; simulator</li
     <h2 class="slide-h2">2.3 Polynomial ADT &amp; Two Array Representations</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Polynomial ADT</strong>: A set of ordered pairs <code>&lt;e<sub>i</sub>, a<sub>i</sub>&gt;</code> representing <code>∑ a<sub>i</sub> x<sup>e<sub>i</sub></sup></code> (<code>a<sub>i</sub> ≠ 0</code>, <code>e<sub>i</sub> ≥ 0</code>), supporting <code>Add</code>, <code>Mult</code>, <code>LeadExp</code>, and <code>Coef</code>.</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Polynomial ADT</strong>: A set of ordered pairs <code>&lt;e<sub>i</sub>, a<sub>i</sub>&gt;</code> representing <code>∑ a<sub>i</sub> x<sup>e<sub>i</sub></sup></code> (<code>a<sub>i</sub> ≠ 0</code>, <code>e<sub>i</sub> ≥ 0</code>), supporting <code>Add</code>, <code>Mult</code>, <code>LeadExp</code>, and <code>Coef</code>.</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%93%A6-rep-1-dense-array-index--exponent">📦 Rep 1: Dense Array (Index = Exponent)</h3>
@@ -303,7 +265,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide" data-title="2.3 Polynomial ADT">
   <div class="slide-head">
@@ -311,7 +272,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">Polynomial Addition (<code>padd</code>): Two-Pointer Merge <code>O(m + n)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -381,7 +341,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.3 CCQ 2">
   <div class="slide-head">
@@ -399,7 +358,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.4 Sparse Matrix">
   <div class="slide-head">
@@ -407,7 +365,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">2.4 Sparse Matrix &amp; Triplet Representation</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">SPARSE</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Sparse Matrix</strong>: A matrix where the vast majority of entries are <code>0</code> (e.g., web graphs, finite-element meshes, recommendation matrices). We store only non-zero entries as triplets <code>&lt;row, col, value&gt;</code> in row-major order.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Sparse Matrix</strong>: A matrix where the vast majority of entries are <code>0</code> (e.g., web graphs, finite-element meshes, recommendation matrices). We store only non-zero entries as triplets <code>&lt;row, col, value&gt;</code> in row-major order.</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%A7%B1-c-triplet-structure">🧱 C Triplet Structure</h3>
@@ -484,7 +442,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide" data-title="2.4 Sparse Matrix">
   <div class="slide-head">
@@ -492,7 +449,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">Transpose: Naive <code>O(cols · t)</code> vs. Fast Transpose <code>O(cols + t)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -519,7 +475,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="2.4 Sparse Matrix">
   <div class="slide-head">
@@ -527,7 +482,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">Fast Transpose C Code &amp; Trace Table</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -591,7 +545,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide slide-sim" data-title="Fast Transpose Lab">
   <div class="slide-head">
@@ -618,7 +571,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
   <div id="ft-aux-view" style="display:flex;gap:14px;flex-wrap:wrap;font-family:monospace;font-size:16px;background:#eef2ff;padding:8px 12px;border-radius:8px;"></div>
   <div class="sim-status" id="ft-status">👉 Click "▶ Next Step" to watch Pass 1 (rowTerms), Pass 2 (startingPos), and Pass 3 direct placement into b[]!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.4 CCQ 3">
   <div class="slide-head">
@@ -636,7 +588,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.5 KMP Matching">
   <div class="slide-head">
@@ -644,7 +595,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">2.5 Pattern Matching: Naive <code>O(mn)</code> vs. KMP <code>O(m + n)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">MATCH</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>String Pattern Matching</strong>: Given text <code>string</code> of length <code>n</code> and pattern <code>pat</code> of length <code>m</code>, find the first starting index where <code>pat</code> occurs in <code>string</code> (or <code>-1</code> if absent).</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>String Pattern Matching</strong>: Given text <code>string</code> of length <code>n</code> and pattern <code>pat</code> of length <code>m</code>, find the first starting index where <code>pat</code> occurs in <code>string</code> (or <code>-1</code> if absent).</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%90%A2-why-naive-matching-degrades-to-om-%C3%97-n">🐢 Why Naive Matching Degrades to <code>O(m × n)</code></h3>
@@ -664,7 +615,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="2.5 KMP Matching">
   <div class="slide-head">
@@ -672,8 +622,8 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">KMP Failure Function (<code>failure[]</code>) &amp; Computation Table</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">FAIL[]</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Failure Function (Horowitz & Sahni 0-indexed)</strong>:<br />
-<code>failure(j) = largest k (0 ≤ k &lt; j) such that p<sub>0</sub>p<sub>1</sub>...p<sub>k</sub> = p<sub>j-k</sub>...p<sub>j</sub></code>; otherwise <code>failure(j) = -1</code>.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Failure Function (Horowitz & Sahni 0-indexed)</strong>:<br />
+<code>failure(j) = largest k (0 ≤ k &lt; j) such that p<sub>0</sub>p<sub>1</sub>...p<sub>k</sub> = p<sub>j-k</sub>...p<sub>j</sub></code>; otherwise <code>failure(j) = -1</code>.</div>
 <div class="manga-grid-2">
 <div class="panel bg-amber">
 <h3 id="%F0%9F%92%BB-fail-core-c-implementation">💻 <code>fail()</code> Core C Implementation</h3>
@@ -745,7 +695,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-sim" data-title="KMP Simulator">
   <div class="slide-head">
@@ -763,7 +712,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
   <div id="kmp-board" style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 18px;font-family:monospace;font-size:21px;line-height:1.8;"></div>
   <div class="sim-status" id="kmp-status">👉 Click "▶ Next Step" to observe zero-backtracking i and instant j jumps via failure[j-1]+1!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.5 CCQ 4">
   <div class="slide-head">
@@ -781,7 +729,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="Summary">
   <div class="slide-head">
@@ -789,7 +736,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
     <h2 class="slide-h2">Ch02 Summary &amp; Lab 02 Check-off Preview</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -849,7 +795,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10-Q Quiz">
   <div class="slide-head">
@@ -873,7 +818,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -886,6 +830,5 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// Shared array via start/fini
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

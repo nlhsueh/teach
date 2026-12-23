@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS Home</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 Sections ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch01 Basic Concepts &amp; Complexity</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="切換至繁體中文版 (同頁碼)">🌐 繁</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch01 Basic Concepts &amp; Complexity">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 01</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 01</div>
   <h1 class="cover-title">Ch01 Basic Concepts &amp; Performance Analysis</h1>
   <div class="cover-sub">Algorithms, Recursion, ADTs &amp; Asymptotic Complexity</div>
   <p class="cover-desc">&quot;Writing a program that works is only the starting line; encapsulating problems with Abstract Data Types and quantifying time and space via asymptotic analysis defines a computer scientist.&quot;</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">Yuxuan</span> (Student)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">TA Chen</span> (TA)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span> (Prof)</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 Customize Prof, TA & Your Avatar / Name (Saved Across Chapters)</button>
-  </div>
 </section>
 <section class="slide" data-title="Outline">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">Chapter Outline</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="1.1 Algorithm Criteria">
   <div class="slide-head">
@@ -109,7 +76,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
   <div class="flow-arrow">➔</div>
   <div class="flow-node"><strong>5. Verification</strong>Proof & Testing</div>
 </div>
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">STRUCT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Algorithm</strong>: A finite set of instructions that, if followed, accomplishes a particular task. Every valid algorithm must satisfy all <strong>Five Criteria</strong>:</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Algorithm</strong>: A finite set of instructions that, if followed, accomplishes a particular task. Every valid algorithm must satisfy all <strong>Five Criteria</strong>:</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <ol>
@@ -126,7 +93,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.1 CCQ 1">
   <div class="slide-head">
@@ -144,7 +110,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.2 Selection Sort">
   <div class="slide-head">
@@ -152,8 +117,8 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.2 Algorithm Paradigm 1: Selection Sort</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Specification</strong>: Given an array <code>list[0..n-1]</code> of <code>n</code> integers, rearrange elements so that <code>list[0] ≤ list[1] ≤ ... ≤ list[n-1]</code>.<br />
-<strong>Loop Invariant</strong>: In pass <code>i</code>, locate the minimum element index <code>min</code> in unsorted suffix <code>list[i..n-1]</code> and swap it with <code>list[i]</code>; after pass <code>i</code>, prefix <code>list[0..i]</code> is permanently sorted.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Specification</strong>: Given an array <code>list[0..n-1]</code> of <code>n</code> integers, rearrange elements so that <code>list[0] ≤ list[1] ≤ ... ≤ list[n-1]</code>.<br />
+<strong>Loop Invariant</strong>: In pass <code>i</code>, locate the minimum element index <code>min</code> in unsorted suffix <code>list[i..n-1]</code> and swap it with <code>list[i]</code>; after pass <code>i</code>, prefix <code>list[0..i]</code> is permanently sorted.</div>
 <div class="manga-grid-2">
 <div class="panel bg-indigo">
 <h3 id="%F0%9F%92%BB-horowitz--sahni-c-implementation">💻 Horowitz &amp; Sahni C Implementation</h3>
@@ -214,7 +179,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="1.2 Binary Search">
   <div class="slide-head">
@@ -222,8 +186,8 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.2 Algorithm Paradigm 2: Binary Search</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Precondition</strong>: The array <code>list[0..n-1]</code> must already be <strong>sorted in non-decreasing order</strong>.<br />
-<strong>Divide & Conquer</strong>: Compare <code>target</code> with <code>list[mid]</code>; each comparison eliminates half of the remaining search interval, requiring at most <code>⌊log<sub>2</sub> n⌋ + 1</code> comparisons.</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Precondition</strong>: The array <code>list[0..n-1]</code> must already be <strong>sorted in non-decreasing order</strong>.<br />
+<strong>Divide & Conquer</strong>: Compare <code>target</code> with <code>list[mid]</code>; each comparison eliminates half of the remaining search interval, requiring at most <code>⌊log<sub>2</sub> n⌋ + 1</code> comparisons.</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%94%81-iterative-version-space-o1">🔁 Iterative Version (Space <code>O(1)</code>)</h3>
@@ -255,7 +219,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide slide-sim" data-title="Sort/Search Lab">
   <div class="slide-head">
@@ -274,7 +237,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
   <div class="sim-array" id="algo-bars"></div>
   <div class="sim-status" id="algo-status">👉 Click "▶ Next Step" to step through Selection Sort comparisons and swaps, or switch to Binary Search to watch interval halving!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide" data-title="1.2 Permutations">
   <div class="slide-head">
@@ -282,7 +244,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.2 Algorithm Paradigm 3: Recursive Permutations (<code>perm</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-amber">
@@ -334,7 +295,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.2 CCQ 2">
   <div class="slide-head">
@@ -352,7 +312,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.3 ADT">
   <div class="slide-head">
@@ -360,7 +319,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.3 Data Abstraction &amp; Abstract Data Types (ADT)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Abstract Data Type (ADT)</strong>: A data type organized in such a way that the <strong>specification of the objects</strong> and the <strong>specification of the operations</strong> on the objects are completely separated from the <strong>representation</strong> of the objects and the <strong>implementation</strong> of the operations.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Abstract Data Type (ADT)</strong>: A data type organized in such a way that the <strong>specification of the objects</strong> and the <strong>specification of the operations</strong> on the objects are completely separated from the <strong>representation</strong> of the objects and the <strong>implementation</strong> of the operations.</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%93%9C-example-adt-naturalnumber">📜 Example ADT: <code>NaturalNumber</code></h3>
@@ -386,7 +345,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide" data-title="1.4 Space Complexity">
   <div class="slide-head">
@@ -394,9 +352,9 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.4 Performance Analysis: Space Complexity</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">STRUCT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Space Complexity</strong>: Total memory needed to run a program to completion is <code>S(P) = c + S<sub>P</sub>(I)</code>:<br />
+<div class="panel bg-indigo ds-callout"><strong>Space Complexity</strong>: Total memory needed to run a program to completion is <code>S(P) = c + S<sub>P</sub>(I)</code>:<br />
 • <strong>Fixed Part <code>c</code></strong>: Independent of instance characteristics (code space, constants, simple variables).<br />
-• <strong>Variable Part <code>S<sub>P</sub>(I)</code></strong>: Dependent on instance size <code>I</code> (dynamically allocated structures and <strong>Recursion Stack Space</strong>).</div></div></div>
+• <strong>Variable Part <code>S<sub>P</sub>(I)</code></strong>: Dependent on instance size <code>I</code> (dynamically allocated structures and <strong>Recursion Stack Space</strong>).</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%94%81-iterative-sum-codessubsumsubn--0code-%E2%9E%94-o1">🔁 Iterative Sum: <code>S<sub>sum</sub>(n) = 0</code> ➔ <code>O(1)</code></h3>
@@ -425,7 +383,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="1.4 Time Complexity">
   <div class="slide-head">
@@ -433,7 +390,7 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.4 Performance Analysis: Time Complexity &amp; Step Count</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">TIME</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Time Complexity & Program Step</strong>: Total time <code>T(P) = compile time c + run time t<sub>P</sub>(I)</code>. Because compile time occurs once and hardware speeds vary, we count <strong>Program Steps</strong>—syntactically or semantically meaningful segments whose execution time is independent of instance size.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Time Complexity & Program Step</strong>: Total time <code>T(P) = compile time c + run time t<sub>P</sub>(I)</code>. Because compile time occurs once and hardware speeds vary, we count <strong>Program Steps</strong>—syntactically or semantically meaningful segments whose execution time is independent of instance size.</div>
 <h3 id="%F0%9F%93%8A-step-count-table-sumlist-n">📊 Step Count Table: <code>sum(list, n)</code></h3>
 <table class="py-table">
 <thead>
@@ -484,7 +441,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </tbody>
 </table>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.4 CCQ 3">
   <div class="slide-head">
@@ -502,7 +458,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.5 Asymptotics">
   <div class="slide-head">
@@ -510,7 +465,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.5 Formal Definitions of Asymptotic Notations</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-mint">
@@ -543,7 +497,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="1.5 Scaling">
   <div class="slide-head">
@@ -551,7 +504,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">1.5 Complexity Hierarchy &amp; Real-World Scaling</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <p><strong>Growth Order (Fastest to Slowest)</strong>: <code>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n<sup>2</sup>) &lt; O(n<sup>3</sup>) &lt; O(2<sup>n</sup>) &lt; O(n!)</code></p>
 <table class="py-table">
@@ -620,7 +572,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 <strong>Engineering Rule of Thumb</strong>: A modern CPU performs roughly <code>10<sup>8</sup></code> basic ops/sec. At <code>n = 100,000</code>, an <code>O(n<sup>2</sup>)</code> algorithm takes ~100 seconds, whereas <code>O(n log n)</code> finishes in under 0.02 seconds!
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide slide-sim" data-title="Big-O Lab">
   <div class="slide-head">
@@ -640,7 +591,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
   <div id="bigo-bars" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;"></div>
   <div class="sim-status" id="bigo-note">👉 Drag the slider from n = 8 to n = 30 to witness how O(2ⁿ) explodes past every polynomial class!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.5 CCQ 4">
   <div class="slide-head">
@@ -658,7 +608,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="Common Pitfalls">
   <div class="slide-head">
@@ -666,7 +615,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">Four Common Pitfalls in Complexity Analysis</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -689,7 +637,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="Summary">
   <div class="slide-head">
@@ -697,7 +644,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
     <h2 class="slide-h2">Ch01 Summary &amp; Lab 01 Check-off Preview</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -730,7 +676,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10-Q Quiz">
   <div class="slide-head">
@@ -754,7 +699,6 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -767,6 +711,5 @@ Formal definitions, interactive growth curves &amp; common pitfalls</li>
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

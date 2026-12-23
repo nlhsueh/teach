@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS Home</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 Sections ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch03 Stacks and Queues</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="切換至繁體中文版 (同頁碼)">🌐 繁</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch03 Stacks and Queues">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 03</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 03</div>
   <h1 class="cover-title">Ch03 Stacks and Queues</h1>
   <div class="cover-sub">LIFO/FIFO ADTs, Circular Queues, Mazes &amp; RPN Evaluation</div>
   <p class="cover-desc">&quot;Restricting access yields extraordinary discipline and speed: Stacks (LIFO) power call frames, backtracking, and compilers; Queues (FIFO) drive OS scheduling and breadth-first search.&quot;</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">Yuxuan</span> (Student)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">TA Chen</span> (TA)</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span> (Prof)</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 Customize Prof, TA & Your Avatar / Name (Saved Across Chapters)</button>
-  </div>
 </section>
 <section class="slide" data-title="Outline">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">Chapter Outline</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide" data-title="3.1 Stack ADT">
   <div class="slide-head">
@@ -98,7 +65,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">3.1 Stack ADT &amp; LIFO Discipline</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Stack ADT</strong>: An ordered list in which all insertions (<code>Push</code>) and deletions (<code>Pop</code>) occur strictly at one end called the <strong>Top</strong>, obeying <strong>LIFO (Last-In-First-Out)</strong> order.</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Stack ADT</strong>: An ordered list in which all insertions (<code>Push</code>) and deletions (<code>Pop</code>) occur strictly at one end called the <strong>Top</strong>, obeying <strong>LIFO (Last-In-First-Out)</strong> order.</div>
 <div class="manga-split">
 <div class="panel bg-sky">
 <h3 id="%E2%9A%99%EF%B8%8F-core-operations--real-world-uses">⚙️ Core Operations &amp; Real-World Uses</h3>
@@ -132,7 +99,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="3.1 Stack ADT">
   <div class="slide-head">
@@ -140,7 +106,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Dynamic Doubling Stack: Why Amortized <code>O(1)</code>?</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -188,7 +153,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="3.1 CCQ 1">
   <div class="slide-head">
@@ -206,7 +170,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="3.2 Circular Queue">
   <div class="slide-head">
@@ -214,7 +177,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">3.2 Queue ADT &amp; Linear Array &quot;False Overflow&quot;</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Queue ADT</strong>: An ordered list in which all insertions (<code>Enqueue / addq</code>) occur at the <strong>Rear</strong> and all deletions (<code>Dequeue / deleteq</code>) occur at the <strong>Front</strong>, obeying <strong>FIFO (First-In-First-Out)</strong> order.</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Queue ADT</strong>: An ordered list in which all insertions (<code>Enqueue / addq</code>) occur at the <strong>Rear</strong> and all deletions (<code>Dequeue / deleteq</code>) occur at the <strong>Front</strong>, obeying <strong>FIFO (First-In-First-Out)</strong> order.</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%E2%9A%A0%EF%B8%8F-the-flaw-of-a-plain-linear-array-queue">⚠️ The Flaw of a Plain Linear Array Queue</h3>
@@ -241,7 +204,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="3.2 Circular Queue">
   <div class="slide-head">
@@ -249,7 +211,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Circular Queue &amp; The 1-Slot Sacrifice Rule</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">Prof. Hsueh</span></div><strong>Circular Queue</strong>: Treats an array of length <code>MAX</code> as a ring using <strong>modulo wrap-around</strong>: <code>rear = (rear + 1) % MAX</code> and <code>front = (front + 1) % MAX</code>, keeping both <code>addq</code> and <code>deleteq</code> strictly <strong><code>O(1)</code></strong>!</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>Circular Queue</strong>: Treats an array of length <code>MAX</code> as a ring using <strong>modulo wrap-around</strong>: <code>rear = (rear + 1) % MAX</code> and <code>front = (front + 1) % MAX</code>, keeping both <code>addq</code> and <code>deleteq</code> strictly <strong><code>O(1)</code></strong>!</div>
 <div class="manga-split">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%94%91-why-sacrifice-1-slot-horowitz--sahni">🔑 Why Sacrifice 1 Slot? (Horowitz &amp; Sahni)</h3>
@@ -285,7 +247,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide" data-title="3.2 Circular Queue">
   <div class="slide-head">
@@ -293,7 +254,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Circular Queue C Code (<code>addq</code> / <code>deleteq</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -334,7 +294,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="3.2 CCQ 2">
   <div class="slide-head">
@@ -352,7 +311,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="3.3 Mazing Problem">
   <div class="slide-head">
@@ -360,7 +318,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">3.3 Classic Stack App 1: Mazing Problem</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-mint">
@@ -394,7 +351,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-sim" data-title="Maze Stack Lab">
   <div class="slide-head">
@@ -417,7 +373,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
   </div>
   <div class="sim-status" id="maze-status">👉 Click "▶ Next Step" to watch the mouse push valid moves and Pop to backtrack out of dead ends!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide" data-title="3.4 Expressions">
   <div class="slide-head">
@@ -425,7 +380,7 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">3.4 Expression Notations: Infix vs. Postfix (RPN)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">RPN</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">TA Chen</span></div><strong>Postfix Notation (Reverse Polish Notation, RPN)</strong>: Places each operator immediately <strong>after</strong> its operands (e.g., <code>a + b</code> becomes <code>a b +</code>). Requires <strong>zero parentheses and zero precedence rules</strong>, evaluating in a single <code>O(n)</code> left-to-right pass!</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>Postfix Notation (Reverse Polish Notation, RPN)</strong>: Places each operator immediately <strong>after</strong> its operands (e.g., <code>a + b</code> becomes <code>a b +</code>). Requires <strong>zero parentheses and zero precedence rules</strong>, evaluating in a single <code>O(n)</code> left-to-right pass!</div>
 <h3 id="%F0%9F%93%8A-notation-comparison-table">📊 Notation Comparison Table</h3>
 <table class="py-table">
 <thead>
@@ -462,7 +417,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 <strong>Two-Phase Compiler Pipeline</strong>: <code>Infix Input</code> ➔ <strong>Phase 1 `postfix()`</strong> ➔ <strong>Phase 2 `eval()`</strong>, each using one stack in <code>O(n)</code>!
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span> Study Log:</strong> Tracing pointers and array indices step by step makes even tricky algorithms click immediately!</div></div>
 </section>
 <section class="slide" data-title="3.4 Expressions">
   <div class="slide-head">
@@ -470,7 +424,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Phase 2: Postfix Evaluation (<code>eval()</code>) &amp; Trace Table</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">Prof. Hsueh</span>：</span>Follow the implementation and trace table side by side—click any code block or diagram to zoom in!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-indigo">
@@ -533,7 +486,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide" data-title="3.4 Expressions">
   <div class="slide-head">
@@ -541,7 +493,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Phase 1: Infix ➔ Postfix (<code>postfix()</code>) &amp; <code>isp</code> / <code>icp</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -605,7 +556,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide slide-sim" data-title="Infix ➔ Postfix Lab">
   <div class="slide-head">
@@ -630,7 +580,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
   </div>
   <div class="sim-status" id="rpn-status">👉 Click "▶ Next Step" to step through every token and watch `(` push, `)` flush, and `-` pop `*`!</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span>：</strong>Step through the simulator above and watch every pointer and index move—then try custom inputs in the full LabDemo!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="3.4 CCQ 3">
   <div class="slide-head">
@@ -648,7 +597,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="3.5 Multiple Stacks">
   <div class="slide-head">
@@ -656,7 +604,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">3.5 Multiple Stacks Sharing One Array</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-indigo">
@@ -689,7 +636,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">TA Chen</span> Lab Tip:</strong> Always compile with <code>gcc -Wall -Wextra</code> during check-off labs. Click any diagram or code block to zoom it full-screen!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="3.5 CCQ 4">
   <div class="slide-head">
@@ -707,7 +653,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="Summary">
   <div class="slide-head">
@@ -715,7 +660,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
     <h2 class="slide-h2">Ch03 Summary &amp; Lab 03 Check-off Preview</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">TA Chen</span>：</span>Watch out for these classic lab & exam pitfalls—most C debugging hours are spent right here!</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -775,7 +719,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">Prof. Hsueh</span> Note:</strong> Don't memorize C syntax blindly—understand the memory layout and loop invariants first, and the code follows naturally!</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10-Q Quiz">
   <div class="slide-head">
@@ -799,7 +742,6 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">Yuxuan</span>：</strong>Let me think carefully and test my intuition on this concept check!</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -812,6 +754,5 @@ Opposite-end 2-stack layout &amp; <code>m</code>-stack boundary shifts</li>
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

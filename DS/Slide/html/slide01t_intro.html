@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS 首頁</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 章節跳頁 ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch01 基本概念與演算法複雜度分析</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="Switch to English (same slide)">🌐 EN</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch01 基本概念與演算法複雜度分析">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 01</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 01</div>
   <h1 class="cover-title">Ch01 基本概念與演算法複雜度分析</h1>
   <div class="cover-sub">Basic Concepts &amp; Performance Analysis</div>
   <p class="cover-desc">「寫出會動的程式只是起點；能以抽象資料型別（ADT）封裝問題，並以漸近複雜度精準量化時間與空間成本，才是電腦科學家的核心專業。」</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">宇軒</span>（你自己）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">陳助教</span>（助教）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">薛教授</span>（授課教授）</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 點此自訂薛教授裝扮、助教與你的頭像／小名（跨章自動記憶）</button>
-  </div>
 </section>
 <section class="slide" data-title="重點導讀">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">本章重點導讀 (Outline)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="1.1 演算法準則">
   <div class="slide-head">
@@ -109,7 +76,7 @@
   <div class="flow-arrow">➔</div>
   <div class="flow-node"><strong>5. Verification</strong>證明、測試與除錯</div>
 </div>
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ALGO</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>演算法（Algorithm）</strong>：一組有限的指令集合，若依序執行即可完成特定任務。任何合法演算法皆必須同時滿足以下<strong>五大準則（Five Criteria）</strong>：</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>演算法（Algorithm）</strong>：一組有限的指令集合，若依序執行即可完成特定任務。任何合法演算法皆必須同時滿足以下<strong>五大準則（Five Criteria）</strong>：</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <ol>
@@ -126,7 +93,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.1 CCQ 1">
   <div class="slide-head">
@@ -144,7 +110,6 @@
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.2 選擇排序">
   <div class="slide-head">
@@ -152,8 +117,8 @@
     <h2 class="slide-h2">1.2 演算法典範一：選擇排序 (Selection Sort)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>問題規格</strong>：給定包含 <code>n</code> 個整數的陣列 <code>list[0..n-1]</code>，將其由小到大排序為 <code>list[0] ≤ list[1] ≤ ... ≤ list[n-1]</code>。<br />
-<strong>核心策略（迴圈不變量 Loop Invariant）</strong>：在第 <code>i</code> 回合中，從未排序區 <code>list[i..n-1]</code> 找出最小值索引 <code>min</code>，並與 <code>list[i]</code> 交換；每回合結束後 <code>list[0..i]</code> 皆已就定位。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>問題規格</strong>：給定包含 <code>n</code> 個整數的陣列 <code>list[0..n-1]</code>，將其由小到大排序為 <code>list[0] ≤ list[1] ≤ ... ≤ list[n-1]</code>。<br />
+<strong>核心策略（迴圈不變量 Loop Invariant）</strong>：在第 <code>i</code> 回合中，從未排序區 <code>list[i..n-1]</code> 找出最小值索引 <code>min</code>，並與 <code>list[i]</code> 交換；每回合結束後 <code>list[0..i]</code> 皆已就定位。</div>
 <div class="manga-grid-2">
 <div class="panel bg-indigo">
 <h3 id="%F0%9F%92%BB-horowitz--sahni-c-%E5%AF%A6%E4%BD%9C">💻 Horowitz &amp; Sahni C 實作</h3>
@@ -214,7 +179,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="1.2 二元搜尋">
   <div class="slide-head">
@@ -222,8 +186,8 @@
     <h2 class="slide-h2">1.2 演算法典範二：二元搜尋 (Binary Search)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>前置條件（Precondition）</strong>：陣列 <code>list[0..n-1]</code> 必須<strong>已依非遞減順序排好序</strong>。<br />
-<strong>分治策略（Divide and Conquer）</strong>：每次取區間中點 <code>middle = (left + right) / 2</code> 與目標 <code>searchnum</code> 比對，若未命中則立即淘汰一半搜尋區間，最多僅需 <code>⌊log<sub>2</sub> n⌋ + 1</code> 次比對。</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>前置條件（Precondition）</strong>：陣列 <code>list[0..n-1]</code> 必須<strong>已依非遞減順序排好序</strong>。<br />
+<strong>分治策略（Divide and Conquer）</strong>：每次取區間中點 <code>middle = (left + right) / 2</code> 與目標 <code>searchnum</code> 比對，若未命中則立即淘汰一半搜尋區間，最多僅需 <code>⌊log<sub>2</sub> n⌋ + 1</code> 次比對。</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%94%81-%E8%BF%AD%E4%BB%A3%E7%89%88iterative%E7%A9%BA%E9%96%93-o1">🔁 迭代版（Iterative，空間 <code>O(1)</code>）</h3>
@@ -255,7 +219,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-sim" data-title="排序搜尋模擬">
   <div class="slide-head">
@@ -274,7 +237,6 @@
   <div class="sim-array" id="algo-bars"></div>
   <div class="sim-status" id="algo-status">👉 點擊「▶ 下一步」逐拍觀察選擇排序的比較與交換過程，或切換為二元搜尋觀察區間對半淘汰！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide" data-title="1.2 遞迴排列">
   <div class="slide-head">
@@ -282,7 +244,6 @@
     <h2 class="slide-h2">1.2 演算法典範三：遞迴字元排列 (<code>perm</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-amber">
@@ -334,7 +295,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.2 CCQ 2">
   <div class="slide-head">
@@ -352,7 +312,6 @@
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.3 抽象資料型別">
   <div class="slide-head">
@@ -360,7 +319,7 @@
     <h2 class="slide-h2">1.3 資料抽象化與抽象資料型別 (ADT)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>抽象資料型別（Abstract Data Type, ADT）</strong>：一種將<strong>資料物件的規格（Specification of Objects）</strong>與<strong>物件上所定義之運算（Specification of Operations）</strong>，與<strong>物件的底層表示法（Representation）</strong>及<strong>運算的實作方式（Implementation）</strong>徹底分離的資料型別。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>抽象資料型別（Abstract Data Type, ADT）</strong>：一種將<strong>資料物件的規格（Specification of Objects）</strong>與<strong>物件上所定義之運算（Specification of Operations）</strong>，與<strong>物件的底層表示法（Representation）</strong>及<strong>運算的實作方式（Implementation）</strong>徹底分離的資料型別。</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%93%9C-adt-%E8%A6%8F%E6%A0%BC%E7%AF%84%E4%BE%8Bnaturalnumber">📜 ADT 規格範例：<code>NaturalNumber</code></h3>
@@ -386,7 +345,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide" data-title="1.4 空間複雜度">
   <div class="slide-head">
@@ -394,9 +352,9 @@
     <h2 class="slide-h2">1.4 效能分析：空間複雜度 (Space Complexity)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">STRUCT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>空間複雜度（Space Complexity）</strong>：演算法執行完畢所需的總記憶體空間 <code>S(P) = c + S<sub>P</sub>(I)</code>，由兩部分組成：<br />
+<div class="panel bg-indigo ds-callout"><strong>空間複雜度（Space Complexity）</strong>：演算法執行完畢所需的總記憶體空間 <code>S(P) = c + S<sub>P</sub>(I)</code>，由兩部分組成：<br />
 • <strong>固定空間需求 <code>c</code></strong>：不隨輸入規模改變（指令碼、常數、簡易變數、固定大小結構）。<br />
-• <strong>變動空間需求 <code>S<sub>P</sub>(I)</code></strong>：隨問題實例特徵 <code>I</code> 改變（動態配置空間、以及<strong>遞迴呼叫堆疊 Recursion Stack Space</strong>）。</div></div></div>
+• <strong>變動空間需求 <code>S<sub>P</sub>(I)</code></strong>：隨問題實例特徵 <code>I</code> 改變（動態配置空間、以及<strong>遞迴呼叫堆疊 Recursion Stack Space</strong>）。</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%94%81-%E8%BF%AD%E4%BB%A3%E5%8A%A0%E7%B8%BDcodessubsumsubn--0code-%E2%9E%94-o1">🔁 迭代加總：<code>S<sub>sum</sub>(n) = 0</code> ➔ <code>O(1)</code></h3>
@@ -425,7 +383,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="1.4 時間複雜度">
   <div class="slide-head">
@@ -433,7 +390,7 @@
     <h2 class="slide-h2">1.4 效能分析：時間複雜度與步驟計數法</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">TIME</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>時間複雜度與程式步驟（Time Complexity & Program Step）</strong>：總時間 <code>T(P) = 編譯時間 c + 執行時間 t<sub>P</sub>(I)</code>。由於編譯只需一次且不同機器指令耗時不同，我們定義<strong>程式步驟（Program Step）</strong>為「語法或語意上有意義、且執行時間與實例特徵無關的最小單位」，以總步驟數評估時間複雜度。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>時間複雜度與程式步驟（Time Complexity & Program Step）</strong>：總時間 <code>T(P) = 編譯時間 c + 執行時間 t<sub>P</sub>(I)</code>。由於編譯只需一次且不同機器指令耗時不同，我們定義<strong>程式步驟（Program Step）</strong>為「語法或語意上有意義、且執行時間與實例特徵無關的最小單位」，以總步驟數評估時間複雜度。</div>
 <h3 id="%F0%9F%93%8A-%E6%AD%A5%E9%A9%9F%E8%A8%88%E6%95%B8%E8%A1%A8step-count-table%E4%BB%A5-sumlist-n-%E7%82%BA%E4%BE%8B">📊 步驟計數表（Step Count Table）：以 <code>sum(list, n)</code> 為例</h3>
 <table class="py-table">
 <thead>
@@ -484,7 +441,6 @@
 </tbody>
 </table>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.4 CCQ 3">
   <div class="slide-head">
@@ -502,7 +458,6 @@
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="1.5 漸近表示法">
   <div class="slide-head">
@@ -510,7 +465,6 @@
     <h2 class="slide-h2">1.5 漸近表示法正式數學定義</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-mint">
@@ -543,7 +497,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="1.5 複雜度階梯">
   <div class="slide-head">
@@ -551,7 +504,6 @@
     <h2 class="slide-h2">1.5 常見複雜度階梯與實務規模差異</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <p><strong>成長率由快到慢排序</strong>：<code>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n<sup>2</sup>) &lt; O(n<sup>3</sup>) &lt; O(2<sup>n</sup>) &lt; O(n!)</code></p>
 <table class="py-table">
@@ -620,7 +572,6 @@
 <strong>工程直覺</strong>：現代 CPU 每秒約可執行 <code>10<sup>8</sup></code> 次基本運算。當 <code>n = 100,000</code> 時，<code>O(n<sup>2</sup>)</code> 需 <code>10<sup>10</sup></code> 次運算（約 100 秒），而 <code>O(n log n)</code> 僅需 <code>1.7 × 10<sup>6</sup></code> 次運算（不到 0.02 秒）！
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-sim" data-title="Big-O 實驗室">
   <div class="slide-head">
@@ -640,7 +591,6 @@
   <div id="bigo-bars" style="display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;"></div>
   <div class="sim-status" id="bigo-note">👉 拖動滑桿將 n 從 8 拉到 30，觀察 O(2ⁿ) 如何瞬間碾壓所有多項式複雜度！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="1.5 CCQ 4">
   <div class="slide-head">
@@ -658,7 +608,6 @@
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="常見誤區">
   <div class="slide-head">
@@ -666,7 +615,6 @@
     <h2 class="slide-h2">複雜度分析四大常見誤區（Common Pitfalls）</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -689,7 +637,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="觀念總整理">
   <div class="slide-head">
@@ -697,7 +644,6 @@
     <h2 class="slide-h2">Ch01 觀念總整理與 Lab 01 簽退實習</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -730,7 +676,6 @@
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10 題測驗">
   <div class="slide-head">
@@ -754,7 +699,6 @@
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -767,6 +711,5 @@
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

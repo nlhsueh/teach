@@ -10,44 +10,13 @@
   <link rel="stylesheet" href="../../assets/ds-manga.css">
 </head>
 <body>
-  <header class="deck-topbar">
-    <div class="topbar-left">
-      <a class="tb-btn" href="../../index.html">← DS 首頁</a>
-      <div class="jump-wrap">
-        <button type="button" id="jumpBtn" class="tb-btn">📑 章節跳頁 ▾</button>
-        <div id="jumpMenu" class="jump-menu"></div>
-      </div>
-      <span class="deck-title-pill">Ch02 陣列與結構</span>
-    </div>
-    <div class="topbar-right">
-      <a href="#" id="langSwitchBtn" class="tb-btn tb-lang-btn" title="Switch to English (same slide)">🌐 EN</a>
-      <span id="slideCounter" class="slide-counter">1 / 20</span>
-    </div>
-  </header>
 
   <main class="deck-stage">
 <section class="slide slide-cover" data-title="Ch02 陣列與結構">
-  <div class="cover-badge">CS CORE · DATA STRUCTURES GRAPHIC LECTURE · CH 02</div>
+  <div class="cover-badge">CS CORE · DATA STRUCTURES LECTURE · CH 02</div>
   <h1 class="cover-title">Ch02 陣列與結構</h1>
   <div class="cover-sub">Arrays, Structures, Sparse Matrices &amp; KMP String Matching</div>
   <p class="cover-desc">「陣列是最貼近硬體記憶體的連續結構。懂得如何透過索引映射、稀疏壓縮與前綴轉移表壓榨連續記憶體的潛力，才能將平方時間化為線性奇蹟。」</p>
-  <div class="cover-cast">
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="student" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="student">宇軒</span>（你自己）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="ta" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="ta">陳助教</span>（助教）</div>
-    </div>
-    <div class="cover-cast-item" data-open-cast="1">
-      <span class="cast-avatar" data-role="prof" data-size="76" style="display:inline-flex;flex-shrink:0;"></span>
-      <div style="font-size:0.9rem;font-weight:800;margin-top:5px;"><span class="cast-name" data-role="prof">薛教授</span>（授課教授）</div>
-    </div>
-  </div>
-  <div>
-    <button type="button" class="tb-btn primary" data-open-cast="1" style="padding:8px 18px;font-size:0.94rem;">🎭 點此自訂薛教授裝扮、助教與你的頭像／小名（跨章自動記憶）</button>
-  </div>
 </section>
 <section class="slide" data-title="重點導讀">
   <div class="slide-head">
@@ -55,7 +24,6 @@
     <h2 class="slide-h2">本章重點導讀 (Outline)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-mint">
@@ -90,7 +58,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="2.1 陣列與記憶體">
   <div class="slide-head">
@@ -98,7 +65,7 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
     <h2 class="slide-h2">2.1 陣列 ADT 與多維記憶體映射公式</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>陣列（Array ADT）</strong>：一組有限的 <code>&lt;index, value&gt;</code> 配對集合，每個合法索引皆唯一對應一個值；支援 <strong><code>O(1)</code> 隨機存取（Random Access）</strong>，其底層以連續記憶體區塊儲存。</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>陣列（Array ADT）</strong>：一組有限的 <code>&lt;index, value&gt;</code> 配對集合，每個合法索引皆唯一對應一個值；支援 <strong><code>O(1)</code> 隨機存取（Random Access）</strong>，其底層以連續記憶體區塊儲存。</div>
 <div class="manga-split">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%93%90-%E4%BD%8D%E5%9D%80%E6%98%A0%E5%B0%84%E5%85%AC%E5%BC%8F%E8%B5%B7%E5%A7%8B%E4%BD%8D%E5%9D%80-%CE%B1%E5%85%83%E7%B4%A0%E5%A4%A7%E5%B0%8F-s">📐 位址映射公式（起始位址 <code>α</code>，元素大小 <code>s</code>）</h3>
@@ -137,7 +104,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="2.1 陣列與記憶體">
   <div class="slide-head">
@@ -145,7 +111,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
     <h2 class="slide-h2">動態配置二維陣列 (<code>make2dArray</code>)</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-split">
 <div class="panel bg-amber">
@@ -190,7 +155,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.1 CCQ 1">
   <div class="slide-head">
@@ -208,7 +172,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.2 結構與聯合">
   <div class="slide-head">
@@ -216,7 +179,7 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
     <h2 class="slide-h2">2.2 結構 (<code>struct</code>)、聯合 (<code>union</code>) 與記憶體對齊</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">STRUCT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>結構（Structure）與聯合（Union）</strong>：<code>struct</code> 將不同型別的欄位<strong>各自獨立配置空間</strong>封裝成單一複合型別；<code>union</code> 則讓所有成員<strong>共用同一塊起始記憶體</strong>，大小等於最大成員之大小，同一時間僅能有效儲存其中一個欄位。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>結構（Structure）與聯合（Union）</strong>：<code>struct</code> 將不同型別的欄位<strong>各自獨立配置空間</strong>封裝成單一複合型別；<code>union</code> 則讓所有成員<strong>共用同一塊起始記憶體</strong>，大小等於最大成員之大小，同一時間僅能有效儲存其中一個欄位。</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%8F%B7%EF%B8%8F-tagged-union%E5%B8%B6%E6%A8%99%E7%B1%A4%E8%81%AF%E5%90%88">🏷️ Tagged Union（帶標籤聯合）</h3>
@@ -266,7 +229,6 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="2.3 多項式 ADT">
   <div class="slide-head">
@@ -274,7 +236,7 @@ Row-Major 位址公式與 <code>make2dArray</code> 指標配置</li>
     <h2 class="slide-h2">2.3 多項式 ADT 與兩種陣列表示法比較</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">ADT</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>多項式（Polynomial ADT）</strong>：由一組有序對 <code>&lt;e<sub>i</sub>, a<sub>i</sub>&gt;</code> 組成，代表 <code>∑ a<sub>i</sub> x<sup>e<sub>i</sub></sup></code>（係數 <code>a<sub>i</sub> ≠ 0</code>、指數 <code>e<sub>i</sub> ≥ 0</code>）；核心運算包含 <code>Add</code>、<code>Mult</code>、<code>LeadExp</code>、<code>Coef</code>。</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>多項式（Polynomial ADT）</strong>：由一組有序對 <code>&lt;e<sub>i</sub>, a<sub>i</sub>&gt;</code> 組成，代表 <code>∑ a<sub>i</sub> x<sup>e<sub>i</sub></sup></code>（係數 <code>a<sub>i</sub> ≠ 0</code>、指數 <code>e<sub>i</sub> ≥ 0</code>）；核心運算包含 <code>Add</code>、<code>Mult</code>、<code>LeadExp</code>、<code>Coef</code>。</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%93%A6-%E8%A1%A8%E7%A4%BA%E6%B3%95-1%E7%A8%A0%E5%AF%86%E9%99%A3%E5%88%97%E4%BE%9D%E6%8C%87%E6%95%B8%E7%95%B6%E7%B4%A2%E5%BC%95">📦 表示法 1：稠密陣列（依指數當索引）</h3>
@@ -303,7 +265,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide" data-title="2.3 多項式 ADT">
   <div class="slide-head">
@@ -311,7 +272,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">多項式相加 (<code>padd</code>)：雙指標線性合併 <code>O(m + n)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -381,7 +341,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.3 CCQ 2">
   <div class="slide-head">
@@ -399,7 +358,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.4 稀疏矩陣">
   <div class="slide-head">
@@ -407,7 +365,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">2.4 稀疏矩陣 (Sparse Matrix) 與三元組表示法</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">ARRAY</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>稀疏矩陣（Sparse Matrix）</strong>：矩陣中絕大多數元素為 <code>0</code>（例如工程有限元素、網頁連結圖、推薦系統評分矩陣）。僅以三元組陣列 <code>&lt;row, col, value&gt;</code> 儲存非零元素，並依<strong>列優先順序</strong>排列。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>稀疏矩陣（Sparse Matrix）</strong>：矩陣中絕大多數元素為 <code>0</code>（例如工程有限元素、網頁連結圖、推薦系統評分矩陣）。僅以三元組陣列 <code>&lt;row, col, value&gt;</code> 儲存非零元素，並依<strong>列優先順序</strong>排列。</div>
 <div class="manga-grid-2">
 <div class="panel bg-mint">
 <h3 id="%F0%9F%A7%B1-c-%E4%B8%89%E5%85%83%E7%B5%84%E7%B5%90%E6%A7%8B%E5%AE%9A%E7%BE%A9">🧱 C 三元組結構定義</h3>
@@ -484,7 +442,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide" data-title="2.4 稀疏矩陣">
   <div class="slide-head">
@@ -492,7 +449,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">矩陣轉置：一般法 <code>O(cols · t)</code> vs 快速轉置 <code>O(cols + t)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -519,7 +475,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="ta" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span> 實習提醒：</strong>電腦教室簽退實習前，記得先用 <code>gcc -Wall -Wextra</code> 檢查所有指標警告，點選頁面上方的圖表或程式碼都可點擊全頁置中放大喔！</div></div>
 </section>
 <section class="slide" data-title="2.4 稀疏矩陣">
   <div class="slide-head">
@@ -527,7 +482,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">快速轉置 C 實作與 <code>rowTerms</code> / <code>startingPos</code> 追蹤</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">KEY IDEA</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="prof" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="prof">薛教授</span>：</span>把左邊程式碼或公式與右邊圖表／追蹤表對照著看，點擊任一圖表或程式碼都能全頁置中放大！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-amber">
@@ -591,7 +545,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide slide-sim" data-title="快速轉置模擬">
   <div class="slide-head">
@@ -618,7 +571,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
   <div id="ft-aux-view" style="display:flex;gap:14px;flex-wrap:wrap;font-family:monospace;font-size:16px;background:#eef2ff;padding:8px 12px;border-radius:8px;"></div>
   <div class="sim-status" id="ft-status">👉 點擊「▶ 下一步」依序觀看 Pass 1 統計 rowTerms、Pass 2 計算 startingPos，以及 Pass 3 直接寫入 b[]！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.4 CCQ 3">
   <div class="slide-head">
@@ -636,7 +588,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="2.5 KMP 字串配對">
   <div class="slide-head">
@@ -644,7 +595,7 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">2.5 字串模式配對：暴力法 <code>O(mn)</code> vs KMP <code>O(m + n)</code></h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-indigo" style="padding:12px 16px;"><span class="sfx">MATCH</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="prof" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="prof">薛教授</span></div><strong>字串模式配對（Pattern Matching）</strong>：給定長度為 <code>n</code> 的主字串 <code>string</code> 與長度為 <code>m</code> 的模式字串 <code>pat</code>，找出 <code>pat</code> 在 <code>string</code> 中首次出現的起始索引（找不到回傳 <code>-1</code>）。</div></div></div>
+<div class="panel bg-indigo ds-callout"><strong>字串模式配對（Pattern Matching）</strong>：給定長度為 <code>n</code> 的主字串 <code>string</code> 與長度為 <code>m</code> 的模式字串 <code>pat</code>，找出 <code>pat</code> 在 <code>string</code> 中首次出現的起始索引（找不到回傳 <code>-1</code>）。</div>
 <div class="manga-grid-2">
 <div class="panel bg-sky">
 <h3 id="%F0%9F%90%A2-%E6%9A%B4%E5%8A%9B%E6%B3%95%E7%82%BA%E4%BD%95%E9%80%80%E5%8C%96%E6%88%90-om-%C3%97-n">🐢 暴力法為何退化成 <code>O(m × n)</code>？</h3>
@@ -664,7 +615,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="student" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span> 筆記心得：</strong>原來把抽象觀念搭配追蹤表一步步畫出來，複雜的指標與演算法立刻就清楚多了！</div></div>
 </section>
 <section class="slide" data-title="2.5 KMP 字串配對">
   <div class="slide-head">
@@ -672,8 +622,8 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">KMP 失敗函數 (<code>failure[]</code>) 定義與計算表</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-mint" style="padding:12px 16px;"><span class="sfx">FAIL[]</span><div style="display:flex;align-items:flex-start;gap:14px;"><span class="cast-avatar" data-role="ta" data-size="72" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:11px 15px;"><div class="speaker-name"><span class="cast-name" data-role="ta">陳助教</span></div><strong>失敗函數（Failure Function，Horowitz & Sahni 0-indexed）</strong>：<br />
-<code>failure(j) = 最大的 k（0 ≤ k &lt; j）使得 p<sub>0</sub>p<sub>1</sub>...p<sub>k</sub> = p<sub>j-k</sub>...p<sub>j</sub></code>；若不存在此 <code>k</code>，則 <code>failure(j) = -1</code>。</div></div></div>
+<div class="panel bg-mint ds-callout"><strong>失敗函數（Failure Function，Horowitz & Sahni 0-indexed）</strong>：<br />
+<code>failure(j) = 最大的 k（0 ≤ k &lt; j）使得 p<sub>0</sub>p<sub>1</sub>...p<sub>k</sub> = p<sub>j-k</sub>...p<sub>j</sub></code>；若不存在此 <code>k</code>，則 <code>failure(j) = -1</code>。</div>
 <div class="manga-grid-2">
 <div class="panel bg-amber">
 <h3 id="%F0%9F%92%BB-fail-%E8%88%87-pmatch-%E6%A0%B8%E5%BF%83-c-%E5%AF%A6%E4%BD%9C">💻 <code>fail()</code> 與 <code>pmatch()</code> 核心 C 實作</h3>
@@ -745,7 +695,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-sim" data-title="KMP 模擬器">
   <div class="slide-head">
@@ -763,7 +712,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
   <div id="kmp-board" style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:14px 18px;font-family:monospace;font-size:21px;line-height:1.8;"></div>
   <div class="sim-status" id="kmp-status">👉 點擊「▶ 下一步」觀察失配時 i 絕不回退、僅將 j 依 failure[j-1]+1 瞬間右滑！</div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="ta">陳助教</span>：</strong>動手按「▶ 下一步」一步步追蹤指標與陣列變化，看懂後還可以點右上角進完整 LabDemo 自訂測資實驗！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="2.5 CCQ 4">
   <div class="slide-head">
@@ -781,7 +729,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </ul>
 </div>
 </div></div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
 <section class="slide" data-title="觀念總整理">
   <div class="slide-head">
@@ -789,7 +736,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
     <h2 class="slide-h2">Ch02 觀念總整理與 Lab 02 簽退實習</h2>
   </div>
   <div class="slide-body">
-<div class="panel bg-sky" style="padding:10px 15px;"><span class="sfx">LAB TIP</span><div style="display:flex;align-items:center;gap:12px;"><span class="cast-avatar" data-role="ta" data-size="60" style="display:inline-flex;flex-shrink:0;"></span><div class="comic-bubble" style="flex:1;padding:9px 14px;font-size:0.98rem;"><span class="speaker-name" style="margin-right:6px;"><span class="cast-name" data-role="ta">陳助教</span>：</span>這頁是電腦教室實習與期中考最常踩雷的重點，務必看仔細每一個細節！</div></div></div>
 
 <div class="manga-grid-2">
 <div class="panel bg-sky">
@@ -849,7 +795,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </div>
 </div>
 </div>
-  <div class="sensei-tip"><span class="cast-avatar" data-role="prof" data-size="42" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="prof">薛教授</span> 理論筆記：</strong>閱讀資料結構不要只背程式碼，先看懂「記憶體如何擺放」與「不變量（Invariant）」，寫 C 實作就會水到渠成！</div></div>
 </section>
 <section class="slide slide-ccq" data-title="10 題測驗">
   <div class="slide-head">
@@ -873,7 +818,6 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
 </script>
 </div>
 </div>
-  <div class="sensei-tip" style="background:#fff;border-color:#0f172a;"><span class="cast-avatar" data-role="student" data-size="44" style="display:inline-flex;flex-shrink:0;"></span><div style="flex:1;"><strong><span class="cast-name" data-role="student">宇軒</span>：</strong>這題看起來有陷阱！我先點擊選項測測看自己有沒有真正搞懂！</div><span class="cast-avatar" data-role="ta" data-size="44" style="display:inline-flex;flex-shrink:0;"></span></div>
 </section>
   </main>
 
@@ -886,6 +830,5 @@ Term terms[MAX_TERMS]; <span class="hljs-comment">// 全域共享陣列，以 st
   </footer>
 
   <script src="../../assets/ds-manga.js"></script>
-  <script src="../../assets/ds-cast.js"></script>
 </body>
 </html>

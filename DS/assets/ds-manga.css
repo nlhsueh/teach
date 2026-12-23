@@ -100,7 +100,7 @@ html, body {
 
 /* Stage + Side < > Arrows */
 .deck-stage {
-  height: calc(100vh - 104px);
+  height: calc(100vh - 52px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +140,7 @@ html, body {
   width: 100%;
   max-width: 1180px;
   height: 100%;
-  max-height: calc(100vh - 124px);
+  max-height: calc(100vh - 72px);
   background: var(--paper);
   border: 2.5px solid var(--ink);
   border-radius: 14px;
@@ -2206,28 +2206,29 @@ body.dark-mode .tb-lang-btn { background: #312e81 !important; color: #e0e7ff !im
 body.dark-mode .ds-dot { border-color: #94a3b8; background: #334155; }
 body.dark-mode .ds-dot.is-visited { background: #10b981; }
 
+/* Clean Definition / Concept Callout Box (replaces roleplay bubble) */
+.panel.ds-callout {
+  padding: 13px 18px;
+  font-size: 1.03rem;
+  line-height: 1.66;
+  border-left: 5px solid #4f46e5;
+  display: block;
+}
+body.dark-mode .panel.ds-callout {
+  border-left-color: #818cf8;
+}
+
 /* Compact Embedded Mode (when loaded inside LMS iframe) */
 body.is-embedded .deck-topbar {
-  height: 36px;
-  padding: 0 10px;
-  border-bottom-width: 1.5px;
-}
-body.is-embedded .deck-topbar .topbar-left > a.tb-btn,
-body.is-embedded .deck-topbar .deck-title-pill,
-body.is-embedded .deck-topbar #dsDarkBtn,
-body.is-embedded .deck-topbar [data-open-cast] {
   display: none !important;
 }
-body.is-embedded .deck-topbar .tb-btn,
-body.is-embedded .deck-topbar .slide-counter {
-  padding: 2px 9px;
-  font-size: 0.76rem;
-  box-shadow: 1.5px 1.5px 0 #1e293b;
-}
 body.is-embedded .deck-stage {
-  height: calc(100vh - 64px);
+  height: calc(100vh - 28px);
   padding: 6px 10px;
   gap: 10px;
+}
+body.is-embedded .slide {
+  max-height: calc(100vh - 40px);
 }
 body.is-embedded .deck-bottombar {
   height: 28px;
