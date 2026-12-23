@@ -111,6 +111,210 @@ def get_sections_html(sections: dict[str, str], prefixes: list[str]) -> str:
     return "\n".join(chunks)
 
 
+def extract_html_slices(
+    unit_html: str,
+    ranges: list[tuple[str, str | None]],
+) -> str:
+    """Slice unit_html into video-specific subsections by matching heading text.
+    Each tuple is (start_substring, stop_substring_or_None).
+    If stop_substring is None, stops at the next heading of equal or higher level
+    (or end of unit_html / self-quiz section).
+    """
+    if not unit_html:
+        return ""
+    heading_re = re.compile(r"<h([2-4])[^>]*>(.*?)</h\1>", re.S)
+    matches = list(heading_re.finditer(unit_html))
+    if not matches:
+        return unit_html
+
+    def clean_h(raw: str) -> str:
+        return re.sub(r"<[^>]+>", "", raw).strip()
+
+    chunks = []
+    for start_kw, stop_kw in ranges:
+        start_idx = None
+        start_level = None
+        for i, m in enumerate(matches):
+            if start_kw in clean_h(m.group(2)):
+                start_idx = i
+                start_level = int(m.group(1))
+                break
+        if start_idx is None:
+            continue
+        start_pos = matches[start_idx].start()
+        end_pos = len(unit_html)
+        for j in range(start_idx + 1, len(matches)):
+            h_level = int(matches[j].group(1))
+            h_text = clean_h(matches[j].group(2))
+            if stop_kw is not None:
+                if stop_kw in h_text:
+                    end_pos = matches[j].start()
+                    break
+            else:
+                if h_level <= start_level or "自我測驗" in h_text:
+                    end_pos = matches[j].start()
+                    break
+        chunk = unit_html[start_pos:end_pos].strip()
+        if chunk:
+            chunks.append(chunk)
+    return "\n".join(chunks)
+
+
+def make_video_overview_html(title: str, bullets: list[str]) -> str:
+    items = "".join(f"<li>{b}</li>" for b in bullets)
+    return (
+        f"<h3>🎬 本支影片導覽：{title}</h3>"
+        f"<p>本支影片為單元重點導讀與操作示範，建議搭配上方影片與「💬 互動逐字稿」一起學習：</p>"
+        f"<ul>{items}</ul>"
+    )
+
+
+def attach_video_lectures(chapters: list[dict]) -> None:
+    """Attach video-specific lectureHtml to every video in multi-video units
+    so scrolling down under different videos shows only that video's matching section.
+    """
+    # Map video_id -> list of (start_heading_kw, stop_heading_kw_or_None)
+    slice_rules: dict[str, list[tuple[str, str | None]]] = {
+        # Ch 01
+        "py1-3-1_basic_tools": [("1.3.1 Python 版本演進與選擇", "1.3.3 初學者的兩條安裝路徑")],
+        "py1-3-2_idle": [("路徑二：在本機電腦安裝", None), ("1.3.4 Python 虛擬環境", None)],
+        "py1-3-3_google_colab": [("路徑一：線上開發環境", None)],
+        # Ch 02
+        "py2-1-1_program_structure": [("2.1 程式的基本架構", None)],
+        # Ch 03
+        "py3-1-1_if_else_elif": [("3.1 分支", None)],
+        "py3-2-1_while_loop": [("3.2.1 while 迴圈", None)],
+        "py3-2-2_for_loop": [("3.2.2 for", None)],
+        "py3-2-3_for_range": [("3.2.3 for range", None)],
+        "py3-2-4_break_continue": [("3.2.4 迴圈的中斷", None)],
+        "py3-3-1_hanxin": [("3.3.1 韓信點兵", None)],
+        "py3-3-2_turtle_draw": [("3.3.2 用 turtle 套件繪圖", "3.3.3 猜數字遊戲")],
+        "py3-3-3_guess_number": [("3.3.3 猜數字遊戲", None)],
+        # Ch 04
+        "py4-1-1_list_intro": [("List 集合物件", "資料的擷取")],
+        "py4-1-2_list_query": [("資料的擷取", "氣泡排序法")],
+        "py4-1-3_bubble_sort": [("氣泡排序法", None), ("json.loads()", None), ("split 與 join", None)],
+        "py4-2-1_tuple": [("Tuple集合物件", None)],
+        "py4-3-1_set": [("Set 集合物件", None)],
+        "py4-4-1_dictionary": [("Dict集合物件", None)],
+        "py4-5-1_ibike_data": [("應用 (台中 iBike)", None)],
+        # Ch 05
+        "py5-1-1_functions": [("模組化設計", None)],
+        "py5-2-1_parameters": [("進階參數的傳遞", None)],
+        "py5-3-1_lambda": [("Lambda 函式", None)],
+        "py5-5-1_hanoi": [("函式應用：河內塔程式設計", None)],
+        "py5-5-2_tic_tac_toe": [("函式應用：井字遊戲設計", None)],
+        "py5-6-1_video_download": [("套件", "應用")],
+        # Ch 06
+        "py6-1-1_pandas_intro": [("基礎 Pandas 介紹", "Pandas 實作")],
+        "py6-1-2_pandas_lab": [("Pandas 實作", None)],
+        "py6-2-1_missing_data": [("遺失資料之處理", "資料表合併")],
+        "py6-2-2_merge_tables": [("資料表合併", None)],
+        "py6-3-1_plotting": [("圖表繪製", None)],
+        "py6-4-1_youbike_part1": [("新北 YourBike 分析", "Youbike_station_scatter2")],
+        "py6-4-2_youbike_part2": [("Youbike_station_scatter2", "大專院校學生")],
+        "py6-4-3_college_part1": [("大專院校學生", "男女比例")],
+        "py6-4-4_college_part2": [("男女比例", None), ("每個縣市有多少大學", None)],
+        # Ch 07
+        "py7-1-1_oop_concepts": [("類別", "私有屬性")],
+        "py7-1-2_private_attr": [("私有屬性", "特性")],
+        "py7-1-3_property": [("特性", "再談類別變數")],
+        "py7-1-4_class_var": [("再談類別變數", None), ("動態屬性", None)],
+        "py7-2-1_dunder_methods": [("方法", None)],
+        "py7-2-2_inheritance": [("繼承", None)],
+    }
+
+    # Custom concise notes for weekly intro videos & demo-only videos without a dedicated legacy markdown section
+    custom_notes: dict[str, tuple[str, list[str]]] = {
+        "py1-4-1_anaconda": (
+            "Anaconda 的安裝與使用",
+            [
+                "了解 Anaconda 資料科學整合套件包，以及 Conda 環境管理的好處。",
+                "若不想在本機安裝大型軟體，也可直接使用 Google Colab 或本平台內建的線上 Python Lab。",
+            ],
+        ),
+        "py1-4-2_spyder": (
+            "Spyder 開發環境介紹",
+            [
+                "認識 Spyder 的程式碼編輯區、互動式 IPython Console 與變數檢視器（Variable Explorer）。",
+                "完整線上學習資源與實作指引請見本單元的「📖 單元講義與重點」。",
+            ],
+        ),
+        "py2-0-1_week2_intro": (
+            "第二週課程導覽",
+            [
+                "本週核心主題：IPO 程式基本架構、變數與資料型態、算術與字串運算、輸入輸出（f-string）、除錯與程式註解。",
+                "看完導覽後請接著觀看下一支影片「2-1-1 程式的基本結構」。",
+            ],
+        ),
+        "py3-0-1_week3_intro": (
+            "第三週課程導覽",
+            [
+                "本週核心主題：程式執行流程（循序、分支、迴圈）、if / elif / else 條件判斷、while 與 for 迴圈。",
+                "實戰案例預告：忙碌的小烏龜（Turtle）、韓信點兵與猜數字遊戲。",
+            ],
+        ),
+        "py4-0-1_week4_intro": (
+            "第四週課程導覽",
+            [
+                "本週核心主題：Python 四大集合物件 — List 串列、Tuple 元組、Set 集合與 Dictionary 字典。",
+                "實戰案例預告：氣泡排序法與台中 iBike 開放資料查詢分析。",
+            ],
+        ),
+        "py5-0-1_week5_intro": (
+            "第五週課程導覽",
+            [
+                "本週核心主題：模組化設計、函式宣告與參數傳遞、Lambda 匿名函式、例外處理（try / except）與套件應用。",
+                "實戰案例預告：河內塔遞迴、井字遊戲、股價查詢與電影推薦。",
+            ],
+        ),
+        "py6-0-1_week6_intro": (
+            "第六週課程導覽",
+            [
+                "本週核心主題：Pandas DataFrame 資料建立、篩選、排序、缺值處理、資料表合併（merge）與視覺化圖表。",
+                "實戰案例預告：新北 YouBike 站點分析與台灣大專院校學生統計。",
+            ],
+        ),
+        "py5-6-2_tw_stock": (
+            "套件應用：台灣股價查詢",
+            [
+                "示範如何安裝並使用第三方套件查詢台灣上市櫃股票即時與歷史價格資料。",
+                "本範例需連線外部股市 API，建議於本機 Python 或 Colab 實作；可切換至「💬 互動逐字稿」快速搜尋程式碼重點。",
+            ],
+        ),
+        "py5-6-3_line_stock": (
+            "套件應用：自動推播股價通知",
+            [
+                "示範結合股價查詢與即時通訊 Webhook 推播自動化通知的實務流程。",
+                "註：LINE Notify 服務已於 2025 年停用，現代實務建議改用 Discord Webhook 或 LINE Messaging API（詳見重拍補充單元）。",
+            ],
+        ),
+        "py5-7-1_movie_rec": (
+            "綜合實戰：電影推薦系統概念",
+            [
+                "示範如何運用函式、字典與資料相似度計算，實作簡易的電影推薦邏輯。",
+                "可搭配上方「💬 互動逐字稿」點擊任一句快速跳轉重看關鍵段落。",
+            ],
+        ),
+    }
+
+    for ch in chapters:
+        for u in ch.get("units", []):
+            vids = u.get("videos", [])
+            if len(vids) <= 1:
+                continue
+            unit_html = u.get("lectureHtml", "")
+            for v in vids:
+                vid_id = v["id"]
+                if vid_id in custom_notes:
+                    t, bullets = custom_notes[vid_id]
+                    v["lectureHtml"] = make_video_overview_html(t, bullets)
+                elif vid_id in slice_rules:
+                    sliced = extract_html_slices(unit_html, slice_rules[vid_id])
+                    if sliced:
+                        v["lectureHtml"] = sliced
+
+
 def build():
     yt_data = json.loads(YT_MAP_PATH.read_text(encoding="utf-8"))
     by_stem = {Path(v["filename"]).stem: v for v in yt_data["videos"]}
@@ -1154,6 +1358,9 @@ def build():
             ],
         },
     ]
+
+    # Attach video-specific lecture slices for multi-video units
+    attach_video_lectures(chapters)
 
     # Merge external curated OJ problems (Ch 02 - Ch 07) from data/oj_problems.json if present
     oj_json_path = ROOT / "data" / "oj_problems.json"

@@ -893,10 +893,20 @@
     const el = document.getElementById('videoSubContent');
     if (!el) return;
     if (state.videoSubTab === 'lecture') {
+      const v = getVideo();
+      const hasVideoSlice = !!(v && v.lectureHtml);
+      const htmlToRender = hasVideoSlice ? v.lectureHtml : (u.lectureHtml || '<p>本單元暫無額外講義內容。</p>');
+      const sliceBanner = hasVideoSlice
+        ? `<div class="video-lecture-banner">
+             <span>📖 目前僅顯示本影片對應講義段落（完整內容與自我測驗收錄於「單元講義與重點」）</span>
+             <button type="button" class="btn" data-jump-lecture="${u.id}">查看本單元完整講義 →</button>
+           </div>`
+        : '';
       el.innerHTML = `
-        ${renderUnitCastNotesHtml(u)}
+        ${hasVideoSlice ? '' : renderUnitCastNotesHtml(u)}
+        ${sliceBanner}
         <div class="lecture-card lecture-prose">
-          ${u.lectureHtml || '<p>本單元暫無額外講義內容。</p>'}
+          ${htmlToRender}
         </div>
       `;
       enhanceLectureProse(el, u.id);
@@ -3181,6 +3191,12 @@
     const jumpLab = e.target.closest('[data-jump-lab]');
     if (jumpLab) {
       navigateTo(state.chId, jumpLab.getAttribute('data-jump-lab'), 'lab', '');
+      return;
+    }
+
+    const jumpLecture = e.target.closest('[data-jump-lecture]');
+    if (jumpLecture) {
+      navigateTo(state.chId, jumpLecture.getAttribute('data-jump-lecture'), 'lecture', '');
       return;
     }
 

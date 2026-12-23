@@ -1614,6 +1614,20 @@ html.dark .unit-code.oj-code {
   font-size: 0.72rem;
   color: #94a3b8;
 }
+.video-lecture-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
 .code-status-tag {
   display: inline-flex;
   align-items: center;
