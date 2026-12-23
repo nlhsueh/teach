@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌐 現代網頁程式設計 · 互動學習平台 | nlh·teach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/course-lms.css?v=20261223a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <button type="button" class="icon-btn" id="btnToggleSidebar" title="展開／收合左側目錄">☰</button>
+      <a class="brand" href="./index.html" title="回 Web 課程首頁">🌐 現代網頁程式設計</a>
+    </div>
+
+    <nav class="chapter-tabs" id="chapterTabs" aria-label="章節導覽"></nav>
+
+    <div class="tb-right">
+      <button type="button" class="overall-pill" id="btnProgressOverview" title="點擊查看各章節學習進度（80% 即滿分）">
+        <span>📊</span>
+        <span id="overallPctText">總分 0 · 0%</span>
+        <span class="mini-bar"><span class="mini-bar-fill" id="overallBarFill" style="width:0%"></span></span>
+      </button>
+      <button type="button" class="icon-btn" id="btnTheme" title="切換淺色／深色模式">🌙</button>
+      <div id="cloudMount"></div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="節次目錄">
+      <div class="sb-header">
+        <div class="sb-ch-badge" id="sbChBadge">Ch 01</div>
+        <div class="sb-ch-title" id="sbChTitle">載入中...</div>
+        <div class="sb-progress-row">
+          <span id="sbProgressText">本章得分 0 分</span>
+          <span id="sbProgressPct">0%</span>
+        </div>
+        <div class="sb-bar">
+          <div class="sb-bar-fill" id="sbBarFill" style="width:0%"></div>
+          <span class="sb-bar-tick80" title="80% 滿分門檻"></span>
+        </div>
+        <div id="sbMetricsBox"></div>
+      </div>
+      <div class="sb-list" id="sbList"></div>
+    </aside>
+
+    <main class="workspace">
+      <div class="ws-topbar">
+        <div class="breadcrumb" id="wsBreadcrumb"></div>
+        <div class="ws-actions">
+          <button type="button" class="btn" id="btnPrev">← 上一個</button>
+          <button type="button" class="btn primary" id="btnNext">下一個 →</button>
+        </div>
+      </div>
+      <div class="ws-body" id="wsBody"></div>
+    </main>
+  </div>
+
+  <script src="./course-config.js?v=20261223a"></script>
+  <script src="../assets/firebase-sync.js?v=20261223k"></script>
+  <script src="./data/web_course_data.js?v=20261223a"></script>
+  <script src="../assets/course-lms.js?v=20261223a"></script>
+</body>
+</html>
