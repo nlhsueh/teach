@@ -1628,6 +1628,208 @@ html.dark .unit-code.oj-code {
   font-size: 0.84rem;
   color: var(--muted);
 }
+
+/* Sidebar sub-item for per-video 講義與互動 */
+.nav-item.nav-item-sub {
+  padding-left: 26px;
+  font-size: 0.8rem;
+  opacity: 0.94;
+}
+.nav-item.nav-item-sub .nav-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+}
+
+/* Lecture section header directly under video */
+.lecture-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+.lecture-section-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lecture-interact-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+}
+.lecture-interact-pill.done {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+html.dark .lecture-interact-pill.done {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+.code-mini-btn.done-mark {
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+.code-mini-btn.trace-btn {
+  background: #1e3a5f;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.code-mini-btn.trace-btn:hover {
+  background: #0369a1;
+}
+
+/* Step-by-step execution tracer UI */
+.trace-viewer {
+  font-family: 'Noto Sans TC', system-ui, sans-serif;
+  color: #e2e8f0;
+  white-space: normal;
+}
+.trace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #334155;
+}
+.trace-step-label {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+.trace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .trace-grid { grid-template-columns: 1fr; }
+}
+.trace-pane {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.trace-pane-head {
+  padding: 5px 10px;
+  background: #1e293b;
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #94a3b8;
+  border-bottom: 1px solid #334155;
+}
+.trace-code-lines {
+  padding: 6px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  max-height: 230px;
+  overflow: auto;
+}
+.trace-line {
+  display: flex;
+  gap: 8px;
+  padding: 1px 10px;
+  white-space: pre;
+}
+.trace-line.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  padding-left: 7px;
+  color: #ffffff;
+  font-weight: 700;
+}
+.trace-ln {
+  min-width: 24px;
+  text-align: right;
+  color: #64748b;
+  user-select: none;
+}
+.trace-line.active .trace-ln { color: #38bdf8; }
+.trace-vars-wrap {
+  max-height: 230px;
+  overflow: auto;
+  padding: 6px 8px;
+}
+.trace-vars-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+}
+.trace-vars-table th,
+.trace-vars-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid #1e293b;
+  vertical-align: top;
+  word-break: break-word;
+}
+.trace-vars-table th { color: #94a3b8; font-family: 'Noto Sans TC', sans-serif; font-size: 0.72rem; }
+.trace-vars-table tr.var-new { background: rgba(16, 185, 129, 0.16); }
+.trace-vars-table tr.var-changed { background: rgba(245, 158, 11, 0.18); }
+.trace-var-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+.trace-var-badge.new { background: #059669; color: #fff; }
+.trace-var-badge.changed { background: #d97706; color: #fff; }
+.trace-stdout-box {
+  margin-top: 8px;
+  padding: 7px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  color: #a7f3d0;
+  white-space: pre-wrap;
+}
+.trace-empty {
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+/* Fused inline Lab card inside lecture */
+.fused-lab-card {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 2px solid var(--accent-border, #99f6e4);
+  box-shadow: var(--shadow-sm);
+}
+.fused-lab-card .lab-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
 .code-status-tag {
   display: inline-flex;
   align-items: center;

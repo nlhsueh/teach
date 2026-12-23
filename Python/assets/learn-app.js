@@ -83,15 +83,16 @@
       const raw = localStorage.getItem(getStoreKey());
       const parsed = raw ? JSON.parse(raw) : {};
       return {
-        videos: parsed.videos || {},     // { [videoId]: { done: bool, pct: number, lastSec: number } }
-        lectures: parsed.lectures || {}, // { [unitId]: true }
-        labs: parsed.labs || {},         // { [unitId]: true }
-        oj: parsed.oj || {},             // { [problemId]: { done, bestScore, lastScore, verdict, code, attempts, submittedAt } }
-        quizzes: parsed.quizzes || {},   // { [unitId_qIdx]: { solved: true, selected: [...] } }
-        lastLoc: parsed.lastLoc || null, // { chId, unitId, itemType, videoId, ojId }
+        videos: parsed.videos || {},             // { [videoId]: { done: bool, pct: number, lastSec: number } }
+        lectures: parsed.lectures || {},         // { [scopeKey]: true }
+        interactions: parsed.interactions || {}, // { [scopeKey]: { [itemKey]: true } }
+        labs: parsed.labs || {},                 // { [unitId]: true }
+        oj: parsed.oj || {},                     // { [problemId]: { done, bestScore, lastScore, verdict, code, attempts, submittedAt } }
+        quizzes: parsed.quizzes || {},           // { [unitId_qIdx]: { solved: true, selected: [...] } }
+        lastLoc: parsed.lastLoc || null,         // { chId, unitId, itemType, videoId, ojId }
       };
     } catch {
-      return { videos: {}, lectures: {}, labs: {}, oj: {}, quizzes: {}, lastLoc: null };
+      return { videos: {}, lectures: {}, interactions: {}, labs: {}, oj: {}, quizzes: {}, lastLoc: null };
     }
   }
   function saveProgress() {
@@ -142,33 +143,125 @@
       try { localStorage.setItem(getStoreKey(), JSON.stringify(progress)); } catch {}
     }
   }
-  function isLectureDone(unitId) { return !!progress.lectures[unitId]; }
+  const _interactiveCountCache = new Map();
+
+  function countRunnableCodeBlocksInHtml(html) {
+    if (!html) return 0;
+    if (_interactiveCountCache.has(html)) return _interactiveCountCache.get(html);
+    let count = 0;
+    const re = /<pre><code(?:\s+class="([^"]*)")?>([\s\S]*?)<\/code><\/pre>/g;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const cls = m[1] || '';
+      const raw = m[2]
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+      if (classifyCodeBlock(cls, raw).runnable) count++;
+    }
+    _interactiveCountCache.set(html, count);
+    return count;
+  }
+
+  function getLectureInteractiveState(scopeKey, html, lab) {
+    const codeCount = countRunnableCodeBlocksInHtml(html);
+    const total = codeCount + (lab ? 1 : 0);
+    const doneMap = (progress.interactions && progress.interactions[scopeKey]) || {};
+    let done = 0;
+    for (let i = 0; i < codeCount; i++) {
+      if (doneMap['code_' + i]) done++;
+    }
+    if (lab && (doneMap.lab || progress.labs[scopeKey])) done++;
+    const isDone = total > 0 ? (done >= total) : !!progress.lectures[scopeKey];
+    return { done, total, isDone };
+  }
+
+  function markLectureInteractionDone(scopeKey, itemKey, unitIdForLab) {
+    if (!scopeKey) return;
+    if (!progress.interactions) progress.interactions = {};
+    if (!progress.interactions[scopeKey]) progress.interactions[scopeKey] = {};
+    progress.interactions[scopeKey][itemKey] = true;
+    if (itemKey === 'lab' && unitIdForLab) {
+      progress.labs[unitIdForLab] = true;
+    }
+    // Check if all interactive items in this scope are now complete
+    const ch = getChapter();
+    const u = ch.units.find((x) => x.id === state.unitId) || getUnit();
+    let html = u.lectureHtml || '';
+    let lab = u.lab || null;
+    if (u.videos && u.videos.length > 0) {
+      const v = u.videos.find((x) => x.id === scopeKey);
+      if (v) {
+        html = v.lectureHtml || u.lectureHtml || '';
+        lab = v.lab || null;
+      }
+    }
+    const st = getLectureInteractiveState(scopeKey, html, lab);
+    if (st.isDone) {
+      progress.lectures[scopeKey] = true;
+    }
+    saveProgress();
+    renderTopbar();
+    renderSidebar();
+    updateLectureHeaderPill(scopeKey, html, lab);
+  }
+
+  function updateLectureHeaderPill(scopeKey, html, lab) {
+    const pill = document.getElementById('lectureInteractPill');
+    if (!pill) return;
+    const st = getLectureInteractiveState(scopeKey, html, lab);
+    pill.className = `lecture-interact-pill ${st.isDone ? 'done' : ''}`;
+    if (st.total > 0) {
+      pill.textContent = st.isDone
+        ? `✅ 講義與互動已完成（${st.done}/${st.total}）`
+        : `⚡ 互動進度 ${st.done}/${st.total}（點擊下方「▶ 原地執行」或「👣 逐步追蹤」即可計入完成）`;
+    } else {
+      pill.textContent = st.isDone ? '✅ 本節講義已閱讀' : '📖 閱讀本節講義重點';
+    }
+  }
+
+  function isLectureDone(scopeKey) { return !!progress.lectures[scopeKey]; }
   function isLabDone(unitId) { return !!progress.labs[unitId]; }
   function getOjRecord(pid) { return (progress.oj && progress.oj[pid]) || null; }
   function isOjDone(pid) { return !!(progress.oj && progress.oj[pid] && progress.oj[pid].done); }
 
   function getUnitStats(unit) {
     const vids = unit.videos || [];
-    let total = vids.length + 1 + (unit.lab ? 1 : 0); // videos + lecture + optional lab
+    if (vids.length === 0) {
+      const st = getLectureInteractiveState(unit.id, unit.lectureHtml || '', unit.lab || null);
+      const done = st.isDone ? 1 : 0;
+      return { done, total: 1, pct: done * 100 };
+    }
+    // Each video contributes 2 items: the video itself + its paired 講義與互動
+    let total = vids.length * 2;
     let done = 0;
-    vids.forEach((v) => { if (isVideoDone(v.id)) done++; });
-    if (isLectureDone(unit.id)) done++;
-    if (unit.lab && isLabDone(unit.id)) done++;
+    vids.forEach((v) => {
+      if (isVideoDone(v.id)) done++;
+      const lst = getLectureInteractiveState(v.id, v.lectureHtml || unit.lectureHtml || '', v.lab || null);
+      if (lst.isDone) done++;
+    });
     return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
   }
 
   function getChapterStats(ch) {
-    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, labsDone = 0, labsTotal = 0, ojDone = 0, ojTotal = 0;
+    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, lectDone = 0, lectTotal = 0, ojDone = 0, ojTotal = 0;
     ch.units.forEach((u) => {
       const vids = u.videos || [];
       const s = getUnitStats(u);
       total += s.total;
       done += s.done;
-      vidsTotal += vids.length;
-      vids.forEach((v) => { if (isVideoDone(v.id)) vidsDone++; });
-      if (u.lab) {
-        labsTotal++;
-        if (isLabDone(u.id)) labsDone++;
+      if (vids.length === 0) {
+        lectTotal++;
+        if (getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null).isDone) lectDone++;
+      } else {
+        vidsTotal += vids.length;
+        lectTotal += vids.length;
+        vids.forEach((v) => {
+          if (isVideoDone(v.id)) vidsDone++;
+          if (getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null).isDone) lectDone++;
+        });
       }
     });
     (ch.ojProblems || []).forEach((p) => {
@@ -183,7 +276,8 @@
       done, total,
       pct: total ? Math.round((done / total) * 100) : 0,
       vidsDone, vidsTotal,
-      labsDone, labsTotal,
+      labsDone: lectDone, labsTotal: lectTotal,
+      lectDone, lectTotal,
       ojDone, ojTotal,
     };
   }
@@ -203,12 +297,13 @@
     const list = [];
     DATA.chapters.forEach((ch) => {
       ch.units.forEach((u) => {
-        (u.videos || []).forEach((v) => {
-          list.push({ chId: ch.id, unitId: u.id, itemType: 'video', videoId: v.id, ojId: '' });
-        });
-        list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', ojId: '' });
-        if (u.lab) {
-          list.push({ chId: ch.id, unitId: u.id, itemType: 'lab', videoId: '', ojId: '' });
+        const vids = u.videos || [];
+        if (vids.length > 0) {
+          vids.forEach((v) => {
+            list.push({ chId: ch.id, unitId: u.id, itemType: 'video', videoId: v.id, ojId: '' });
+          });
+        } else {
+          list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', ojId: '' });
         }
       });
       (ch.ojProblems || []).forEach((p) => {
@@ -225,13 +320,14 @@
 
   function getCurrentFlatIndex(items) {
     const list = items || getAccessibleFlatItems();
+    const normType = state.itemType === 'vlecture' ? 'video' : state.itemType;
     return list.findIndex(
       (it) =>
         it.chId === state.chId &&
-        it.itemType === state.itemType &&
-        (state.itemType === 'oj'
+        it.itemType === normType &&
+        (normType === 'oj'
           ? it.ojId === state.ojId
-          : it.unitId === state.unitId && (state.itemType !== 'video' || it.videoId === state.videoId))
+          : it.unitId === state.unitId && (normType !== 'video' || it.videoId === state.videoId))
     );
   }
 
@@ -285,7 +381,7 @@
       parts = [state.chId, 'oj', state.ojId];
     } else {
       parts = [state.chId, state.unitId, state.itemType];
-      if (state.itemType === 'video' && state.videoId) parts.push(state.videoId);
+      if ((state.itemType === 'video' || state.itemType === 'vlecture') && state.videoId) parts.push(state.videoId);
     }
     const nextHash = '#' + parts.join('/');
     if (window.location.hash !== nextHash) {
@@ -317,11 +413,8 @@
           state.ojId = '';
           state.openUnits.clear();
           state.openUnits.add(u.id);
-          if (last.itemType === 'lecture' || (last.itemType === 'lab' && u.lab)) {
-            state.itemType = last.itemType;
-            state.videoId = '';
-          } else if (u.videos && u.videos.length > 0) {
-            state.itemType = 'video';
+          if (u.videos && u.videos.length > 0) {
+            state.itemType = last.itemType === 'vlecture' ? 'vlecture' : 'video';
             const v = u.videos.find((x) => x.id === last.videoId) || u.videos[0];
             state.videoId = v ? v.id : '';
           } else {
@@ -364,11 +457,8 @@
     state.ojId = '';
     state.openUnits.clear();
     state.openUnits.add(u.id);
-    if (seg3 === 'lecture' || (seg3 === 'lab' && u.lab)) {
-      state.itemType = seg3;
-      state.videoId = '';
-    } else if (u.videos && u.videos.length > 0) {
-      state.itemType = 'video';
+    if (u.videos && u.videos.length > 0) {
+      state.itemType = seg3 === 'vlecture' ? 'vlecture' : 'video';
       const v = u.videos.find((x) => x.id === seg4) || u.videos[0];
       state.videoId = v ? v.id : '';
     } else {
@@ -470,7 +560,7 @@
     document.getElementById('sbChBadge').textContent = `${ch.num} · ${ch.units.length} 單元${st.ojTotal ? ` · ${st.ojTotal} 作業` : ''}`;
     document.getElementById('sbChTitle').textContent = ch.title;
     document.getElementById('sbProgressText').textContent =
-      `影片 ${st.vidsDone}/${st.vidsTotal} · Lab ${st.labsDone}/${st.labsTotal}${st.ojTotal ? ` · 作業 ${st.ojDone}/${st.ojTotal}` : ''}`;
+      `影片 ${st.vidsDone}/${st.vidsTotal} · 講義互動 ${st.lectDone}/${st.lectTotal}${st.ojTotal ? ` · 作業 ${st.ojDone}/${st.ojTotal}` : ''}`;
     document.getElementById('sbProgressPct').textContent = `${st.pct}%`;
     document.getElementById('sbBarFill').style.width = `${st.pct}%`;
 
@@ -478,36 +568,53 @@
     const unitGroupsHtml = ch.units.map((u) => {
       const ust = getUnitStats(u);
       const isOpen = state.openUnits.has(u.id);
-      const vidRows = u.videos.map((v) => {
-        const active = state.itemType === 'video' && state.unitId === u.id && state.videoId === v.id;
-        const done = isVideoDone(v.id);
-        const pct = getVideoPct(v.id);
-        const icon = done ? '✅' : pct > 0 ? '◐' : '○';
-        return `
-          <button type="button" class="nav-item ${active ? 'active' : ''}"
-            data-nav="video" data-unit="${u.id}" data-vid="${v.id}" title="${escapeHtml(v.title)}">
-            <span class="nav-status">${icon}</span>
-            <span class="nav-type">🎬</span>
-            <span class="nav-label">${escapeHtml(v.title)}</span>
-            <span class="nav-meta">${v.durationLabel}</span>
+      let itemsHtml = '';
+      if (u.videos && u.videos.length > 0) {
+        itemsHtml = u.videos.map((v) => {
+          const vidActive = state.itemType === 'video' && state.unitId === u.id && state.videoId === v.id;
+          const vDone = isVideoDone(v.id);
+          const vPct = getVideoPct(v.id);
+          const vIcon = vDone ? '✅' : vPct > 0 ? '◐' : '○';
+
+          const vLecHtml = v.lectureHtml || u.lectureHtml || '';
+          const vLab = v.lab || null;
+          const lst = getLectureInteractiveState(v.id, vLecHtml, vLab);
+          const lecActive = state.itemType === 'vlecture' && state.unitId === u.id && state.videoId === v.id;
+          const lIcon = lst.isDone ? '✅' : (lst.done > 0 ? '◐' : '○');
+          const lMeta = lst.total > 0 ? `${lst.done}/${lst.total}` : (lst.isDone ? '已讀' : '講義');
+
+          return `
+            <button type="button" class="nav-item ${vidActive ? 'active' : ''}"
+              data-nav="video" data-unit="${u.id}" data-vid="${v.id}" title="${escapeHtml(v.title)}">
+              <span class="nav-status">${vIcon}</span>
+              <span class="nav-type">🎬</span>
+              <span class="nav-label">${escapeHtml(v.title)}</span>
+              <span class="nav-meta">${v.durationLabel}</span>
+            </button>
+            <button type="button" class="nav-item nav-item-sub ${lecActive ? 'active' : ''}"
+              data-nav="vlecture" data-unit="${u.id}" data-vid="${v.id}" title="講義與互動：${escapeHtml(v.title)}">
+              <span class="nav-status">${lIcon}</span>
+              <span class="nav-type">📖</span>
+              <span class="nav-label">講義與互動</span>
+              <span class="nav-meta">${lMeta}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        const lecActive = state.itemType === 'lecture' && state.unitId === u.id;
+        const lst = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null);
+        const lIcon = lst.isDone ? '✅' : (lst.done > 0 ? '◐' : '○');
+        const lMeta = lst.total > 0 ? `${lst.done}/${lst.total}` : (lst.isDone ? '已讀' : '講義');
+        itemsHtml = `
+          <button type="button" class="nav-item ${lecActive ? 'active' : ''}"
+            data-nav="lecture" data-unit="${u.id}">
+            <span class="nav-status">${lIcon}</span>
+            <span class="nav-type">📖</span>
+            <span class="nav-label">${escapeHtml(u.lectureLabel || '講義與互動')}</span>
+            <span class="nav-meta">${lMeta}</span>
           </button>
         `;
-      }).join('');
-
-      const lecActive = state.itemType === 'lecture' && state.unitId === u.id;
-      const lecIcon = isLectureDone(u.id) ? '✅' : '○';
-      const labActive = state.itemType === 'lab' && state.unitId === u.id;
-      const labIcon = isLabDone(u.id) ? '✅' : '○';
-      const labRow = u.lab
-        ? `
-            <button type="button" class="nav-item ${labActive ? 'active' : ''}"
-              data-nav="lab" data-unit="${u.id}">
-              <span class="nav-status">${labIcon}</span>
-              <span class="nav-type">🧪</span>
-              <span class="nav-label">${escapeHtml(u.lab.title)}</span>
-              <span class="nav-meta">Lab</span>
-            </button>`
-        : '';
+      }
 
       return `
         <div class="unit-group ${isOpen ? 'open' : ''}" data-unit-group="${u.id}">
@@ -521,15 +628,7 @@
             </span>
           </button>
           <div class="unit-items">
-            ${vidRows}
-            <button type="button" class="nav-item ${lecActive ? 'active' : ''}"
-              data-nav="lecture" data-unit="${u.id}">
-              <span class="nav-status">${lecIcon}</span>
-              <span class="nav-type">📖</span>
-              <span class="nav-label">${escapeHtml(u.lectureLabel || '單元講義與重點')}</span>
-              <span class="nav-meta">講義</span>
-            </button>
-            ${labRow}
+            ${itemsHtml}
           </div>
         </div>
       `;
@@ -612,20 +711,19 @@
     let itemTitle = '';
     let isDone = false;
 
-    if (state.itemType === 'video') {
+    if (state.itemType === 'video' || state.itemType === 'vlecture') {
       const v = getVideo();
-      itemTitle = `🎬 ${v.title}`;
-      isDone = isVideoDone(v.id);
+      itemTitle = state.itemType === 'vlecture' ? `📖 講義與互動 · ${v.title}` : `🎬 ${v.title}`;
+      isDone = state.itemType === 'vlecture'
+        ? getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null).isDone
+        : isVideoDone(v.id);
     } else if (state.itemType === 'lecture') {
-      itemTitle = `📖 ${u.code} 單元講義`;
-      isDone = isLectureDone(u.id);
-    } else if (state.itemType === 'oj') {
+      itemTitle = `📖 ${u.code} ${u.lectureLabel || '講義與互動'}`;
+      isDone = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null).isDone;
+    } else {
       const p = getOjProblem();
       itemTitle = `📝 ${p.code} ${p.title}`;
       isDone = isOjDone(p.id);
-    } else {
-      itemTitle = `🧪 ${u.lab.title}`;
-      isDone = isLabDone(u.id);
     }
 
     if (state.itemType === 'oj') {
@@ -659,14 +757,12 @@
     const bodyEl = document.getElementById('wsBody');
     bodyEl.scrollTop = 0;
 
-    if (state.itemType === 'video') {
-      renderVideoView(bodyEl, u, getVideo());
+    if (state.itemType === 'video' || state.itemType === 'vlecture') {
+      renderVideoView(bodyEl, u, getVideo(), state.itemType === 'vlecture');
     } else if (state.itemType === 'lecture') {
       renderLectureView(bodyEl, u);
-    } else if (state.itemType === 'oj') {
-      renderOjView(bodyEl, getOjProblem());
     } else {
-      renderLabView(bodyEl, u);
+      renderOjView(bodyEl, getOjProblem());
     }
   }
 
@@ -693,8 +789,8 @@
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
-  // ----- Video View -----
-  function renderVideoView(container, u, v) {
+  // ----- Video View (Unified Video + Matching Lecture + Fused Lab) -----
+  function renderVideoView(container, u, v, scrollToLecture) {
     const isPlaceholder = !!(v.placeholder || !v.youtubeId);
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
@@ -703,18 +799,25 @@
       return `<button type="button" class="speed-btn ${state.playbackRate === sp ? 'active' : ''}" data-set-speed="${sp}">${label}</button>`;
     }).join('');
 
-    if (!u.lab && state.videoSubTab === 'lab-preview') {
-      state.videoSubTab = 'lecture';
-    }
-    if (isPlaceholder && state.videoSubTab === 'transcript') {
-      state.videoSubTab = 'lecture';
-    }
-    const labJumpBtnHtml = u.lab
-      ? `<button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab</button>`
-      : '';
-    const labPreviewTabHtml = u.lab
-      ? `<button type="button" class="sub-tab ${state.videoSubTab === 'lab-preview' ? 'active' : ''}" data-subtab="lab-preview">🧪 本單元 Lab 任務預覽</button>`
-      : '';
+    const lecHtml = v.lectureHtml || u.lectureHtml || '<p>本節暫無額外講義內容。</p>';
+    const fusedLab = v.lab || null;
+    const lst = getLectureInteractiveState(v.id, lecHtml, fusedLab);
+    const pillText = lst.total > 0
+      ? (lst.isDone
+          ? `✅ 講義與互動已完成（${lst.done}/${lst.total}）`
+          : `⚡ 互動進度 ${lst.done}/${lst.total}（點擊下方「▶ 原地執行」或「👣 逐步追蹤」即可計入完成）`)
+      : (lst.isDone ? '✅ 本節講義已閱讀' : '📖 閱讀本節講義重點');
+
+    const lectureSectionHtml = `
+      <div id="lectureAnchor" class="lecture-section-head">
+        <div class="lecture-section-title">📖 講義與互動</div>
+        <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
+      </div>
+      <div class="lecture-card lecture-prose" id="videoLectureWrap">
+        ${lecHtml}
+      </div>
+      ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
+    `;
 
     if (isPlaceholder) {
       container.innerHTML = `
@@ -724,10 +827,9 @@
               <div style="margin-bottom:2px;">${renderCastAvatar('prof', 60)}</div>
               <div class="vp-badge">🎬 薛教授 · 影片重拍製作中</div>
               <h3>${escapeHtml(v.title)}</h3>
-              <p>${escapeHtml(v.placeholderNote || '老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個單元繼續學習！')}</p>
+              <p>${escapeHtml(v.placeholderNote || '老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義並完成互動練習！')}</p>
               <div class="vp-actions">
                 <button type="button" class="btn primary" id="btnPlaceholderNext">前往下一個項目 →</button>
-                ${labJumpBtnHtml}
               </div>
             </div>
           </div>
@@ -735,225 +837,158 @@
           <div class="video-meta-bar">
             <div>
               <div class="video-title">${escapeHtml(v.title)}</div>
-              <div class="video-sub">狀態：重拍籌備中（佔位） · 可先閱讀下方講義或點擊右上角狀態切換</div>
+              <div class="video-sub">狀態：重拍籌備中（佔位） · 請直接閱讀下方講義與互動內容</div>
             </div>
           </div>
 
-          <div class="sub-tabs">
-            <button type="button" class="sub-tab ${state.videoSubTab === 'lecture' ? 'active' : ''}" data-subtab="lecture">📖 配合講義重點</button>
-            ${labPreviewTabHtml}
-          </div>
-
-          <div id="videoSubContent"></div>
+          ${lectureSectionHtml}
         </div>
       `;
       const nextBtn = document.getElementById('btnPlaceholderNext');
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
           const next = getNextAccessibleItem();
-          if (next) {
-            navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
-          }
-        });
-      }
-      renderVideoSubContent(u);
-      return;
-    }
-
-    const ch = getChapter();
-    const resumeSec = getVideoResumeSec(v);
-    const coverStatusHtml = done
-      ? '<span class="vc-pill done">✅ 已完成觀看</span>'
-      : pct > 0
-      ? `<span class="vc-pill partial">◐ 已觀看 ${pct}%</span>`
-      : '';
-    const resumePillHtml = resumeSec > 0
-      ? `<span class="vc-pill resume">⏯️ 上次看到 ${fmtSec(resumeSec)}</span>`
-      : '';
-    const playLabel = resumeSec > 0
-      ? `從 ${fmtSec(resumeSec)} 繼續播放`
-      : '點擊開始播放教學影片';
-    const restartBtnHtml = resumeSec > 0
-      ? `<span role="button" tabindex="0" class="vc-restart-link" id="btnCoverRestart">↺ 從頭觀看</span>`
-      : '';
-
-    container.innerHTML = `
-      <div class="ws-container">
-        <div class="video-stage">
-          <div id="ytPlayerMount"></div>
-          <button type="button" class="video-cover" id="videoCoverBtn" aria-label="播放影片：${escapeHtml(v.title)}">
-            <div class="vc-top">
-              <span class="vc-pill accent">${escapeHtml(ch.num)} · 單元 ${escapeHtml(u.code)}</span>
-              <span class="vc-pill">⏱️ ${escapeHtml(v.durationLabel)}</span>
-              ${resumePillHtml}
-              ${coverStatusHtml}
-            </div>
-            <div class="vc-title">${escapeHtml(v.title)}</div>
-            <div class="vc-sub">${escapeHtml(u.title)}</div>
-            <div class="vc-play-btn">
-              <span class="vc-play-tri">▶</span>
-              <span>${playLabel}</span>
-            </div>
-            ${restartBtnHtml}
-            <div class="vc-footer">🐍 Python 與資料科學入門 · 繁體中文即時同步字幕</div>
-          </button>
-        </div>
-
-        <div id="liveSubtitleBar" class="subtitle-bar idle ${state.ccEnabled ? '' : 'hidden'}">
-          💬 播放影片後將在此即時同步顯示繁體中文字幕
-        </div>
-
-        <div class="video-controls-row">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="speed-group" role="group" aria-label="播放速度">
-              <span class="speed-label">⏩ 速度</span>
-              ${speedBtns}
-            </div>
-            <button type="button" class="cc-toggle-btn ${state.ccEnabled ? 'on' : ''}" id="btnToggleCC">
-              ${state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關'}
-            </button>
-            <button type="button" class="cc-toggle-btn ${state.skipIntro ? 'on' : ''}" id="btnToggleSkipIntro" title="自動略過每支影片前 8 秒片頭動畫">
-              ${state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關'}
-            </button>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${labJumpBtnHtml}
-          </div>
-        </div>
-
-        <div class="video-meta-bar">
-          <div>
-            <div class="video-title">${escapeHtml(v.title)}</div>
-            <div class="video-sub">片長 ${v.durationLabel} · 觀看達 80% 自動標記完成（目前紀錄：<span id="vidPctLabel">${done ? '100%' : pct + '%'}</span>）</div>
-          </div>
-        </div>
-
-        <div class="sub-tabs">
-          <button type="button" class="sub-tab ${state.videoSubTab === 'lecture' ? 'active' : ''}" data-subtab="lecture">📖 配合講義重點</button>
-          <button type="button" class="sub-tab ${state.videoSubTab === 'transcript' ? 'active' : ''}" data-subtab="transcript">💬 互動逐字稿（點句跳轉）</button>
-          ${labPreviewTabHtml}
-        </div>
-
-        <div id="videoSubContent"></div>
-      </div>
-    `;
-
-    const coverBtn = document.getElementById('videoCoverBtn');
-    const restartBtn = document.getElementById('btnCoverRestart');
-    if (restartBtn && coverBtn) {
-      restartBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        saveVideoTime(v, 0, v.duration || 0);
-        coverBtn.remove();
-        mountYouTubePlayer(v, { autoplay: true, startSec: state.skipIntro ? INTRO_SKIP_SEC : 0 });
-      });
-    }
-    if (coverBtn) {
-      coverBtn.addEventListener('click', () => {
-        coverBtn.remove();
-        const startAt = resumeSec > 0 ? resumeSec : undefined;
-        mountYouTubePlayer(v, { autoplay: true, startSec: startAt });
-      });
-    }
-
-    document.getElementById('btnToggleCC').addEventListener('click', () => {
-      state.ccEnabled = !state.ccEnabled;
-      localStorage.setItem('nlh_py_cc_enabled', state.ccEnabled ? '1' : '0');
-      const bar = document.getElementById('liveSubtitleBar');
-      const btn = document.getElementById('btnToggleCC');
-      bar.classList.toggle('hidden', !state.ccEnabled);
-      btn.classList.toggle('on', state.ccEnabled);
-      btn.textContent = state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關';
-    });
-
-    document.getElementById('btnToggleSkipIntro').addEventListener('click', () => {
-      state.skipIntro = !state.skipIntro;
-      localStorage.setItem('nlh_py_skip_intro', state.skipIntro ? '1' : '0');
-      const btn = document.getElementById('btnToggleSkipIntro');
-      btn.classList.toggle('on', state.skipIntro);
-      btn.textContent = state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關';
-      if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
-        const cur = ytPlayer.getCurrentTime() || 0;
-        if (state.skipIntro && cur < INTRO_SKIP_SEC) {
-          ytPlayer.seekTo(INTRO_SKIP_SEC, true);
-        }
-      }
-    });
-
-    loadChapterSubtitles(state.chId).then(() => {
-      if (state.itemType === 'video' && state.videoId === v.id) {
-        if (state.videoSubTab === 'transcript') renderVideoSubContent(u);
-      }
-    });
-
-    renderVideoSubContent(u);
-  }
-
-  function renderVideoSubContent(u) {
-    const el = document.getElementById('videoSubContent');
-    if (!el) return;
-    if (state.videoSubTab === 'lecture') {
-      const v = getVideo();
-      const hasVideoSlice = !!(v && v.lectureHtml);
-      const htmlToRender = hasVideoSlice ? v.lectureHtml : (u.lectureHtml || '<p>本單元暫無額外講義內容。</p>');
-      const sliceBanner = hasVideoSlice
-        ? `<div class="video-lecture-banner">
-             <span>📖 目前僅顯示本影片對應講義段落（完整內容與自我測驗收錄於「單元講義與重點」）</span>
-             <button type="button" class="btn" data-jump-lecture="${u.id}">查看本單元完整講義 →</button>
-           </div>`
-        : '';
-      el.innerHTML = `
-        ${hasVideoSlice ? '' : renderUnitCastNotesHtml(u)}
-        ${sliceBanner}
-        <div class="lecture-card lecture-prose">
-          ${htmlToRender}
-        </div>
-      `;
-      enhanceLectureProse(el, u.id);
-    } else if (state.videoSubTab === 'transcript') {
-      const v = getVideo();
-      const cues = getVideoCues(v.id);
-      const q = (state.transcriptQuery || '').trim().toLowerCase();
-      const filtered = q ? cues.filter((c) => c[2].toLowerCase().includes(q)) : cues;
-      el.innerHTML = `
-        <div class="lecture-card">
-          <div class="transcript-toolbar">
-            <input type="search" id="transcriptSearchInput" class="transcript-search"
-              placeholder="🔍 搜尋本影片字幕關鍵字（點任一句直接跳轉播放）..." value="${escapeHtml(state.transcriptQuery)}">
-            <span style="font-size:0.8rem;color:var(--subtle);font-weight:700;">共 ${filtered.length} 句</span>
-          </div>
-          <div class="transcript-list" id="transcriptList">
-            ${
-              filtered.length
-                ? filtered.map((c, idx) => `
-                    <button type="button" class="cue-row" data-seek="${c[0]}" data-cue-start="${c[0]}" data-cue-end="${c[1]}">
-                      <span class="cue-time">${fmtSec(c[0])}</span>
-                      <span>${escapeHtml(c[2])}</span>
-                    </button>
-                  `).join('')
-                : `<div style="padding:18px;text-align:center;color:var(--subtle);font-size:0.88rem;">${cues.length ? '找不到符合的字幕片段' : '字幕載入中...'}</div>`
-            }
-          </div>
-        </div>
-      `;
-      const input = document.getElementById('transcriptSearchInput');
-      if (input) {
-        input.addEventListener('input', (ev) => {
-          state.transcriptQuery = ev.target.value;
-          renderVideoSubContent(u);
-          const nextIn = document.getElementById('transcriptSearchInput');
-          if (nextIn) { nextIn.focus(); nextIn.setSelectionRange(nextIn.value.length, nextIn.value.length); }
+          if (next) navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
         });
       }
     } else {
-      el.innerHTML = `
-        <div class="lecture-card">
-          <div class="lab-badge">🧪 線上 Python Lab</div>
-          <h3 style="margin-bottom:8px;">${escapeHtml(u.lab.title)}</h3>
-          <p style="color:var(--muted);margin-bottom:14px;">${escapeHtml(u.lab.goal)}</p>
-          <button type="button" class="btn primary" data-jump-lab="${u.id}">🚀 立即開啟線上 Python 實作環境</button>
+      const ch = getChapter();
+      const resumeSec = getVideoResumeSec(v);
+      const coverStatusHtml = done
+        ? '<span class="vc-pill done">✅ 已完成觀看</span>'
+        : pct > 0
+        ? `<span class="vc-pill partial">◐ 已觀看 ${pct}%</span>`
+        : '';
+      const resumePillHtml = resumeSec > 0
+        ? `<span class="vc-pill resume">⏯️ 上次看到 ${fmtSec(resumeSec)}</span>`
+        : '';
+      const playLabel = resumeSec > 0
+        ? `從 ${fmtSec(resumeSec)} 繼續播放`
+        : '點擊開始播放教學影片';
+      const restartBtnHtml = resumeSec > 0
+        ? `<span role="button" tabindex="0" class="vc-restart-link" id="btnCoverRestart">↺ 從頭觀看</span>`
+        : '';
+
+      container.innerHTML = `
+        <div class="ws-container">
+          <div class="video-stage">
+            <div id="ytPlayerMount"></div>
+            <button type="button" class="video-cover" id="videoCoverBtn" aria-label="播放影片：${escapeHtml(v.title)}">
+              <div class="vc-top">
+                <span class="vc-pill accent">${escapeHtml(ch.num)} · 單元 ${escapeHtml(u.code)}</span>
+                <span class="vc-pill">⏱️ ${escapeHtml(v.durationLabel)}</span>
+                ${resumePillHtml}
+                ${coverStatusHtml}
+              </div>
+              <div class="vc-title">${escapeHtml(v.title)}</div>
+              <div class="vc-sub">${escapeHtml(u.title)}</div>
+              <div class="vc-play-btn">
+                <span class="vc-play-tri">▶</span>
+                <span>${playLabel}</span>
+              </div>
+              ${restartBtnHtml}
+              <div class="vc-footer">🐍 Python 與資料科學入門 · 繁體中文即時同步字幕</div>
+            </button>
+          </div>
+
+          <div id="liveSubtitleBar" class="subtitle-bar idle ${state.ccEnabled ? '' : 'hidden'}">
+            💬 播放影片後將在此即時同步顯示繁體中文字幕
+          </div>
+
+          <div class="video-controls-row">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="speed-group" role="group" aria-label="播放速度">
+                <span class="speed-label">⏩ 速度</span>
+                ${speedBtns}
+              </div>
+              <button type="button" class="cc-toggle-btn ${state.ccEnabled ? 'on' : ''}" id="btnToggleCC">
+                ${state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關'}
+              </button>
+              <button type="button" class="cc-toggle-btn ${state.skipIntro ? 'on' : ''}" id="btnToggleSkipIntro" title="自動略過每支影片前 8 秒片頭動畫">
+                ${state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關'}
+              </button>
+            </div>
+          </div>
+
+          <div class="video-meta-bar">
+            <div>
+              <div class="video-title">${escapeHtml(v.title)}</div>
+              <div class="video-sub">片長 ${v.durationLabel} · 觀看達 80% 自動標記完成（目前紀錄：<span id="vidPctLabel">${done ? '100%' : pct + '%'}</span>）</div>
+            </div>
+          </div>
+
+          ${lectureSectionHtml}
         </div>
       `;
+
+      const coverBtn = document.getElementById('videoCoverBtn');
+      const restartBtn = document.getElementById('btnCoverRestart');
+      if (restartBtn && coverBtn) {
+        restartBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          saveVideoTime(v, 0, v.duration || 0);
+          coverBtn.remove();
+          mountYouTubePlayer(v, { autoplay: true, startSec: state.skipIntro ? INTRO_SKIP_SEC : 0 });
+        });
+      }
+      if (coverBtn) {
+        coverBtn.addEventListener('click', () => {
+          coverBtn.remove();
+          const startAt = resumeSec > 0 ? resumeSec : undefined;
+          mountYouTubePlayer(v, { autoplay: true, startSec: startAt });
+        });
+      }
+
+      document.getElementById('btnToggleCC').addEventListener('click', () => {
+        state.ccEnabled = !state.ccEnabled;
+        localStorage.setItem('nlh_py_cc_enabled', state.ccEnabled ? '1' : '0');
+        const bar = document.getElementById('liveSubtitleBar');
+        const btn = document.getElementById('btnToggleCC');
+        bar.classList.toggle('hidden', !state.ccEnabled);
+        btn.classList.toggle('on', state.ccEnabled);
+        btn.textContent = state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關';
+      });
+
+      document.getElementById('btnToggleSkipIntro').addEventListener('click', () => {
+        state.skipIntro = !state.skipIntro;
+        localStorage.setItem('nlh_py_skip_intro', state.skipIntro ? '1' : '0');
+        const btn = document.getElementById('btnToggleSkipIntro');
+        btn.classList.toggle('on', state.skipIntro);
+        btn.textContent = state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關';
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
+          const cur = ytPlayer.getCurrentTime() || 0;
+          if (state.skipIntro && cur < INTRO_SKIP_SEC) {
+            ytPlayer.seekTo(INTRO_SKIP_SEC, true);
+          }
+        }
+      });
+
+      loadChapterSubtitles(state.chId);
+    }
+
+    enhanceLectureProse(document.getElementById('videoLectureWrap'), v.id);
+    if (fusedLab) {
+      mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, v.id);
+    }
+
+    // Only pure-reading sections (0 interactive items) auto-complete after 5s dwell
+    if (lst.total === 0 && !lst.isDone) {
+      lectureReadTimer = setTimeout(() => {
+        if ((state.itemType === 'video' || state.itemType === 'vlecture') && state.videoId === v.id) {
+          progress.lectures[v.id] = true;
+          saveProgress();
+          renderTopbar();
+          renderSidebar();
+          updateLectureHeaderPill(v.id, lecHtml, fusedLab);
+        }
+      }, 5000);
+    }
+
+    if (scrollToLecture) {
+      setTimeout(() => {
+        const anchor = document.getElementById('lectureAnchor');
+        if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
     }
   }
 
@@ -1283,24 +1318,34 @@
     renderPickersAndPreview();
   }
 
-  // ----- Lecture View -----
+  // ----- Lecture View (for 0-video units, with fused inline Lab) -----
   function renderLectureView(container, u) {
     if (u.isCastSetup) {
       renderCastSetupView(container, u);
       return;
     }
-    const nextActionBtn = u.lab
-      ? `<button type="button" class="btn primary" data-jump-lab="${u.id}">🧪 前往本單元線上 Lab →</button>`
-      : `<button type="button" class="btn primary" id="btnLectureNext">繼續下一個項目 →</button>`;
+    const lecHtml = u.lectureHtml || '<p>本單元暫無講義內容。</p>';
+    const fusedLab = u.lab || null;
+    const lst = getLectureInteractiveState(u.id, lecHtml, fusedLab);
+    const pillText = lst.total > 0
+      ? (lst.isDone
+          ? `✅ 講義與互動已完成（${lst.done}/${lst.total}）`
+          : `⚡ 互動進度 ${lst.done}/${lst.total}（點擊下方「▶ 執行」或「👣 逐步追蹤」即可計入完成）`)
+      : (lst.isDone ? '✅ 本單元講義已閱讀' : '📖 閱讀本單元講義重點');
+
     container.innerHTML = `
       <div class="ws-container">
         ${renderUnitCastNotesHtml(u)}
-        <div class="lecture-card lecture-prose" id="lectureProseWrap">
-          ${u.lectureHtml || '<p>本單元暫無講義內容。</p>'}
+        <div id="lectureAnchor" class="lecture-section-head">
+          <div class="lecture-section-title">📖 ${escapeHtml(u.lectureLabel || '講義與互動')}</div>
+          <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
         </div>
-        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <span style="font-size:0.84rem;color:var(--subtle);">💡 停留閱讀 5 秒後將自動標記本單元講義為已完成</span>
-          ${nextActionBtn}
+        <div class="lecture-card lecture-prose" id="lectureProseWrap">
+          ${lecHtml}
+        </div>
+        ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
+        <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+          <button type="button" class="btn primary" id="btnLectureNext">繼續下一個項目 →</button>
         </div>
       </div>
     `;
@@ -1308,20 +1353,22 @@
     if (lecNext) {
       lecNext.addEventListener('click', () => {
         const next = getNextAccessibleItem();
-        if (next) {
-          navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
-        }
+        if (next) navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
       });
     }
     enhanceLectureProse(document.getElementById('lectureProseWrap'), u.id);
+    if (fusedLab) {
+      mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, u.id);
+    }
 
-    if (!isLectureDone(u.id)) {
+    if (lst.total === 0 && !lst.isDone) {
       lectureReadTimer = setTimeout(() => {
         if (state.itemType === 'lecture' && state.unitId === u.id) {
           progress.lectures[u.id] = true;
           saveProgress();
           renderTopbar();
           renderSidebar();
+          updateLectureHeaderPill(u.id, lecHtml, fusedLab);
           const statusBtn = document.getElementById('wsStatusBtn');
           statusBtn.className = 'status-pill done';
           statusBtn.textContent = '✅ 已完成（點擊可切換）';
@@ -1948,15 +1995,315 @@
     return { langLabel: 'python', runnable: true, badge: '' };
   }
 
-  // Enhance <pre><code> blocks inside lecture prose with Copy, Inline Edit & In-Place Run
-  function enhanceCodeBlocks(rootEl) {
+  // Step-by-step Python execution tracer via sys.settrace (captures line, variables & stdout per step)
+  const TRACE_RUNNER_PY = [
+    'import sys, io, json, types, traceback',
+    'def _nlh_trace_exec(user_code, max_steps=300):',
+    '    steps = []',
+    '    out_buf = io.StringIO()',
+    '    old_out = sys.stdout',
+    '    sys.stdout = out_buf',
+    '    ns = {"__name__": "__main__"}',
+    '    def _snap_vars(loc):',
+    '        res = {}',
+    '        for k, v in loc.items():',
+    '            if k.startswith("__") or isinstance(v, types.ModuleType):',
+    '                continue',
+    '            if callable(v) and isinstance(v, (types.FunctionType, type)):',
+    '                res[k] = {"t": "def" if isinstance(v, types.FunctionType) else "class", "v": f"<{type(v).__name__} {k}>"}',
+    '                continue',
+    '            try:',
+    '                rv = repr(v)',
+    '            except Exception:',
+    '                rv = f"<{type(v).__name__}>"',
+    '            if len(rv) > 120: rv = rv[:117] + "..."',
+    '            res[k] = {"t": type(v).__name__, "v": rv}',
+    '        return res',
+    '    truncated = False',
+    '    def _tracer(frame, event, arg):',
+    '        nonlocal truncated',
+    '        if frame.f_code.co_filename != "<trace.py>":',
+    '            return _tracer',
+    '        if event == "line":',
+    '            if len(steps) >= max_steps:',
+    '                truncated = True',
+    '                return None',
+    '            steps.append({"line": frame.f_lineno, "vars": _snap_vars(frame.f_locals), "stdout": out_buf.getvalue()})',
+    '        return _tracer',
+    '    err_msg = ""',
+    '    try:',
+    '        code_obj = compile(user_code, "<trace.py>", "exec")',
+    '        sys.settrace(_tracer)',
+    '        exec(code_obj, ns, ns)',
+    '    except Exception:',
+    '        err_msg = traceback.format_exc()',
+    '    finally:',
+    '        sys.settrace(None)',
+    '        sys.stdout = old_out',
+    '    steps.append({"line": 0, "vars": _snap_vars(ns), "stdout": out_buf.getvalue()})',
+    '    return json.dumps({"steps": steps, "truncated": truncated, "error": err_msg}, ensure_ascii=False)'
+  ].join('\n');
+
+  function renderTraceViewer(outEl, code, traceData) {
+    const steps = (traceData && traceData.steps) || [];
+    if (!steps.length) {
+      outEl.textContent = '（沒有可追蹤的執行步驟）';
+      return;
+    }
+    const codeLines = String(code || '').replace(/\r\n/g, '\n').split('\n');
+    let curIdx = 0;
+    let playTimer = null;
+
+    outEl.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'trace-viewer';
+    box.innerHTML = `
+      <div class="trace-bar">
+        <button type="button" class="turtle-ctrl-btn" data-tr-first>⏮ 第一步</button>
+        <button type="button" class="turtle-ctrl-btn" data-tr-prev>◀ 上一步</button>
+        <button type="button" class="turtle-ctrl-btn active" data-tr-next>▶ 下一步</button>
+        <button type="button" class="turtle-ctrl-btn" data-tr-last>⏭ 最後一步</button>
+        <button type="button" class="turtle-ctrl-btn" data-tr-auto>▶ 自動播放</button>
+        <span class="trace-step-label" data-tr-label></span>
+      </div>
+      <div class="trace-grid">
+        <div class="trace-pane">
+          <div class="trace-pane-head">📍 執行位置（高亮為即將執行的行）</div>
+          <div class="trace-code-lines" data-tr-code></div>
+        </div>
+        <div class="trace-pane">
+          <div class="trace-pane-head">📦 變數狀態變化（Variables）</div>
+          <div class="trace-vars-wrap" data-tr-vars></div>
+        </div>
+      </div>
+      <div class="trace-stdout-box" data-tr-stdout></div>
+    `;
+    outEl.appendChild(box);
+
+    const codeWrap = box.querySelector('[data-tr-code]');
+    const varsWrap = box.querySelector('[data-tr-vars]');
+    const outBox = box.querySelector('[data-tr-stdout]');
+    const stepLabel = box.querySelector('[data-tr-label]');
+    const autoBtn = box.querySelector('[data-tr-auto]');
+
+    function stopAuto() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      autoBtn.textContent = '▶ 自動播放';
+    }
+
+    function renderStep() {
+      if (!box.isConnected) { stopAuto(); return; }
+      const st = steps[curIdx];
+      const prev = curIdx > 0 ? steps[curIdx - 1] : null;
+      const isFinal = st.line === 0;
+      stepLabel.textContent = isFinal
+        ? `✅ 執行完成（步驟 ${curIdx + 1} / ${steps.length}）`
+        : `第 ${st.line} 行 · 步驟 ${curIdx + 1} / ${steps.length}`;
+
+      codeWrap.innerHTML = codeLines.map((ln, i) => {
+        const lnNo = i + 1;
+        const active = !isFinal && lnNo === st.line;
+        return `<div class="trace-line ${active ? 'active' : ''}"><span class="trace-ln">${active ? '👉' : lnNo}</span><span>${escapeHtml(ln || ' ')}</span></div>`;
+      }).join('');
+      const activeLine = codeWrap.querySelector('.trace-line.active');
+      if (activeLine) activeLine.scrollIntoView({ block: 'nearest' });
+
+      const entries = Object.entries(st.vars || {});
+      if (!entries.length) {
+        varsWrap.innerHTML = '<div class="trace-empty">（目前尚無變數）</div>';
+      } else {
+        const prevVars = (prev && prev.vars) || {};
+        const rows = entries.map(([k, info]) => {
+          const existed = Object.prototype.hasOwnProperty.call(prevVars, k);
+          const changed = existed && (prevVars[k].v !== info.v || prevVars[k].t !== info.t);
+          const isNew = !existed && curIdx > 0;
+          const rowCls = isNew ? 'var-new' : (changed ? 'var-changed' : '');
+          const badge = isNew
+            ? '<span class="trace-var-badge new">新增</span>'
+            : (changed ? '<span class="trace-var-badge changed">更新</span>' : '');
+          return `<tr class="${rowCls}"><td><strong>${escapeHtml(k)}</strong>${badge}</td><td style="color:#94a3b8;">${escapeHtml(info.t)}</td><td>${escapeHtml(info.v)}</td></tr>`;
+        }).join('');
+        varsWrap.innerHTML = `
+          <table class="trace-vars-table">
+            <thead><tr><th>變數</th><th>型態</th><th>目前數值</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      let outTxt = st.stdout ? `螢幕輸出：\n${st.stdout}` : '螢幕輸出：（目前尚未輸出）';
+      if (isFinal && traceData.error) {
+        outTxt += `\n⚠️ 執行錯誤：\n${traceData.error}`;
+      }
+      if (isFinal && traceData.truncated) {
+        outTxt += '\n（註：步驟超過 300 步，已自動截斷）';
+      }
+      outBox.textContent = outTxt;
+    }
+
+    box.querySelector('[data-tr-first]').addEventListener('click', () => { stopAuto(); curIdx = 0; renderStep(); });
+    box.querySelector('[data-tr-prev]').addEventListener('click', () => { stopAuto(); if (curIdx > 0) { curIdx--; renderStep(); } });
+    box.querySelector('[data-tr-next]').addEventListener('click', () => { stopAuto(); if (curIdx < steps.length - 1) { curIdx++; renderStep(); } });
+    box.querySelector('[data-tr-last]').addEventListener('click', () => { stopAuto(); curIdx = steps.length - 1; renderStep(); });
+    autoBtn.addEventListener('click', () => {
+      if (playTimer) { stopAuto(); return; }
+      if (curIdx >= steps.length - 1) curIdx = 0;
+      autoBtn.textContent = '⏸ 暫停播放';
+      renderStep();
+      playTimer = setInterval(() => {
+        if (curIdx < steps.length - 1) {
+          curIdx++;
+          renderStep();
+        } else {
+          stopAuto();
+        }
+      }, 650);
+    });
+
+    renderStep();
+  }
+
+  async function runTracePython(code, outEl, traceBtn, extraPkgs, onSuccess) {
+    const origLabel = traceBtn.textContent;
+    traceBtn.disabled = true;
+    traceBtn.textContent = '⏳ 追蹤中...';
+    outEl.className = 'inline-run-console show';
+    outEl.textContent = pyodideInstance ? '正在記錄逐步執行軌跡...' : '⏳ 首次載入 Python 引擎（Pyodide），請稍候...';
+
+    try {
+      const pkgs = Array.from(new Set([...(extraPkgs || []), ...detectRequiredPackages(code)]));
+      const py = await ensurePyodide(pkgs);
+      if (/\b(?:import|from)\s+turtle\b/.test(code)) {
+        await py.runPythonAsync(TURTLE_SHIM_PY);
+      }
+      if (pkgs.includes('matplotlib')) {
+        await py.runPythonAsync(MPL_HOOK_PY);
+      }
+      if (/\binput\s*\(/.test(code)) {
+        await installInputPrompt(py, []);
+      }
+      await py.runPythonAsync(TRACE_RUNNER_PY);
+      py.globals.set('_nlh_trace_src', String(code || ''));
+      const rawJson = await py.runPythonAsync('_nlh_trace_exec(_nlh_trace_src)');
+      const traceData = JSON.parse(String(rawJson || '{}'));
+      outEl.className = 'inline-run-console show';
+      renderTraceViewer(outEl, code, traceData);
+      if (typeof onSuccess === 'function') onSuccess();
+    } catch (err) {
+      outEl.className = 'inline-run-console show err';
+      outEl.textContent = String(err && err.message ? err.message : err);
+    } finally {
+      traceBtn.disabled = false;
+      traceBtn.textContent = origLabel;
+    }
+  }
+
+  function mountFusedLabCard(mountEl, u, lab, scopeKey) {
+    if (!mountEl || !lab) return;
+    const labDraftKey = `nlh_py_lab_draft_${getScope()}_${u.id}`;
+    const savedLabDraft = localStorage.getItem(labDraftKey);
+    const codeToShow = savedLabDraft != null ? savedLabDraft : lab.starterCode;
+    const pkgs = Array.isArray(lab.packages) && lab.packages.length ? lab.packages.join(', ') : 'Python 標準函式庫';
+
+    mountEl.innerHTML = `
+      <div class="fused-lab-card">
+        <div class="lab-layout">
+          <div class="lab-brief">
+            <div class="lab-badge">🧪 動手實作任務（融合於講義）</div>
+            <h3 style="margin:6px 0 8px;">${escapeHtml(lab.title)}</h3>
+            <div style="margin-bottom:10px;">
+              ${renderCastBubbleHtml('ta', '助教任務指引', lab.goal)}
+            </div>
+            <div style="font-size:0.78rem;color:var(--subtle);margin-bottom:10px;">
+              <strong>執行環境：</strong>瀏覽器內建 Pyodide（${escapeHtml(pkgs)}）
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnToggleHint">💡 顯示提示</button>
+              <button type="button" class="btn" id="btnResetLab">↺ 重設起始程式</button>
+            </div>
+            <div class="lab-hint-box" id="labHintBox">
+              ${renderCastBubbleHtml('ta', '助教小提示', lab.hint || '觀察程式輸出是否符合題目要求。')}
+            </div>
+          </div>
+
+          <div class="lab-ide">
+            <div class="ide-bar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn primary" id="btnRunPy">▶ 執行 Python (Ctrl+Enter)</button>
+                <button type="button" class="btn" id="btnTraceLab">👣 逐步追蹤變數</button>
+              </div>
+              <span class="ide-status" id="pyEngineStatus">
+                ${pyodideInstance ? '⚡ Pyodide 就緒' : '⏳ 按下執行時自動載入 Python 引擎'}
+              </span>
+            </div>
+            <textarea id="labEditor" class="ide-editor" spellcheck="false"></textarea>
+            <div class="ide-console-head">
+              <span>終端輸出 / 變數追蹤</span>
+              <button type="button" class="code-mini-btn" id="btnClearConsole">清除輸出</button>
+            </div>
+            <div id="labConsole" class="ide-console">（按下「▶ 執行 Python」或「👣 逐步追蹤變數」查看結果）</div>
+            <div id="labVerdict" class="lab-verdict"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const editor = document.getElementById('labEditor');
+    editor.value = codeToShow;
+    editor.addEventListener('input', () => {
+      try { localStorage.setItem(labDraftKey, editor.value); } catch {}
+    });
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = editor.selectionStart, end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, s) + '    ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = s + 4;
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runLabCode(u, lab, scopeKey);
+      }
+    });
+
+    document.getElementById('btnRunPy').addEventListener('click', () => runLabCode(u, lab, scopeKey));
+    document.getElementById('btnTraceLab').addEventListener('click', () => {
+      const con = document.getElementById('labConsole');
+      const btn = document.getElementById('btnTraceLab');
+      runTracePython(editor.value, con, btn, lab.packages || [], () => {
+        markLectureInteractionDone(scopeKey, 'lab', u.id);
+      });
+    });
+    document.getElementById('btnResetLab').addEventListener('click', () => {
+      editor.value = lab.starterCode;
+      try { localStorage.removeItem(labDraftKey); } catch {}
+      document.getElementById('labVerdict').className = 'lab-verdict';
+    });
+    document.getElementById('btnToggleHint').addEventListener('click', () => {
+      document.getElementById('labHintBox').classList.toggle('show');
+    });
+    document.getElementById('btnClearConsole').addEventListener('click', () => {
+      const con = document.getElementById('labConsole');
+      con.className = 'ide-console';
+      con.textContent = '';
+      document.getElementById('labVerdict').className = 'lab-verdict';
+    });
+  }
+
+  // Enhance <pre><code> blocks inside lecture prose with Copy, Inline Edit, In-Place Run & Step-by-Step Trace
+  function enhanceCodeBlocks(rootEl, scopeKey) {
     if (!rootEl) return;
+    let runnableIdx = 0;
+    const doneMap = (scopeKey && progress.interactions && progress.interactions[scopeKey]) || {};
+
     rootEl.querySelectorAll('pre').forEach((pre) => {
       if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
       const codeEl = pre.querySelector('code');
       const cls = (codeEl && codeEl.className) || '';
       const rawCode = (codeEl ? codeEl.textContent : pre.textContent) || '';
       const info = classifyCodeBlock(cls, rawCode);
+      const myIdx = info.runnable ? runnableIdx++ : -1;
+      const itemKey = myIdx >= 0 ? 'code_' + myIdx : '';
+      const alreadyDone = !!(itemKey && doneMap[itemKey]);
 
       const wrap = document.createElement('div');
       wrap.className = 'code-wrap';
@@ -1972,7 +2319,8 @@
             ${
               info.runnable
                 ? `<button type="button" class="code-mini-btn" data-edit-inline>✏️ 編輯試改</button>
-                   <button type="button" class="code-mini-btn run-btn" data-run-inline>▶ 原地執行</button>`
+                   <button type="button" class="code-mini-btn trace-btn" data-trace-inline>👣 逐步追蹤</button>
+                   <button type="button" class="code-mini-btn run-btn ${alreadyDone ? 'done-mark' : ''}" data-run-inline>${alreadyDone ? '✅ 再次執行' : '▶ 原地執行'}</button>`
                 : ''
             }
           </div>
@@ -1987,6 +2335,14 @@
       function getCurrentCode() {
         return editorEl ? editorEl.value : rawCode;
       }
+      function ensureConsole() {
+        if (!consoleEl) {
+          consoleEl = document.createElement('div');
+          consoleEl.className = 'inline-run-console';
+          wrap.appendChild(consoleEl);
+        }
+        return consoleEl;
+      }
 
       wrap.querySelector('[data-copy-code]').addEventListener('click', (e) => {
         navigator.clipboard?.writeText(getCurrentCode());
@@ -1996,6 +2352,7 @@
 
       const editBtn = wrap.querySelector('[data-edit-inline]');
       const runBtn = wrap.querySelector('[data-run-inline]');
+      const traceBtn = wrap.querySelector('[data-trace-inline]');
 
       if (editBtn) {
         editBtn.addEventListener('click', () => {
@@ -2030,14 +2387,25 @@
         });
       }
 
+      function markDoneUI() {
+        if (scopeKey && itemKey) {
+          markLectureInteractionDone(scopeKey, itemKey);
+          if (runBtn) {
+            runBtn.classList.add('done-mark');
+            runBtn.textContent = '✅ 再次執行';
+          }
+        }
+      }
+
       if (runBtn) {
         runBtn.addEventListener('click', () => {
-          if (!consoleEl) {
-            consoleEl = document.createElement('div');
-            consoleEl.className = 'inline-run-console';
-            wrap.appendChild(consoleEl);
-          }
-          runInlinePython(getCurrentCode(), consoleEl, runBtn);
+          runInlinePython(getCurrentCode(), ensureConsole(), runBtn).then(() => markDoneUI());
+        });
+      }
+
+      if (traceBtn) {
+        traceBtn.addEventListener('click', () => {
+          runTracePython(getCurrentCode(), ensureConsole(), traceBtn, [], () => markDoneUI());
         });
       }
     });
@@ -2520,7 +2888,9 @@
     return pyodideInstance;
   }
 
-  async function runLabCode(u) {
+  async function runLabCode(u, labOverride, scopeKeyOverride) {
+    const lab = labOverride || u.lab;
+    const scopeKey = scopeKeyOverride || u.id;
     const runBtn = document.getElementById('btnRunPy');
     const con = document.getElementById('labConsole');
     const verdict = document.getElementById('labVerdict');
@@ -2533,7 +2903,7 @@
 
     try {
       const usesTurtle = /\b(?:import|from)\s+turtle\b/.test(code);
-      const mergedPkgs = Array.from(new Set([...(u.lab.packages || []), ...detectRequiredPackages(code)]));
+      const mergedPkgs = Array.from(new Set([...(lab.packages || []), ...detectRequiredPackages(code)]));
       const usesMpl = mergedPkgs.includes('matplotlib');
       const py = await ensurePyodide(mergedPkgs);
       let outBuf = [];
@@ -2575,28 +2945,20 @@
       renderConsoleWithMedia(con, stdoutText, stderrText, turtleScenes, imgList);
 
       // Check expected output
-      const expected = u.lab.expectedContains || [];
+      const expected = lab.expectedContains || [];
       const allMatched = !stderrText && expected.every((kw) => stdoutText.includes(kw));
       if (allMatched) {
         const stName = getCastDisplayName('student');
         const cheers = [
-          `太棒了，${stName}！你順利通過「${u.lab.title}」的檢核，已經把本單元的核心觀念轉化成實際程式碼囉，繼續往前衝吧！`,
+          `太棒了，${stName}！你順利通過「${lab.title}」的檢核，已經把本單元的核心觀念轉化成實際程式碼囉，繼續往前衝吧！`,
           `漂亮通關！${stName} 表現得非常穩健，親手跑出正確結果的感覺很棒對吧？準備好就可以挑戰下一個單元了！`,
           `恭喜 ${stName} 完成任務！每親手執行並驗證過一支程式，你的程式直覺就會更敏銳一分，繼續保持這個節奏！`,
           `給 ${stName} 一個大大的讚！這題順利過關囉，也可以試著微調一下裡面的數值或文字，觀察程式不同的輸出變化！`,
         ];
         const hashIdx = Array.from(String(u.id || '')).reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % cheers.length;
         verdict.className = 'lab-verdict pass';
-        verdict.innerHTML = renderCastBubbleHtml('ta', '🎉 檢核通過！本單元 Lab 已完成', cheers[hashIdx]);
-        if (!isLabDone(u.id)) {
-          progress.labs[u.id] = true;
-          saveProgress();
-          renderTopbar();
-          renderSidebar();
-          const statusBtn = document.getElementById('wsStatusBtn');
-          statusBtn.className = 'status-pill done';
-          statusBtn.textContent = '✅ 已完成（點擊可切換）';
-        }
+        verdict.innerHTML = renderCastBubbleHtml('ta', '🎉 檢核通過！本任務已完成', cheers[hashIdx]);
+        markLectureInteractionDone(scopeKey, 'lab', u.id);
       } else if (expected.length) {
         verdict.className = 'lab-verdict fail';
         verdict.textContent = `ℹ️ 程式已執行，但輸出尚未符合檢核目標（預期包含：${expected.join('、')}）。`;
@@ -3249,22 +3611,25 @@
   document.getElementById('wsStatusBtn').addEventListener('click', () => {
     if (state.itemType === 'oj') return; // OJ status is determined by submission verdict
     const u = getUnit();
+    let isDone = false;
     if (state.itemType === 'video') {
       const v = getVideo();
       const next = !isVideoDone(v.id);
       progress.videos[v.id] = { done: next, pct: next ? 100 : 0 };
+      isDone = next;
+    } else if (state.itemType === 'vlecture') {
+      const v = getVideo();
+      const next = !isLectureDone(v.id);
+      progress.lectures[v.id] = next;
+      isDone = next;
     } else if (state.itemType === 'lecture') {
-      progress.lectures[u.id] = !isLectureDone(u.id);
-    } else {
-      progress.labs[u.id] = !isLabDone(u.id);
+      const next = !isLectureDone(u.id);
+      progress.lectures[u.id] = next;
+      isDone = next;
     }
     saveProgress();
     renderTopbar();
     renderSidebar();
-    const isDone =
-      state.itemType === 'video' ? isVideoDone(getVideo().id)
-      : state.itemType === 'lecture' ? isLectureDone(u.id)
-      : isLabDone(u.id);
     const btn = document.getElementById('wsStatusBtn');
     btn.className = `status-pill ${isDone ? 'done' : ''}`;
     btn.textContent = isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）';

@@ -298,12 +298,40 @@ def attach_video_lectures(chapters: list[dict]) -> None:
         ),
     }
 
+    # Map unit_id -> target video_id where the unit's fused Lab should appear (for multi-video units)
+    lab_target_video: dict[str, str] = {
+        "u1-3": "py1-3-3_google_colab",
+        "u1-4": "py1-4-2_spyder",
+        "u2-1": "py2-1-1_program_structure",
+        "u3-1": "py3-1-1_if_else_elif",
+        "u3-2": "py3-2-3_for_range",
+        "u3-3": "py3-3-1_hanxin",
+        "u4-1": "py4-1-2_list_query",
+        "u4-2": "py4-3-1_set",
+        "u4-3": "py4-5-1_ibike_data",
+        "u5-1": "py5-1-1_functions",
+        "u5-2": "py5-3-1_lambda",
+        "u5-4": "py5-5-1_hanoi",
+        "u6-1": "py6-1-2_pandas_lab",
+        "u6-2": "py6-2-1_missing_data",
+        "u6-3": "py6-4-1_youbike_part1",
+        "u7-1": "py7-1-2_private_attr",
+        "u7-2": "py7-2-2_inheritance",
+    }
+
     for ch in chapters:
         for u in ch.get("units", []):
             vids = u.get("videos", [])
-            if len(vids) <= 1:
-                continue
             unit_html = u.get("lectureHtml", "")
+            if not vids:
+                continue
+            if len(vids) == 1:
+                vids[0]["lectureHtml"] = unit_html
+                if u.get("lab"):
+                    vids[0]["lab"] = u["lab"]
+                continue
+
+            target_vid_id = lab_target_video.get(u["id"], vids[-1]["id"])
             for v in vids:
                 vid_id = v["id"]
                 if vid_id in custom_notes:
@@ -313,6 +341,8 @@ def attach_video_lectures(chapters: list[dict]) -> None:
                     sliced = extract_html_slices(unit_html, slice_rules[vid_id])
                     if sliced:
                         v["lectureHtml"] = sliced
+                if u.get("lab") and vid_id == target_vid_id:
+                    v["lab"] = u["lab"]
 
 
 def build():
