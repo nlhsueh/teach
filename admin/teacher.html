@@ -353,6 +353,13 @@
           { id: 'py12_ai_app.html', title: 'Ch 12 AI 應用開發實戰' }
         ],
         assignments: []
+      },
+      ds: {
+        chapters: [
+          { id: 'ch01', title: 'Ch 01 基本觀念、Big-O 與遞迴演算法' },
+          { id: 'ch02', title: 'Ch 02 陣列、結構、多項式、稀疏矩陣與 KMP' }
+        ],
+        assignments: []
       }
     };
 
@@ -861,6 +868,15 @@
       msg.textContent = `✅ 已成功建立班級 ${oid}（Join Code: ${joinCode}）！`;
       await loadAllOfferings('');
     });
+
+    // Optional URL prefill for creating a new offering quickly (?newId=...&newTerm=...&newCourse=...&newTitle=...)
+    (function applyNewOfferingPrefill() {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('newId')) $('newId').value = sp.get('newId');
+      if (sp.get('newTerm')) $('newTerm').value = sp.get('newTerm');
+      if (sp.get('newCourse')) $('newCourse').value = sp.get('newCourse');
+      if (sp.get('newTitle')) $('newTitle').value = sp.get('newTitle');
+    })();
 
     $('btnUnlockSid').addEventListener('click', async () => {
       if (!isAdmin) return;

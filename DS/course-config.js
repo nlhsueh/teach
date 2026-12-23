@@ -2,9 +2,9 @@
 (function () {
   const STORAGE_KEY = 'nlh_active_offering_ds';
   const DEFAULT_OFFERING = {
-    id: 'FCU-115w-DS',
+    id: 'FCU-115-2-DS',
     course: 'ds',
-    term: 'FCU-115w',
+    term: 'FCU-115-2',
     title: '資料結構 Data Structures (C 語言)'
   };
 
