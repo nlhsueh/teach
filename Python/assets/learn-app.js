@@ -353,6 +353,65 @@
     return '📖';
   }
 
+  function makeShortIndexLabel(title) {
+    const t = stripNumericPrefix(title);
+    const exactMap = {
+      '課程目的：為什麼人人都能學 Python？': '課程目的',
+      '課程介紹與 7 章學習地圖': '7 章學習地圖',
+      '零基礎學習者的四大黃金原則': '四大黃金原則',
+      '講義閱讀與「一鍵在線上 Lab 試跑」': '講義與試跑',
+      '瀏覽器內建線上 Python Lab（免安裝）': '線上 Python Lab',
+      '班級登入、雲端同步與學習成就': '登入與成就',
+      'AI 世代的智慧學習策略': 'AI 學習策略',
+      '初學者的 5 大常見「撞牆」陷阱與避坑指南': '常見避坑指南',
+      '程式碼：日常生活中的隱形架構': '程式與生活',
+      '程式語言在各大領域的應用': '各領域應用',
+      'AI 時代，為何程式語言更加重要？': 'AI 時代學程式',
+      '運算思維 (Computational Thinking) 的四大基石': '運算思維',
+      '為何選擇 Python？': '為何選 Python',
+      'The Zen of Python (Python 之禪)': 'Python 之禪',
+      '直譯語言 vs 編譯語言 (Interpreted vs Compiled)': '直譯 vs 編譯',
+      '基本工具的安裝與使用': '基本工具',
+      'IDLE 安裝與使用': 'IDLE',
+      'Google Colab 的使用': 'Google Colab',
+      'Anaconda 的安裝與使用': 'Anaconda',
+      'Spyder 開發環境介紹': 'Spyder',
+      '進階：電腦的秘密語言：深入理解 ASCII': 'ASCII',
+      '分支：if, else與elif 指令的使用': 'if / elif / else',
+      '迴圈的中斷：break and continue': 'break / continue',
+      '邏輯運算應用：韓信點兵': '韓信點兵',
+      '邏輯運算應用：用 turtle 套件繪圖': 'turtle 繪圖',
+      '邏輯運算應用：猜數字遊戲': '猜數字遊戲',
+      'List 集合物件介紹': 'List 介紹',
+      'List資料的查詢與擷取': 'List 查詢與擷取',
+      'List應用：氣泡排序法': '氣泡排序法',
+      'Tuple 集合物件': 'Tuple',
+      'Set集合物件': 'Set',
+      'Dictionary集合物件': 'Dictionary',
+      '集合物件應用：iBike 開放資料處理': 'iBike 開放資料',
+      '模組化設計與函式宣告': '模組化與函式',
+      'Lambda function': 'Lambda',
+      '函式應用：河內塔程式設計': '河內塔',
+      '函式應用：井字遊戲設計': '井字遊戲',
+      '套件應用： 影片下載': '影片下載',
+      '套件應用： 台灣股價': '台灣股價',
+      '套件應用： 用 line 傳股價': '推播股價',
+      '新北 YourBike 分析（一）': 'YouBike 分析(一)',
+      '新北 YourBike 分析（二）': 'YouBike 分析(二)',
+      '大專院校學生（一）': '大專學生(一)',
+      '大專院校學生（二）': '大專學生(二)',
+    };
+    if (exactMap[t]) return exactMap[t];
+    let s = t
+      .replace(/^(?:進階|補充|邏輯運算應用|函式應用|套件應用|集合物件應用|List應用)[：:]\s*/u, '')
+      .replace(/\s*\([A-Za-z0-9 ,\-/+.]+\)\s*/g, ' ')
+      .trim();
+    if (s.length > 14 && s.includes('：')) {
+      s = s.split('：')[0].trim();
+    }
+    return s || t;
+  }
+
   function stripLabPrefix(title) {
     return String(title || '').replace(/^Lab\s*\d+(?:\.\d+)*\s*[：:.\-\s]*/i, '').trim() || String(title || '').trim();
   }
@@ -447,6 +506,7 @@
     // Assign unified sequential sub-page code (e.g., 2.2.1 .. 2.2.7) and normalize leading heading
     pages.forEach((p, idx) => {
       p.code = `${u.code}.${idx + 1}`;
+      p.shortLabel = p.kind === 'lab' ? p.label : makeShortIndexLabel(p.rawTitle || p.label);
       if (p.kind === 'section' || p.kind === 'video_combo') {
         p.html = normalizeSubPageHeading(p.html, p.code);
       }
@@ -1201,9 +1261,9 @@
       const metaHtml = pst.meta ? `<span class="subnav-tab-meta">${pst.meta}</span>` : '';
       return `
         <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
-          data-select-subpage="${p.id}" title="${escapeHtml(p.rawTitle || p.label)}">
+          data-select-subpage="${p.id}" title="${escapeHtml(p.code + ' ' + (p.rawTitle || p.label))}">
           <span data-sub-icon>${statusIcon}</span>
-          <span>${typeIcon} ${escapeHtml(p.label)}</span>
+          <span>${typeIcon} ${escapeHtml(p.shortLabel || p.label)}</span>
           ${metaHtml}
         </button>
       `;
