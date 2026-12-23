@@ -225,6 +225,34 @@
           <div class="kpi"><div class="k-lbl">班級助教人數</div><div class="k-val" id="kpiTaCount">0</div></div>
         </div>
 
+        <div id="editInfoRow" class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <div class="field" style="max-width:190px;">
+            <label for="editIdReadonly">班級代碼 ID（建立後不可改）</label>
+            <input id="editIdReadonly" type="text" disabled style="background:#f1f5f9;color:#64748b;cursor:not-allowed;" />
+          </div>
+          <div class="field" style="flex:1.5;min-width:220px;">
+            <label for="editTitle">班級顯示名稱 (Title)</label>
+            <input id="editTitle" type="text" placeholder="例：Python 與資料科學入門 (115w)" />
+          </div>
+          <div class="field" style="max-width:170px;">
+            <label for="editTerm">學期 (Term)</label>
+            <input id="editTerm" type="text" placeholder="例：FCU-115w" />
+          </div>
+          <div class="field" style="max-width:210px;">
+            <label for="editCourse">課程代號 (Course)</label>
+            <select id="editCourse">
+              <option value="python">python (Python 程式設計)</option>
+              <option value="se">se (軟體工程 SE)</option>
+              <option value="sqa">sqa (軟體品質保證 SQA)</option>
+              <option value="ds">ds (資料結構 DS)</option>
+              <option value="ux">ux (使用者經驗 UX)</option>
+              <option value="web">web (網頁程式設計)</option>
+            </select>
+          </div>
+          <button id="btnSaveInfo" class="btn btn-ok" type="button">💾 儲存課程資訊</button>
+          <span id="editInfoMsg" class="msg"></span>
+        </div>
+
         <div id="rotateRow" class="row" style="margin-top:10px;">
           <div class="field" style="max-width:260px;">
             <label for="inpNewJoinCode">更換本班 Join Code（不影響已加入學生）</label>
@@ -480,12 +508,19 @@
       const off = offeringsMap[oid];
 
       $('singleTitle').textContent = `${off.id} — ${off.title || off.id}`;
-      $('singleSub').textContent = `學期：${off.term || '-'} ｜ 課程代號：${off.course || '-'} ｜ ${isAdmin ? '授課教師完整權限' : '助教權限（檢視與給分）'}`;
+      $('singleSub').textContent = `班級代碼：${off.id} ｜ 學期：${off.term || '-'} ｜ 課程代號：${off.course || '-'} ｜ ${isAdmin ? '授課教師完整權限' : '助教權限（檢視與給分）'}`;
       $('btnOpenCourseSite').href = COURSE_URLS[off.course] || '../index.html';
 
       $('btnToggleArchive').classList.toggle('hidden', !isAdmin);
+      $('editInfoRow').classList.toggle('hidden', !isAdmin);
       $('rotateRow').classList.toggle('hidden', !isAdmin);
       $('taAddRow').classList.toggle('hidden', !isAdmin);
+
+      $('editIdReadonly').value = off.id || '';
+      $('editTitle').value = off.title || '';
+      $('editTerm').value = off.term || '';
+      $('editCourse').value = off.course || 'python';
+      $('editInfoMsg').textContent = '';
 
       $('kpiStatus').innerHTML = off.status === 'archived'
         ? '<span class="pill archived">📦 已封存（唯讀）</span>'
@@ -648,6 +683,40 @@
       });
       offeringsMap[oid].status = nextStatus;
       await loadSelectedOffering();
+    });
+
+    $('btnSaveInfo').addEventListener('click', async () => {
+      if (!isAdmin || !selectedOfferingId || !offeringsMap[selectedOfferingId]) return;
+      const oid = selectedOfferingId;
+      const title = $('editTitle').value.trim();
+      const term = $('editTerm').value.trim();
+      const course = $('editCourse').value;
+      const msg = $('editInfoMsg');
+      msg.className = 'msg';
+      if (!title) {
+        msg.className = 'msg err';
+        msg.textContent = '班級顯示名稱不可為空';
+        return;
+      }
+      const now = Date.now();
+      try {
+        await updateDoc(doc(db, 'offerings', oid), {
+          title,
+          term,
+          course,
+          updatedAt: now
+        });
+        offeringsMap[oid].title = title;
+        offeringsMap[oid].term = term;
+        offeringsMap[oid].course = course;
+        offeringsMap[oid].updatedAt = now;
+        await loadSelectedOffering();
+        msg.className = 'msg ok';
+        msg.textContent = '✅ 已儲存課程資訊';
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = '儲存失敗：' + (err && err.message ? err.message : err);
+      }
     });
 
     $('btnRotateCode').addEventListener('click', async () => {
