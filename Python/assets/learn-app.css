@@ -1830,6 +1830,72 @@ html.dark .lecture-interact-pill.done {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
+
+/* 80% Full-Score Mastery Bar & 4-Metric Pills */
+.sb-bar {
+  position: relative;
+  overflow: visible;
+}
+.sb-bar-fill {
+  border-radius: 999px;
+}
+.sb-bar-fill.mastered {
+  background: linear-gradient(90deg, #10b981, #f59e0b);
+}
+.sb-bar-tick80 {
+  position: absolute;
+  left: 80%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #f59e0b;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.sb-metrics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.sb-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.sb-metric-pill.full {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+html.dark .sb-metric-pill.full {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+.sb-mastery-note {
+  margin-top: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+html.dark .sb-mastery-note {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.35);
+}
 .code-status-tag {
   display: inline-flex;
   align-items: center;

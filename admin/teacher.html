@@ -283,6 +283,9 @@
       <!-- Enrolled Students Table -->
       <section class="card">
         <h2>👥 修課學生進度、測驗與成績一覽</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px;">
+          💡 <strong>80% 滿分制</strong>：🎬 影片、⚡ 講義互動、📝 選擇題測驗、💻 程式作業 (OJ) 各項獨立計算，任一活動完成達 <strong>80%</strong> 即取得該項 <strong>100 分滿分</strong>（多做列為超額探索）。
+        </p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -290,10 +293,11 @@
                 <th>學號</th>
                 <th>姓名</th>
                 <th>Email</th>
-                <th>已讀章節 / 快照數</th>
-                <th>累計互動數</th>
-                <th>測驗紀錄</th>
-                <th>作業繳交</th>
+                <th>🎬 影片</th>
+                <th>⚡ 講義互動</th>
+                <th>📝 選擇題測驗</th>
+                <th>💻 程式作業 (OJ)</th>
+                <th>🏆 活動均分</th>
                 <th>教師給分</th>
                 <th>最後同步</th>
                 <th>操作</th>
@@ -552,20 +556,98 @@
       renderStudentTable(oid, off);
     }
 
+    function calcMastery(done, total) {
+      if (!total || total <= 0) return { done: 0, total: 0, score: null, full: false };
+      const target = Math.max(1, Math.ceil(total * 0.8));
+      const rawPct = Math.round((done / total) * 100);
+      const full = done >= target || rawPct >= 80;
+      const score = full ? 100 : Math.min(100, Math.round((done / (total * 0.8)) * 100));
+      return { done, total, target, rawPct, score, full };
+    }
+
+    function summarizeStudentMetrics(s) {
+      let vDone = 0, vTot = 0, iDone = 0, iTot = 0, ojDone = 0, ojTot = 0;
+      let hasNewSchema = false;
+      if (s.chapters && typeof s.chapters === 'object') {
+        Object.values(s.chapters).forEach((c) => {
+          if (c && typeof c === 'object' && ('videosTotal' in c || 'interTotal' in c || 'ojTotal' in c)) {
+            hasNewSchema = true;
+            vDone += Number(c.videosDone || 0);
+            vTot += Number(c.videosTotal || 0);
+            iDone += Number(c.interDone || 0);
+            iTot += Number(c.interTotal || 0);
+            ojDone += Number(c.ojDone || 0);
+            ojTot += Number(c.ojTotal || 0);
+          }
+        });
+      }
+      // Fallback for OJ submissions recorded directly in s.submissions
+      const ojSubs = [];
+      const urlSubs = [];
+      if (s.submissions && typeof s.submissions === 'object') {
+        Object.entries(s.submissions).forEach(([k, v]) => {
+          if (v && v.type === 'oj') ojSubs.push([k, v]);
+          else if (v && v.url) urlSubs.push([k, v]);
+        });
+      }
+      if (!hasNewSchema && ojSubs.length) {
+        ojDone = ojSubs.filter(([, v]) => v.verdict === 'AC' || Number(v.score) >= 100).length;
+        ojTot = Math.max(ojSubs.length, 22);
+      }
+      // Legacy slide interactions fallback
+      const legacyInter = s.interactions
+        ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
+        : 0;
+      if (!hasNewSchema && legacyInter > 0) {
+        iDone = legacyInter;
+      }
+
+      const videos = calcMastery(vDone, vTot);
+      const inter = calcMastery(iDone, iTot);
+      const oj = calcMastery(ojDone, ojTot);
+
+      // Quiz average (normalized to 100, >= 80% counts as 100)
+      let quizScore = null;
+      const quizEntries = s.quizzes && typeof s.quizzes === 'object' ? Object.entries(s.quizzes) : [];
+      if (quizEntries.length) {
+        const sumNorm = quizEntries.reduce((acc, [, q]) => {
+          const mx = Number(q.maxScore || 100) || 100;
+          const sc = Number(q.score || 0);
+          const m = calcMastery(sc, mx);
+          return acc + (m.score || 0);
+        }, 0);
+        quizScore = Math.round(sumNorm / quizEntries.length);
+      }
+
+      const activeScores = [videos.score, inter.score, quizScore, oj.score].filter((x) => x !== null);
+      const avgScore = activeScores.length
+        ? Math.round(activeScores.reduce((a, b) => a + b, 0) / activeScores.length)
+        : null;
+
+      return { videos, inter, oj, quizEntries, quizScore, urlSubs, avgScore, legacyInter, hasNewSchema };
+    }
+
+    function fmtMetricCell(m, legacyCount) {
+      if (m.total > 0) {
+        const badge = m.full
+          ? `<span style="color:#047857;font-weight:800;">🏆 100分</span>`
+          : `<span style="color:var(--muted);">${m.score}分</span>`;
+        return `<div><strong>${m.done} / ${m.total}</strong></div><div style="font-size:0.76rem;">${badge}</div>`;
+      }
+      if (legacyCount > 0) return `<span>${legacyCount} 次</span>`;
+      return '<span style="color:var(--muted);">-</span>';
+    }
+
     function renderStudentTable(oid, off) {
       const tbody = $('studentTbody');
       if (!currentEnrollments.length) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);">目前尚無學生加入此班級</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);">目前尚無學生加入此班級</td></tr>';
         return;
       }
-      const totalCh = (off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0) || 12;
       tbody.innerHTML = currentEnrollments.map((s) => {
-        const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
-        const interCount = s.interactions
-          ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
-          : 0;
-        const quizSummary = s.quizzes && Object.keys(s.quizzes).length
-          ? Object.entries(s.quizzes).map(([k, v]) => {
+        const m = summarizeStudentMetrics(s);
+        const quizSummary = m.quizEntries.length
+          ? m.quizEntries.map(([k, v]) => {
               const sw = Number(v.switchCount || 0);
               const aw = Number(v.awaySeconds || 0);
               const tag = sw > 0
@@ -573,20 +655,25 @@
                 : `<span style="color:#047857;">✅ 0切頁</span>`;
               return `<div><strong>${k}</strong>: ${v.score}/${v.maxScore} (${tag})</div>`;
             }).join('')
-          : '-';
-        const hwSummary = s.submissions && Object.keys(s.submissions).length
-          ? Object.entries(s.submissions).map(([k, v]) => `<a href="${v.url}" target="_blank" rel="noopener">${k}</a>`).join(', ')
-          : '-';
+          : '<span style="color:var(--muted);">-</span>';
+        const urlHw = m.urlSubs.length
+          ? `<div style="margin-top:3px;font-size:0.74rem;">${m.urlSubs.map(([k, v]) => `<a href="${v.url}" target="_blank" rel="noopener">${k}</a>`).join(', ')}</div>`
+          : '';
+        const ojCell = fmtMetricCell(m.oj, 0) + urlHw;
+        const avgCell = m.avgScore !== null
+          ? `<strong style="color:${m.avgScore >= 100 ? '#047857' : 'var(--ink)'};">${m.avgScore} 分</strong>`
+          : '<span style="color:var(--muted);">-</span>';
         const gradeVal = (s.grades && s.grades.final && s.grades.final.score !== undefined) ? s.grades.final.score : '-';
         return `
           <tr>
             <td><code>${s.studentId || '-'}</code></td>
             <td><strong>${s.studentName || '-'}</strong></td>
             <td style="font-size:0.8rem;color:var(--muted);">${s.email || '-'}</td>
-            <td>${chCount} / ${totalCh}</td>
-            <td>${interCount}</td>
+            <td>${fmtMetricCell(m.videos, 0)}</td>
+            <td>${fmtMetricCell(m.inter, m.legacyInter)}</td>
             <td style="font-size:0.8rem;">${quizSummary}</td>
-            <td style="font-size:0.8rem;">${hwSummary}</td>
+            <td>${ojCell}</td>
+            <td>${avgCell}</td>
             <td><strong>${gradeVal}</strong></td>
             <td style="font-size:0.78rem;color:var(--muted);">${fmtTime(s.updatedAt)}</td>
             <td><button class="btn btn-ghost" type="button" data-grade-uid="${s.uid}" data-grade-sid="${s.studentId || ''}">✏️ 給分</button></td>
@@ -798,17 +885,26 @@
     $('btnExportCsv').addEventListener('click', () => {
       const oid = selectedOfferingId;
       if (!oid) return;
-      const off = offeringsMap[oid] || {};
-      const totalCh = (off.catalog && Array.isArray(off.catalog.chapters) ? off.catalog.chapters.length : 0) || 12;
-      const header = ['Offering', 'StudentID', 'Name', 'Email', 'ChaptersRead', 'TotalChapters', 'TotalInteractions', 'QuizSummary', 'FinalGrade', 'UpdatedAt'];
+      const header = [
+        'Offering', 'StudentID', 'Name', 'Email',
+        'VideosDone', 'VideosTotal', 'VideosScore(80%=100)',
+        'InterDone', 'InterTotal', 'InterScore(80%=100)',
+        'QuizSummary', 'QuizScore(80%=100)',
+        'OJDone', 'OJTotal', 'OJScore(80%=100)',
+        'AvgActivityScore', 'FinalGrade', 'UpdatedAt'
+      ];
       const rows = currentEnrollments.map((s) => {
-        const chCount = s.chapters ? Object.keys(s.chapters).length : 0;
-        const interCount = s.interactions
-          ? Object.values(s.interactions).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0)
-          : 0;
-        const qStr = s.quizzes ? Object.entries(s.quizzes).map(([k, v]) => `${k}:${v.score}/${v.maxScore}(sw:${v.switchCount || 0}/${v.awaySeconds || 0}s)`).join('; ') : '';
+        const m = summarizeStudentMetrics(s);
+        const qStr = m.quizEntries.map(([k, v]) => `${k}:${v.score}/${v.maxScore}(sw:${v.switchCount || 0}/${v.awaySeconds || 0}s)`).join('; ');
         const gVal = (s.grades && s.grades.final && s.grades.final.score !== undefined) ? s.grades.final.score : '';
-        return [oid, s.studentId || '', s.studentName || '', s.email || '', chCount, totalCh, interCount, qStr, gVal, fmtTime(s.updatedAt)];
+        return [
+          oid, s.studentId || '', s.studentName || '', s.email || '',
+          m.videos.done, m.videos.total, m.videos.score ?? '',
+          m.inter.done, m.inter.total, m.inter.score ?? '',
+          qStr, m.quizScore ?? '',
+          m.oj.done, m.oj.total, m.oj.score ?? '',
+          m.avgScore ?? '', gVal, fmtTime(s.updatedAt)
+        ];
       });
       const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

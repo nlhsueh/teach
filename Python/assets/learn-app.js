@@ -108,6 +108,16 @@
           completed: st.done,
           total: st.total,
           pct: st.pct,
+          score: st.score,
+          videosDone: st.vidsDone,
+          videosTotal: st.vidsTotal,
+          videosScore: st.vidsMetric.score,
+          interDone: st.interDone,
+          interTotal: st.interTotal,
+          interScore: st.interMetric.score,
+          ojDone: st.ojDone,
+          ojTotal: st.ojTotal,
+          ojScore: st.ojMetric.score,
           updatedAt: Date.now(),
         };
       });
@@ -245,8 +255,22 @@
     return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
   }
 
+  // 80% Mastery Scoring: completing >= 80% of items earns full 100 points!
+  function calcMasteryScore(done, total) {
+    if (!total || total <= 0) {
+      return { done: 0, total: 0, target: 0, rawPct: 0, score: 0, full: false, extra: 0 };
+    }
+    const target = Math.max(1, Math.ceil(total * 0.8));
+    const rawPct = Math.round((done / total) * 100);
+    const score = Math.min(100, Math.round((done / (total * 0.8)) * 100));
+    const full = done >= target || rawPct >= 80;
+    const extra = Math.max(0, done - target);
+    return { done, total, target, rawPct, score: full ? 100 : score, full, extra };
+  }
+
   function getChapterStats(ch) {
-    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, lectDone = 0, lectTotal = 0, ojDone = 0, ojTotal = 0;
+    let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, lectDone = 0, lectTotal = 0;
+    let interDone = 0, interTotal = 0, ojDone = 0, ojTotal = 0;
     ch.units.forEach((u) => {
       const vids = u.videos || [];
       const s = getUnitStats(u);
@@ -254,13 +278,19 @@
       done += s.done;
       if (vids.length === 0) {
         lectTotal++;
-        if (getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null).isDone) lectDone++;
+        const lst = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null);
+        if (lst.isDone) lectDone++;
+        interDone += lst.done;
+        interTotal += lst.total;
       } else {
         vidsTotal += vids.length;
         lectTotal += vids.length;
         vids.forEach((v) => {
           if (isVideoDone(v.id)) vidsDone++;
-          if (getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null).isDone) lectDone++;
+          const lst = getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null);
+          if (lst.isDone) lectDone++;
+          interDone += lst.done;
+          interTotal += lst.total;
         });
       }
     });
@@ -272,13 +302,23 @@
         done++;
       }
     });
+
+    const vidsMetric = calcMasteryScore(vidsDone, vidsTotal);
+    const interMetric = calcMasteryScore(interDone, interTotal);
+    const ojMetric = calcMasteryScore(ojDone, ojTotal);
+    const overallMetric = calcMasteryScore(done, total);
+
     return {
       done, total,
-      pct: total ? Math.round((done / total) * 100) : 0,
-      vidsDone, vidsTotal,
+      pct: overallMetric.rawPct,
+      score: overallMetric.score,
+      full: overallMetric.full,
+      target: overallMetric.target,
+      vidsDone, vidsTotal, vidsMetric,
+      interDone, interTotal, interMetric,
       labsDone: lectDone, labsTotal: lectTotal,
       lectDone, lectTotal,
-      ojDone, ojTotal,
+      ojDone, ojTotal, ojMetric,
     };
   }
 
@@ -289,7 +329,8 @@
       total += s.total;
       done += s.done;
     });
-    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    const m = calcMasteryScore(done, total);
+    return { done, total, pct: m.rawPct, score: m.score, full: m.full };
   }
 
   // ===== Flat Navigation List (for Prev/Next) =====
@@ -548,7 +589,9 @@
     }).join('');
 
     const ov = getOverallStats();
-    document.getElementById('overallPctText').textContent = `總進度 ${ov.pct}%`;
+    document.getElementById('overallPctText').textContent = ov.full
+      ? `🏆 總分 100（完成 ${ov.pct}%）`
+      : `總分 ${ov.score} · 完成 ${ov.pct}%`;
     document.getElementById('overallBarFill').style.width = `${ov.pct}%`;
   }
 
@@ -559,10 +602,54 @@
 
     document.getElementById('sbChBadge').textContent = `${ch.num} · ${ch.units.length} 單元${st.ojTotal ? ` · ${st.ojTotal} 作業` : ''}`;
     document.getElementById('sbChTitle').textContent = ch.title;
-    document.getElementById('sbProgressText').textContent =
-      `影片 ${st.vidsDone}/${st.vidsTotal} · 講義互動 ${st.lectDone}/${st.lectTotal}${st.ojTotal ? ` · 作業 ${st.ojDone}/${st.ojTotal}` : ''}`;
+    document.getElementById('sbProgressText').textContent = st.full
+      ? `🏆 本章 100 分（達 80% 滿分！）`
+      : `本章得分 ${st.score} 分（達 80% 即滿分）`;
     document.getElementById('sbProgressPct').textContent = `${st.pct}%`;
-    document.getElementById('sbBarFill').style.width = `${st.pct}%`;
+    const barFill = document.getElementById('sbBarFill');
+    barFill.style.width = `${st.pct}%`;
+    barFill.classList.toggle('mastered', st.full);
+    const sbBar = barFill.parentElement;
+    if (sbBar && !sbBar.querySelector('.sb-bar-tick80')) {
+      const tick = document.createElement('span');
+      tick.className = 'sb-bar-tick80';
+      tick.title = '80% 滿分門檻（達此線即得 100 分）';
+      sbBar.appendChild(tick);
+    }
+
+    // Render 4-metric breakdown pills (🎬 影片 / ⚡ 互動 / 💻 OJ) inside sb-header
+    const sbHeader = sbBar ? sbBar.parentElement : null;
+    if (sbHeader) {
+      let metricsBox = sbHeader.querySelector('#sbMetricsBox');
+      if (!metricsBox) {
+        metricsBox = document.createElement('div');
+        metricsBox.id = 'sbMetricsBox';
+        sbHeader.appendChild(metricsBox);
+      }
+      const mkPill = (icon, label, m) => {
+        if (!m || m.total <= 0) return '';
+        const txt = m.full
+          ? `${icon} ${label} ${m.done}/${m.total} 🏆100分`
+          : `${icon} ${label} ${m.done}/${m.total} (${m.score}分)`;
+        const tip = m.full
+          ? `已達 80% 滿分門檻（門檻 ${m.target}/${m.total}）！目前 100 分，有興趣歡迎繼續多做挑戰。`
+          : `完成 ${m.target}/${m.total}（80%）即可取得 100 分滿分`;
+        return `<span class="sb-metric-pill ${m.full ? 'full' : ''}" title="${tip}">${txt}</span>`;
+      };
+      const pillsHtml = [
+        mkPill('🎬', '影片', st.vidsMetric),
+        mkPill('⚡', '互動', st.interMetric),
+        mkPill('💻', 'OJ', st.ojMetric),
+      ].filter(Boolean).join('');
+
+      const anyFull = st.full || st.vidsMetric.full || st.interMetric.full || st.ojMetric.full;
+      const noteHtml = st.full
+        ? `<div class="sb-mastery-note">🏆 恭喜！本章已達 80% 滿分門檻（100 分），剩餘項目可依興趣自由挑戰！</div>`
+        : anyFull
+        ? `<div class="sb-mastery-note">✨ 標示 🏆100分 的項目已達 80% 滿分門檻，歡迎繼續多做或完成其他項目！</div>`
+        : '';
+      metricsBox.innerHTML = `<div class="sb-metrics-grid">${pillsHtml}</div>${noteHtml}`;
+    }
 
     const listEl = document.getElementById('sbList');
     const unitGroupsHtml = ch.units.map((u) => {
