@@ -2205,3 +2205,42 @@ body.dark-mode :not(pre) > code { color: #93c5fd; }
 body.dark-mode .tb-lang-btn { background: #312e81 !important; color: #e0e7ff !important; border-color: #818cf8 !important; }
 body.dark-mode .ds-dot { border-color: #94a3b8; background: #334155; }
 body.dark-mode .ds-dot.is-visited { background: #10b981; }
+
+/* Compact Embedded Mode (when loaded inside LMS iframe) */
+body.is-embedded .deck-topbar {
+  height: 36px;
+  padding: 0 10px;
+  border-bottom-width: 1.5px;
+}
+body.is-embedded .deck-topbar .topbar-left > a.tb-btn,
+body.is-embedded .deck-topbar .deck-title-pill,
+body.is-embedded .deck-topbar #dsDarkBtn,
+body.is-embedded .deck-topbar [data-open-cast] {
+  display: none !important;
+}
+body.is-embedded .deck-topbar .tb-btn,
+body.is-embedded .deck-topbar .slide-counter {
+  padding: 2px 9px;
+  font-size: 0.76rem;
+  box-shadow: 1.5px 1.5px 0 #1e293b;
+}
+body.is-embedded .deck-stage {
+  height: calc(100vh - 64px);
+  padding: 6px 10px;
+  gap: 10px;
+}
+body.is-embedded .deck-bottombar {
+  height: 28px;
+  padding: 0 12px;
+  border-top-width: 1.5px;
+  justify-content: center;
+}
+body.is-embedded .deck-bottombar #prevBtn,
+body.is-embedded .deck-bottombar #nextBtn,
+body.is-embedded .deck-bottombar #prevChapBtn,
+body.is-embedded .deck-bottombar #nextChapBtn,
+body.is-embedded .deck-bottombar .bottom-nav-group {
+  display: none !important;
+}
+body.is-embedded .ds-dot { width: 10px; height: 10px; }
+body.is-embedded .ds-dot.is-current { width: 13px; height: 13px; }

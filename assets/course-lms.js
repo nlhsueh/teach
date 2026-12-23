@@ -553,20 +553,17 @@
       bodyEl.innerHTML = `
         <div class="ws-container">
           ${tabsHtml}
-          <div class="card">
-            <h2>${escapeHtml(p.code)} ${escapeHtml(p.title)}</h2>
+          <div class="card card-embed">
+            <div class="card-head-row">
+              <h2>${escapeHtml(p.code)} ${escapeHtml(p.title)}</h2>
+              <a class="btn" href="${escapeHtml(p.src)}" target="_blank" rel="noopener" style="padding:4px 10px;font-size:0.76rem;flex-shrink:0;">⛶ 新分頁全螢幕</a>
+            </div>
             ${p.introHtml || ''}
             <div class="embed-stage">
-              <div class="embed-bar">
-                <span>${p.kind === 'slide' ? '🎞️ 課程投影片（點畫面可用鍵盤 ← / → 翻頁）' : '🎮 互動演算法／實驗室 Demo'}</span>
-                <div style="display:flex;gap:8px;">
-                  <a class="btn" href="${escapeHtml(p.src)}" target="_blank" rel="noopener" style="padding:3px 10px;font-size:0.75rem;">⛶ 新分頁全螢幕開啟</a>
-                </div>
-              </div>
-              <iframe class="embed-iframe" src="${escapeHtml(p.src)}" title="${escapeHtml(p.title)}"></iframe>
+              <iframe class="embed-iframe" id="wsEmbedFrame" src="${escapeHtml(p.src)}" title="${escapeHtml(p.title)}"></iframe>
             </div>
             <div class="inline-read-done-bar">
-              <span>${p.kind === 'slide' ? '🎞️ 瀏覽完投影片重點後可標記本小節完成' : '🎮 操作完互動 Demo 後可標記本小節完成'}</span>
+              <span>${p.kind === 'slide' ? '🎞️ 瀏覽完投影片重點後可標記本小節完成（點畫面可用鍵盤 ← / → 翻頁）' : '🎮 操作完互動 Demo 後可標記本小節完成'}</span>
               <button type="button" class="btn ${done ? 'primary' : ''}" id="btnMarkEmbedDone">
                 ${done ? '✅ 已完成本小節' : '○ 標記本小節已完成'}
               </button>
@@ -575,6 +572,17 @@
           ${buildBottomNavHtml()}
         </div>
       `;
+      const frame = document.getElementById('wsEmbedFrame');
+      if (frame) {
+        frame.addEventListener('load', () => {
+          try {
+            frame.contentWindow.postMessage({
+              type: 'lms-theme',
+              dark: document.documentElement.classList.contains('dark')
+            }, '*');
+          } catch (_) {}
+        });
+      }
       document.getElementById('btnMarkEmbedDone').addEventListener('click', () => {
         progress.done[p.id] = !progress.done[p.id];
         saveProgress();
@@ -722,6 +730,10 @@
     const dark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('nlh_lms_dark', dark ? '1' : '0');
     document.getElementById('btnTheme').textContent = dark ? '☀️' : '🌙';
+    const frame = document.getElementById('wsEmbedFrame');
+    if (frame && frame.contentWindow) {
+      try { frame.contentWindow.postMessage({ type: 'lms-theme', dark }, '*'); } catch (_) {}
+    }
   });
   document.getElementById('btnProgressOverview')?.addEventListener('click', openProgressModal);
   document.getElementById('btnPrev')?.addEventListener('click', () => {

@@ -16,15 +16,17 @@
     const stage = document.querySelector('main.deck-stage');
     const topRight = document.querySelector('.topbar-right');
     const bottomBar = document.querySelector('.deck-bottombar');
+    const isEmbedded = (window.self !== window.top) || /[?&]embed=1\b/.test(window.location.search);
+    if (isEmbedded) document.body.classList.add('is-embedded');
 
-    /* --- 1. Dark / Light Mode Toggle (Hotkey: D, persisted) --- */
+    /* --- 1. Dark / Light Mode Toggle (Hotkey: D, persisted; synced with LMS when embedded) --- */
     const DARK_KEY = 'nlh_ds_dark_v1';
     function applyDark(isDark) {
       document.body.classList.toggle('dark-mode', isDark);
       const db = document.getElementById('dsDarkBtn');
       if (db) db.textContent = isDark ? (isEn ? '☀️ Light' : '☀️ 淺色') : (isEn ? '🌙 Dark' : '🌙 深色');
     }
-    if (topRight && !document.getElementById('dsDarkBtn')) {
+    if (!isEmbedded && topRight && !document.getElementById('dsDarkBtn')) {
       const darkBtn = document.createElement('button');
       darkBtn.type = 'button';
       darkBtn.id = 'dsDarkBtn';
@@ -37,7 +39,15 @@
       });
       topRight.insertBefore(darkBtn, counter || null);
     }
-    try { applyDark(localStorage.getItem(DARK_KEY) === '1'); } catch (_) { applyDark(false); }
+    try {
+      const initDark = isEmbedded
+        ? localStorage.getItem('nlh_lms_dark') === '1'
+        : localStorage.getItem(DARK_KEY) === '1';
+      applyDark(initDark);
+    } catch (_) { applyDark(false); }
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'lms-theme') applyDark(!!e.data.dark);
+    });
 
     /* --- 2. Floating Side < / > Arrows on Stage --- */
     let sidePrevBtn = null, sideNextBtn = null;
@@ -66,7 +76,7 @@
       { id: '03', tw: 'slide03t_stacks_queues.html', en: 'slide03e_stacks_queues.html' },
       { id: '04', tw: 'slide04t_linked_lists.html', en: 'slide04e_linked_lists.html' }
     ];
-    if (bottomBar && !document.getElementById('prevChapBtn')) {
+    if (!isEmbedded && bottomBar && !document.getElementById('prevChapBtn')) {
       const fn = (window.location.pathname.split('/').pop() || '').toLowerCase();
       const chIdx = CHAPTER_ORDER.findIndex((c) => fn === c.tw || fn === c.en);
       const prevCh = (chIdx > 0) ? CHAPTER_ORDER[chIdx - 1] : null;
