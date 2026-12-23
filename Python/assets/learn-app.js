@@ -353,6 +353,20 @@
     return '📖';
   }
 
+  function stripLabPrefix(title) {
+    return String(title || '').replace(/^Lab\s*\d+(?:\.\d+)*\s*[：:.\-\s]*/i, '').trim() || String(title || '').trim();
+  }
+
+  function normalizeSubPageHeading(html, code) {
+    if (!html || !code) return html;
+    // Normalize the first h2/h3 heading inside this sub-page to "<code > <cleanTitle>"
+    return html.replace(/(<h([23])[^>]*>)([\s\S]*?)(<\/h\2>)/i, (_, open, lvl, inner, close) => {
+      const plain = inner.replace(/<[^>]+>/g, '').trim();
+      const clean = stripNumericPrefix(plain);
+      return `${open}${escapeHtml(code)} ${escapeHtml(clean)}${close}`;
+    });
+  }
+
   function getUnitSubPages(u) {
     if (!u || u.isCastSetup) return [];
     if (_unitSubPagesCache.has(u.id)) return _unitSubPagesCache.get(u.id);
@@ -362,7 +376,6 @@
       const v = vids[0];
       const sections = splitHtmlIntoSectionPages(u.id, u.lectureHtml || '');
       if (sections.length > 0) {
-        // Merge the single video into the first subsection (video at top + 1st subsection below)
         const firstSec = sections[0];
         pages.push({
           id: 'v_' + v.id,
@@ -395,7 +408,8 @@
         });
       }
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
+        const labClean = stripLabPrefix(u.lab.title);
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: labClean, lab: u.lab });
       }
     } else if (vids.length > 1) {
       vids.forEach((v) => {
@@ -410,7 +424,8 @@
         });
       });
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
+        const labClean = stripLabPrefix(u.lab.title);
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: labClean, lab: u.lab });
       }
     } else {
       splitHtmlIntoSectionPages(u.id, u.lectureHtml || '').forEach((s) => {
@@ -424,9 +439,19 @@
         });
       });
       if (u.lab) {
-        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: u.lab.title, lab: u.lab });
+        const labClean = stripLabPrefix(u.lab.title);
+        pages.push({ id: u.id + '_lab', kind: 'lab', icon: '🧪', label: '實作任務', rawTitle: labClean, lab: u.lab });
       }
     }
+
+    // Assign unified sequential sub-page code (e.g., 2.2.1 .. 2.2.7) and normalize leading heading
+    pages.forEach((p, idx) => {
+      p.code = `${u.code}.${idx + 1}`;
+      if (p.kind === 'section' || p.kind === 'video_combo') {
+        p.html = normalizeSubPageHeading(p.html, p.code);
+      }
+    });
+
     _unitSubPagesCache.set(u.id, pages);
     return pages;
   }
@@ -1005,19 +1030,18 @@
     let itemTitle = '';
     let isDone = false;
 
-    if (state.itemType === 'video' || state.itemType === 'vlecture') {
-      const v = getVideo();
-      itemTitle = state.itemType === 'vlecture' ? `📖 講義與互動 · ${v.title}` : `🎬 ${v.title}`;
-      isDone = state.itemType === 'vlecture'
-        ? getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null).isDone
-        : isVideoDone(v.id);
-    } else if (state.itemType === 'lecture') {
-      itemTitle = `📖 ${u.code} ${u.lectureLabel || '講義與互動'}`;
-      isDone = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null).isDone;
-    } else {
+    if (state.itemType === 'oj') {
       const p = getOjProblem();
       itemTitle = `📝 ${p.code} ${p.title}`;
       isDone = isOjDone(p.id);
+    } else if (u.isCastSetup) {
+      itemTitle = `📖 ${u.code} ${u.lectureLabel || u.title}`;
+      isDone = isLectureDone(u.id);
+    } else {
+      const curPage = getActiveSubPage(u);
+      itemTitle = curPage
+        ? `${curPage.icon || '📖'} ${curPage.code} ${curPage.kind === 'lab' ? curPage.rawTitle : curPage.label}`
+        : `📖 ${u.code} ${u.title}`;
     }
 
     if (state.itemType === 'oj') {
@@ -1191,11 +1215,11 @@
     const tabsHtml = buildUnitSubPagesBarHtml(u, page.id);
 
     if (page.kind === 'video') {
-      renderVideoView(container, u, page.video, false, { videoOnly: true, topTabsHtml: tabsHtml });
+      renderVideoView(container, u, page.video, false, { videoOnly: true, topTabsHtml: tabsHtml, pageCode: page.code, pageLabel: page.label });
       return;
     }
     if (page.kind === 'video_combo') {
-      renderVideoView(container, u, page.video, false, { videoOnly: false, customLectureHtml: page.html, topTabsHtml: tabsHtml, hideFusedLab: true });
+      renderVideoView(container, u, page.video, false, { videoOnly: false, customLectureHtml: page.html, topTabsHtml: tabsHtml, hideFusedLab: true, pageCode: page.code, pageLabel: page.label });
       return;
     }
     if (page.kind === 'lab') {
@@ -1206,7 +1230,7 @@
           ${buildBottomNavHtml()}
         </div>
       `;
-      mountFusedLabCard(document.getElementById('fusedLabMount'), u, page.lab, page.id);
+      mountFusedLabCard(document.getElementById('fusedLabMount'), u, page.lab, page.id, page.code);
       return;
     }
     // page.kind === 'section': ONLY this subsection's lecture content!
@@ -1234,7 +1258,7 @@
         ${tabsHtml}
         ${lst.total > 0 ? `
           <div id="lectureAnchor" class="lecture-section-head" style="margin-top:0;">
-            <div class="lecture-section-title">${page.icon || '📖'} ${escapeHtml(page.label)}</div>
+            <div class="lecture-section-title">${page.icon || '📖'} ${escapeHtml(page.code)} ${escapeHtml(page.label)}</div>
             <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
             <div id="lectureChecklistMount" style="width:100%;"></div>
           </div>
@@ -2687,20 +2711,22 @@
     }
   }
 
-  function mountFusedLabCard(mountEl, u, lab, scopeKey) {
+  function mountFusedLabCard(mountEl, u, lab, scopeKey, pageCode) {
     if (!mountEl || !lab) return;
     const labDraftKey = `nlh_py_lab_draft_${getScope()}_${u.id}`;
     const savedLabDraft = localStorage.getItem(labDraftKey);
     const codeToShow = savedLabDraft != null ? savedLabDraft : lab.starterCode;
     const pkgs = Array.isArray(lab.packages) && lab.packages.length ? lab.packages.join(', ') : 'Python 標準函式庫';
+    const cleanLabTitle = stripLabPrefix(lab.title);
+    const displayLabTitle = pageCode ? `${pageCode} ${cleanLabTitle}` : cleanLabTitle;
 
     mountEl.id = 'interact_lab';
     mountEl.innerHTML = `
       <div class="fused-lab-card">
         <div class="lab-layout">
           <div class="lab-brief">
-            <div class="lab-badge">🧪 動手實作任務（融合於講義）</div>
-            <h3 style="margin:6px 0 8px;">${escapeHtml(lab.title)}</h3>
+            <div class="lab-badge">🧪 動手實作任務</div>
+            <h3 style="margin:6px 0 8px;">${escapeHtml(displayLabTitle)}</h3>
             <div style="margin-bottom:10px;">
               ${renderCastBubbleHtml('ta', '助教任務指引', lab.goal)}
             </div>
