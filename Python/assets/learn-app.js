@@ -860,6 +860,44 @@
     return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
   }
 
+  function stripNumericPrefix(title) {
+    let t = String(title || '').trim();
+    t = t.replace(/^\d+(?:[.\-]\d+)+[.\s:：、\-]*/u, '').trim();
+    if (/^(?:自我測驗|隨堂測驗)\s*\(\d+\)$/.test(t)) {
+      t = t.replace(/\s*\(\d+\)$/, '');
+    }
+    return t || String(title || '').trim();
+  }
+
+  // Build in-page heading index (TOC) pills from <h3> (or <h2>) headings inside the rendered lecture DOM
+  function populateSectionToc(proseEl, mountEl, hasFusedLab) {
+    if (!proseEl || !mountEl) return;
+    let headings = Array.from(proseEl.querySelectorAll('h3'));
+    if (headings.length < 2) {
+      headings = Array.from(proseEl.querySelectorAll('h2, h3'));
+    }
+    if (headings.length < 2 && !hasFusedLab) {
+      mountEl.innerHTML = '';
+      return;
+    }
+    const pills = headings.map((h, idx) => {
+      const id = `sec_h_${idx}`;
+      h.id = id;
+      const rawText = (h.textContent || '').trim();
+      const label = stripNumericPrefix(rawText);
+      return `<button type="button" class="section-toc-pill" data-jump-sec="${id}" title="${escapeHtml(rawText)}">${escapeHtml(label)}</button>`;
+    });
+    if (hasFusedLab) {
+      pills.push(`<button type="button" class="section-toc-pill lab-pill" data-jump-sec="interact_lab">🧪 動手實作任務</button>`);
+    }
+    mountEl.innerHTML = `
+      <div class="section-toc-bar" aria-label="本頁重點索引">
+        <span class="section-toc-label">📑 本頁索引</span>
+        ${pills.join('')}
+      </div>
+    `;
+  }
+
   // Horizontal Sub-Unit Tab Bar at top of Workspace (for multi-video units)
   function buildSubUnitTabsHtml(u, activeVidId) {
     const vids = u.videos || [];
@@ -870,11 +908,12 @@
       const vIcon = vDone ? '✅' : (getVideoPct(item.id) > 0 ? '◐' : '○');
       const lst = getLectureInteractiveState(item.id, item.lectureHtml || u.lectureHtml || '', item.lab || null);
       const meta = lst.total > 0 ? `⚡${lst.done}/${lst.total}` : (vDone ? '已看' : item.durationLabel);
+      const cleanLabel = stripNumericPrefix(item.title);
       return `
         <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
           data-nav="video" data-unit="${u.id}" data-vid="${item.id}" title="${escapeHtml(item.title)}">
           <span>${vIcon}</span>
-          <span>${escapeHtml(item.title)}</span>
+          <span>${escapeHtml(cleanLabel)}</span>
           <span class="subnav-tab-meta">${meta}</span>
         </button>
       `;
@@ -952,6 +991,7 @@
       container.innerHTML = `
         <div class="ws-container">
           ${subUnitTabsHtml}
+          <div id="sectionTocMount"></div>
           <div class="video-stage">
             <div class="video-placeholder">
               <div style="margin-bottom:2px;">${renderCastAvatar('prof', 60)}</div>
@@ -1002,6 +1042,7 @@
       container.innerHTML = `
         <div class="ws-container">
           ${subUnitTabsHtml}
+          <div id="sectionTocMount"></div>
           <div class="video-stage">
             <div id="ytPlayerMount"></div>
             <button type="button" class="video-cover" id="videoCoverBtn" aria-label="播放影片：${escapeHtml(v.title)}">
@@ -1102,6 +1143,7 @@
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, v.id);
     }
     renderLectureChecklist(v.id, lecHtml, fusedLab);
+    populateSectionToc(document.getElementById('videoLectureWrap'), document.getElementById('sectionTocMount'), !!fusedLab);
 
     // Only pure-reading sections (0 interactive items) auto-complete after 5s dwell
     if (lst.total === 0 && !lst.isDone) {
@@ -1471,6 +1513,7 @@
 
     container.innerHTML = `
       <div class="ws-container">
+        <div id="sectionTocMount"></div>
         ${renderUnitCastNotesHtml(u)}
         <div id="lectureAnchor" class="lecture-section-head">
           <div class="lecture-section-title">📖 ${escapeHtml(u.lectureLabel || '講義與互動')}</div>
@@ -1499,6 +1542,7 @@
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, u.id);
     }
     renderLectureChecklist(u.id, lecHtml, fusedLab);
+    populateSectionToc(document.getElementById('lectureProseWrap'), document.getElementById('sectionTocMount'), !!fusedLab);
   }
 
   // ===== Lecture Progressive Enhancements: In-Place Python Runner & Interactive Self-Quizzes =====
@@ -3716,6 +3760,19 @@
     const jumpLecture = e.target.closest('[data-jump-lecture]');
     if (jumpLecture) {
       navigateTo(state.chId, jumpLecture.getAttribute('data-jump-lecture'), 'lecture', '');
+      return;
+    }
+
+    const jumpSec = e.target.closest('[data-jump-sec]');
+    if (jumpSec) {
+      const targetId = jumpSec.getAttribute('data-jump-sec');
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.classList.remove('interact-flash');
+        void target.offsetWidth;
+        target.classList.add('interact-flash');
+      }
       return;
     }
 

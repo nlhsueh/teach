@@ -2290,6 +2290,52 @@ html.dark .subnav-tab-meta {
   background: rgba(255, 255, 255, 0.1);
   color: #cbd5e1;
 }
+
+/* In-page Lecture Section Index Bar (at top of content page) */
+.section-toc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+}
+.section-toc-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--subtle);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+.section-toc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.section-toc-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.section-toc-pill.lab-pill {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .code-status-tag {
   display: inline-flex;
   align-items: center;
