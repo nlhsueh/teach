@@ -165,6 +165,7 @@
       <nav class="nav-links" id="siteNav">
         <a class="nav-btn primary" href="./learn.html">🚀 進入互動學習平台</a>
         <a class="nav-btn" href="../index.html">← 回 Teach 首頁</a>
+        <button type="button" class="nav-btn" id="navSignOutBtn" data-olc-signout style="display:none;cursor:pointer;">🚪 登出</button>
       </nav>
     </div>
   </header>
@@ -228,9 +229,9 @@
     nlh·teach Python 與資料科學入門 · <a href="../index.html">返回 Teach 教學首頁</a> · <a href="./index_slides_backup.html">舊版互動簡報入口</a>
   </footer>
 
-  <script src="./course-config.js?v=20261223c"></script>
-  <script src="../assets/firebase-sync.js?v=20261223c"></script>
-  <script src="./data/course_data.js?v=20261223c"></script>
+  <script src="./course-config.js?v=20261223d"></script>
+  <script src="../assets/firebase-sync.js?v=20261223d"></script>
+  <script src="./data/course_data.js?v=20261223d"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
 
@@ -399,6 +400,50 @@
       }
     }
 
+    let cachedOfferings = [];
+
+    function renderOfferingSelect() {
+      const box = document.getElementById('offeringSwitchBtns');
+      if (!box || !cachedOfferings.length) return;
+      const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
+      const isSignedIn = !!(window.OLearnCloud && window.OLearnCloud.isSignedIn && window.OLearnCloud.isSignedIn());
+      const opts = cachedOfferings.map((o) => {
+        const sel = o.id === curId ? ' selected' : '';
+        return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
+      }).join('');
+      const signOutOpt = isSignedIn
+        ? `<option disabled>──────────────</option><option value="__signout__">🚪 登出目前帳號</option>`
+        : '';
+      box.innerHTML = `
+        <label for="offeringQuickSelect" style="font-size:0.78rem;font-weight:800;color:#334155;">切換開課班級：</label>
+        <select id="offeringQuickSelect" style="font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:700;padding:4px 10px;border-radius:8px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;">
+          ${opts}
+          ${signOutOpt}
+        </select>
+      `;
+      const selEl = document.getElementById('offeringQuickSelect');
+      if (selEl) {
+        selEl.addEventListener('change', () => {
+          const nextId = selEl.value;
+          if (nextId === '__signout__') {
+            selEl.value = curId;
+            if (window.OLearnCloud && typeof window.OLearnCloud.signOut === 'function') {
+              window.OLearnCloud.signOut();
+            }
+            return;
+          }
+          const opt = selEl.options[selEl.selectedIndex];
+          const nextCourse = (opt && opt.getAttribute('data-course')) || 'python';
+          if (nextCourse === 'python') {
+            window.NLH_SET_ACTIVE_OFFERING(nextId);
+          } else {
+            const target = COURSE_HOME[nextCourse] || '../index.html';
+            location.href = `${target}?offering=${encodeURIComponent(nextId)}`;
+          }
+        });
+      }
+    }
+
     function refreshEnrolledPanel() {
       const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 與資料科學入門' };
       const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
@@ -416,6 +461,14 @@
         const canAccess = !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
         panel.style.display = canAccess ? 'block' : 'none';
       }
+
+      const navSignOutBtn = document.getElementById('navSignOutBtn');
+      if (navSignOutBtn) {
+        const isSignedIn = !!(window.OLearnCloud && window.OLearnCloud.isSignedIn && window.OLearnCloud.isSignedIn());
+        navSignOutBtn.style.display = isSignedIn ? 'inline-flex' : 'none';
+      }
+
+      renderOfferingSelect();
       renderChapters();
     }
 
@@ -426,40 +479,16 @@
 
     if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
       window.OLearnCloud.listCourseOfferings('').then((allList) => {
-        const box = document.getElementById('offeringSwitchBtns');
+        cachedOfferings = allList || [];
         const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
-        const matched = allList.find((o) => o.id === curId);
+        const matched = cachedOfferings.find((o) => o.id === curId);
         if (matched) {
           const infoEl = document.getElementById('offeringContextInfo');
           if (infoEl) {
             infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${matched.id}</span> — ${matched.title || matched.id}`;
           }
         }
-        if (!box || !allList.length) return;
-        const opts = allList.map((o) => {
-          const sel = o.id === curId ? ' selected' : '';
-          return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
-        }).join('');
-        box.innerHTML = `
-          <label for="offeringQuickSelect" style="font-size:0.78rem;font-weight:800;color:#334155;">切換開課班級：</label>
-          <select id="offeringQuickSelect" style="font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:700;padding:4px 10px;border-radius:8px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;">
-            ${opts}
-          </select>
-        `;
-        const selEl = document.getElementById('offeringQuickSelect');
-        if (selEl) {
-          selEl.addEventListener('change', () => {
-            const opt = selEl.options[selEl.selectedIndex];
-            const nextId = selEl.value;
-            const nextCourse = (opt && opt.getAttribute('data-course')) || 'python';
-            if (nextCourse === 'python') {
-              window.NLH_SET_ACTIVE_OFFERING(nextId);
-            } else {
-              const target = COURSE_HOME[nextCourse] || '../index.html';
-              location.href = `${target}?offering=${encodeURIComponent(nextId)}`;
-            }
-          });
-        }
+        renderOfferingSelect();
       }).catch(() => {});
     }
   </script>

@@ -992,6 +992,8 @@
       ? `<button type="button" class="olc-btn" data-olc-syncnow title="立即與雲端同步">🔄 立即同步</button>`
       : '';
 
+    const signOutBtn = `<button type="button" class="olc-btn ghost" data-olc-signout title="登出目前帳號（${currentUser.email || ''}）">🚪 登出</button>`;
+
     if (mode === 'banner') {
       el.innerHTML = `
         <div class="olc-index-banner">
@@ -1007,6 +1009,7 @@
             ${teacherLink}
             ${roleToggleBtn}
             ${syncBtn}
+            ${signOutBtn}
           </div>
         </div>
       `;
