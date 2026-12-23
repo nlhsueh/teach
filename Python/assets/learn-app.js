@@ -831,13 +831,6 @@
       `;
     }
 
-    const statusBtn = document.getElementById('wsStatusBtn');
-    statusBtn.className = `status-pill ${isDone ? 'done' : ''}`;
-    statusBtn.textContent =
-      state.itemType === 'oj'
-        ? (isDone ? '✅ 已通過 (AC)' : '○ 尚未全部通過')
-        : (isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）');
-
     document.getElementById('btnPrev').disabled = !getPrevAccessibleItem();
     document.getElementById('btnNext').disabled = !getNextAccessibleItem();
 
@@ -893,7 +886,19 @@
       ? (lst.isDone
           ? `✅ 講義與互動已完成（${lst.done}/${lst.total}）`
           : `⚡ 互動進度 ${lst.done}/${lst.total}（點擊下方「▶ 原地執行」或「👣 逐步追蹤」即可計入完成）`)
-      : (lst.isDone ? '✅ 本節講義已閱讀' : '📖 閱讀本節講義重點');
+      : (isPlaceholder
+          ? (lst.isDone ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）')
+          : '📖 配合上方影片閱讀（依觀影紀錄自動計算進度）');
+
+    // Only show an inline manual "mark done" button when there is NO playable video AND NO interactive code/Lab
+    const inlineReadDoneHtml = (isPlaceholder && lst.total === 0)
+      ? `<div class="inline-read-done-bar">
+           <span>📖 本小節無影片與互動程式，閱讀完畢後可點擊右側按鈕記錄完成狀態</span>
+           <button type="button" class="inline-read-done-btn ${lst.isDone ? 'done' : ''}" data-toggle-read-done="${v.id}">
+             ${lst.isDone ? '✅ 已讀完本小節（點擊可取消）' : '○ 標記本小節已讀完'}
+           </button>
+         </div>`
+      : '';
 
     const lectureSectionHtml = `
       <div id="lectureAnchor" class="lecture-section-head">
@@ -904,6 +909,7 @@
         ${lecHtml}
       </div>
       ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
+      ${inlineReadDoneHtml}
     `;
 
     if (isPlaceholder) {
@@ -1220,11 +1226,6 @@
       saveProgress();
       renderTopbar();
       renderSidebar();
-      if (state.itemType === 'video' && state.videoId === vidId && nextDone) {
-        const statusBtn = document.getElementById('wsStatusBtn');
-        statusBtn.className = 'status-pill done';
-        statusBtn.textContent = '✅ 已完成（點擊可切換）';
-      }
     }
   }
 
@@ -1418,7 +1419,16 @@
       ? (lst.isDone
           ? `✅ 講義與互動已完成（${lst.done}/${lst.total}）`
           : `⚡ 互動進度 ${lst.done}/${lst.total}（點擊下方「▶ 執行」或「👣 逐步追蹤」即可計入完成）`)
-      : (lst.isDone ? '✅ 本單元講義已閱讀' : '📖 閱讀本單元講義重點');
+      : (lst.isDone ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）');
+
+    const inlineReadDoneHtml = lst.total === 0
+      ? `<div class="inline-read-done-bar">
+           <span>📖 本小節為純文字閱讀內容，閱讀完畢後可點擊右側按鈕標記完成</span>
+           <button type="button" class="inline-read-done-btn ${lst.isDone ? 'done' : ''}" data-toggle-read-done="${u.id}">
+             ${lst.isDone ? '✅ 已讀完本小節（點擊可取消）' : '○ 標記本小節已讀完'}
+           </button>
+         </div>`
+      : '';
 
     container.innerHTML = `
       <div class="ws-container">
@@ -1431,6 +1441,7 @@
           ${lecHtml}
         </div>
         ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
+        ${inlineReadDoneHtml}
         <div style="margin-top:16px;display:flex;justify-content:flex-end;">
           <button type="button" class="btn primary" id="btnLectureNext">繼續下一個項目 →</button>
         </div>
@@ -1446,21 +1457,6 @@
     enhanceLectureProse(document.getElementById('lectureProseWrap'), u.id);
     if (fusedLab) {
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, u.id);
-    }
-
-    if (lst.total === 0 && !lst.isDone) {
-      lectureReadTimer = setTimeout(() => {
-        if (state.itemType === 'lecture' && state.unitId === u.id) {
-          progress.lectures[u.id] = true;
-          saveProgress();
-          renderTopbar();
-          renderSidebar();
-          updateLectureHeaderPill(u.id, lecHtml, fusedLab);
-          const statusBtn = document.getElementById('wsStatusBtn');
-          statusBtn.className = 'status-pill done';
-          statusBtn.textContent = '✅ 已完成（點擊可切換）';
-        }
-      }, 5000);
     }
   }
 
@@ -2076,10 +2072,15 @@
       /prime2\s*\(\s*start\s*=\s*5\s*,\s*10\s*\)/.test(code) ||
       /t\(1:4\)|t\[0\]\s*=\s*['"]A['"]/.test(code);
     if (isPseudocodeOrIntentionalErr) {
-      return { langLabel: 'python', runnable: false, badge: '📌 語法／觀念示範' };
+      return { langLabel: 'python', runnable: false, muted: true, badge: '📌 語法／觀念示範' };
+    }
+    // 5. Pure syntax-illustration snippets with no visible output/visual/input effect
+    const hasVisibleEffect = /\b(?:print|input)\s*\(|\b(?:import|from)\s+(?:turtle|this)\b|\bplt\.|\.plot\s*\(|\bdisplay\s*\(/.test(code);
+    if (!hasVisibleEffect) {
+      return { langLabel: 'python', runnable: false, muted: true, badge: '📖 語法範例' };
     }
 
-    return { langLabel: 'python', runnable: true, badge: '' };
+    return { langLabel: 'python', runnable: true, muted: false, badge: '' };
   }
 
   // Step-by-step Python execution tracer via sys.settrace (captures line, variables & stdout per step)
@@ -2393,7 +2394,7 @@
       const alreadyDone = !!(itemKey && doneMap[itemKey]);
 
       const wrap = document.createElement('div');
-      wrap.className = 'code-wrap';
+      wrap.className = info.runnable ? 'code-wrap' : 'code-wrap code-muted';
       const badgeHtml = info.badge
         ? `<span class="code-status-tag ${info.warn ? 'warn' : ''}">${info.badge}</span>`
         : '';
@@ -3503,11 +3504,6 @@
       renderTopbar();
       renderSidebar();
 
-      const statusBtn = document.getElementById('wsStatusBtn');
-      const isNowDone = isOjDone(p.id);
-      statusBtn.className = `status-pill ${isNowDone ? 'done' : ''}`;
-      statusBtn.textContent = isNowDone ? '✅ 已通過 (AC)' : '○ 尚未全部通過';
-
       bannerHtml = `
         <div class="oj-summary-banner ${allPassed ? 'ac' : verdict === 'WA' ? 'wa' : 'err'}">
           <span>${allPassed ? '🏆 Accepted (AC)！全部測資通過' : `📤 已提交：${verdict}（通過 ${totalPassed}/${totalCases} 組）`} · 本次 ${score} 分（最高 ${bestScore} 分）</span>
@@ -3649,6 +3645,26 @@
       return;
     }
 
+    const readDoneBtn = e.target.closest('[data-toggle-read-done]');
+    if (readDoneBtn) {
+      const scopeKey = readDoneBtn.getAttribute('data-toggle-read-done');
+      if (scopeKey) {
+        const next = !progress.lectures[scopeKey];
+        progress.lectures[scopeKey] = next;
+        saveProgress();
+        renderTopbar();
+        renderSidebar();
+        readDoneBtn.classList.toggle('done', next);
+        readDoneBtn.textContent = next ? '✅ 已讀完本小節（點擊可取消）' : '○ 標記本小節已讀完';
+        const pill = document.getElementById('lectureInteractPill');
+        if (pill) {
+          pill.className = `lecture-interact-pill ${next ? 'done' : ''}`;
+          pill.textContent = next ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）';
+        }
+      }
+      return;
+    }
+
     const speedBtn = e.target.closest('[data-set-speed]');
     if (speedBtn) {
       applyPlaybackRate(parseFloat(speedBtn.getAttribute('data-set-speed')));
@@ -3695,32 +3711,108 @@
     }
   });
 
-  document.getElementById('wsStatusBtn').addEventListener('click', () => {
-    if (state.itemType === 'oj') return; // OJ status is determined by submission verdict
-    const u = getUnit();
-    let isDone = false;
-    if (state.itemType === 'video') {
-      const v = getVideo();
-      const next = !isVideoDone(v.id);
-      progress.videos[v.id] = { done: next, pct: next ? 100 : 0 };
-      isDone = next;
-    } else if (state.itemType === 'vlecture') {
-      const v = getVideo();
-      const next = !isLectureDone(v.id);
-      progress.lectures[v.id] = next;
-      isDone = next;
-    } else if (state.itemType === 'lecture') {
-      const next = !isLectureDone(u.id);
-      progress.lectures[u.id] = next;
-      isDone = next;
+  // ===== Clickable Top-Right Progress Overview Modal =====
+  let progModalEl = null;
+  function openProgressOverviewModal() {
+    if (!progModalEl) {
+      progModalEl = document.createElement('div');
+      progModalEl.className = 'prog-modal-backdrop';
+      progModalEl.addEventListener('click', (e) => {
+        if (e.target === progModalEl || e.target.closest('[data-close-prog-modal]')) {
+          progModalEl.classList.remove('open');
+        }
+        const goBtn = e.target.closest('[data-go-ch]');
+        if (goBtn) {
+          const chId = goBtn.getAttribute('data-go-ch');
+          const ch = DATA.chapters.find((c) => c.id === chId);
+          if (ch && isChapterUnlocked(ch.id)) {
+            progModalEl.classList.remove('open');
+            const u = ch.units[0];
+            if (u.videos && u.videos.length > 0) {
+              navigateTo(ch.id, u.id, 'video', u.videos[0].id);
+            } else {
+              navigateTo(ch.id, u.id, 'lecture', '');
+            }
+          }
+        }
+      });
+      document.body.appendChild(progModalEl);
     }
-    saveProgress();
-    renderTopbar();
-    renderSidebar();
-    const btn = document.getElementById('wsStatusBtn');
-    btn.className = `status-pill ${isDone ? 'done' : ''}`;
-    btn.textContent = isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）';
-  });
+
+    let totV = 0, doneV = 0, totI = 0, doneI = 0, totO = 0, doneO = 0;
+    const rowsHtml = DATA.chapters.map((ch) => {
+      const st = getChapterStats(ch);
+      const unlocked = isChapterUnlocked(ch.id);
+      totV += st.vidsTotal; doneV += st.vidsDone;
+      totI += st.interTotal; doneI += st.interDone;
+      totO += st.ojTotal; doneO += st.ojDone;
+
+      const mkMini = (icon, label, m) => {
+        if (!m || m.total <= 0) return '';
+        const txt = m.full
+          ? `${icon} ${label} ${m.done}/${m.total} 🏆100`
+          : `${icon} ${label} ${m.done}/${m.total} (${m.score}分)`;
+        return `<span class="sb-metric-pill ${m.full ? 'full' : ''}">${txt}</span>`;
+      };
+      const pills = [
+        mkMini('🎬', '影片', st.vidsMetric),
+        mkMini('⚡', '互動', st.interMetric),
+        mkMini('💻', 'OJ', st.ojMetric),
+      ].filter(Boolean).join('');
+
+      const actionBtn = unlocked
+        ? `<button type="button" class="btn primary" data-go-ch="${ch.id}">前往本章 →</button>`
+        : `<button type="button" class="btn" disabled style="opacity:0.55;cursor:not-allowed;">🔒 需加入課程</button>`;
+
+      return `
+        <div class="prog-ch-row">
+          <div>
+            <div class="prog-ch-title">${escapeHtml(ch.num)} · ${escapeHtml(ch.shortTitle)} ${st.full ? '🏆' : ''}</div>
+            <div class="prog-ch-sub">${escapeHtml(ch.title)}</div>
+          </div>
+          <div class="prog-ch-bar-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;">
+              <span>${st.full ? '🏆 本章 100 分（已達 80% 滿分）' : `得分 ${st.score} 分`}</span>
+              <span style="color:var(--subtle);">${st.pct}%</span>
+            </div>
+            <div class="prog-ch-bar">
+              <div class="prog-ch-bar-fill ${st.full ? 'mastered' : ''}" style="width:${st.pct}%"></div>
+              <span class="sb-bar-tick80" title="80% 滿分門檻"></span>
+            </div>
+            <div class="sb-metrics-grid" style="margin-top:2px;">${pills}</div>
+          </div>
+          <div>${actionBtn}</div>
+        </div>
+      `;
+    }).join('');
+
+    const ov = getOverallStats();
+    const mV = calcMasteryScore(doneV, totV);
+    const mI = calcMasteryScore(doneI, totI);
+    const mO = calcMasteryScore(doneO, totO);
+
+    progModalEl.innerHTML = `
+      <div class="prog-modal" role="dialog" aria-modal="true" aria-label="各章節學習進度總覽">
+        <div class="prog-modal-head">
+          <h3>📊 各章節學習與觀看狀況總覽（達 80% 即滿分 100 分）</h3>
+          <button type="button" class="btn" data-close-prog-modal>✕ 關閉</button>
+        </div>
+        <div class="prog-summary-strip">
+          <span class="sb-metric-pill ${ov.full ? 'full' : ''}">🏆 總得分 ${ov.score} 分（完成 ${ov.pct}%）</span>
+          <span class="sb-metric-pill ${mV.full ? 'full' : ''}">🎬 影片 ${doneV}/${totV} (${mV.score}分)</span>
+          <span class="sb-metric-pill ${mI.full ? 'full' : ''}">⚡ 互動 ${doneI}/${totI} (${mI.score}分)</span>
+          <span class="sb-metric-pill ${mO.full ? 'full' : ''}">💻 OJ ${doneO}/${totO} (${mO.score}分)</span>
+        </div>
+        <div class="prog-ch-list">${rowsHtml}</div>
+      </div>
+    `;
+    progModalEl.classList.add('open');
+  }
+
+  const progOverviewBtn = document.getElementById('btnProgressOverview');
+  if (progOverviewBtn) {
+    progOverviewBtn.addEventListener('click', openProgressOverviewModal);
+  }
 
   function escapeHtml(s) {
     return String(s || '')
