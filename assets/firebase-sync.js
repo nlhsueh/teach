@@ -871,8 +871,10 @@
 
     cancelBtn.addEventListener('click', () => bd.classList.remove('open'));
     bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
-    codeInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); }
+    [idInput, nameInput].forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); }
+      });
     });
     submitBtn.addEventListener('click', async () => {
       errEl.textContent = '';
