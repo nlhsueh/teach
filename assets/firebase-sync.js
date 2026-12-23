@@ -35,6 +35,7 @@
   let syncStatus = 'idle'; // idle | syncing | synced | error
   let lastSyncError = '';
   let pushTimer = null;
+  let pullInFlight = null;
   let stylesInjected = false;
   let bindModalEl = null;
   let joinModalEl = null;
@@ -364,26 +365,77 @@
     }
   }
 
+  function hasExplicitOfferingParam() {
+    try { return !!(new URLSearchParams(location.search).get('offering')); } catch (_) { return false; }
+  }
+
+  async function resolveActiveOfferingFallback(cfg) {
+    if (!fb || !cfg || !cfg.course || hasExplicitOfferingParam()) return null;
+    try {
+      const { collection, getDocs } = fb.fsMod;
+      const snap = await getDocs(collection(fb.db, 'offerings'));
+      const activeList = [];
+      snap.forEach((d) => {
+        const data = Object.assign({ id: d.id }, d.data());
+        if (data.status === 'active' && data.course === cfg.course) {
+          activeList.push(data);
+        }
+      });
+      if (!activeList.length) return null;
+      activeList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const best = activeList[0];
+      if (window.OLEARN_OFFERING && typeof window.OLEARN_OFFERING === 'object') {
+        window.OLEARN_OFFERING.id = best.id;
+        window.OLEARN_OFFERING.title = best.title || best.id;
+        if (best.term) window.OLEARN_OFFERING.term = best.term;
+      }
+      try { localStorage.setItem('nlh_active_offering_' + cfg.course, best.id); } catch (_) {}
+      return best;
+    } catch (err) {
+      console.warn('[OLearnCloud] fallback active offering lookup failed:', err);
+      return null;
+    }
+  }
+
   async function syncOfferingState(user) {
-    currentOffering = null;
-    currentEnrollment = null;
-    const cfg = getConfiguredOffering();
-    if (!fb || !user || !cfg) return;
+    let nextOffering = null;
+    let nextEnrollment = null;
+    let cfg = getConfiguredOffering();
+    if (!fb || !cfg) {
+      currentOffering = null;
+      currentEnrollment = null;
+      return;
+    }
 
     const { doc, getDoc, updateDoc } = fb.fsMod;
     try {
       const offRef = doc(fb.db, 'offerings', cfg.id);
       const offSnap = await getDoc(offRef);
-      if (!offSnap.exists()) {
-        currentOffering = null;
+      if (offSnap.exists()) {
+        nextOffering = Object.assign({ id: cfg.id }, offSnap.data());
+      }
+
+      // If default/saved offering is missing or archived (and URL didn't explicitly pin it),
+      // automatically switch to the newest active offering of this course.
+      if ((!nextOffering || nextOffering.status !== 'active') && !hasExplicitOfferingParam()) {
+        const fallback = await resolveActiveOfferingFallback(cfg);
+        if (fallback) {
+          nextOffering = fallback;
+          cfg = getConfiguredOffering();
+        }
+      }
+
+      currentOffering = nextOffering;
+      if (!user || !currentOffering) {
+        currentEnrollment = null;
         return;
       }
-      currentOffering = Object.assign({ id: cfg.id }, offSnap.data());
 
-      const enrRef = doc(fb.db, 'offerings', cfg.id, 'enrollments', user.uid);
+      const enrRef = doc(fb.db, 'offerings', currentOffering.id, 'enrollments', user.uid);
       const enrSnap = await getDoc(enrRef);
       if (enrSnap.exists()) {
-        currentEnrollment = enrSnap.data();
+        nextEnrollment = enrSnap.data();
+        currentEnrollment = nextEnrollment;
         mergeCloudIntoLocal(currentEnrollment);
         // Push merged progress back only if offering is active (never write when archived)
         if (currentOffering.status === 'active') {
@@ -396,6 +448,8 @@
             updatedAt: Date.now()
           });
         }
+      } else {
+        currentEnrollment = null;
       }
     } catch (err) {
       console.warn('[OLearnCloud] offering sync error:', err);
@@ -404,64 +458,70 @@
 
   async function pullAndMerge(user) {
     if (!fb || !user) return;
-    syncStatus = 'syncing';
-    renderAllBars();
-    try {
-      const { doc, getDoc, setDoc } = fb.fsMod;
-      const uRef = doc(fb.db, 'users', user.uid);
-      const snap = await getDoc(uRef);
-      if (snap.exists()) {
-        const data = snap.data();
-        cloudProfile = {
-          studentId: data.studentId || '',
-          studentName: data.studentName || '',
-          studentIdLocked: !!data.studentIdLocked,
-          enrolledOfferings: Array.isArray(data.enrolledOfferings) ? data.enrolledOfferings : []
-        };
-        // Sync locked student ID / cast identity locally without leaking unenrolled progress
-        mergeCloudIntoLocal({
-          studentId: cloudProfile.studentId,
-          studentName: cloudProfile.studentName,
-          studentIdLocked: cloudProfile.studentIdLocked,
-          cast: data.cast
-        });
-      } else {
-        cloudProfile = {
-          studentId: '',
-          studentName: user.displayName || '',
-          studentIdLocked: false,
-          enrolledOfferings: []
-        };
-        const now = Date.now();
-        await setDoc(uRef, {
-          email: String(user.email || '').slice(0, 120),
-          displayName: String(user.displayName || '').slice(0, 60),
-          photoURL: String(user.photoURL || '').slice(0, 500),
-          studentName: String(user.displayName || '').slice(0, 40),
-          studentId: '',
-          studentIdLocked: false,
-          createdAt: now,
-          updatedAt: now
-        });
-      }
-
-      await syncOfferingState(user);
-
-      // Only persist progress to users/{uid} if enrolled in an active offering
-      if (isActiveEnrolled()) {
-        const payload = buildUserPayload(user, cloudProfile);
-        await setDoc(uRef, payload, { merge: true });
-      }
-
-      syncStatus = currentEnrollment ? 'synced' : 'local_only';
-      lastSyncError = '';
-      emitSynced('pull');
-    } catch (err) {
-      console.warn('[OLearnCloud] sync error:', err);
-      lastSyncError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'unknown';
-      syncStatus = 'error';
+    if (pullInFlight) return pullInFlight;
+    pullInFlight = (async () => {
+      syncStatus = 'syncing';
       renderAllBars();
-    }
+      try {
+        const { doc, getDoc, setDoc } = fb.fsMod;
+        const uRef = doc(fb.db, 'users', user.uid);
+        const snap = await getDoc(uRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          cloudProfile = {
+            studentId: data.studentId || '',
+            studentName: data.studentName || '',
+            studentIdLocked: !!data.studentIdLocked,
+            enrolledOfferings: Array.isArray(data.enrolledOfferings) ? data.enrolledOfferings : []
+          };
+          // Sync locked student ID / cast identity locally without leaking unenrolled progress
+          mergeCloudIntoLocal({
+            studentId: cloudProfile.studentId,
+            studentName: cloudProfile.studentName,
+            studentIdLocked: cloudProfile.studentIdLocked,
+            cast: data.cast
+          });
+        } else {
+          cloudProfile = {
+            studentId: '',
+            studentName: user.displayName || '',
+            studentIdLocked: false,
+            enrolledOfferings: []
+          };
+          const now = Date.now();
+          await setDoc(uRef, {
+            email: String(user.email || '').slice(0, 120),
+            displayName: String(user.displayName || '').slice(0, 60),
+            photoURL: String(user.photoURL || '').slice(0, 500),
+            studentName: String(user.displayName || '').slice(0, 40),
+            studentId: '',
+            studentIdLocked: false,
+            createdAt: now,
+            updatedAt: now
+          });
+        }
+
+        await syncOfferingState(user);
+
+        // Only persist progress to users/{uid} if enrolled in an active offering
+        if (isActiveEnrolled()) {
+          const payload = buildUserPayload(user, cloudProfile);
+          await setDoc(uRef, payload, { merge: true });
+        }
+
+        syncStatus = currentEnrollment ? 'synced' : 'local_only';
+        lastSyncError = '';
+        emitSynced('pull');
+      } catch (err) {
+        console.warn('[OLearnCloud] sync error:', err);
+        lastSyncError = (err && (err.code || err.message)) ? String(err.code || err.message) : 'unknown';
+        syncStatus = 'error';
+        renderAllBars();
+      } finally {
+        pullInFlight = null;
+      }
+    })();
+    return pullInFlight;
   }
 
   async function pushNow() {
@@ -811,6 +871,9 @@
 
     cancelBtn.addEventListener('click', () => bd.classList.remove('open'));
     bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); }
+    });
     submitBtn.addEventListener('click', async () => {
       errEl.textContent = '';
       submitBtn.disabled = true;
@@ -871,6 +934,9 @@
 
     cancelBtn.addEventListener('click', () => bd.classList.remove('open'));
     bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); }
+    });
     submitBtn.addEventListener('click', async () => {
       errEl.textContent = '';
       submitBtn.disabled = true;
@@ -898,6 +964,7 @@
     bd.querySelector('#olcJoinCode').value = '';
     bd.querySelector('#olcJoinErr').textContent = '';
     bd.classList.add('open');
+    setTimeout(() => { try { bd.querySelector('#olcJoinCode').focus(); } catch (_) {} }, 50);
   }
 
   function renderBar(el) {
@@ -1072,10 +1139,9 @@
           pullAndMerge(user);
         } else {
           cloudProfile = null;
-          currentOffering = null;
           currentEnrollment = null;
           syncStatus = 'idle';
-          renderAllBars();
+          syncOfferingState(null).then(() => emitSynced('guest'));
         }
       });
     }).catch((err) => {

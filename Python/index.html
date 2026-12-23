@@ -229,9 +229,9 @@
     nlh·teach Python 與資料科學入門 · <a href="../index.html">返回 Teach 教學首頁</a> · <a href="./index_slides_backup.html">舊版互動簡報入口</a>
   </footer>
 
-  <script src="./course-config.js?v=20261223d"></script>
-  <script src="../assets/firebase-sync.js?v=20261223d"></script>
-  <script src="./data/course_data.js?v=20261223d"></script>
+  <script src="./course-config.js?v=20261223h"></script>
+  <script src="../assets/firebase-sync.js?v=20261223h"></script>
+  <script src="./data/course_data.js?v=20261223h"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
 
@@ -407,7 +407,11 @@
       if (!box || !cachedOfferings.length) return;
       const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
       const isSignedIn = !!(window.OLearnCloud && window.OLearnCloud.isSignedIn && window.OLearnCloud.isSignedIn());
-      const opts = cachedOfferings.map((o) => {
+      const curInList = cachedOfferings.some((o) => o.id === curId);
+      const currentArchivedOpt = (!curInList && curId)
+        ? `<option value="${curId}" selected disabled>${curId}（已封存／請改選下方開放班級）</option>`
+        : '';
+      const opts = currentArchivedOpt + cachedOfferings.map((o) => {
         const sel = o.id === curId ? ' selected' : '';
         return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
       }).join('');
