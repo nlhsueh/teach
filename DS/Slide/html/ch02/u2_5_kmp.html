@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.5 字串 ADT 與 KMP 模式配對演算法 | DS Lecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/ds-manga.css">
+</head>
+<body>
+  <main class="deck-stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-title="2.5 字串與 KMP 配對演算法">
+      <div class="cover-badge">CS CORE · DATA STRUCTURES · CH 02 · UNIT 2.5</div>
+      <h1 class="cover-title">2.5 字串 ADT 與 KMP 模式配對演算法</h1>
+      <div class="cover-sub">C Strings, Naive Matching Pitfall &amp; Knuth-Morris-Pratt O(n + m)</div>
+      <p class="cover-desc">在基因序列比對、全文檢索與編輯器尋找功能中，字串配對是最核心的基礎演算法。本節從暴力法退化陷阱出發，徹底掌握 KMP 失敗函數與線性配對精髓。</p>
+    </section>
+
+    <!-- Slide 2: C String & Complexity Traps -->
+    <section class="slide" data-title="C 字串本質與效能陷阱">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.1 C 字串基礎</span>
+        <h2 class="slide-h2">C 語言字串本質（<code>'\0'</code> 結尾）與隱藏 <code>O(n²)</code> 陷阱</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          C 語言沒有內建 String 物件，字串是以空字元 <strong><code>'\0'</code>（ASCII 0）</strong> 結尾的 <code>char</code> 陣列；因此求長度 <code>strlen(s)</code> 並非 <code>O(1)</code>，而是從頭掃描至 <code>'\0'</code> 的 <strong><code>O(n)</code></strong>！
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>⚠️ 經典 C 字串效能陷阱</h3>
+            <pre class="ds-code"><code class="language-c">// 陷阱 1：每次迴圈都重算 strlen(s) ➔ O(n²)！
+for (int i = 0; i &lt; strlen(s); i++) { ... }
+
+// 陷阱 2：迴圈內連續 strcat ➔ O(k²)！
+for (int i = 0; i &lt; k; i++) strcat(buf, part[i]);</code></pre>
+            <p>緩衝區大小別忘了為結尾 <code>'\0'</code> 多留 1 byte！</p>
+          </div>
+          <div class="panel bg-mint">
+            <h3>✅ 正確線性寫法</h3>
+            <pre class="ds-code"><code class="language-c">// 預先快取長度，或直接判斷 s[i] != '\0' ➔ O(n)
+size_t len = strlen(s);
+for (size_t i = 0; i &lt; len; i++) { ... }
+
+// 字串串接維護尾端指標 p ➔ O(總長度)
+char *p = buf;
+p += sprintf(p, "%s", part[i]);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Naive Pattern Matching -->
+    <section class="slide" data-title="暴力法字串配對與退化">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.2 暴力法分析</span>
+        <h2 class="slide-h2">暴力法 (Naive Matching) 與 <code>O(n × m)</code> 最壞實例</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 暴力法實作</h3>
+            <pre class="ds-code"><code class="language-c">int naive_match(const char *s, const char *pat) {
+    int n = strlen(s), m = strlen(pat);
+    for (int i = 0; i &lt;= n - m; i++) {
+        int j = 0;
+        while (j &lt; m &amp;&amp; s[i + j] == pat[j]) j++;
+        if (j == m) return i; // 配對成功
+    }
+    return -1;
+}</code></pre>
+          </div>
+          <div class="panel bg-amber">
+            <h3>💥 最壞情況退化為 <code>O(n × m)</code></h3>
+            <ul>
+              <li>主字串 <code>s   = "aaaaaaaaaaaaab"</code>（長度 <code>n</code>）</li>
+              <li>模式   <code>pat = "aaaab"</code>（長度 <code>m</code>）</li>
+              <li>每次都在最後一個字元 <code>'b'</code> 失配，然後<strong>主字串起點只右移 1 格，前面比對過的 <code>'a'</code> 全數重比</strong>！</li>
+              <li>總比對次數 ≈ <code>(n - m + 1) × m = Θ(n × m)</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: KMP Core Insight -->
+    <section class="slide" data-title="KMP 核心洞察">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.3 KMP 洞察</span>
+        <h2 class="slide-h2">KMP 核心突破：主字串指標 <code>i</code> 絕不回退！</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>Knuth-Morris-Pratt (1977) 核心思想</strong>：當 <code>s[i] != pat[j]</code> 失配時，我們其實<strong>已經確知</strong>主字串剛掃過的子字串就是 <code>pat[0..j-1]</code>！利用 <code>pat</code> 自身的結構重複性，直接將 <code>pat</code> 向右滑動到下一個「可能對齊的位置」，主字串指標 <code>i</code> <strong>永遠不倒退</strong>！
+        </div>
+        <div class="panel bg-sky">
+          <h3>🔎 直覺範例</h3>
+          <pre class="ds-code"><code class="language-text">主字串 s :  a  b  c  a  b  c  a  b  d  ...
+模式 pat :  a  b  c  a  b  d  (在 j=5 失配：s[5]='c' != pat[5]='d')
+                            ↑ 已比對成功的前綴是 "abcab"
+                              其中最長相等真前後綴是 "ab"！
+直接滑動 :           a  b  c  a  b  d
+                     └──┘ 已確定吻合，直接從 j=2 ('c') 繼續比對 s[5]！</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Proper Prefix & Suffix -->
+    <section class="slide" data-title="真前綴與真後綴圖解">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.4 前後綴重疊</span>
+        <h2 class="slide-h2">真前綴 (Proper Prefix) 與真後綴 (Proper Suffix)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>📖 正式定義</h3>
+            <p>對長度為 <code>L</code> 的子字串 <code>P = p<sub>0</sub>p<sub>1</sub>...p<sub>L-1</sub></code>：</p>
+            <ul>
+              <li><strong>真前綴（Proper Prefix）</strong>：從開頭取、但不包含整個字串的子字串（長度 <code>1 .. L-1</code>）。</li>
+              <li><strong>真後綴（Proper Suffix）</strong>：結尾至末位、但不包含整個字串的子字串（長度 <code>1 .. L-1</code>）。</li>
+              <li><strong>目標</strong>：找出最長的相等真前綴與真後綴！</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🧩 範例：<code>P = "ababa"</code>（長度 5）</h3>
+            <table class="py-table">
+              <thead><tr><th>長度</th><th>真前綴</th><th>真後綴</th><th>是否相等</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><code>"a"</code></td><td><code>"a"</code></td><td>✅ 相等</td></tr>
+                <tr><td>2</td><td><code>"ab"</code></td><td><code>"ba"</code></td><td>❌ 不等</td></tr>
+                <tr><td>3</td><td><code>"aba"</code></td><td><code>"aba"</code></td><td>✅ <strong>最長！(結尾索引 k=2)</strong></td></tr>
+                <tr><td>4</td><td><code>"abab"</code></td><td><code>"baba"</code></td><td>❌ 不等</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Failure Function Definition -->
+    <section class="slide" data-title="失敗函數數學定義">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.5 數學定義</span>
+        <h2 class="slide-h2">失敗函數 <code>failure(j)</code>（Horowitz &amp; Sahni 0-indexed）</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          對模式字串 <code>pat = p<sub>0</sub>p<sub>1</sub>...p<sub>m-1</sub></code>，定義失敗函數 <code>failure(j)</code> 為：<br>
+          • <strong>最大的整數 <code>k</code>（<code>0 ≤ k &lt; j</code>）</strong>，使得 <code>p<sub>0</sub>p<sub>1</sub>...p<sub>k</sub> = p<sub>j-k</sub>...p<sub>j</sub></code>；<br>
+          • 若不存在任何滿足條件的 <code>k</code>，則 <strong><code>failure(j) = -1</code></strong>（特別地，<code>failure(0)</code> 恆為 <code>-1</code>）。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>📌 跳轉規則一目了然</h3>
+            <ul>
+              <li>當 <code>s[i] != pat[j]</code> 且 <code>j &gt; 0</code>：
+                <br>➔ <strong><code>i</code> 保持不動</strong>，令 <strong><code>j = failure[j - 1] + 1</code></strong>！</li>
+              <li>當 <code>s[i] != pat[j]</code> 且 <code>j == 0</code>：
+                <br>➔ 連首字元都不合，令 <strong><code>i++</code></strong>，<code>j</code> 維持 <code>0</code>。</li>
+            </ul>
+          </div>
+          <div class="panel bg-amber">
+            <h3>⚠️ 課本版本差異提醒</h3>
+            <ul>
+              <li><strong>Horowitz &amp; Sahni（本課採用）</strong>：0-indexed 結尾索引，無重疊記 <code>-1</code>（例如 <code>"ababa"</code> ➔ <code>[-1, -1, 0, 1, 2]</code>）。</li>
+              <li><strong>CLRS / LeetCode 常見 <code>lps[]</code></strong>：記錄重疊「長度」，無重疊記 <code>0</code>（即每個值比課本多 1：<code>[0, 0, 1, 2, 3]</code>）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Hand-Tracing failure[] -->
+    <section class="slide" data-title="手算 failure[] 實例">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.6 手算範例</span>
+        <h2 class="slide-h2">經典範例手算：<code>pat = "abcabcacab"</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-sky">
+          <table class="py-table">
+            <thead>
+              <tr><th><code>j</code></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong><code>pat[j]</code></strong></td><td>a</td><td>b</td><td>c</td><td>a</td><td>b</td><td>c</td><td>a</td><td>c</td><td>a</td><td>b</td></tr>
+              <tr><td><strong><code>failure[j]</code></strong></td><td><strong>-1</strong></td><td><strong>-1</strong></td><td><strong>-1</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>3</strong></td><td><strong>-1</strong></td><td><strong>0</strong></td><td><strong>1</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel bg-mint">
+          <h3>🔎 關鍵轉折點解析（為什麼 <code>j=7</code> 突然變回 <code>-1</code>？）</h3>
+          <ul>
+            <li><code>j = 6</code>（<code>"abcabca"</code>）：最長相等前後綴是 <code>"abca"</code>（<code>failure[6] = 3</code>）。</li>
+            <li><code>j = 7</code>（<code>pat[7] = 'c'</code>）：試著延續 <code>i = failure[6] = 3</code> ➔ 比較 <code>pat[4] = 'b' != 'c'</code>（失配！）。</li>
+            <li>沿著失敗鏈回退：<code>i = failure[3] = 0</code> ➔ 比較 <code>pat[1] = 'b' != 'c'</code>（再失配！）。</li>
+            <li>再回退：<code>i = failure[0] = -1</code> ➔ 比較 <code>pat[0] = 'a' != 'c'</code> ➔ 跳出迴圈，得 <strong><code>failure[7] = -1</code></strong>！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Building failure[] C Code & Amortized O(m) -->
+    <section class="slide" data-title="建置 failure[] 與 O(m) 證明">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.7 建表實作</span>
+        <h2 class="slide-h2">建置 <code>failure[]</code> C 實作與攤銷 <code>O(m)</code> 證明</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 <code>fail()</code> C 語言實作</h3>
+            <pre class="ds-code"><code class="language-c">void fail(const char *pat, int failure[]) {
+    int n = strlen(pat);
+    failure[0] = -1;
+    for (int j = 1; j &lt; n; j++) {
+        int i = failure[j - 1];
+        while (pat[j] != pat[i + 1] &amp;&amp; i &gt;= 0)
+            i = failure[i];
+        if (pat[j] == pat[i + 1])
+            failure[j] = i + 1;
+        else
+            failure[j] = -1;
+    }
+}</code></pre>
+          </div>
+          <div class="panel bg-mint">
+            <h3>📐 為什麼雙層迴圈不是 <code>O(m²)</code>，而是 <code>O(m)</code>？</h3>
+            <ul>
+              <li>用<strong>勢能分析（Amortized Analysis）</strong>觀察變數 <code>i</code> 的變化：</li>
+              <li>外層 <code>for</code> 每步最多讓 <code>failure[j]</code>（即下一步初始 <code>i</code>）<strong>增加 1</strong>，整個演算法合計最多增加 <code>m - 1</code> 次。</li>
+              <li>內層 <code>while</code> 每執行一次，<code>i = failure[i]</code> 嚴格讓 <code>i</code> <strong>至少減少 1</strong>，且 <code>i</code> 下界為 <code>-1</code>。</li>
+              <li>因此 <code>while</code> 在整個演算法中總計最多執行 <code>m - 1</code> 次 ➔ <strong>總時間嚴格 <code>Θ(m)</code></strong>！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: KMP pmatch() Implementation -->
+    <section class="slide" data-title="KMP pmatch() 比對實作">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.8 主比對函式</span>
+        <h2 class="slide-h2">KMP 主比對函式 <code>pmatch()</code> 實作與複雜度</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 Horowitz &amp; Sahni <code>pmatch()</code></h3>
+            <pre class="ds-code"><code class="language-c">int pmatch(const char *string, const char *pat,
+           const int failure[]) {
+    int i = 0, j = 0;
+    int lens = strlen(string), lenp = strlen(pat);
+    while (i &lt; lens &amp;&amp; j &lt; lenp) {
+        if (string[i] == pat[j]) {
+            i++; j++;
+        } else if (j == 0) {
+            i++;
+        } else {
+            j = failure[j - 1] + 1; // i 絕不回退！
+        }
+    }
+    return (j == lenp) ? (i - lenp) : -1;
+}</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>⏱️ <code>pmatch()</code> 為何是 <code>O(n)</code>？</h3>
+            <ul>
+              <li>觀察 <code>2i - j</code>（或 <code>i</code> 與 <code>j</code> 的增量）：</li>
+              <li><code>if</code> 分支：<code>i</code> 與 <code>j</code> 各 +1（最多 <code>n</code> 次）。</li>
+              <li><code>else if (j==0)</code>：<code>i</code> +1（最多 <code>n</code> 次）。</li>
+              <li><code>else</code> 分支：<code>j</code> 嚴格遞減至少 1，且 <code>j ≥ 0</code>；因 <code>j</code> 最多只增加 <code>n</code> 次，故 <code>else</code> 也最多執行 <code>n</code> 次。</li>
+              <li><strong>總比對次數 ≤ <code>2n</code> ➔ <code>pmatch</code> 為 <code>O(n)</code></strong>！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Summary -->
+    <section class="slide" data-title="2.5 暴力法 vs KMP 總整理">
+      <div class="slide-head">
+        <span class="slide-tag">2.5.9 總結</span>
+        <h2 class="slide-h2">2.5 字串配對演算法總對照與實務視野</h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>演算法</th><th>預處理時間</th><th>比對最壞時間</th><th>額外空間</th><th>核心特點</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>暴力法 (Naive)</strong></td><td><code>O(1)</code></td><td><code>O(n × m)</code></td><td><code>O(1)</code></td><td>實作簡單，但在重複字元下嚴重退化</td></tr>
+            <tr><td><strong>KMP (本節)</strong></td><td><strong><code>O(m)</code></strong></td><td><strong><code>O(n + m)</code></strong></td><td><code>O(m)</code></td><td>最壞保證線性時間、主字串串流不回退</td></tr>
+            <tr><td><strong>Boyer-Moore</strong></td><td><code>O(m + |Σ|)</code></td><td>平均 <code>O(n / m)</code></td><td><code>O(|Σ|)</code></td><td>由右向左比對，大字母表下實測最快（<code>grep</code>）</td></tr>
+          </tbody>
+        </table>
+        <div class="panel bg-mint">
+          <h3>🎯 下一步動手驗證</h3>
+          <ul>
+            <li>前往 <strong>2.5.2 KMP 逐行追蹤</strong> 觀察 <code>failure[]</code> 建構的每一行變數變化。</li>
+            <li>前往 <strong>2.5.3 KMP 互動實驗室</strong> 自訂任意字串驗證 <code>i</code> 絕不回退的跳轉過程！</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-bottombar">
+    <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
+    <div id="progressTrack" class="progress-track" title="點擊進度條快速跳頁">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <button type="button" id="nextBtn" class="tb-btn">下一頁 →</button>
+  </footer>
+  <script src="../../../assets/ds-manga.js"></script>
+</body>
+</html>

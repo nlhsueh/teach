@@ -762,7 +762,7 @@
                 icon: '🎞️',
                 shortLabel: '課程投影片',
                 title: '2.1 陣列 ADT、Row-Major 與動態二維陣列',
-                src: './Slide/html/slide02t_arrays.html?range=1-4&v=20261223b',
+                src: './Slide/html/ch02/u2_1_arrays.html?v=20261223c',
                 introHtml: '<p>掌握陣列連續記憶體位址計算公式（Row-Major）與動態二維陣列配置／釋放順序。</p>'
               },
               {
@@ -798,7 +798,7 @@
                 icon: '🎞️',
                 shortLabel: '課程投影片',
                 title: '2.2 C 語言結構 (struct) 與聯合 (union) 記憶體配置',
-                src: './Slide/html/slide02t_arrays.html?range=5-5&v=20261223b',
+                src: './Slide/html/ch02/u2_2_structs.html?v=20261223c',
                 introHtml: '<p>比較 <code>struct</code> 各欄位獨立配置與 <code>union</code> 共用起始記憶體的差異與應用場景。</p>'
               }
             ]
@@ -814,7 +814,7 @@
                 icon: '🎞️',
                 shortLabel: '課程投影片',
                 title: '2.3 多項式 ADT 與雙指標相加演算法 padd',
-                src: './Slide/html/slide02t_arrays.html?range=6-7&v=20261223b',
+                src: './Slide/html/ch02/u2_3_polynomials.html?v=20261223c',
                 introHtml: '<p>比較稠密陣列與非零項陣列兩種表示法，並分析雙指標合併 <code>padd</code> 的 <code>O(m + n)</code> 效率。</p>'
               },
               {
@@ -850,7 +850,7 @@
                 icon: '🎞️',
                 shortLabel: '課程投影片',
                 title: '2.4 稀疏矩陣三元組、一般轉置與快速轉置',
-                src: './Slide/html/slide02t_arrays.html?range=8-11&v=20261223b',
+                src: './Slide/html/ch02/u2_4_sparse_matrix.html?v=20261223c',
                 introHtml: '<p>理解 <code>rowTerms[]</code> 與前綴和 <code>startingPos[]</code> 如何將轉置由 <code>O(cols × terms)</code> 降至 <code>O(cols + terms)</code>。</p>'
               },
               {
@@ -905,7 +905,7 @@
                 icon: '🎞️',
                 shortLabel: '課程投影片',
                 title: '2.5 KMP 字串配對、失敗函數與全章總整理',
-                src: './Slide/html/slide02t_arrays.html?range=12-15&v=20261223b',
+                src: './Slide/html/ch02/u2_5_kmp.html?v=20261223c',
                 introHtml: '<p>掌握 KMP 失敗函數 <code>failure[]</code> 的推導，以及如何在 <code>O(n + m)</code> 線性時間內完成字串配對。</p>'
               },
               {

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.1 陣列 ADT、多維記憶體佈局與動態陣列 | DS Lecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/ds-manga.css">
+</head>
+<body>
+  <main class="deck-stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-title="2.1 陣列與連續記憶體佈局">
+      <div class="cover-badge">CS CORE · DATA STRUCTURES · CH 02 · UNIT 2.1</div>
+      <h1 class="cover-title">2.1 陣列 ADT、多維記憶體佈局與動態陣列</h1>
+      <div class="cover-sub">Array ADT, Row-Major Addressing &amp; Dynamic 2D Arrays</div>
+      <p class="cover-desc">陣列是所有連續記憶體資料結構的基石：理解底層位址映射公式、CPU 快取區域性與動態二維配置，才能寫出既安全又高效的 C 語言程式。</p>
+    </section>
+
+    <!-- Slide 2: Array ADT -->
+    <section class="slide" data-title="陣列 ADT 正式定義">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.1 ADT 規格</span>
+        <h2 class="slide-h2">陣列抽象資料型別 (Array ADT)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>陣列（Array ADT）</strong>：一組有限的 <code>&lt;index, value&gt;</code> 配對集合，其中每個合法索引皆唯一對應至一個元素值，支援 <strong>O(1) 隨機存取（Random Access）</strong>。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>📜 Horowitz &amp; Sahni 規格定義</h3>
+            <ul>
+              <li><strong>物件（Objects）</strong>：有限組 <code>&lt;index, value&gt;</code> 對偶，所有元素具相同型別。</li>
+              <li><code>Array Create(j, list)</code>：建立 <code>j</code> 維陣列，各維度上限由 <code>list</code> 指定。</li>
+              <li><code>Item Retrieve(A, i)</code>：若索引 <code>i</code> 合法，回傳對應元素；否則回傳錯誤。</li>
+              <li><code>Array Store(A, i, x)</code>：將索引 <code>i</code> 之值更新為 <code>x</code>。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>⚡ 為何能達到 O(1) 隨機存取？</h3>
+            <ul>
+              <li><strong>連續配置（Contiguous Allocation）</strong>：所有元素緊密排列於單一連續記憶體區間。</li>
+              <li><strong>同質大小（Uniform Size）</strong>：每個元素佔據完全相同的位元組數 <code>sizeof(T)</code>。</li>
+              <li><strong>純算術定位</strong>：無須從頭走訪，僅需一次乘法與加法即可直接算出實體位址。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: 1D Memory Formula -->
+    <section class="slide" data-title="一維陣列位址公式">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.2 一維尋址</span>
+        <h2 class="slide-h2">一維陣列記憶體配置與指標等價性</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          設一維陣列 <code>T A[n]</code> 起始位址為 <code>α = &amp;A[0]</code>，元素大小為 <code>s = sizeof(T)</code>，則第 <code>i</code> 個元素位址為：<strong><code>Loc(A[i]) = α + i × s</code></strong>（<code>0 ≤ i &lt; n</code>）。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-sky">
+            <h3>🧠 記憶體佈局圖（<code>int a[5]</code>, <code>α = 0x1000</code>）</h3>
+            <svg class="diagram-svg" viewBox="0 0 420 120" width="100%" height="120" role="img" aria-label="1D Array Memory Layout">
+              <g font-family="monospace" font-size="12" text-anchor="middle">
+                <rect x="10" y="28" width="76" height="44" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="48" y="55" font-weight="800" fill="#1e1b4b">a[0] = 10</text><text x="48" y="92" fill="#475569">0x1000</text>
+                <rect x="90" y="28" width="76" height="44" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="128" y="55" font-weight="800" fill="#1e1b4b">a[1] = 20</text><text x="128" y="92" fill="#475569">0x1004</text>
+                <rect x="170" y="28" width="76" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><text x="208" y="55" font-weight="800" fill="#92400e">a[2] = 30</text><text x="208" y="92" font-weight="800" fill="#b45309">0x1008</text>
+                <rect x="250" y="28" width="76" height="44" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="288" y="55" font-weight="800" fill="#1e1b4b">a[3] = 40</text><text x="288" y="92" fill="#475569">0x100C</text>
+                <rect x="330" y="28" width="76" height="44" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/><text x="368" y="55" font-weight="800" fill="#1e1b4b">a[4] = 50</text><text x="368" y="92" fill="#475569">0x1010</text>
+              </g>
+            </svg>
+            <p>每個 <code>int</code> 佔 4 bytes，<code>&amp;a[2] = 0x1000 + 2 × 4 = 0x1008</code>。</p>
+          </div>
+          <div class="panel bg-mint">
+            <h3>💻 C 語言下標與指標算術等價</h3>
+            <pre class="ds-code"><code class="language-c">int a[5] = {10, 20, 30, 40, 50};
+int *p = a;           // 等價於 &amp;a[0]
+
+// 以下四種寫法在 C 標準完全等價：
+a[2]      == *(a + 2)
+p[2]      == *(p + 2)
+&amp;a[2]     == a + 2    // 自動乘上 sizeof(int)
+2[a]      == *(2 + a) // 語法合法但實務禁寫！</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Array Decay -->
+    <section class="slide" data-title="陣列衰變與指標差異">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.3 指標陷阱</span>
+        <h2 class="slide-h2">陣列衰變 (Array Decay) 與 <code>arr</code> vs <code>&amp;arr</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>🔍 陣列名稱何時「不衰變」？</h3>
+            <p>在多數運算式與函式參數中，<code>int a[5]</code> 會衰變（Decay）為 <code>int *</code>（指向 <code>a[0]</code>），但有<strong>三個例外</strong>：</p>
+            <ol>
+              <li><code>sizeof(a)</code>：回傳整個陣列大小 <code>5 × 4 = 20</code> bytes（而非指標大小 8 bytes）。</li>
+              <li><code>&amp;a</code>：型別為 <code>int (*)[5]</code>（指向整個 5 元素陣列的指標）。</li>
+              <li>字串字面量初始化字元陣列：<code>char s[] = "DS";</code>。</li>
+            </ol>
+          </div>
+          <div class="panel bg-amber">
+            <h3>⚠️ <code>a + 1</code> 與 <code>&amp;a + 1</code> 的位址差距</h3>
+            <pre class="ds-code"><code class="language-c">int a[5] = {10, 20, 30, 40, 50};
+// 假設 a 位於 0x1000
+printf("%p\n", (void *)(a + 1));   // 0x1004 (+4 bytes)
+printf("%p\n", (void *)(&amp;a + 1));  // 0x1014 (+20 bytes!)
+
+void f(int arr[]) {
+    // 參數已衰變為 int *，sizeof(arr) == 8！
+    // 因此 C 函式必須額外傳遞長度參數 n
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: 2D Row-Major vs Column-Major -->
+    <section class="slide" data-title="二維陣列 Row-Major 公式">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.4 二維尋址</span>
+        <h2 class="slide-h2">二維陣列：Row-Major vs Column-Major</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          實體記憶體本質上是一維線性空間。對 <code>T A[R][C]</code>（<code>R</code> 列、<code>C</code> 行），C/C++/Java/Python 採用<strong>列優先（Row-Major）</strong>；Fortran/MATLAB/R 採用<strong>行優先（Column-Major）</strong>。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>📐 列優先公式 (Row-Major, C 標準)</h3>
+            <p><code>Loc(A[i][j]) = α + (i × C + j) × sizeof(T)</code></p>
+            <ul>
+              <li>先排滿第 0 列 <code>A[0][0..C-1]</code>，再排第 1 列。</li>
+              <li><strong>手算範例</strong>：<code>int A[4][5]</code>，<code>α = 1000</code>，<code>sizeof(int) = 4</code>：
+                <br><code>Loc(A[3][2]) = 1000 + (3 × 5 + 2) × 4 = 1068</code></li>
+              <li><strong>記憶體特質</strong>：同一列相鄰元素 <code>A[i][j]</code> 與 <code>A[i][j+1]</code> 位址緊鄰。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>📐 行優先公式 (Column-Major)</h3>
+            <p><code>Loc(A[i][j]) = α + (j × R + i) × sizeof(T)</code></p>
+            <ul>
+              <li>先排滿第 0 行 <code>A[0..R-1][0]</code>，再排第 1 行。</li>
+              <li><strong>相同範例</strong>：<code>int A[4][5]</code>，<code>α = 1000</code>：
+                <br><code>Loc(A[3][2]) = 1000 + (2 × 4 + 3) × 4 = 1044</code></li>
+              <li><strong>實務注意</strong>：跨語言呼叫（如 C 與 Fortran BLAS/LAPACK）必須轉換轉置或指定主序。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: N-Dimensional Formula -->
+    <section class="slide" data-title="多維陣列一般化公式">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.5 多維尋址</span>
+        <h2 class="slide-h2">三維與 n 維陣列的一般化 Row-Major 公式</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-mint ds-callout">
+          對三維陣列 <code>T A[u<sub>0</sub>][u<sub>1</sub>][u<sub>2</sub>]</code>：
+          <strong><code>Loc(A[i<sub>0</sub>][i<sub>1</sub>][i<sub>2</sub>]) = α + (i<sub>0</sub>·u<sub>1</sub>·u<sub>2</sub> + i<sub>1</sub>·u<sub>2</sub> + i<sub>2</sub>) × sizeof(T)</code></strong>
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>🔢 n 維推廣公式 (Horowitz &amp; Sahni)</h3>
+            <p>對 <code>A[u<sub>0</sub>][u<sub>1</sub>]...[u<sub>n-1</sub>]</code>：</p>
+            <ul>
+              <li>定義步距（Stride）：<code>a<sub>k</sub> = u<sub>k+1</sub> × u<sub>k+2</sub> × ... × u<sub>n-1</sub></code>，且 <code>a<sub>n-1</sub> = 1</code>。</li>
+              <li><code>Loc(A[i<sub>0</sub>]...[i<sub>n-1</sub>]) = α + (Σ<sub>k=0..n-1</sub> i<sub>k</sub> · a<sub>k</sub>) × sizeof(T)</code></li>
+              <li><strong>Horner 法則</strong>：編譯器可用 <code>((i<sub>0</sub>·u<sub>1</sub> + i<sub>1</sub>)·u<sub>2</sub> + i<sub>2</sub>)...</code> 減少乘法次數。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🧮 三維手算練習</h3>
+            <p>設 <code>int B[2][3][4]</code>，<code>α = 2000</code>，<code>sizeof(int) = 4</code>，求 <code>B[1][2][3]</code>：</p>
+            <ol>
+              <li>跳過第 0 層平面：<code>1 × (3 × 4) = 12</code> 個元素。</li>
+              <li>跳過第 1 層前 2 列：<code>2 × 4 = 8</code> 個元素。</li>
+              <li>加上行偏移：<code>+ 3</code> ➔ 總偏移 <code>23</code> 個元素。</li>
+              <li>位址：<code>2000 + 23 × 4 = 2092</code>。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Cache Locality -->
+    <section class="slide" data-title="CPU 快取區域性與遍歷效能">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.6 效能實戰</span>
+        <h2 class="slide-h2">空間區域性 (Spatial Locality)：遍歷順序決定 10 倍速度</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>✅ 快：外列內行（Cache-Friendly）</h3>
+            <pre class="ds-code"><code class="language-c">long long sum = 0;
+for (int i = 0; i &lt; N; i++)       // 固定列 i
+    for (int j = 0; j &lt; N; j++)   // 連續讀取 j
+        sum += A[i][j];</code></pre>
+            <ul>
+              <li>CPU 每次將 <strong>64 bytes（16 個 int）</strong> 整條 Cache Line 載入 L1 Cache。</li>
+              <li>接下來 15 次讀取全數 <strong>Cache Hit</strong>（約 1 ns）。</li>
+            </ul>
+          </div>
+          <div class="panel bg-amber">
+            <h3>❌ 慢：外行內列（Cache Thrashing）</h3>
+            <pre class="ds-code"><code class="language-c">long long sum = 0;
+for (int j = 0; j &lt; N; j++)       // 固定行 j
+    for (int i = 0; i &lt; N; i++)   // 跳躍步距 N*4 bytes
+        sum += A[i][j];</code></pre>
+            <ul>
+              <li>每步跨越整列記憶體，頻繁觸發 <strong>Cache Miss</strong>（需存取主記憶體約 60–100 ns）。</li>
+              <li>雖然兩者漸近複雜度皆為 <code>Θ(N²)</code>，當 <code>N = 4096</code> 時實測時間可相差 <strong>5–15 倍</strong>！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Static vs Dynamic Allocation -->
+    <section class="slide" data-title="靜態 vs 動態陣列配置">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.7 動態記憶體</span>
+        <h2 class="slide-h2">靜態陣列 (Stack) vs 動態陣列 (Heap)</h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>比較面向</th><th>靜態陣列（<code>int a[100]</code>）</th><th>動態陣列（<code>malloc</code> / <code>calloc</code> / <code>realloc</code>）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>配置區域</strong></td><td>Stack（堆疊區，通常上限約 1–8 MB）</td><td>Heap（堆積區，可達數 GB）</td></tr>
+            <tr><td><strong>大小決定時機</strong></td><td>編譯期固定常數（VLA 仍有 Stack 溢位風險）</td><td>執行期依輸入規模 <code>n</code> 動態配置與擴充</td></tr>
+            <tr><td><strong>生命週期</strong></td><td>離開函式作用域自動回收</td><td>手動管理，必須成對呼叫 <code>free()</code> 防洩漏</td></tr>
+            <tr><td><strong>初始化內容</strong></td><td>區域變數未初始化為垃圾值</td><td><code>malloc</code> 為垃圾值；<code>calloc(n, sizeof(T))</code> 清零</td></tr>
+          </tbody>
+        </table>
+        <div class="panel bg-sky">
+          <pre class="ds-code"><code class="language-c">int *arr = (int *)calloc(n, sizeof(int)); // 配置 n 個 int 並清為 0
+if (!arr) { fprintf(stderr, "Out of memory\n"); exit(EXIT_FAILURE); }
+// 容量不足時以 2 倍擴充（攤銷 O(1)）
+int *tmp = (int *)realloc(arr, (size_t)(2 * n) * sizeof(int));
+if (tmp) arr = tmp;</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Dynamic 2D Array -->
+    <section class="slide" data-title="動態二維陣列 make2dArray">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.8 二維動態配置</span>
+        <h2 class="slide-h2">動態二維陣列 <code>make2dArray</code> 與正確釋放順序</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 方法 A：指標陣列法（Horowitz &amp; Sahni）</h3>
+            <pre class="ds-code"><code class="language-c">int **make2dArray(int rows, int cols) {
+    int **x = (int **)malloc(rows * sizeof(int *));
+    for (int i = 0; i &lt; rows; i++)
+        x[i] = (int *)calloc(cols, sizeof(int));
+    return x;
+}
+void free2dArray(int **x, int rows) {
+    for (int i = 0; i &lt; rows; i++) free(x[i]); // 先釋放每列
+    free(x);                                   // 最後釋放外層
+}</code></pre>
+          </div>
+          <div class="panel bg-mint">
+            <h3>⚡ 方法 B：單塊連續配置法（Cache 最佳）</h3>
+            <pre class="ds-code"><code class="language-c">int *data = (int *)calloc((size_t)rows * cols, sizeof(int));
+int **x   = (int **)malloc(rows * sizeof(int *));
+for (int i = 0; i &lt; rows; i++)
+    x[i] = data + i * cols; // 仍可用 x[i][j] 存取！
+
+// 釋放僅需兩次 free：
+free(x[0]); // 釋放連續資料塊 data
+free(x);    // 釋放列指標陣列</code></pre>
+            <ul>
+              <li>支援不規則陣列（Jagged Array）時選方法 A；追求極致快取效能時選方法 B。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Pitfalls & Summary -->
+    <section class="slide" data-title="2.1 常見地雷與總整理">
+      <div class="slide-head">
+        <span class="slide-tag">2.1.9 總結</span>
+        <h2 class="slide-h2">2.1 常見地雷與核心重點總結</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>⚠️ C 語言陣列四大常見地雷</h3>
+            <ul>
+              <li><strong>索引越界（Out-of-Bounds）</strong>：C 編譯器不檢查邊界，存取 <code>a[n]</code> 屬未定義行為（UB），可能覆寫相鄰變數或導致 Segfault。</li>
+              <li><strong>函式內誤用 <code>sizeof(arr)</code></strong>：參數已衰變為指標，永遠只會得到 8 bytes。</li>
+              <li><strong>反序釋放二維陣列</strong>：先 <code>free(x)</code> 再存取 <code>x[i]</code> 會造成 Use-After-Free 與記憶體洩漏。</li>
+              <li><strong>未檢查 <code>malloc/realloc</code> 回傳 <code>NULL</code></strong>：直接覆蓋原指標會遺失原本記憶體位址。</li>
+            </ul>
+          </div>
+          <div class="panel bg-mint">
+            <h3>🎯 本節必記公式與觀念</h3>
+            <ul>
+              <li>陣列支援 <code>O(1)</code> 隨機存取，但中間插入／刪除需搬移元素，時間為 <code>O(n)</code>。</li>
+              <li>C 二維陣列 Row-Major：<code>Loc(A[i][j]) = α + (i·C + j)·sizeof(T)</code>。</li>
+              <li>遍歷二維陣列務必<strong>外層 <code>i</code>（列）、內層 <code>j</code>（行）</strong>以充分利用 CPU Cache Line。</li>
+              <li>動態二維陣列配置由外而內、釋放必須<strong>由內而外</strong>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-bottombar">
+    <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
+    <div id="progressTrack" class="progress-track" title="點擊進度條快速跳頁">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <button type="button" id="nextBtn" class="tb-btn">下一頁 →</button>
+  </footer>
+  <script src="../../../assets/ds-manga.js"></script>
+</body>
+</html>

@@ -483,6 +483,19 @@ html.dark .sb-mastery-note { color: #fde68a; border-color: rgba(245,158,11,0.35)
 }
 @media (max-width: 680px) { .prog-ch-row { grid-template-columns: 1fr; } }
 
+/* Frameless Slide Stage (Zero outer card / Zero inner border) */
+.frameless-slide-wrap {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.frameless-slide-iframe {
+  display: block;
+  width: 100%;
+  height: clamp(540px, 76vh, 840px);
+  border: none;
+  background: transparent;
+}
+
 /* Frameless Native Interactive Lab Widgets (Zero iframe / Zero inner box) */
 .frameless-lab { display: flex; flex-direction: column; gap: 16px; }
 .lab-section { display: flex; flex-direction: column; gap: 12px; }

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.2 結構 (Struct)、聯合 (Union) 與記憶體對齊 | DS Lecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/ds-manga.css">
+</head>
+<body>
+  <main class="deck-stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-title="2.2 結構、聯合與記憶體對齊">
+      <div class="cover-badge">CS CORE · DATA STRUCTURES · CH 02 · UNIT 2.2</div>
+      <h1 class="cover-title">2.2 結構 (Struct)、聯合 (Union) 與記憶體對齊</h1>
+      <div class="cover-sub">Structures, Unions, Memory Padding &amp; Self-Referential Types</div>
+      <p class="cover-desc">陣列儲存同質資料，而真實世界的資料紀錄往往由多種型別組成。本節深入探討 C 語言如何以 <code>struct</code> 與 <code>union</code> 封裝複合型別，並揭開底層記憶體對齊的秘密。</p>
+    </section>
+
+    <!-- Slide 2: Why Struct & Typedef -->
+    <section class="slide" data-title="為何需要 struct 與 typedef">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.1 異質封裝</span>
+        <h2 class="slide-h2">異質資料封裝：<code>struct</code> 與 <code>typedef</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>結構（Structure）</strong>：將多個<strong>不同資料型別</strong>的欄位（Field / Member）封裝為單一邏輯紀錄（Record），每個欄位皆配置獨立且互不重疊的記憶體空間。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>💻 標準定義與 <code>typedef</code> 別名</h3>
+            <pre class="ds-code"><code class="language-c">typedef struct {
+    char  name[20];
+    int   age;
+    float gpa;
+} Student;
+
+// 使用指定初始化器（Designated Initializer, C99）
+Student s1 = { .name = "Alice", .age = 20, .gpa = 3.92f };
+Student s2 = s1; // 結構可直接整份淺拷貝賦值！</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🚫 結構比較不能直接用 <code>==</code></h3>
+            <ul>
+              <li>C 語言允許 <code>s2 = s1</code> 整份賦值，但<strong>禁止</strong>直接寫 <code>if (s1 == s2)</code>。</li>
+              <li>原因：結構內部可能含有未初始化的<strong>補白位元組（Padding Bytes）</strong>，直接比較記憶體位元（如 <code>memcmp</code>）可能誤判。</li>
+              <li>正確作法：撰寫專用函式 <code>int student_equal(const Student *a, const Student *b)</code> 逐欄位比對。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Access, Nested Struct & Arrays of Structs -->
+    <section class="slide" data-title="成員存取與巢狀結構">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.2 結構操作</span>
+        <h2 class="slide-h2">成員存取（<code>.</code> 與 <code>-&gt;</code>）、巢狀結構與結構陣列</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>🏗️ 巢狀結構（Nested Struct）</h3>
+            <pre class="ds-code"><code class="language-c">typedef struct { int year, month, day; } Date;
+
+typedef struct {
+    char name[20];
+    Date birthday;   // 嵌入另一個 struct
+} Person;
+
+Person p = { "Bob", {2005, 9, 12} };
+Person *ptr = &amp;p;
+
+p.birthday.year        // 結構實體用點號 (.)
+ptr-&gt;birthday.year     // 結構指標用箭頭 (-&gt;)
+(*ptr).birthday.year   // 與 ptr-&gt; 完全等價</code></pre>
+          </div>
+          <div class="panel bg-mint">
+            <h3>📦 結構陣列 vs 平行陣列（AoS vs SoA）</h3>
+            <ul>
+              <li><strong>Array of Structs（AoS）</strong>：<code>Student cls[60];</code>
+                <br>單筆學生所有欄位緊鄰，讀取單人資料 Cache 表現極佳、程式可讀性高。</li>
+              <li><strong>Struct of Arrays（SoA）</strong>：分別宣告 <code>age[60]</code>、<code>gpa[60]</code>
+                <br>若演算法只掃描單一欄位（如 SIMD 向量運算平均 GPA），SoA 可進一步壓榨快取密度。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Pass by Value vs Pass by Pointer -->
+    <section class="slide" data-title="結構傳參效能比較">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.3 函式傳參</span>
+        <h2 class="slide-h2">結構傳參：Call by Value vs <code>const Struct *</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>🐢 傳值（Call by Value）：整份複製</h3>
+            <pre class="ds-code"><code class="language-c">typedef struct {
+    double data[1000]; // 8,000 bytes!
+    int len;
+} BigRecord;
+
+void print_slow(BigRecord r) {
+    // 每次呼叫都要複製 8 KB 到 Stack！
+    printf("len=%d\n", r.len);
+}</code></pre>
+            <ul>
+              <li>若結構龐大且在迴圈內頻繁呼叫，複製開銷會成為嚴重效能瓶頸。</li>
+            </ul>
+          </div>
+          <div class="panel bg-mint">
+            <h3>⚡ 傳指標（Call by Pointer）：固定 8 Bytes</h3>
+            <pre class="ds-code"><code class="language-c">// 唯讀查詢加上 const 防止意外修改
+void print_fast(const BigRecord *r) {
+    printf("len=%d\n", r-&gt;len);
+}
+
+// 需修改內容時不加 const
+void append_item(BigRecord *r, double v) {
+    if (r-&gt;len &lt; 1000) r-&gt;data[r-&gt;len++] = v;
+}</code></pre>
+            <ul>
+              <li>只傳遞 8-byte 位址，<code>O(1)</code> 零拷貝；搭配 <code>const</code> 兼顧效能與安全。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Memory Alignment & Padding -->
+    <section class="slide" data-title="記憶體對齊與補白原理">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.4 底層架構</span>
+        <h2 class="slide-h2">記憶體對齊 (Memory Alignment) 與補白 (Padding)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          CPU 以字組（Word，通常 4 或 8 bytes）為單位讀取記憶體。若一個 8-byte <code>double</code> 橫跨兩個位址邊界，CPU 需讀取兩次再拼接（甚至在某些架構觸發 Bus Error）。因此編譯器會自動插入<strong>補白位元組（Padding）</strong>。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-sky">
+            <h3>📏 兩條對齊黃金法則</h3>
+            <ol>
+              <li><strong>成員對齊規則</strong>：每個成員的起始偏移量（offset），必須是其自身對齊值（通常即 <code>sizeof(member)</code>）的整數倍。</li>
+              <li><strong>結構總大小規則</strong>：整個 <code>struct</code> 的 <code>sizeof</code>，必須是「所有成員中最大對齊值」的整數倍（尾端補齊 Tail Padding），以確保結構陣列中每個元素皆自然對齊。</li>
+            </ol>
+          </div>
+          <div class="panel bg-mint">
+            <h3>🔎 基本型別常見對齊值（64-bit LP64）</h3>
+            <table class="py-table">
+              <thead><tr><th>型別</th><th>大小</th><th>對齊邊界</th></tr></thead>
+              <tbody>
+                <tr><td><code>char</code></td><td>1 byte</td><td>1 的倍數</td></tr>
+                <tr><td><code>short</code></td><td>2 bytes</td><td>2 的倍數</td></tr>
+                <tr><td><code>int</code> / <code>float</code></td><td>4 bytes</td><td>4 的倍數</td></tr>
+                <tr><td><code>double</code> / 指標 <code>*</code></td><td>8 bytes</td><td>8 的倍數</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Field Ordering Optimization -->
+    <section class="slide" data-title="欄位排序省記憶體實例">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.5 實戰最佳化</span>
+        <h2 class="slide-h2">欄位順序決定記憶體大小：24 Bytes vs 16 Bytes！</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>❌ 隨意排列：浪費 11 Bytes（總計 24B）</h3>
+            <pre class="ds-code"><code class="language-c">struct Bad {
+    char   a; // offset 0  (1B) + 7B padding
+    double b; // offset 8  (8B)
+    int    c; // offset 16 (4B) + 4B tail pad
+}; // sizeof(struct Bad) == 24 bytes!</code></pre>
+            <svg class="diagram-svg" viewBox="0 0 380 46" width="100%" height="46" role="img" aria-label="Bad Struct Layout">
+              <g font-family="monospace" font-size="11" text-anchor="middle">
+                <rect x="4" y="8" width="18" height="28" fill="#6366f1"/><text x="13" y="26" fill="#fff" font-weight="700">a</text>
+                <rect x="22" y="8" width="104" height="28" fill="#fecaca" stroke="#ef4444" stroke-dasharray="3,2"/><text x="74" y="26" fill="#991b1b">pad (7B)</text>
+                <rect x="126" y="8" width="120" height="28" fill="#0ea5e9"/><text x="186" y="26" fill="#fff" font-weight="700">double b (8B)</text>
+                <rect x="246" y="8" width="60" height="28" fill="#10b981"/><text x="276" y="26" fill="#fff" font-weight="700">c (4B)</text>
+                <rect x="306" y="8" width="60" height="28" fill="#fecaca" stroke="#ef4444" stroke-dasharray="3,2"/><text x="336" y="26" fill="#991b1b">pad 4B</text>
+              </g>
+            </svg>
+          </div>
+          <div class="panel bg-mint">
+            <h3>✅ 由大到小排列：僅 16 Bytes（省 33%！）</h3>
+            <pre class="ds-code"><code class="language-c">struct Good {
+    double b; // offset 0  (8B)
+    int    c; // offset 8  (4B)
+    char   a; // offset 12 (1B) + 3B tail pad
+}; // sizeof(struct Good) == 16 bytes!</code></pre>
+            <svg class="diagram-svg" viewBox="0 0 380 46" width="100%" height="46" role="img" aria-label="Good Struct Layout">
+              <g font-family="monospace" font-size="11" text-anchor="middle">
+                <rect x="4" y="8" width="120" height="28" fill="#0ea5e9"/><text x="64" y="26" fill="#fff" font-weight="700">double b (8B)</text>
+                <rect x="124" y="8" width="60" height="28" fill="#10b981"/><text x="154" y="26" fill="#fff" font-weight="700">c (4B)</text>
+                <rect x="184" y="8" width="18" height="28" fill="#6366f1"/><text x="193" y="26" fill="#fff" font-weight="700">a</text>
+                <rect x="202" y="8" width="44" height="28" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="3,2"/><text x="224" y="26" fill="#475569">3B</text>
+              </g>
+            </svg>
+            <p>若有 1,000 萬個節點，單靠調整欄位順序即可省下 <strong>80 MB RAM</strong> 與大量 Cache Miss！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Union -->
+    <section class="slide" data-title="聯合 Union 共用記憶體">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.6 聯合型別</span>
+        <h2 class="slide-h2">聯合 (Union)：所有成員共用同一塊記憶體</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-mint ds-callout">
+          <strong>聯合（Union）</strong>：所有成員皆從<strong>同一個起始位址（offset = 0）</strong>開始重疊存放。<code>sizeof(union)</code> 等於「最大成員大小」向上對齊至最大對齊邊界；<strong>同一時間只有最後寫入的那個成員有效</strong>。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 Union 定義與位元重疊</h3>
+            <pre class="ds-code"><code class="language-c">typedef union {
+    int    i;     // 4 bytes (offset 0)
+    float  f;     // 4 bytes (offset 0)
+    char   s[8];  // 8 bytes (offset 0)
+} Value;          // sizeof(Value) == 8 bytes
+
+Value v;
+v.i = 42;         // 有效：v.i == 42
+v.f = 3.14f;      // 覆寫同一塊記憶體！v.i 已失效</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🎯 Union 常見兩大應用場景</h3>
+            <ul>
+              <li><strong>互斥屬性節省記憶體</strong>：例如某人紀錄在「單身／已婚／離婚」狀態下各自僅需其中一組欄位（Horowitz &amp; Sahni 經典範例）。</li>
+              <li><strong>底層系統與網路封包</strong>：同一封包緩衝區可依協定類型解讀為 TCP、UDP 或 ICMP 標頭，或觀察浮點數 IEEE-754 位元表示。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Tagged Union -->
+    <section class="slide" data-title="標籤聯合 Tagged Union 模式">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.7 工程模式</span>
+        <h2 class="slide-h2">安全使用 Union：標籤聯合 (Tagged Union)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          單獨使用 <code>union</code> 無法得知目前哪一個欄位有效。工程實務一律將 <strong><code>enum</code> 標籤</strong>與 <strong><code>union</code> 資料本體</strong>包進同一個 <code>struct</code>，稱為 <strong>Tagged Union（Discriminated Union）</strong>。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>💻 實例：運算式語法樹節點 / JSON 值</h3>
+            <pre class="ds-code"><code class="language-c">typedef enum { VAL_INT, VAL_DOUBLE, VAL_STR } ValKind;
+
+typedef struct {
+    ValKind kind;          // 標籤：記錄目前有效成員
+    union {
+        long   i_val;
+        double d_val;
+        char  *s_val;
+    } data;
+} DynamicVal;</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🛡️ 安全讀取方式（<code>switch</code> 派發）</h3>
+            <pre class="ds-code"><code class="language-c">void print_val(const DynamicVal *v) {
+    switch (v-&gt;kind) {
+        case VAL_INT:    printf("%ld", v-&gt;data.i_val); break;
+        case VAL_DOUBLE: printf("%.2f", v-&gt;data.d_val); break;
+        case VAL_STR:    printf("%s", v-&gt;data.s_val); break;
+    }
+}</code></pre>
+            <p>這也是 Python <code>PyObject</code>、Rust <code>enum</code> 與編譯器 AST 節點的底層核心設計！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Self-Referential Struct -->
+    <section class="slide" data-title="自我參考結構">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.8 鏈結基礎</span>
+        <h2 class="slide-h2">自我參考結構 (Self-Referential Structure)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>自我參考結構</strong>：成員中包含至少一個<strong>指向自身結構型別的指標</strong>。它是建構 Ch04 鏈結串列（Linked List）、二元樹（Binary Tree）與圖形鄰接串列的核心語法。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>❌ 編譯錯誤：包含自身「實例」</h3>
+            <pre class="ds-code"><code class="language-c">struct BadNode {
+    int data;
+    struct BadNode next; // 錯誤！大小無窮遞迴
+};</code></pre>
+            <p>編譯器無法決定 <code>sizeof(struct BadNode)</code>。</p>
+          </div>
+          <div class="panel bg-mint">
+            <h3>✅ 正確寫法：包含自身「指標」</h3>
+            <pre class="ds-code"><code class="language-c">typedef struct Node {
+    int data;
+    struct Node *link;   // 指標固定佔 8 bytes！
+} Node;
+
+Node a = { 10, NULL }, b = { 20, NULL };
+a.link = &amp;b;             // a -&gt; b -&gt; NULL</code></pre>
+            <p>注意：<code>struct</code> 內部尚未完成 <code>typedef</code> 別名，故指標須寫 <code>struct Node *</code>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Summary -->
+    <section class="slide" data-title="2.2 Struct vs Union 總對照">
+      <div class="slide-head">
+        <span class="slide-tag">2.2.9 總結</span>
+        <h2 class="slide-h2">2.2 <code>struct</code> vs <code>union</code> 完整對照與選型準則</h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>比較項目</th><th><code>struct</code>（結構）</th><th><code>union</code>（聯合）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>記憶體配置</strong></td><td>各成員獨立配置、依序排列（含對齊補白）</td><td>所有成員共用同一塊起始記憶體（offset 皆為 0）</td></tr>
+            <tr><td><strong>總大小 <code>sizeof</code></strong></td><td>≥ 各成員總和，向上對齊至最大對齊邊界</td><td>等於最大成員大小，向上對齊至最大對齊邊界</td></tr>
+            <tr><td><strong>同時有效成員</strong></td><td>所有成員皆同時有效</td><td>同一時間僅最後寫入之單一成員有效</td></tr>
+            <tr><td><strong>常見用途</strong></td><td>資料紀錄、ADT 封裝、鏈結節點、樹節點</td><td>互斥狀態欄位（搭配 <code>enum</code> 成 Tagged Union）</td></tr>
+          </tbody>
+        </table>
+        <div class="panel bg-mint">
+          <h3>🎯 工程實務檢核清單</h3>
+          <ul>
+            <li>定義結構時將欄位<strong>由大到小排序</strong>（<code>double</code> / 指標 ➔ <code>int</code> ➔ <code>short</code> ➔ <code>char</code>）以最小化 Padding。</li>
+            <li>傳遞大型結構至函式一律改傳 <strong><code>const Struct *</code></strong>；使用 <code>union</code> 一律搭配 <code>enum</code> 標籤。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-bottombar">
+    <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
+    <div id="progressTrack" class="progress-track" title="點擊進度條快速跳頁">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <button type="button" id="nextBtn" class="tb-btn">下一頁 →</button>
+  </footer>
+  <script src="../../../assets/ds-manga.js"></script>
+</body>
+</html>

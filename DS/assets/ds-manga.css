@@ -2218,17 +2218,34 @@ body.dark-mode .panel.ds-callout {
   border-left-color: #818cf8;
 }
 
-/* Compact Embedded Mode (when loaded inside LMS iframe) */
+/* Compact Embedded Mode (when loaded inside LMS iframe — frameless) */
+body.is-embedded {
+  background: transparent !important;
+  background-image: none !important;
+}
 body.is-embedded .deck-topbar {
   display: none !important;
 }
 body.is-embedded .deck-stage {
-  height: calc(100vh - 28px);
-  padding: 6px 10px;
-  gap: 10px;
+  height: calc(100vh - 30px);
+  padding: 2px 4px;
+  gap: 8px;
 }
 body.is-embedded .slide {
-  max-height: calc(100vh - 40px);
+  max-height: 100%;
+  max-width: 100%;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 18px 24px 16px;
+}
+body.dark-mode.is-embedded .slide {
+  border-color: #334155;
+  box-shadow: none;
+}
+body.is-embedded .deck-bottombar {
+  background: transparent;
+  border-top: none;
 }
 body.is-embedded .deck-bottombar {
   height: 28px;

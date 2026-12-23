@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.4 稀疏矩陣與快速轉置 (Fast Transpose) | DS Lecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/ds-manga.css">
+</head>
+<body>
+  <main class="deck-stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-title="2.4 稀疏矩陣與快速轉置">
+      <div class="cover-badge">CS CORE · DATA STRUCTURES · CH 02 · UNIT 2.4</div>
+      <h1 class="cover-title">2.4 稀疏矩陣與快速轉置 (Fast Transpose)</h1>
+      <div class="cover-sub">Sparse Matrix Triples, Naive Transpose &amp; O(cols + terms) Fast Transpose</div>
+      <p class="cover-desc">當矩陣規模達百萬×百萬且 99.9% 元素皆為 0 時，傳統二維陣列會直接撐爆記憶體。學習如何以三元組壓縮儲存，並用前綴和技巧將轉置加速至線性時間。</p>
+    </section>
+
+    <!-- Slide 2: What is a Sparse Matrix -->
+    <section class="slide" data-title="稀疏矩陣與真實應用">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.1 問題動機</span>
+        <h2 class="slide-h2">什麼是稀疏矩陣 (Sparse Matrix)？</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>稀疏矩陣（Sparse Matrix）</strong>：矩陣中絕大多數元素為 <code>0</code>，非零元素個數 <code>t</code> 遠小於總格數 <code>rows × cols</code>（通常 <code>t ≪ rows × cols</code>）。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>🌐 三大真實世界稀疏矩陣場景</h3>
+            <ul>
+              <li><strong>推薦系統評分矩陣</strong>：100 萬用戶 × 10 萬部電影，每位用戶平均只評過 30 部，非零密度僅 <strong>0.03%</strong>。</li>
+              <li><strong>網頁超連結圖（PageRank）</strong>：數十億網頁中，單一網頁平均僅連出數十條連結。</li>
+              <li><strong>工程有限元素分析（FEM）</strong>：結構力學網格中，每個節點僅與相鄰少數節點耦合。</li>
+            </ul>
+          </div>
+          <div class="panel bg-amber">
+            <h3>💥 二維陣列的記憶體災難</h3>
+            <ul>
+              <li>若直接宣告 <code>int M[100000][100000]</code>，需要 <strong>40 GB RAM</strong>！</li>
+              <li>但若實際非零項僅 <code>t = 500,000</code> 筆，改用三元組儲存只需 <code>500,001 × 12 B ≈ 6 MB</code>，<strong>節省超過 99.98% 記憶體</strong>！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Triples Representation -->
+    <section class="slide" data-title="三元組陣列表示法">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.2 資料結構</span>
+        <h2 class="slide-h2">Horowitz &amp; Sahni 三元組表示法 (<code>Term a[]</code>)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 C 語言三元組結構</h3>
+            <pre class="ds-code"><code class="language-c">#define MAX_TERMS 101
+
+typedef struct {
+    int row;
+    int col;
+    int value;
+} Term;
+
+Term a[MAX_TERMS];</code></pre>
+            <ul>
+              <li><strong>標頭 <code>a[0]</code> 存中繼資料</strong>：<code>a[0].row = 總列數</code>、<code>a[0].col = 總行數</code>、<code>a[0].value = 非零總數 t</code>。</li>
+              <li><strong>資料 <code>a[1..t]</code></strong>：嚴格依<strong>列優先順序（Row-Major Order）</strong>排列（先比 <code>row</code>、同列再比 <code>col</code>）。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>📊 經典 6×6 稀疏矩陣（8 個非零項）</h3>
+            <table class="py-table">
+              <thead><tr><th>索引</th><th>row</th><th>col</th><th>value</th><th>說明</th></tr></thead>
+              <tbody>
+                <tr><td><strong>a[0]</strong></td><td>6</td><td>6</td><td>8</td><td>標頭（6×6, t=8）</td></tr>
+                <tr><td>a[1]</td><td>0</td><td>0</td><td>15</td><td>第 0 列第 0 行</td></tr>
+                <tr><td>a[2]</td><td>0</td><td>3</td><td>22</td><td>第 0 列第 3 行</td></tr>
+                <tr><td>a[3]</td><td>0</td><td>5</td><td>-15</td><td>第 0 列第 5 行</td></tr>
+                <tr><td>a[4]</td><td>1</td><td>1</td><td>11</td><td>第 1 列第 1 行</td></tr>
+                <tr><td>a[5]</td><td>1</td><td>2</td><td>3</td><td>第 1 列第 2 行</td></tr>
+                <tr><td>a[6]</td><td>2</td><td>3</td><td>-6</td><td>第 2 列第 3 行</td></tr>
+                <tr><td>a[7]</td><td>4</td><td>0</td><td>91</td><td>第 4 列第 0 行</td></tr>
+                <tr><td>a[8]</td><td>5</td><td>2</td><td>28</td><td>第 5 列第 2 行</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Compression Threshold & Invariant -->
+    <section class="slide" data-title="壓縮門檻與排序不變量">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.3 空間效益</span>
+        <h2 class="slide-h2">何時才值得用三元組？空間節省門檻分析</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>🧮 空間收支平衡公式</h3>
+            <ul>
+              <li>傳統二維陣列：佔 <code>rows × cols</code> 個整數空間。</li>
+              <li>三元組陣列：標頭 + <code>t</code> 筆資料，每筆存 3 個 <code>int</code> ➔ 共 <code>3 × (t + 1)</code> 個整數空間。</li>
+              <li><strong>節省記憶體條件</strong>：<code>3(t + 1) &lt; rows × cols</code>，即非零元素比例須低於 <strong><code>1/3 (33.3%)</code></strong>！</li>
+              <li>若非零比例超過 1/3，用三元組反而比二維陣列更佔空間。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🔒 為什麼轉置後必須維持列優先順序？</h3>
+            <ul>
+              <li>轉置運算將每個 <code>(r, c, v)</code> 變成 <code>(c, r, v)</code>。</li>
+              <li>若僅原地對調 <code>a[i].row</code> 與 <code>a[i].col</code>，結果是依<strong>原列（新行）</strong>排序，違反「列優先不變量」，後續矩陣相加或乘法將無法使用雙指標掃描！</li>
+              <li>因此轉置演算法必須同時產出<strong>依新列（原行 <code>c</code>）遞增排序</strong>的三元組 <code>b[]</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Naive Transpose Algorithm -->
+    <section class="slide" data-title="一般轉置演算法">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.4 一般轉置</span>
+        <h2 class="slide-h2">一般轉置 (Naive Transpose)：逐行掃描法</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>直覺策略</strong>：既然結果 <code>b[]</code> 必須依「新列（即原行 <code>col = 0, 1, ..., cols-1</code>）」排序，那就外層依序枚舉 <code>col = 0 .. cols-1</code>，內層每次把整個 <code>a[1..t]</code> 掃過一遍，把符合該 <code>col</code> 的項目依序放進 <code>b[]</code>！
+        </div>
+        <div class="panel bg-sky">
+          <pre class="ds-code"><code class="language-c">void transpose(const Term a[], Term b[]) {
+    int n = a[0].value;          // 非零項個數 t
+    b[0].row = a[0].col;  b[0].col = a[0].row;  b[0].value = n;
+    if (n &gt; 0) {
+        int curB = 1;
+        for (int c = 0; c &lt; a[0].col; c++)          // 外層：掃描每個原行 c (cols 次)
+            for (int i = 1; i &lt;= n; i++)            // 內層：掃描全部三元組 (t 次)
+                if (a[i].col == c) {
+                    b[curB].row   = a[i].col;
+                    b[curB].col   = a[i].row;
+                    b[curB].value = a[i].value;
+                    curB++;
+                }
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Naive Transpose Complexity -->
+    <section class="slide" data-title="一般轉置複雜度分析">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.5 效能瓶頸</span>
+        <h2 class="slide-h2">一般轉置複雜度分析：為何會退化至 <code>O(rows × cols²)</code>？</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-amber">
+            <h3>⏱️ 時間複雜度推導</h3>
+            <ul>
+              <li>外層迴圈固定執行 <code>cols</code> 次。</li>
+              <li>內層迴圈每次固定掃描 <code>t</code> 筆三元組。</li>
+              <li>總時間複雜度：<strong><code>Θ(cols × t)</code></strong>。</li>
+              <li><strong>最壞情況</strong>：當矩陣接近稠密（<code>t ≈ rows × cols</code>）時，一般轉置竟退化為 <strong><code>O(rows × cols²)</code></strong>，比傳統二維陣列轉置 <code>O(rows × cols)</code> 還慢了 <code>cols</code> 倍！</li>
+            </ul>
+          </div>
+          <div class="panel bg-mint">
+            <h3>💡 思考突破點</h3>
+            <ul>
+              <li>為什麼我們必須反覆掃描整個 <code>a[1..t]</code> 高達 <code>cols</code> 次？</li>
+              <li>因為我們「事先不知道」屬於第 <code>c</code> 行的元素應該放在目標陣列 <code>b[]</code> 的哪一個起始位置！</li>
+              <li>如果能先花 <code>O(t + cols)</code> 算出每個行 <code>c</code> 在 <code>b[]</code> 中的<strong>專屬起始索引 <code>startingPos[c]</code></strong>，就能一次掃描直接定位寫入！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Fast Transpose Concept -->
+    <section class="slide" data-title="快速轉置三階段思想">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.6 核心突破</span>
+        <h2 class="slide-h2">快速轉置 (Fast Transpose)：以 <code>O(cols)</code> 空間換線性時間</h2>
+      </div>
+      <div class="slide-body">
+        <div class="flow-strip">
+          <div class="flow-node"><strong>Pass 1：統計計數</strong>掃描 <code>a[1..t]</code>，累計各行非零個數 <code>rowTerms[c]</code><br><em>O(cols + t)</em></div>
+          <div class="flow-arrow">➔</div>
+          <div class="flow-node"><strong>Pass 2：前綴和定位</strong>計算每行在 <code>b[]</code> 之起始索引 <code>startingPos[c]</code><br><em>O(cols)</em></div>
+          <div class="flow-arrow">➔</div>
+          <div class="flow-node"><strong>Pass 3：直接填入</strong>單次掃描 <code>a[1..t]</code>，依 <code>startingPos[c]++</code> 寫入 <code>b[]</code><br><em>O(t)</em></div>
+        </div>
+        <div class="panel bg-mint ds-callout">
+          這正是經典的 <strong>計數排序（Counting Sort）</strong> 思想！因為 <code>a[1..t]</code> 原本已依 <code>row</code> 遞增排列，Pass 3 依序放入各桶時，同一行（新列）內的元素會自然依原 <code>row</code>（新 <code>col</code>）遞增排序，滿足<strong>穩定排序（Stable）</strong>！
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Pass 1 & Pass 2 Hand Trace -->
+    <section class="slide" data-title="Pass 1 與 Pass 2 手算追蹤">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.7 追蹤實例</span>
+        <h2 class="slide-h2">6×6 範例手算：<code>rowTerms[]</code> 與 <code>startingPos[]</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-sky">
+          <h3>📊 依據 8 筆三元組的 <code>col</code> 分佈統計</h3>
+          <table class="py-table">
+            <thead><tr><th>原行號 <code>c</code></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead>
+            <tbody>
+              <tr><td><strong>包含項目</strong></td><td>(0,0,15), (4,0,91)</td><td>(1,1,11)</td><td>(1,2,3), (5,2,28)</td><td>(0,3,22), (2,3,-6)</td><td><em>無</em></td><td>(0,5,-15)</td></tr>
+              <tr><td><strong><code>rowTerms[c]</code></strong></td><td><strong>2</strong></td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>2</strong></td><td><strong>0</strong></td><td><strong>1</strong></td></tr>
+              <tr><td><strong><code>startingPos[c]</code></strong></td><td><strong>1</strong></td><td>1+2 = <strong>3</strong></td><td>3+1 = <strong>4</strong></td><td>4+2 = <strong>6</strong></td><td>6+2 = <strong>8</strong></td><td>8+0 = <strong>8</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel bg-mint">
+          <ul>
+            <li><strong>初始條件</strong>：因 <code>b[0]</code> 是標頭，資料從 <code>b[1]</code> 開始放，故 <strong><code>startingPos[0] = 1</code></strong>。</li>
+            <li><strong>遞推公式</strong>：<code>startingPos[c] = startingPos[c - 1] + rowTerms[c - 1]</code>（<code>1 ≤ c &lt; cols</code>）。</li>
+            <li><strong>驗證</strong>：<code>c=4</code> 有 0 項，故 <code>c=5</code> 也從索引 8 開始放（不衝突）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Fast Transpose C Code & Proof -->
+    <section class="slide" data-title="快速轉置 C 實作與證明">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.8 完整實作</span>
+        <h2 class="slide-h2"><code>fastTranspose()</code> C 實作與 <code>O(cols + t)</code> 證明</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <pre class="ds-code"><code class="language-c">void fastTranspose(const Term a[], Term b[]) {
+    int rowTerms[MAX_COL] = {0}, startingPos[MAX_COL];
+    int numCols = a[0].col, numTerms = a[0].value;
+    b[0].row = numCols; b[0].col = a[0].row; b[0].value = numTerms;
+    if (numTerms &gt; 0) {
+        for (int i = 1; i &lt;= numTerms; i++)     // Pass 1: O(t)
+            rowTerms[a[i].col]++;
+        startingPos[0] = 1;
+        for (int i = 1; i &lt; numCols; i++)       // Pass 2: O(cols)
+            startingPos[i] = startingPos[i - 1] + rowTerms[i - 1];
+        for (int i = 1; i &lt;= numTerms; i++) {   // Pass 3: O(t)
+            int j = startingPos[a[i].col]++;
+            b[j].row   = a[i].col;
+            b[j].col   = a[i].row;
+            b[j].value = a[i].value;
+        }
+    }
+}</code></pre>
+          </div>
+          <div class="panel bg-mint">
+            <h3>📐 時間與空間複雜度分析</h3>
+            <ul>
+              <li>初始化 <code>rowTerms</code>：<code>O(cols)</code></li>
+              <li>Pass 1 計數：<code>O(t)</code></li>
+              <li>Pass 2 前綴和：<code>O(cols)</code></li>
+              <li>Pass 3 直接寫入：<code>O(t)</code></li>
+              <li><strong>總時間複雜度：<code>Θ(cols + t)</code></strong>（最壞稠密時也僅 <code>O(rows × cols)</code>，與二維陣列相同！）。</li>
+              <li><strong>額外空間</strong>：<code>O(cols)</code>（實務上甚至可重用單一陣列省一半空間）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Matrix Multiplication & Summary -->
+    <section class="slide" data-title="2.4 稀疏矩陣乘法與總對照">
+      <div class="slide-head">
+        <span class="slide-tag">2.4.9 總結</span>
+        <h2 class="slide-h2">2.4 轉置實務應用（矩陣乘法）與全節總對照</h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>演算法</th><th>時間複雜度</th><th>額外空間</th><th>最壞情況（<code>t ≈ R·C</code>）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>二維陣列轉置</strong></td><td><code>Θ(rows × cols)</code></td><td><code>O(1)</code>（方陣可原地）</td><td><code>Θ(rows × cols)</code></td></tr>
+            <tr><td><strong>一般轉置 <code>transpose</code></strong></td><td><code>Θ(cols × t)</code></td><td><code>O(1)</code></td><td><code>O(rows × cols²)</code> ❌</td></tr>
+            <tr><td><strong>快速轉置 <code>fastTranspose</code></strong></td><td><strong><code>Θ(cols + t)</code></strong></td><td><code>O(cols)</code></td><td><strong><code>O(rows × cols)</code></strong> ✅</td></tr>
+          </tbody>
+        </table>
+        <div class="panel bg-sky">
+          <h3>💡 為什麼稀疏矩陣乘法 <code>D = A × B</code> 需要先對 <code>B</code> 做 <code>fastTranspose</code>？</h3>
+          <p>計算 <code>D[i][j] = Σ A[i][k] × B[k][j]</code> 需要固定 <code>A</code> 的第 <code>i</code> 列與 <code>B</code> 的第 <code>j</code> 行做內積；先將 <code>B</code> 快速轉置為 <code>newB</code> 後，<code>B</code> 的第 <code>j</code> 行就變成 <code>newB</code> 的連續第 <code>j</code> 列，可直接套用線性雙指標內積！</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-bottombar">
+    <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
+    <div id="progressTrack" class="progress-track" title="點擊進度條快速跳頁">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <button type="button" id="nextBtn" class="tb-btn">下一頁 →</button>
+  </footer>
+  <script src="../../../assets/ds-manga.js"></script>
+</body>
+</html>

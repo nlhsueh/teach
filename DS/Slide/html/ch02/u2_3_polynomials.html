@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.3 多項式 ADT 與雙指標合併演算法 | DS Lecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/ds-manga.css">
+</head>
+<body>
+  <main class="deck-stage">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-title="2.3 多項式 ADT 與稀疏表示法">
+      <div class="cover-badge">CS CORE · DATA STRUCTURES · CH 02 · UNIT 2.3</div>
+      <h1 class="cover-title">2.3 多項式 ADT 與雙指標合併演算法</h1>
+      <div class="cover-sub">Polynomial ADT, Dense vs Sparse Representation &amp; padd()</div>
+      <p class="cover-desc">同一個抽象資料型別（ADT），選擇不同的底層資料表示法會導致截然不同的空間效率與時間複雜度。多項式是最經典的「規格與實作分離」教材範例。</p>
+    </section>
+
+    <!-- Slide 2: Polynomial ADT Specification -->
+    <section class="slide" data-title="多項式 ADT 正式規格">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.1 ADT 規格</span>
+        <h2 class="slide-h2">多項式抽象資料型別 (Polynomial ADT)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>多項式（Polynomial）</strong>：由一組有序對 <code>&lt;e<sub>i</sub>, a<sub>i</sub>&gt;</code> 組成，代表 <code>P(x) = Σ a<sub>i</sub> x<sup>e<sub>i</sub></sup></code>，其中係數 <code>a<sub>i</sub> ≠ 0</code>（浮點數）、指數 <code>e<sub>i</sub> ≥ 0</code>（非負整數）且各不相同。
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>📜 基本查詢與建構運算</h3>
+            <ul>
+              <li><code>Zero()</code>：回傳零多項式 <code>p(x) = 0</code>。</li>
+              <li><code>IsZero(poly)</code>：若無非零項回傳 <code>TRUE</code>。</li>
+              <li><code>LeadExp(poly)</code>：回傳最高次方指數（零多項式回傳 0）。</li>
+              <li><code>Coef(poly, expon)</code>：回傳指數 <code>expon</code> 之係數（不存在回傳 0）。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🧮 轉換與代數運算</h3>
+            <ul>
+              <li><code>Attach(poly, coef, expon)</code>：新增非零項 <code>coef·x<sup>expon</sup></code>。</li>
+              <li><code>Remove(poly, expon)</code>：刪除指數 <code>expon</code> 之項。</li>
+              <li><code>SingleMult(poly, coef, expon)</code>：全式乘以單項。</li>
+              <li><code>Add(A, B)</code> / <code>Mult(A, B)</code>：回傳 <code>A(x) + B(x)</code> 與 <code>A(x) · B(x)</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Representation 1 (Dense Array) -->
+    <section class="slide" data-title="表示法 1：稠密陣列">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.2 稠密表示</span>
+        <h2 class="slide-h2">表示法 1：稠密係數陣列 (Dense Array)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 C 語言資料結構定義</h3>
+            <pre class="ds-code"><code class="language-c">#define MAX_DEGREE 101
+
+typedef struct {
+    int   degree;              // 最高次方
+    float coef[MAX_DEGREE];    // coef[i] 存 x^i 的係數
+} DensePoly;</code></pre>
+            <p>例如 <code>A(x) = 3x<sup>4</sup> + 2x<sup>2</sup> + 5</code>：</p>
+            <ul>
+              <li><code>degree = 4</code></li>
+              <li><code>coef = [5, 0, 2, 0, 3, ...]</code></li>
+            </ul>
+          </div>
+          <div class="panel bg-mint">
+            <h3>✅ 優點與簡易加法實作</h3>
+            <pre class="ds-code"><code class="language-c">// 相加極直覺：同指數直接對應相加
+int maxD = (A.degree &gt; B.degree) ? A.degree : B.degree;
+for (int i = 0; i &lt;= maxD; i++)
+    C.coef[i] = A.coef[i] + B.coef[i];</code></pre>
+            <ul>
+              <li><strong>隨機存取 <code>O(1)</code></strong>：直接以指數 <code>i</code> 當陣列下標。</li>
+              <li><strong>實作極簡</strong>：加減法只需單層迴圈。</li>
+              <li><strong>適用場景</strong>：幾乎每一項係數都非零的「稠密多項式」。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Space Disaster of Representation 1 -->
+    <section class="slide" data-title="表示法 1 的空間災難">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.3 效能瓶頸</span>
+        <h2 class="slide-h2">表示法 1 的致命缺陷：稀疏多項式的空間災難</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-amber ds-callout">
+          考慮多項式 <strong><code>A(x) = 2x<sup>1000</sup> + 1</code></strong> 與 <strong><code>B(x) = x<sup>4</sup> + 10x<sup>3</sup> + 3x<sup>2</sup> + 1</code></strong>：
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-sky">
+            <h3>📉 空間浪費量化</h3>
+            <ul>
+              <li><code>A(x)</code> 實際上只有 <strong>2 個非零項</strong>，但陣列必須開到 <code>coef[1001]</code>（4,004 bytes）。</li>
+              <li>其中 <strong>999 格全都是 0</strong>，空間利用率僅 <code>2 / 1001 ≈ 0.2%</code>（浪費 <strong>99.8%</strong>）！</li>
+              <li>若次方高達 <code>x<sup>1000000</sup></code>，甚至直接超出 <code>MAX_DEGREE</code> 無法表示。</li>
+            </ul>
+          </div>
+          <div class="panel bg-amber">
+            <h3>⏱️ 時間浪費量化</h3>
+            <ul>
+              <li>執行 <code>A(x) + B(x)</code> 時，稠密法迴圈必須跑 <code>1001</code> 次，其中絕大多數都在算 <code>0 + 0 = 0</code>。</li>
+              <li>時間複雜度被綁定在最高次方 <code>O(max(degA, degB))</code>，而非實際有效項數！</li>
+              <li><strong>解法</strong>：改採只儲存非零項的<strong>稀疏表示法（表示法 2）</strong>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Representation 2 (Shared Non-Zero Array) -->
+    <section class="slide" data-title="表示法 2：非零項共用陣列">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.4 稀疏表示</span>
+        <h2 class="slide-h2">表示法 2：共用非零項陣列 (Horowitz &amp; Sahni)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="panel bg-indigo ds-callout">
+          <strong>核心設計</strong>：只儲存非零項 <code>(coef, expon)</code>，依<strong>指數嚴格遞減</strong>排列於共用全域陣列 <code>terms[]</code> 中；每個多項式只需記錄自己的起迄索引 <code>(start, finish)</code>！
+        </div>
+        <div class="manga-grid-2">
+          <div class="panel bg-mint">
+            <h3>💻 C 語言結構定義</h3>
+            <pre class="ds-code"><code class="language-c">#define MAX_TERMS 100
+typedef struct {
+    float coef;   // 非零係數
+    int   expon;  // 指數（嚴格遞減排列）
+} Polynomial;
+
+Polynomial terms[MAX_TERMS];
+int avail = 0;    // 下一個可用空位索引</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🗺️ 記憶體排列示意（A 與 B 共用陣列）</h3>
+            <table class="py-table">
+              <thead><tr><th>索引</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead>
+              <tbody>
+                <tr><td><strong>coef</strong></td><td>2</td><td>1</td><td>1</td><td>10</td><td>3</td><td>1</td><td><em>avail</em></td></tr>
+                <tr><td><strong>expon</strong></td><td>1000</td><td>0</td><td>4</td><td>3</td><td>2</td><td>0</td><td>—</td></tr>
+                <tr><td><strong>歸屬</strong></td><td colspan="2">A (0..1)</td><td colspan="4">B (2..5)</td><td>D (6..)</td></tr>
+              </tbody>
+            </table>
+            <p>原本需要 1001 格的 <code>A(x)</code>，現在僅佔 <strong>2 格</strong>！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: attach() helper -->
+    <section class="slide" data-title="attach 輔助函式">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.5 輔助函式</span>
+        <h2 class="slide-h2">結果寫入輔助函式：<code>attach(coef, expon)</code></h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 C 語言實作</h3>
+            <pre class="ds-code"><code class="language-c">void attach(float coefficient, int exponent) {
+    if (avail &gt;= MAX_TERMS) {
+        fprintf(stderr, "Too many terms in polynomial\n");
+        exit(EXIT_FAILURE);
+    }
+    terms[avail].coef  = coefficient;
+    terms[avail].expon = exponent;
+    avail++;
+}</code></pre>
+          </div>
+          <div class="panel bg-mint">
+            <h3>🛡️ 兩個關鍵不變量（Invariants）</h3>
+            <ol>
+              <li><strong>絕不寫入零係數</strong>：呼叫端在係數相加等於 0 時，<strong>不可呼叫 <code>attach</code></strong>，以維持稀疏表示法純淨。</li>
+              <li><strong>嚴格遞減順序</strong>：因為 <code>A</code> 與 <code>B</code> 皆依指數遞減排序，只要每次挑出較大指數呼叫 <code>attach</code>，結果 <code>D</code> 自動保持遞減有序！</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: padd() Two-Pointer Merge Algorithm -->
+    <section class="slide" data-title="padd 雙指標合併演算法">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.6 核心演算法</span>
+        <h2 class="slide-h2">多項式相加 <code>padd()</code>：雙指標合併邏輯</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>💻 Horowitz &amp; Sahni <code>padd()</code> C 實作</h3>
+            <pre class="ds-code"><code class="language-c">void padd(int startA, int finishA,
+          int startB, int finishB,
+          int *startD, int *finishD) {
+    *startD = avail;
+    while (startA &lt;= finishA &amp;&amp; startB &lt;= finishB) {
+        if (terms[startA].expon &lt; terms[startB].expon) {
+            attach(terms[startB].coef, terms[startB].expon);
+            startB++;
+        } else if (terms[startA].expon == terms[startB].expon) {
+            float sum = terms[startA].coef + terms[startB].coef;
+            if (sum != 0.0f) attach(sum, terms[startA].expon);
+            startA++; startB++;
+        } else {
+            attach(terms[startA].coef, terms[startA].expon);
+            startA++;
+        }
+    }
+    for (; startA &lt;= finishA; startA++)
+        attach(terms[startA].coef, terms[startA].expon);
+    for (; startB &lt;= finishB; startB++)
+        attach(terms[startB].coef, terms[startB].expon);
+    *finishD = avail - 1;
+}</code></pre>
+          </div>
+          <div class="panel bg-sky">
+            <h3>🔀 三分支決策表</h3>
+            <ul>
+              <li><strong><code>expA &gt; expB</code></strong>：將 A 項附至結果，僅推進 <code>startA++</code>。</li>
+              <li><strong><code>expA &lt; expB</code></strong>：將 B 項附至結果，僅推進 <code>startB++</code>。</li>
+              <li><strong><code>expA == expB</code></strong>：相加兩係數；若 <code>sum ≠ 0</code> 才寫入，且<strong>同時推進 <code>startA++</code> 與 <code>startB++</code></strong>。</li>
+              <li><strong>收尾迴圈</strong>：將尚未走完之多項式剩餘項直接依序附加至尾端。</li>
+            </ul>
+            <p>這與 Merge Sort 的「合併已排序串列」完全同構！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Trace Table with Cancellation -->
+    <section class="slide" data-title="padd 追蹤表（含係數相消）">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.7 手動追蹤</span>
+        <h2 class="slide-h2"><code>padd()</code> 追蹤表：<code>A = 3x<sup>100</sup> - 2x<sup>2</sup> + 5</code>，<code>B = 2x<sup>2</sup> + 4x</code></h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>步驟</th><th>A 目前項</th><th>B 目前項</th><th>指數比較</th><th>動作與結果 <code>D</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code>3x<sup>100</sup></code></td><td><code>2x<sup>2</sup></code></td><td><code>100 &gt; 2</code></td><td><code>attach(3, 100)</code>，<code>startA++</code></td></tr>
+            <tr><td>2</td><td><code>-2x<sup>2</sup></code></td><td><code>2x<sup>2</sup></code></td><td><code>2 == 2</code></td><td><code>sum = -2 + 2 = 0</code> ➔ <strong>略過不寫入！</strong>兩指標皆前進</td></tr>
+            <tr><td>3</td><td><code>5x<sup>0</sup></code></td><td><code>4x<sup>1</sup></code></td><td><code>0 &lt; 1</code></td><td><code>attach(4, 1)</code>，<code>startB++</code>（B 結束）</td></tr>
+            <tr><td>4</td><td><code>5x<sup>0</sup></code></td><td><em>結束</em></td><td>收尾迴圈</td><td><code>attach(5, 0)</code>，<code>startA++</code>（A 結束）</td></tr>
+          </tbody>
+        </table>
+        <div class="panel bg-mint">
+          <strong>最終結果</strong>：<code>D(x) = 3x<sup>100</sup> + 4x + 5</code>（僅佔 3 格，完全自動濾除相消之 <code>0·x<sup>2</sup></code> 項）。
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Complexity Analysis -->
+    <section class="slide" data-title="padd 時間與空間複雜度">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.8 複雜度分析</span>
+        <h2 class="slide-h2"><code>padd()</code> 複雜度證明：為何是 <code>O(m + n)</code>？</h2>
+      </div>
+      <div class="slide-body">
+        <div class="manga-grid-2">
+          <div class="panel bg-indigo">
+            <h3>⏱️ 時間複雜度分析</h3>
+            <p>設 <code>A</code> 有 <code>m</code> 個非零項、<code>B</code> 有 <code>n</code> 個非零項：</p>
+            <ul>
+              <li><code>while</code> 迴圈每次迭代至少讓 <code>startA</code> 或 <code>startB</code> 前進 1 格。</li>
+              <li>加上最後兩個收尾 <code>for</code> 迴圈，每個元素最多被造訪一次。</li>
+              <li>總迭代次數上限為 <code>m + n</code> ➔ <strong>時間複雜度 <code>Θ(m + n)</code></strong>（與最高次方完全無關！）。</li>
+            </ul>
+          </div>
+          <div class="panel bg-sky">
+            <h3>💾 空間複雜度與極限情況</h3>
+            <ul>
+              <li>結果 <code>D</code> 最多有 <code>m + n</code> 個非零項（當 A 與 B 無任何重疊指數時）。</li>
+              <li>額外儲存空間為 <code>O(m + n)</code>。</li>
+              <li><strong>潛在缺點</strong>：全域 <code>terms[]</code> 無法自動回收舊多項式，大量運算後可能填滿 <code>MAX_TERMS</code>（這正是 Ch04 改用<strong>鏈結串列</strong>的動機！）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Comparison & Summary -->
+    <section class="slide" data-title="2.3 兩種表示法總對照">
+      <div class="slide-head">
+        <span class="slide-tag">2.3.9 總結</span>
+        <h2 class="slide-h2">2.3 稠密 vs 稀疏多項式表示法總整理</h2>
+      </div>
+      <div class="slide-body">
+        <table class="py-table">
+          <thead>
+            <tr><th>評估指標</th><th>表示法 1（稠密陣列）</th><th>表示法 2（非零項共用陣列）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>儲存空間</strong></td><td><code>O(maxDegree)</code></td><td><code>O(m + n)</code>（僅存非零項）</td></tr>
+            <tr><td><strong>加法時間</strong></td><td><code>O(max(degA, degB))</code></td><td><code>O(m + n)</code>（雙指標合併）</td></tr>
+            <tr><td><strong>乘法時間</strong></td><td><code>O(degA × degB)</code></td><td><code>O(m × n)</code>（逐項相乘再合併）</td></tr>
+            <tr><td><strong>查詢特定次方係數</strong></td><td><code>O(1)</code> 直接索引</td><td><code>O(log m)</code> 二元搜尋（因指數有序）</td></tr>
+            <tr><td><strong>最適用場景</strong></td><td>低次方、幾乎無零係數之稠密多項式</td><td>高次方、非零項稀少之稀疏多項式</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-bottombar">
+    <button type="button" id="prevBtn" class="tb-btn">← 上一頁</button>
+    <div id="progressTrack" class="progress-track" title="點擊進度條快速跳頁">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <button type="button" id="nextBtn" class="tb-btn">下一頁 →</button>
+  </footer>
+  <script src="../../../assets/ds-manga.js"></script>
+</body>
+</html>

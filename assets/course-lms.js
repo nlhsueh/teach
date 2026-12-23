@@ -283,7 +283,6 @@
             <span class="unit-stat ${ust.full ? 'done' : ''}">${ust.full ? '🏆100' : `${ust.done}/${ust.total}`}</span>
           </div>
           <div class="sb-unit-title">${escapeHtml(u.title)}</div>
-          <div class="sb-unit-sub"><span>📑 ${u.pages.length} 小節</span></div>
         </button>
       `;
     }).join('');
@@ -548,7 +547,46 @@
     const bodyEl = document.getElementById('wsBody');
     bodyEl.scrollTop = 0;
 
-    if (p.kind === 'slide' || p.kind === 'demo') {
+    if (p.kind === 'slide') {
+      const done = isSubPageDone(p);
+      bodyEl.innerHTML = `
+        <div class="ws-container">
+          ${tabsHtml}
+          <div class="frameless-slide-wrap">
+            <iframe class="frameless-slide-iframe" id="wsEmbedFrame" src="${escapeHtml(p.src)}" title="${escapeHtml(p.title)}"></iframe>
+          </div>
+          <div class="inline-read-done-bar">
+            <span>🎞️ 點畫面可用鍵盤 ← / → 翻頁</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <a class="btn" href="${escapeHtml(p.src)}" target="_blank" rel="noopener" style="padding:4px 10px;font-size:0.78rem;">⛶ 新分頁全螢幕</a>
+              <button type="button" class="btn ${done ? 'primary' : ''}" id="btnMarkEmbedDone">
+                ${done ? '✅ 已完成本小節' : '○ 標記本小節已完成'}
+              </button>
+            </div>
+          </div>
+          ${buildBottomNavHtml()}
+        </div>
+      `;
+      const frame = document.getElementById('wsEmbedFrame');
+      if (frame) {
+        frame.addEventListener('load', () => {
+          try {
+            frame.contentWindow.postMessage({
+              type: 'lms-theme',
+              dark: document.documentElement.classList.contains('dark')
+            }, '*');
+          } catch (_) {}
+        });
+      }
+      document.getElementById('btnMarkEmbedDone').addEventListener('click', () => {
+        progress.done[p.id] = !progress.done[p.id];
+        saveProgress();
+        renderAll(true);
+      });
+      return;
+    }
+
+    if (p.kind === 'demo') {
       const done = isSubPageDone(p);
       bodyEl.innerHTML = `
         <div class="ws-container">
