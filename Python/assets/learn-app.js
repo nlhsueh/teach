@@ -158,10 +158,12 @@
   function countRunnableCodeBlocksInHtml(html) {
     if (!html) return 0;
     if (_interactiveCountCache.has(html)) return _interactiveCountCache.get(html);
+    // Exclude code blocks hidden inside collapsible <details> (reference solutions / hints)
+    const visibleHtml = html.replace(/<details\b[\s\S]*?<\/details>/gi, '');
     let count = 0;
     const re = /<pre><code(?:\s+class="([^"]*)")?>([\s\S]*?)<\/code><\/pre>/g;
     let m;
-    while ((m = re.exec(html)) !== null) {
+    while ((m = re.exec(visibleHtml)) !== null) {
       const cls = m[1] || '';
       const raw = m[2]
         .replace(/&lt;/g, '<')
@@ -2432,7 +2434,9 @@
       const cls = (codeEl && codeEl.className) || '';
       const rawCode = (codeEl ? codeEl.textContent : pre.textContent) || '';
       const info = classifyCodeBlock(cls, rawCode);
-      const myIdx = info.runnable ? runnableIdx++ : -1;
+      const inDetails = !!pre.closest('details');
+      const isTracked = info.runnable && !inDetails;
+      const myIdx = isTracked ? runnableIdx++ : -1;
       const itemKey = myIdx >= 0 ? 'code_' + myIdx : '';
       const alreadyDone = !!(itemKey && doneMap[itemKey]);
 
@@ -2442,7 +2446,7 @@
       const badgeHtml = info.badge
         ? `<span class="code-status-tag ${info.warn ? 'warn' : ''}">${info.badge}</span>`
         : '';
-      const statusTagHtml = info.runnable
+      const statusTagHtml = isTracked
         ? `<span class="code-pending-tag ${alreadyDone ? 'done' : ''}" data-code-status>${alreadyDone ? `✅ 互動 #${myIdx + 1} 已完成` : `○ 互動 #${myIdx + 1} 未完成`}</span>`
         : '';
       wrap.innerHTML = `
@@ -3702,6 +3706,11 @@
       const key = jumpInteract.getAttribute('data-jump-interact');
       const target = key ? document.getElementById('interact_' + key) : null;
       if (target) {
+        let det = target.closest('details');
+        while (det) {
+          det.open = true;
+          det = det.parentElement ? det.parentElement.closest('details') : null;
+        }
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         target.classList.remove('interact-flash');
         void target.offsetWidth;
