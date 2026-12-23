@@ -218,6 +218,43 @@
     updateLectureHeaderPill(scopeKey, html, lab);
   }
 
+  function renderLectureChecklist(scopeKey, html, lab) {
+    const mount = document.getElementById('lectureChecklistMount');
+    if (!mount) return;
+    const codeCount = countRunnableCodeBlocksInHtml(html);
+    const total = codeCount + (lab ? 1 : 0);
+    if (total === 0) {
+      mount.innerHTML = '';
+      return;
+    }
+    const doneMap = (progress.interactions && progress.interactions[scopeKey]) || {};
+    const items = [];
+    for (let i = 0; i < codeCount; i++) {
+      items.push({
+        key: 'code_' + i,
+        label: `互動 #${i + 1}`,
+        done: !!doneMap['code_' + i],
+      });
+    }
+    if (lab) {
+      items.push({
+        key: 'lab',
+        label: '🧪 實作任務',
+        done: !!(doneMap.lab || progress.labs[scopeKey]),
+      });
+    }
+    const firstPending = items.find((it) => !it.done);
+    const jumpNextHtml = firstPending
+      ? `<button type="button" class="interact-chip next-jump" data-jump-interact="${firstPending.key}">👇 跳到下一個未完成（${firstPending.label}）</button>`
+      : '';
+    const chipsHtml = items.map((it) => `
+      <button type="button" class="interact-chip ${it.done ? 'done' : ''}" data-jump-interact="${it.key}" title="${it.done ? '已完成，點擊可檢視' : '尚未完成，點擊直接跳轉執行'}">
+        ${it.done ? '✅' : '○'} ${it.label}
+      </button>
+    `).join('');
+    mount.innerHTML = `<div class="interact-checklist">${jumpNextHtml}${chipsHtml}</div>`;
+  }
+
   function updateLectureHeaderPill(scopeKey, html, lab) {
     const pill = document.getElementById('lectureInteractPill');
     if (!pill) return;
@@ -226,10 +263,11 @@
     if (st.total > 0) {
       pill.textContent = st.isDone
         ? `✅ 講義與互動已完成（${st.done}/${st.total}）`
-        : `⚡ 互動進度 ${st.done}/${st.total}（點擊下方「▶ 原地執行」或「👣 逐步追蹤」即可計入完成）`;
+        : `⚡ 互動進度 ${st.done}/${st.total}（尚有 ${st.total - st.done} 項未執行）`;
     } else {
       pill.textContent = st.isDone ? '✅ 本節講義已閱讀' : '📖 閱讀本節講義重點';
     }
+    renderLectureChecklist(scopeKey, html, lab);
   }
 
   function isLectureDone(scopeKey) { return !!progress.lectures[scopeKey]; }
@@ -904,6 +942,7 @@
       <div id="lectureAnchor" class="lecture-section-head">
         <div class="lecture-section-title">📖 講義與互動</div>
         <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
+        <div id="lectureChecklistMount" style="width:100%;"></div>
       </div>
       <div class="lecture-card lecture-prose" id="videoLectureWrap">
         ${lecHtml}
@@ -1063,6 +1102,7 @@
     if (fusedLab) {
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, v.id);
     }
+    renderLectureChecklist(v.id, lecHtml, fusedLab);
 
     // Only pure-reading sections (0 interactive items) auto-complete after 5s dwell
     if (lst.total === 0 && !lst.isDone) {
@@ -1436,6 +1476,7 @@
         <div id="lectureAnchor" class="lecture-section-head">
           <div class="lecture-section-title">📖 ${escapeHtml(u.lectureLabel || '講義與互動')}</div>
           <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
+          <div id="lectureChecklistMount" style="width:100%;"></div>
         </div>
         <div class="lecture-card lecture-prose" id="lectureProseWrap">
           ${lecHtml}
@@ -1458,6 +1499,7 @@
     if (fusedLab) {
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, u.id);
     }
+    renderLectureChecklist(u.id, lecHtml, fusedLab);
   }
 
   // ===== Lecture Progressive Enhancements: In-Place Python Runner & Interactive Self-Quizzes =====
@@ -2293,6 +2335,7 @@
     const codeToShow = savedLabDraft != null ? savedLabDraft : lab.starterCode;
     const pkgs = Array.isArray(lab.packages) && lab.packages.length ? lab.packages.join(', ') : 'Python 標準函式庫';
 
+    mountEl.id = 'interact_lab';
     mountEl.innerHTML = `
       <div class="fused-lab-card">
         <div class="lab-layout">
@@ -2395,12 +2438,16 @@
 
       const wrap = document.createElement('div');
       wrap.className = info.runnable ? 'code-wrap' : 'code-wrap code-muted';
+      if (itemKey) wrap.id = 'interact_' + itemKey;
       const badgeHtml = info.badge
         ? `<span class="code-status-tag ${info.warn ? 'warn' : ''}">${info.badge}</span>`
         : '';
+      const statusTagHtml = info.runnable
+        ? `<span class="code-pending-tag ${alreadyDone ? 'done' : ''}" data-code-status>${alreadyDone ? `✅ 互動 #${myIdx + 1} 已完成` : `○ 互動 #${myIdx + 1} 未完成`}</span>`
+        : '';
       wrap.innerHTML = `
         <div class="code-toolbar">
-          <span>${info.langLabel}</span>
+          <span style="display:inline-flex;align-items:center;gap:8px;">${info.langLabel}${statusTagHtml}</span>
           <div class="code-toolbar-btns">
             ${badgeHtml}
             <button type="button" class="code-mini-btn" data-copy-code>📋 複製</button>
@@ -2481,6 +2528,11 @@
           if (runBtn) {
             runBtn.classList.add('done-mark');
             runBtn.textContent = '✅ 再次執行';
+          }
+          const stTag = wrap.querySelector('[data-code-status]');
+          if (stTag) {
+            stTag.classList.add('done');
+            stTag.textContent = `✅ 互動 #${myIdx + 1} 已完成`;
           }
         }
       }
@@ -3645,6 +3697,19 @@
       return;
     }
 
+    const jumpInteract = e.target.closest('[data-jump-interact]');
+    if (jumpInteract) {
+      const key = jumpInteract.getAttribute('data-jump-interact');
+      const target = key ? document.getElementById('interact_' + key) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('interact-flash');
+        void target.offsetWidth;
+        target.classList.add('interact-flash');
+      }
+      return;
+    }
+
     const readDoneBtn = e.target.closest('[data-toggle-read-done]');
     if (readDoneBtn) {
       const scopeKey = readDoneBtn.getAttribute('data-toggle-read-done');
@@ -3877,6 +3942,27 @@
       renderWorkspace();
     }
   });
+
+  // Scroll-spy: when scrolling down from video into #lectureAnchor, move sidebar highlight to 講義與互動
+  const wsBodyScrollEl = document.getElementById('wsBody');
+  if (wsBodyScrollEl) {
+    wsBodyScrollEl.addEventListener('scroll', () => {
+      if (state.itemType !== 'video' && state.itemType !== 'vlecture') return;
+      const anchor = document.getElementById('lectureAnchor');
+      if (!anchor || !state.videoId) return;
+      const bodyRect = wsBodyScrollEl.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      const inLecture = (anchorRect.top - bodyRect.top) <= 140;
+      const desiredType = inLecture ? 'vlecture' : 'video';
+      if (state.itemType !== desiredType) {
+        state.itemType = desiredType;
+        const vidBtn = document.querySelector(`#sbList [data-nav="video"][data-vid="${state.videoId}"]`);
+        const lecBtn = document.querySelector(`#sbList [data-nav="vlecture"][data-vid="${state.videoId}"]`);
+        if (vidBtn) vidBtn.classList.toggle('active', desiredType === 'video');
+        if (lecBtn) lecBtn.classList.toggle('active', desiredType === 'vlecture');
+      }
+    }, { passive: true });
+  }
 
   // ===== Init =====
   if (localStorage.getItem('nlh_py_dark') === '1') {
