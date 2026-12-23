@@ -158,6 +158,25 @@ body {
 .ch-tab.done .ch-dot { background: var(--ok); }
 .ch-tab.active .ch-dot { background: #fde047; }
 .ch-tab.active.done .ch-dot { background: #6ee7b7; }
+.ch-tab.locked,
+.ch-tab:disabled {
+  opacity: 0.48;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--subtle);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.ch-tab.locked:hover,
+.ch-tab:disabled:hover {
+  border-color: var(--border);
+  color: var(--subtle);
+  background: var(--surface-2);
+}
+.ch-tab .ch-lock {
+  font-size: 0.72rem;
+  line-height: 1;
+}
 .ch-tab .ch-pct {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;

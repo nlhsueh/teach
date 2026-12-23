@@ -83,8 +83,23 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
     .unit-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent-border); }
+    .unit-card.locked {
+      opacity: 0.62; background: var(--surface-2); border-color: var(--border);
+      cursor: not-allowed; filter: grayscale(0.35);
+    }
+    .unit-card.locked:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--border); }
     .unit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 0.5rem; }
+    .unit-num-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .unit-num { padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); font-weight: 800; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; }
+    .unit-card.locked .unit-num { background: var(--border); color: var(--subtle); border-color: var(--border-strong); }
+    .unit-lock-badge {
+      padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1;
+    }
+    .unit-free-badge {
+      padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: var(--ok-soft); color: #065f46; border: 1px solid #a7f3d0;
+    }
     .unit-meta { font-size: 0.76rem; color: var(--subtle); font-weight: 700; }
     .unit-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.38rem; line-height: 1.38; color: var(--ink); }
     .unit-desc { font-size: 0.87rem; color: var(--muted); margin-bottom: 0.85rem; }
@@ -102,14 +117,20 @@
     }
     .unit-chip:hover { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
     .unit-chip.done { background: var(--ok-soft); border-color: #a7f3d0; color: #065f46; }
+    .unit-chip.disabled { opacity: 0.68; cursor: not-allowed; pointer-events: none; color: var(--subtle); }
 
     .btn-primary {
-      display: block; text-align: center; text-decoration: none; background: var(--accent); color: #fff;
-      font-weight: 700; font-size: 0.9rem; padding: 0.6rem 1rem; border-radius: 10px;
+      display: block; width: 100%; text-align: center; text-decoration: none; background: var(--accent); color: #fff;
+      font-weight: 700; font-size: 0.9rem; font-family: inherit; padding: 0.6rem 1rem; border-radius: 10px;
       border: 1px solid var(--accent); box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
       transition: background 0.14s ease, transform 0.14s ease;
     }
     .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-primary.disabled, .btn-primary:disabled {
+      background: #94a3b8; border-color: #94a3b8; color: #f8fafc;
+      box-shadow: none; cursor: not-allowed; transform: none;
+    }
+    .btn-primary.disabled:hover, .btn-primary:disabled:hover { background: #94a3b8; transform: none; }
 
     .info-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -237,16 +258,33 @@
       }
     }
 
+    const FREE_CHAPTER_IDS = new Set(['ch03', 'ch04']);
+
+    function hasFullCourseAccess() {
+      return !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
+    }
+
     function renderChapters() {
       const DATA = window.PYTHON_COURSE_DATA;
       const grid = document.getElementById('chapterGrid');
       if (!DATA || !grid) return;
 
+      const canAccessAll = hasFullCourseAccess();
+      const summaryEl = document.getElementById('overallSummaryText');
+      if (summaryEl) {
+        summaryEl.textContent = canAccessAll
+          ? '已註冊課程，已解鎖全部章節並自動同步雲端進度與成績'
+          : '未註冊課程僅開放試看 Ch 03、Ch 04；登入並加入班級後即可解鎖全部章節與雲端進度同步';
+      }
+
       const prog = loadLmsProgress();
       let totalItems = 0, totalDone = 0;
+      let unlockedItems = 0, unlockedDone = 0;
       let firstUnfinishedHref = '';
+      let defaultUnlockedHref = '';
 
       grid.innerHTML = DATA.chapters.map((ch) => {
+        const isUnlocked = canAccessAll || FREE_CHAPTER_IDS.has(ch.id);
         let chTotal = 0, chDone = 0, chVids = 0, chVidsDone = 0, chLabsTotal = 0, chLabsDone = 0, chOjTotal = 0, chOjDone = 0;
         const unitChips = ch.units.map((u) => {
           const vids = u.videos || [];
@@ -268,7 +306,11 @@
           const href = firstVid
             ? `./learn.html#${ch.id}/${u.id}/video/${firstVid}`
             : `./learn.html#${ch.id}/${u.id}/lecture`;
-          if (!firstUnfinishedHref && uDone < uTotal) firstUnfinishedHref = href;
+          if (isUnlocked && !defaultUnlockedHref) defaultUnlockedHref = href;
+          if (isUnlocked && !firstUnfinishedHref && uDone < uTotal) firstUnfinishedHref = href;
+          if (!isUnlocked) {
+            return `<span class="unit-chip disabled">${u.code} ${u.title}</span>`;
+          }
           const doneCls = uDone === uTotal ? ' done' : '';
           return `<a class="unit-chip${doneCls}" href="${href}">${uDone === uTotal ? '✓ ' : ''}${u.code} ${u.title}</a>`;
         }).join('');
@@ -281,13 +323,21 @@
           });
           chTotal += chOjTotal;
           chDone += chOjDone;
-          const ojHref = `./learn.html#${ch.id}/oj/${ch.ojProblems[0].id}`;
-          const ojDoneCls = chOjDone === chOjTotal ? ' done' : '';
-          ojChipHtml = `<a class="unit-chip${ojDoneCls}" style="${ojDoneCls ? '' : 'background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;'}" href="${ojHref}">📝 線上作業 OJ (${chOjDone}/${chOjTotal})</a>`;
+          if (!isUnlocked) {
+            ojChipHtml = `<span class="unit-chip disabled">📝 線上作業 OJ (${chOjTotal} 題)</span>`;
+          } else {
+            const ojHref = `./learn.html#${ch.id}/oj/${ch.ojProblems[0].id}`;
+            const ojDoneCls = chOjDone === chOjTotal ? ' done' : '';
+            ojChipHtml = `<a class="unit-chip${ojDoneCls}" style="${ojDoneCls ? '' : 'background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;'}" href="${ojHref}">📝 線上作業 OJ (${chOjDone}/${chOjTotal})</a>`;
+          }
         }
 
         totalItems += chTotal;
         totalDone += chDone;
+        if (isUnlocked) {
+          unlockedItems += chTotal;
+          unlockedDone += chDone;
+        }
         const pct = chTotal ? Math.round((chDone / chTotal) * 100) : 0;
         const firstU = ch.units[0];
         const firstUVid = firstU.videos && firstU.videos[0] ? firstU.videos[0].id : '';
@@ -295,11 +345,22 @@
           ? `./learn.html#${ch.id}/${firstU.id}/video/${firstUVid}`
           : `./learn.html#${ch.id}/${firstU.id}/lecture`;
 
+        const statusBadge = !isUnlocked
+          ? '<span class="unit-lock-badge">🔒 需註冊課程</span>'
+          : (!canAccessAll ? '<span class="unit-free-badge">🆓 開放試看</span>' : '');
+
+        const actionHtml = isUnlocked
+          ? `<a class="btn-primary" href="${chHref}">${pct > 0 && pct < 100 ? '▶ 繼續 ' + ch.num + ' 學習' : '🚀 進入 ' + ch.num + ' 學習'}</a>`
+          : `<button type="button" class="btn-primary disabled" disabled title="請先登入並加入班級以解鎖本章節">🔒 註冊課程後解鎖 ${ch.num}</button>`;
+
         return `
-          <article class="unit-card">
+          <article class="unit-card${isUnlocked ? '' : ' locked'}"${isUnlocked ? '' : ' aria-disabled="true"'}>
             <div>
               <div class="unit-top">
-                <span class="unit-num">${ch.num}</span>
+                <span class="unit-num-group">
+                  <span class="unit-num">${ch.num}</span>
+                  ${statusBadge}
+                </span>
                 <span class="unit-meta">${ch.units.length} 單元 · ${chVids} 影片 · ${chLabsTotal} Lab${chOjTotal ? ` · ${chOjTotal} 作業` : ''}</span>
               </div>
               <h3>${ch.title.replace(/^Ch \d+[：:]\s*/, '')}</h3>
@@ -314,7 +375,7 @@
               <div class="tag-row">${unitChips}${ojChipHtml}</div>
             </div>
             <div>
-              <a class="btn-primary" href="${chHref}">${pct > 0 && pct < 100 ? '▶ 繼續 ' + ch.num + ' 學習' : '🚀 進入 ' + ch.num + ' 學習'}</a>
+              ${actionHtml}
             </div>
           </article>
         `;
@@ -322,9 +383,19 @@
 
       const overallPct = totalItems ? Math.round((totalDone / totalItems) * 100) : 0;
       const heroBtn = document.getElementById('heroStartBtn');
-      if (heroBtn && totalDone > 0 && firstUnfinishedHref) {
-        heroBtn.href = firstUnfinishedHref;
-        heroBtn.textContent = `▶ 繼續學習（總進度 ${overallPct}%）→`;
+      if (heroBtn) {
+        if (!canAccessAll) {
+          heroBtn.href = firstUnfinishedHref || defaultUnlockedHref || './learn.html';
+          heroBtn.textContent = unlockedDone > 0
+            ? '▶ 繼續試看（Ch 03–04）→'
+            : '🚀 免費試看 Ch 03–04 →';
+        } else if (totalDone > 0 && firstUnfinishedHref) {
+          heroBtn.href = firstUnfinishedHref;
+          heroBtn.textContent = `▶ 繼續學習（總進度 ${overallPct}%）→`;
+        } else {
+          heroBtn.href = './learn.html';
+          heroBtn.textContent = '🚀 開始學習課程 →';
+        }
       }
     }
 

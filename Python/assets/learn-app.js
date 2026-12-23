@@ -13,8 +13,28 @@
     return;
   }
 
+  // ===== Access Control (Unenrolled users can only view Ch 03 & Ch 04) =====
+  const FREE_CHAPTER_IDS = new Set(['ch03', 'ch04']);
+  let pendingLockedHash = '';
+
+  function hasFullCourseAccess() {
+    return !!(
+      window.OLearnCloud &&
+      typeof window.OLearnCloud.hasCourseAccess === 'function' &&
+      window.OLearnCloud.hasCourseAccess()
+    );
+  }
+
+  function isChapterUnlocked(chId) {
+    return hasFullCourseAccess() || FREE_CHAPTER_IDS.has(chId);
+  }
+
+  function getDefaultUnlockedChapter() {
+    return DATA.chapters.find((c) => isChapterUnlocked(c.id)) || DATA.chapters[0];
+  }
+
   // ===== State =====
-  const firstCh = DATA.chapters[0];
+  const firstCh = getDefaultUnlockedChapter();
   const firstUnit = firstCh.units[0];
   const firstHasVideo = firstUnit.videos && firstUnit.videos.length > 0;
   const state = {
@@ -199,8 +219,13 @@
   }
   const FLAT_ITEMS = buildFlatItems();
 
-  function getCurrentFlatIndex() {
-    return FLAT_ITEMS.findIndex(
+  function getAccessibleFlatItems() {
+    return FLAT_ITEMS.filter((it) => isChapterUnlocked(it.chId));
+  }
+
+  function getCurrentFlatIndex(items) {
+    const list = items || getAccessibleFlatItems();
+    return list.findIndex(
       (it) =>
         it.chId === state.chId &&
         it.itemType === state.itemType &&
@@ -208,6 +233,34 @@
           ? it.ojId === state.ojId
           : it.unitId === state.unitId && (state.itemType !== 'video' || it.videoId === state.videoId))
     );
+  }
+
+  function getNextAccessibleItem() {
+    const items = getAccessibleFlatItems();
+    const idx = getCurrentFlatIndex(items);
+    return (idx >= 0 && idx < items.length - 1) ? items[idx + 1] : null;
+  }
+
+  function getPrevAccessibleItem() {
+    const items = getAccessibleFlatItems();
+    const idx = getCurrentFlatIndex(items);
+    return idx > 0 ? items[idx - 1] : null;
+  }
+
+  function selectChapterStart(ch) {
+    const u = ch.units[0];
+    state.chId = ch.id;
+    state.unitId = u.id;
+    state.ojId = '';
+    state.openUnits.clear();
+    state.openUnits.add(u.id);
+    if (u.videos && u.videos.length > 0) {
+      state.itemType = 'video';
+      state.videoId = u.videos[0].id;
+    } else {
+      state.itemType = 'lecture';
+      state.videoId = '';
+    }
   }
 
   function getChapter() { return DATA.chapters.find((c) => c.id === state.chId) || DATA.chapters[0]; }
@@ -240,14 +293,14 @@
     }
   }
 
-  function restoreFromHash() {
-    const raw = window.location.hash.replace(/^#/, '');
+  function restoreFromHash(rawOverride) {
+    const raw = (typeof rawOverride === 'string' ? rawOverride : window.location.hash).replace(/^#/, '');
     if (!raw) {
-      // No hash in URL: restore last visited location for seamless resume (works for anonymous/guest users too)
+      // No hash in URL: restore last visited location if unlocked, otherwise default unlocked chapter
       const last = progress.lastLoc;
       if (last && last.chId) {
         const ch = DATA.chapters.find((c) => c.id === last.chId);
-        if (ch) {
+        if (ch && isChapterUnlocked(ch.id)) {
           state.chId = ch.id;
           if (last.itemType === 'oj' && ch.ojProblems && ch.ojProblems.length) {
             const p = ch.ojProblems.find((x) => x.id === last.ojId) || ch.ojProblems[0];
@@ -275,13 +328,26 @@
             state.itemType = 'lecture';
             state.videoId = '';
           }
+          return;
         }
       }
+      selectChapterStart(getDefaultUnlockedChapter());
       return;
     }
     const [chId, seg2, seg3, seg4] = raw.split('/');
     const ch = DATA.chapters.find((c) => c.id === chId);
-    if (!ch) return;
+    if (!ch) {
+      selectChapterStart(getDefaultUnlockedChapter());
+      return;
+    }
+    if (!isChapterUnlocked(ch.id)) {
+      if (typeof rawOverride !== 'string') {
+        pendingLockedHash = raw;
+      }
+      selectChapterStart(getDefaultUnlockedChapter());
+      syncHash();
+      return;
+    }
     state.chId = ch.id;
     if (seg2 === 'oj' && ch.ojProblems && ch.ojProblems.length) {
       const p = ch.ojProblems.find((x) => x.id === seg3) || ch.ojProblems[0];
@@ -367,6 +433,15 @@
   function renderTopbar() {
     const tabsEl = document.getElementById('chapterTabs');
     tabsEl.innerHTML = DATA.chapters.map((ch) => {
+      const unlocked = isChapterUnlocked(ch.id);
+      if (!unlocked) {
+        return `
+          <button type="button" class="ch-tab locked" data-select-ch="${ch.id}" disabled aria-disabled="true" title="${escapeHtml(ch.title)}（需註冊課程才能進入）">
+            <span class="ch-lock">🔒</span>
+            <span>${ch.num}</span>
+          </button>
+        `;
+      }
       const st = getChapterStats(ch);
       const isActive = ch.id === state.chId;
       const cls = [
@@ -578,8 +653,8 @@
         ? (isDone ? '✅ 已通過 (AC)' : '○ 尚未全部通過')
         : (isDone ? '✅ 已完成（點擊可切換）' : '○ 未完成（點擊標記完成）');
 
-    document.getElementById('btnPrev').disabled = idx <= 0;
-    document.getElementById('btnNext').disabled = idx < 0 || idx >= FLAT_ITEMS.length - 1;
+    document.getElementById('btnPrev').disabled = !getPrevAccessibleItem();
+    document.getElementById('btnNext').disabled = !getNextAccessibleItem();
 
     const bodyEl = document.getElementById('wsBody');
     bodyEl.scrollTop = 0;
@@ -675,9 +750,8 @@
       const nextBtn = document.getElementById('btnPlaceholderNext');
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
-          const idx = getCurrentFlatIndex();
-          if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
-            const next = FLAT_ITEMS[idx + 1];
+          const next = getNextAccessibleItem();
+          if (next) {
             navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
           }
         });
@@ -1190,9 +1264,8 @@
       saveProgress();
       renderTopbar();
       renderSidebar();
-      const idx = getCurrentFlatIndex();
-      if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
-        const next = FLAT_ITEMS[idx + 1];
+      const next = getNextAccessibleItem();
+      if (next) {
         navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
       }
     });
@@ -1224,9 +1297,8 @@
     const lecNext = document.getElementById('btnLectureNext');
     if (lecNext) {
       lecNext.addEventListener('click', () => {
-        const idx = getCurrentFlatIndex();
-        if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
-          const next = FLAT_ITEMS[idx + 1];
+        const next = getNextAccessibleItem();
+        if (next) {
           navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
         }
       });
@@ -2438,6 +2510,8 @@
 
   // ===== Navigation Helper =====
   function navigateTo(chId, unitId, itemType, videoId, ojId) {
+    if (!isChapterUnlocked(chId)) return;
+    pendingLockedHash = '';
     state.chId = chId;
     state.unitId = unitId;
     state.itemType = itemType;
@@ -2472,7 +2546,7 @@
     const chBtn = e.target.closest('[data-select-ch]');
     if (chBtn) {
       const ch = DATA.chapters.find((c) => c.id === chBtn.getAttribute('data-select-ch'));
-      if (ch) {
+      if (ch && isChapterUnlocked(ch.id)) {
         const u = ch.units[0];
         if (u.videos && u.videos.length > 0) {
           navigateTo(ch.id, u.id, 'video', u.videos[0].id);
@@ -2559,17 +2633,15 @@
   });
 
   document.getElementById('btnPrev').addEventListener('click', () => {
-    const idx = getCurrentFlatIndex();
-    if (idx > 0) {
-      const prev = FLAT_ITEMS[idx - 1];
+    const prev = getPrevAccessibleItem();
+    if (prev) {
       navigateTo(prev.chId, prev.unitId, prev.itemType, prev.videoId, prev.ojId);
     }
   });
 
   document.getElementById('btnNext').addEventListener('click', () => {
-    const idx = getCurrentFlatIndex();
-    if (idx >= 0 && idx < FLAT_ITEMS.length - 1) {
-      const next = FLAT_ITEMS[idx + 1];
+    const next = getNextAccessibleItem();
+    if (next) {
       navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
     }
   });
@@ -2626,12 +2698,45 @@
     if (document.hidden) flushActiveVideoTime();
   });
 
+  window.addEventListener('hashchange', () => {
+    restoreFromHash();
+    renderTopbar();
+    renderSidebar();
+    renderWorkspace();
+  });
+
+  window.addEventListener('olearn-cloud-synced', () => {
+    if (hasFullCourseAccess() && pendingLockedHash) {
+      const target = pendingLockedHash;
+      pendingLockedHash = '';
+      restoreFromHash(target);
+      syncHash();
+      renderTopbar();
+      renderSidebar();
+      renderWorkspace();
+      return;
+    }
+    if (!isChapterUnlocked(state.chId)) {
+      selectChapterStart(getDefaultUnlockedChapter());
+      syncHash();
+      renderTopbar();
+      renderSidebar();
+      renderWorkspace();
+      return;
+    }
+    renderTopbar();
+    renderSidebar();
+    document.getElementById('btnPrev').disabled = !getPrevAccessibleItem();
+    document.getElementById('btnNext').disabled = !getNextAccessibleItem();
+  });
+
   // ===== Init =====
   if (localStorage.getItem('nlh_py_dark') === '1') {
     document.documentElement.classList.add('dark');
     document.getElementById('btnTheme').textContent = '☀️';
   }
   restoreFromHash();
+  syncHash();
   renderTopbar();
   renderSidebar();
   renderWorkspace();
