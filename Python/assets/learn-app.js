@@ -3693,6 +3693,10 @@
     renderSidebar();
     document.getElementById('btnPrev').disabled = !getPrevAccessibleItem();
     document.getElementById('btnNext').disabled = !getNextAccessibleItem();
+    const curUnit = getUnit();
+    if (curUnit && curUnit.isCastSetup) {
+      renderWorkspace();
+    }
   });
 
   // ===== Init =====

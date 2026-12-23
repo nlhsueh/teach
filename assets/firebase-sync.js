@@ -13,7 +13,10 @@
 
   const TEACHER_EMAIL = 'nlhsueh@gmail.com';
   const SDK_VER = '11.6.1';
-  const CAST_KEY = 'nlh_py_cast_v1';
+  const CAST_KEY_PREFIX = 'nlh_py_cast_v1_';
+  function getCastKey() {
+    return CAST_KEY_PREFIX + (currentUser && currentUser.uid ? currentUser.uid : 'guest');
+  }
 
   function getOfferingScope() {
     const cfg = getConfiguredOffering();
@@ -198,7 +201,7 @@
 
   function readLocalCast() {
     try {
-      const raw = JSON.parse(localStorage.getItem(CAST_KEY) || '{}');
+      const raw = JSON.parse(localStorage.getItem(getCastKey()) || '{}');
       return raw && typeof raw === 'object' ? raw : {};
     } catch (_) {
       return {};
@@ -206,7 +209,7 @@
   }
 
   function writeLocalCast(next) {
-    try { localStorage.setItem(CAST_KEY, JSON.stringify(next)); } catch (_) {}
+    try { localStorage.setItem(getCastKey(), JSON.stringify(next)); } catch (_) {}
   }
 
   function collectLocalSnapshot() {
@@ -279,8 +282,8 @@
     const cast = readLocalCast();
     let castChanged = false;
     if (cloudData.cast && typeof cloudData.cast === 'object') {
-      ['profId', 'taId', 'taName', 'studentId'].forEach((k) => {
-        if (cloudData.cast[k] && !cast[k]) {
+      ['profId', 'taId', 'taName', 'studentId', 'studentName', 'studentNameCustom'].forEach((k) => {
+        if (cloudData.cast[k] !== undefined && cloudData.cast[k] !== '' && cast[k] !== cloudData.cast[k]) {
           cast[k] = cloudData.cast[k];
           castChanged = true;
         }
@@ -300,6 +303,9 @@
         cast.studentName = cloudData.studentName;
         castChanged = true;
       }
+    } else if (!cast.studentName && cloudData.studentName) {
+      cast.studentName = cloudData.studentName;
+      castChanged = true;
     }
     if (castChanged) {
       writeLocalCast(cast);
@@ -312,7 +318,7 @@
   function sanitizeCast(cast) {
     const out = {};
     if (!cast || typeof cast !== 'object') return out;
-    const allowed = ['profId', 'taId', 'taName', 'studentId', 'studentName', 'studentNo', 'studentIdLocked'];
+    const allowed = ['profId', 'taId', 'taName', 'studentId', 'studentName', 'studentNameCustom', 'studentNo', 'studentIdLocked'];
     allowed.forEach((k) => {
       if (cast[k] !== undefined && cast[k] !== null) out[k] = cast[k];
     });
@@ -554,6 +560,25 @@
       syncStatus = 'error';
       renderAllBars();
     }
+  }
+
+  let castPushTimer = null;
+  function saveCastToCloud(nextCast) {
+    if (!fb || !currentUser || !nextCast || typeof nextCast !== 'object') return;
+    writeLocalCast(nextCast);
+    if (castPushTimer) clearTimeout(castPushTimer);
+    castPushTimer = setTimeout(async () => {
+      if (!fb || !currentUser) return;
+      try {
+        const { doc, setDoc } = fb.fsMod;
+        await setDoc(doc(fb.db, 'users', currentUser.uid), {
+          cast: sanitizeCast(nextCast),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('[OLearnCloud] cast save error:', err);
+      }
+    }, 450);
   }
 
   function schedulePush(immediate) {
@@ -1163,6 +1188,8 @@
     },
     schedulePush,
     pushNow,
+    saveCastToCloud,
+    getUid: () => (currentUser ? currentUser.uid : ''),
     signIn: signInWithGoogle,
     signOut: signOutUser,
     openBindModal,

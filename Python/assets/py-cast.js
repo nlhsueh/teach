@@ -1,6 +1,12 @@
 /* nlh-learn Python Cast Customizer (100% client-side via localStorage, persists across all chapters) */
 (function () {
-  const STORAGE_KEY = 'nlh_py_cast_v1';
+  const LEGACY_STORAGE_KEY = 'nlh_py_cast_v1';
+  function getStorageKey() {
+    const uid = (window.OLearnCloud && typeof window.OLearnCloud.getUid === 'function')
+      ? window.OLearnCloud.getUid()
+      : '';
+    return uid ? ('nlh_py_cast_v1_' + uid) : 'nlh_py_cast_v1_guest';
+  }
 
   const PROF_OUTFITS = [
     {
@@ -87,14 +93,22 @@
   function loadCast() {
     const def = { profId: 'blazer', taId: 'ta1', taName: '陳助教', studentId: 'st1', studentName: '宇軒', studentNo: '', studentPhoto: '' };
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const key = getStorageKey();
+      const raw = localStorage.getItem(key);
       if (raw) return Object.assign(def, JSON.parse(raw));
+      if (key === 'nlh_py_cast_v1_guest') {
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy) return Object.assign(def, JSON.parse(legacy));
+      }
     } catch (_) {}
     return def;
   }
 
   function saveCast(cfg) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+    try { localStorage.setItem(getStorageKey(), JSON.stringify(cfg)); } catch (_) {}
+    if (window.OLearnCloud && typeof window.OLearnCloud.saveCastToCloud === 'function') {
+      window.OLearnCloud.saveCastToCloud(cfg);
+    }
     window.dispatchEvent(new CustomEvent('nlh:cast-updated', { detail: cfg }));
   }
 
@@ -377,6 +391,12 @@
     STUDENT_AVATARS,
     open: openCastModal
   };
+
+  // Reload per-account cast whenever Google account changes or cloud syncs
+  window.addEventListener('olearn-cloud-synced', () => {
+    cfg = loadCast();
+    applyCastToDeck(cfg);
+  });
 
   // Initial render across all slides
   applyCastToDeck(cfg);
