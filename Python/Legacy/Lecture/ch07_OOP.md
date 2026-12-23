@@ -214,7 +214,7 @@ for att in dir(b):
 
 輸出如下：
 
-```python
+```text
 type():  <class '__main__.BMI'>
 id():  140176966311216
 hasattr(b, weight):  True
@@ -287,7 +287,7 @@ print (c2.car_id, c2.kind)
 ```
 
 其產出為：
-```python
+```text
 類別變數的值： 燃油車
 c1 燃油車
 c2 燃油車
@@ -650,18 +650,22 @@ print(Jack.name,' ',Jack.father)
 
 
 ```python
-class C():
-   def __init()__:
+class C:
+   def __init__(self):
       # 物件建立時會呼叫
- 
-   def __str()__:
+      pass
+
+   def __str__(self):
       # print 此物件時會呼叫
- 
-   def __repr()__:
-      # 在命令列直接打物件時名稱時會呼叫
- 
-   def __iter()__:
+      return "C object"
+
+   def __repr__(self):
+      # 在命令列直接打物件名稱時會呼叫
+      return "C()"
+
+   def __iter__(self):
       # 迭代
+      return iter([])
 ```
 
 範例：Rational 是一個有理數的物件，主要由分子與分母構成，設計如下：

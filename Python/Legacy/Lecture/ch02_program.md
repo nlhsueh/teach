@@ -43,7 +43,7 @@ print (name + "'s BMI is", BMI)
 ## 變數的命名與宣告
 x = 100
 y = 200
-r = 100 s = 200 # 這是錯的
+# r = 100 s = 200  # 錯誤：同一行不可直接放兩個敘述句
 z = 100; w=200  # 利用 ; 來區分敘述句				
 p = q = 100
 name, eng, math, phy = "Nick", 92, 88, 32	
@@ -706,10 +706,10 @@ a, b = 11, 12
 a >= b            # False
 ```
 
+![關係與邏輯運算子圖解](../img/ch02/svg/logic_gates.svg)
+
 ```python
 ## 邏輯運算
-
-![關係與邏輯運算子圖解](../img/ch02/svg/logic_gates.svg)
 a = 11 > 2        # True
 b = 1 > 9         # False
 X = a and b       # True and False => False

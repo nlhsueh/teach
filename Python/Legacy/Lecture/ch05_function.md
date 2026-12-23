@@ -159,8 +159,10 @@ def hello3(name = "Nick", msg = "Hello"):
   print ("Hi, {}, {}".format(name, msg))
 
 hello3()
-輸出：
 ```
+
+輸出：
+```text
 Hi, Nick, Hello
 Hi, Nick, Hello
 Hi, John, Good night
@@ -201,8 +203,6 @@ print(greet("Nick", 20))
 ```
 > [!NOTE]
 > 型態提示僅供閱讀、IDE 檢查與 Linter 驗證使用，Python 運行時並不會進行強制的型態阻擋。
-
-```
 
 ### prime() example
 
@@ -306,7 +306,7 @@ avg('Jerry')
 ```
 
 輸出：
-```python
+```text
 Type of grade: <class 'tuple'>, values are: (100, 50, 20)
 nick, avg is： 56
 Type of grade: <class 'tuple'>, values are: (100, 50, 20, 90)
@@ -341,7 +341,7 @@ print (a, m)
 
 ![參數傳遞與變數修改原理](../img/ch05/gemini_nb/14_parameter.jpeg)
 
-```python
+```text
 --- Before Calling function ---
 1 [1, 2]
 --- After Calling function ---
@@ -550,14 +550,14 @@ fname = lambda arguments : expression
 def avg(a, b, c):
     return round((a+b+c)/3,2)
 
-print(avg(12, 23, 34)
+print(avg(12, 23, 34))
 ```
 
 可以簡化為：
 ```python
 avg = lambda a, b, c: round((a+b+c)/3,2)
 
-print(avg(12, 23, 34)
+print(avg(12, 23, 34))
 ```
 
 下面是一個 `hello` 的例子。
@@ -586,9 +586,9 @@ print (sortedGrade)
 
 ```python
 r = sorted(grades, key=lambda x: x[0]*0.3+ x[1]*0.4+x[2]*0.4)
+```
 
 ![Lambda 匿名函式](../img/ch05/gemini_nb/08_lambda.jpeg)
-```
 
 <!-- id: python-ch05-ccq3 -->
 ### **5.2.2 隨堂測驗 (CCQ 3)**
@@ -1139,7 +1139,7 @@ z = randint(1, 100)
 這一章節要介紹一個小工具，叫做 pytube，它可以幫助我們自動下載 YouTube 的影片。由於預設並沒有這一個套件，所以我們必須先安裝：
 
 在終端機下執行pip install 來安裝套件：
-```python
+```bash
 pip install pytube
 ```
 

@@ -275,9 +275,8 @@ print(df2)
 更多的參數：
 ```python
 df.sort_values(by='c1',             # 排序依據
-               ascending=False)     # 遞減排序
+               ascending=False,     # 遞減排序
                na_position='first') # 把NaN 的資料排在前面
-
 ```
 
 

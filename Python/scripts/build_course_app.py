@@ -487,7 +487,7 @@ def build():
                             'score1 = "85"\n'
                             'score2 = "95"\n'
                             "# TODO: 將 score1 與 score2 轉為 int 再相加\n"
-                            "total = int(score1) + int(score2)\n"
+                            "total = score1 + score2\n"
                             'print("總分 =", total)\n'
                         ),
                         "expectedContains": ["180"],
@@ -547,7 +547,7 @@ def build():
                         "starterCode": (
                             "a, b, c = 70, 80, 90\n"
                             "# 修正這行的邏輯錯誤（提示：先乘除後加減）\n"
-                            "avg = (a + b + c) / 3\n"
+                            "avg = a + b + c / 3\n"
                             'print("平均分數:", avg)\n'
                         ),
                         "expectedContains": ["80.0"],

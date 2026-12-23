@@ -970,6 +970,7 @@ book 的中文是：書籍
 std_grade = {1: 12, 2:100, 3:90}
 name_grade = {"Nick":90, "Jack":50}
 class_avg = {('A', 'Math'):23, ('B', 'eng'):89 }
+```
 
 > [!IMPORTANT]
 > **可作為 Key 的型態限制**
@@ -977,7 +978,6 @@ class_avg = {('A', 'Math'):23, ('B', 'eng'):89 }
 > 串列（List）與字典（Dict）本身是**可變物件 (Mutable)**，其雜湊值會隨時改變，因此**絕對不能**作為字典的 Key。否則會引發 `TypeError: unhashable type: 'list'` 錯誤。
 
 ![不合法的鍵型態](../img/ch04/gemini_nb/12_invalid_key.jpeg)
-```
 
 ### dict 建立與設定
 宣告空的 dict: 使用 `{}` 或是`dict()` 都可以。如下述的 2, 3 行。
@@ -1088,7 +1088,7 @@ simpleDict = {'book': '書籍', 'pen': '筆'}
 print (simpleDict.keys())
 print (simpleDict.values())
 print (simpleDict.items())
-print (len(simpleDict, '筆資料')
+print(len(simpleDict), '筆資料')
 ```
 
 結果如下：
