@@ -42,6 +42,7 @@
     unitId: firstUnit.id,
     itemType: firstHasVideo ? 'video' : 'lecture', // 'video' | 'lecture' | 'lab' | 'oj'
     videoId: firstHasVideo ? firstUnit.videos[0].id : '',
+    subId: '',
     ojId: '',
     ojPanelTab: 'results', // 'results' | 'custom'
     videoSubTab: 'lecture', // 'lecture' | 'transcript' | 'lab-preview'
@@ -198,18 +199,10 @@
     if (itemKey === 'lab' && unitIdForLab) {
       progress.labs[unitIdForLab] = true;
     }
-    // Check if all interactive items in this scope are now complete
-    const ch = getChapter();
-    const u = ch.units.find((x) => x.id === state.unitId) || getUnit();
-    let html = u.lectureHtml || '';
-    let lab = u.lab || null;
-    if (u.videos && u.videos.length > 0) {
-      const v = u.videos.find((x) => x.id === scopeKey);
-      if (v) {
-        html = v.lectureHtml || u.lectureHtml || '';
-        lab = v.lab || null;
-      }
-    }
+    const u = getUnit();
+    const curPage = getActiveSubPage(u);
+    const html = curPage ? (curPage.html || '') : (u.lectureHtml || '');
+    const lab = curPage && curPage.kind === 'lab' ? curPage.lab : null;
     const st = getLectureInteractiveState(scopeKey, html, lab);
     if (st.isDone) {
       progress.lectures[scopeKey] = true;
@@ -218,6 +211,16 @@
     renderTopbar();
     renderSidebar();
     updateLectureHeaderPill(scopeKey, html, lab);
+    if (curPage) {
+      const pst = getSubPageStatus(curPage, u.id);
+      const tabBtn = document.querySelector(`.subnav-tab[data-select-subpage="${curPage.id}"]`);
+      if (tabBtn) {
+        const iconEl = tabBtn.querySelector('[data-sub-icon]');
+        const metaEl = tabBtn.querySelector('.subnav-tab-meta');
+        if (iconEl) iconEl.textContent = pst.done ? '✅' : (pst.partial ? '◐' : '○');
+        if (metaEl && pst.meta) metaEl.textContent = pst.meta;
+      }
+    }
   }
 
   function renderLectureChecklist(scopeKey, html, lab) {
@@ -281,22 +284,147 @@
   function getOjRecord(pid) { return (progress.oj && progress.oj[pid]) || null; }
   function isOjDone(pid) { return !!(progress.oj && progress.oj[pid] && progress.oj[pid].done); }
 
+  const _unitSubPagesCache = new Map();
+
+  function splitHtmlIntoSectionPages(unitId, html) {
+    if (!html || !html.trim()) return [];
+    let re = /<h3[^>]*>([\s\S]*?)<\/h3>/gi;
+    let matches = Array.from(html.matchAll(re));
+    if (matches.length < 2) {
+      re = /<h2[^>]*>([\s\S]*?)<\/h2>/gi;
+      matches = Array.from(html.matchAll(re));
+    }
+    if (!matches.length) {
+      return [{ id: `${unitId}_s0`, label: '重點講義', rawTitle: '重點講義', html }];
+    }
+    const pages = [];
+    const leadHtml = html.slice(0, matches[0].index).trim();
+    matches.forEach((m, idx) => {
+      const start = m.index;
+      const end = idx + 1 < matches.length ? matches[idx + 1].index : html.length;
+      const rawTitle = m[1].replace(/<[^>]+>/g, '').trim();
+      let chunk = html.slice(start, end).trim();
+      if (idx === 0 && leadHtml) {
+        chunk = leadHtml + '\n' + chunk;
+      }
+      pages.push({
+        id: `${unitId}_s${idx}`,
+        label: stripNumericPrefix(rawTitle),
+        rawTitle,
+        html: chunk,
+      });
+    });
+    return pages;
+  }
+
+  function getUnitSubPages(u) {
+    if (!u || u.isCastSetup) return [];
+    if (_unitSubPagesCache.has(u.id)) return _unitSubPagesCache.get(u.id);
+    const vids = u.videos || [];
+    const pages = [];
+    if (vids.length === 1) {
+      const v = vids[0];
+      pages.push({
+        id: 'v_' + v.id,
+        kind: 'video',
+        label: '🎬 ' + stripNumericPrefix(v.title),
+        rawTitle: v.title,
+        video: v,
+        html: '',
+      });
+      splitHtmlIntoSectionPages(u.id, u.lectureHtml || '').forEach((s) => {
+        pages.push({ id: s.id, kind: 'section', label: s.label, rawTitle: s.rawTitle, html: s.html });
+      });
+      if (u.lab) {
+        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+      }
+    } else if (vids.length > 1) {
+      vids.forEach((v) => {
+        pages.push({
+          id: 'v_' + v.id,
+          kind: 'video_combo',
+          label: '🎬 ' + stripNumericPrefix(v.title),
+          rawTitle: v.title,
+          video: v,
+          html: v.lectureHtml || '',
+        });
+      });
+      if (u.lab) {
+        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+      }
+    } else {
+      splitHtmlIntoSectionPages(u.id, u.lectureHtml || '').forEach((s) => {
+        pages.push({ id: s.id, kind: 'section', label: s.label, rawTitle: s.rawTitle, html: s.html });
+      });
+      if (u.lab) {
+        pages.push({ id: u.id + '_lab', kind: 'lab', label: '🧪 實作任務', rawTitle: u.lab.title, lab: u.lab });
+      }
+    }
+    _unitSubPagesCache.set(u.id, pages);
+    return pages;
+  }
+
+  function getActiveSubPage(u) {
+    const pages = getUnitSubPages(u);
+    if (!pages.length) return null;
+    if (state.subId) {
+      const found = pages.find((p) => p.id === state.subId);
+      if (found) return found;
+    }
+    if (state.videoId) {
+      const vFound = pages.find((p) => p.id === 'v_' + state.videoId);
+      if (vFound) return vFound;
+    }
+    return pages[0];
+  }
+
+  function getSubPageStatus(page, unitId) {
+    if (page.kind === 'video') {
+      const done = isVideoDone(page.video.id);
+      const pct = getVideoPct(page.video.id);
+      return { done, partial: !done && pct > 0, meta: done ? '已看' : page.video.durationLabel, interDone: 0, interTotal: 0 };
+    }
+    if (page.kind === 'lab') {
+      const done = !!(progress.labs[unitId] || (progress.interactions && progress.interactions[page.id] && progress.interactions[page.id].lab));
+      return { done, partial: false, meta: done ? '通過' : 'Lab', interDone: done ? 1 : 0, interTotal: 1 };
+    }
+    if (page.kind === 'section') {
+      const st = getLectureInteractiveState(page.id, page.html || '', null);
+      return {
+        done: st.isDone,
+        partial: !st.isDone && st.done > 0,
+        meta: st.total > 0 ? `⚡${st.done}/${st.total}` : (st.isDone ? '已讀' : ''),
+        interDone: st.done,
+        interTotal: st.total,
+      };
+    }
+    // video_combo
+    const vDone = isVideoDone(page.video.id);
+    const vPct = getVideoPct(page.video.id);
+    const st = getLectureInteractiveState(page.video.id, page.html || '', null);
+    const done = vDone && (st.total === 0 || st.isDone);
+    const partial = !done && (vDone || vPct > 0 || st.done > 0);
+    return {
+      done,
+      partial,
+      meta: st.total > 0 ? `⚡${st.done}/${st.total}` : (vDone ? '已看' : page.video.durationLabel),
+      interDone: st.done,
+      interTotal: st.total,
+    };
+  }
+
   function getUnitStats(unit) {
-    const vids = unit.videos || [];
-    if (vids.length === 0) {
-      const st = getLectureInteractiveState(unit.id, unit.lectureHtml || '', unit.lab || null);
-      const done = st.isDone ? 1 : 0;
+    if (unit.isCastSetup) {
+      const done = progress.lectures[unit.id] ? 1 : 0;
       return { done, total: 1, pct: done * 100 };
     }
-    // Each video contributes 2 items: the video itself + its paired 講義與互動
-    let total = vids.length * 2;
+    const pages = getUnitSubPages(unit);
+    if (!pages.length) return { done: 0, total: 1, pct: 0 };
     let done = 0;
-    vids.forEach((v) => {
-      if (isVideoDone(v.id)) done++;
-      const lst = getLectureInteractiveState(v.id, v.lectureHtml || unit.lectureHtml || '', v.lab || null);
-      if (lst.isDone) done++;
+    pages.forEach((p) => {
+      if (getSubPageStatus(p, unit.id).done) done++;
     });
-    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    return { done, total: pages.length, pct: Math.round((done / pages.length) * 100) };
   }
 
   // 80% Mastery Scoring: completing >= 80% of items earns full 100 points!
@@ -316,27 +444,23 @@
     let total = 0, done = 0, vidsDone = 0, vidsTotal = 0, lectDone = 0, lectTotal = 0;
     let interDone = 0, interTotal = 0, ojDone = 0, ojTotal = 0;
     ch.units.forEach((u) => {
-      const vids = u.videos || [];
       const s = getUnitStats(u);
       total += s.total;
       done += s.done;
-      if (vids.length === 0) {
-        lectTotal++;
-        const lst = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null);
-        if (lst.isDone) lectDone++;
-        interDone += lst.done;
-        interTotal += lst.total;
-      } else {
-        vidsTotal += vids.length;
-        lectTotal += vids.length;
-        vids.forEach((v) => {
-          if (isVideoDone(v.id)) vidsDone++;
-          const lst = getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null);
-          if (lst.isDone) lectDone++;
-          interDone += lst.done;
-          interTotal += lst.total;
-        });
-      }
+      const pages = getUnitSubPages(u);
+      pages.forEach((p) => {
+        const pst = getSubPageStatus(p, u.id);
+        if (p.kind === 'video' || p.kind === 'video_combo') {
+          vidsTotal++;
+          if (isVideoDone(p.video.id)) vidsDone++;
+        }
+        if (p.kind === 'section' || p.kind === 'lab' || p.kind === 'video_combo') {
+          lectTotal++;
+          if (pst.done) lectDone++;
+          interDone += pst.interDone;
+          interTotal += pst.interTotal;
+        }
+      });
     });
     (ch.ojProblems || []).forEach((p) => {
       ojTotal++;
@@ -699,26 +823,25 @@
     const unitCardsHtml = ch.units.map((u) => {
       const ust = getUnitStats(u);
       const isActive = state.itemType !== 'oj' && state.unitId === u.id;
-      const vids = u.videos || [];
-      let vDone = 0, iDone = 0, iTot = 0;
-      if (vids.length === 0) {
-        const lst = getLectureInteractiveState(u.id, u.lectureHtml || '', u.lab || null);
-        iDone += lst.done; iTot += lst.total;
-      } else {
-        vids.forEach((v) => {
-          if (isVideoDone(v.id)) vDone++;
-          const lst = getLectureInteractiveState(v.id, v.lectureHtml || u.lectureHtml || '', v.lab || null);
-          iDone += lst.done; iTot += lst.total;
-        });
-      }
+      let vDone = 0, vTot = 0, iDone = 0, iTot = 0;
+      const pages = getUnitSubPages(u);
+      pages.forEach((p) => {
+        const pst = getSubPageStatus(p, u.id);
+        if (p.kind === 'video' || p.kind === 'video_combo') {
+          vTot++;
+          if (isVideoDone(p.video.id)) vDone++;
+        }
+        iDone += pst.interDone;
+        iTot += pst.interTotal;
+      });
       const allDone = ust.total > 0 && ust.done === ust.total;
-      const vPart = vids.length > 0
-        ? `<span class="${vDone === vids.length ? 'done-txt' : ''}">🎬 ${vDone}/${vids.length}</span>`
+      const vPart = vTot > 0
+        ? `<span class="${vDone === vTot ? 'done-txt' : ''}">🎬 ${vDone}/${vTot}</span>`
         : '';
       const iPart = iTot > 0
         ? `<span class="${iDone >= iTot ? 'done-txt' : ''}">⚡ ${iDone}/${iTot}</span>`
-        : (vids.length === 0 ? `<span class="${allDone ? 'done-txt' : ''}">📖 ${allDone ? '已完成' : '閱讀'}</span>` : '');
-      const subCountPart = vids.length > 1 ? `<span>📑 ${vids.length} 小節</span>` : '';
+        : (vTot === 0 ? `<span class="${allDone ? 'done-txt' : ''}">📖 ${allDone ? '已完成' : '閱讀'}</span>` : '');
+      const subCountPart = pages.length > 1 ? `<span>📑 ${pages.length} 小節</span>` : '';
 
       return `
         <button type="button" class="sb-unit-card ${isActive ? 'active' : ''}" data-select-unit="${u.id}">
@@ -828,12 +951,18 @@
     const bodyEl = document.getElementById('wsBody');
     bodyEl.scrollTop = 0;
 
-    if (state.itemType === 'video' || state.itemType === 'vlecture') {
-      renderVideoView(bodyEl, u, getVideo(), state.itemType === 'vlecture');
-    } else if (state.itemType === 'lecture') {
-      renderLectureView(bodyEl, u);
-    } else {
+    if (state.itemType === 'oj') {
       renderOjView(bodyEl, getOjProblem());
+    } else if (u.isCastSetup) {
+      renderCastSetupView(bodyEl, u);
+    } else {
+      const page = getActiveSubPage(u);
+      if (!page) {
+        renderLectureView(bodyEl, u);
+      } else {
+        state.subId = page.id;
+        renderUnitSubPageView(bodyEl, u, page);
+      }
     }
   }
 
@@ -942,9 +1071,93 @@
     return `<div class="subnav-bar" role="tablist" aria-label="本章作業題目導覽">${tabs}</div>`;
   }
 
-  // ----- Video View (Unified Video + Matching Lecture + Fused Lab) -----
-  function renderVideoView(container, u, v, scrollToLecture) {
-    const subUnitTabsHtml = buildSubUnitTabsHtml(u, v.id);
+  // Unified Sub-Page Bar at top of Workspace (each tab shows ONLY that sub-page's content)
+  function buildUnitSubPagesBarHtml(u, activePageId) {
+    const pages = getUnitSubPages(u);
+    if (pages.length <= 1) return '';
+    const tabs = pages.map((p) => {
+      const isAct = p.id === activePageId;
+      const pst = getSubPageStatus(p, u.id);
+      const icon = pst.done ? '✅' : (pst.partial ? '◐' : '○');
+      const metaHtml = pst.meta ? `<span class="subnav-tab-meta">${pst.meta}</span>` : '';
+      return `
+        <button type="button" class="subnav-tab ${isAct ? 'active' : ''}"
+          data-select-subpage="${p.id}" title="${escapeHtml(p.rawTitle || p.label)}">
+          <span data-sub-icon>${icon}</span>
+          <span>${escapeHtml(p.label)}</span>
+          ${metaHtml}
+        </button>
+      `;
+    }).join('');
+    return `<div class="subnav-bar" role="tablist" aria-label="本節小節索引">${tabs}</div>`;
+  }
+
+  function renderUnitSubPageView(container, u, page) {
+    const tabsHtml = buildUnitSubPagesBarHtml(u, page.id);
+
+    if (page.kind === 'video') {
+      renderVideoView(container, u, page.video, false, { videoOnly: true, topTabsHtml: tabsHtml });
+      return;
+    }
+    if (page.kind === 'video_combo') {
+      renderVideoView(container, u, page.video, false, { videoOnly: false, customLectureHtml: page.html, topTabsHtml: tabsHtml, hideFusedLab: true });
+      return;
+    }
+    if (page.kind === 'lab') {
+      container.innerHTML = `
+        <div class="ws-container">
+          ${tabsHtml}
+          <div id="fusedLabMount"></div>
+        </div>
+      `;
+      mountFusedLabCard(document.getElementById('fusedLabMount'), u, page.lab, page.id);
+      return;
+    }
+    // page.kind === 'section': ONLY this subsection's lecture content!
+    const lecHtml = page.html || '<p>本小節暫無內容。</p>';
+    const lst = getLectureInteractiveState(page.id, lecHtml, null);
+    const pillText = lst.total > 0
+      ? (lst.isDone
+          ? `✅ 本小節互動已完成（${lst.done}/${lst.total}）`
+          : `⚡ 互動進度 ${lst.done}/${lst.total}（尚有 ${lst.total - lst.done} 項未執行）`)
+      : (lst.isDone ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）');
+
+    const inlineReadDoneHtml = lst.total === 0
+      ? `<div class="inline-read-done-bar">
+           <span>📖 本小節為純文字閱讀內容，閱讀完畢後可點擊右側按鈕標記完成</span>
+           <button type="button" class="inline-read-done-btn ${lst.isDone ? 'done' : ''}" data-toggle-read-done="${page.id}">
+             ${lst.isDone ? '✅ 已讀完本小節（點擊可取消）' : '○ 標記本小節已讀完'}
+           </button>
+         </div>`
+      : '';
+
+    container.innerHTML = `
+      <div class="ws-container">
+        ${tabsHtml}
+        ${lst.total > 0 ? `
+          <div id="lectureAnchor" class="lecture-section-head" style="margin-top:0;">
+            <div class="lecture-section-title">📖 ${escapeHtml(page.label)}</div>
+            <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
+            <div id="lectureChecklistMount" style="width:100%;"></div>
+          </div>
+        ` : ''}
+        <div class="lecture-card lecture-prose" id="lectureProseWrap">
+          ${lecHtml}
+        </div>
+        ${inlineReadDoneHtml}
+      </div>
+    `;
+    enhanceLectureProse(document.getElementById('lectureProseWrap'), page.id);
+    if (lst.total > 0) {
+      renderLectureChecklist(page.id, lecHtml, null);
+    }
+  }
+
+  // ----- Video View (supports videoOnly mode or video + matching short subsection) -----
+  function renderVideoView(container, u, v, scrollToLecture, opts) {
+    const o = opts || {};
+    const subUnitTabsHtml = o.topTabsHtml != null ? o.topTabsHtml : buildUnitSubPagesBarHtml(u, 'v_' + v.id);
+    const videoOnly = !!o.videoOnly;
     const isPlaceholder = !!(v.placeholder || !v.youtubeId);
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
@@ -953,19 +1166,18 @@
       return `<button type="button" class="speed-btn ${state.playbackRate === sp ? 'active' : ''}" data-set-speed="${sp}">${label}</button>`;
     }).join('');
 
-    const lecHtml = v.lectureHtml || u.lectureHtml || '<p>本節暫無額外講義內容。</p>';
-    const fusedLab = v.lab || null;
+    const lecHtml = videoOnly ? '' : (o.customLectureHtml != null ? o.customLectureHtml : (v.lectureHtml || u.lectureHtml || ''));
+    const fusedLab = (videoOnly || o.hideFusedLab) ? null : (v.lab || null);
     const lst = getLectureInteractiveState(v.id, lecHtml, fusedLab);
     const pillText = lst.total > 0
       ? (lst.isDone
           ? `✅ 講義與互動已完成（${lst.done}/${lst.total}）`
-          : `⚡ 互動進度 ${lst.done}/${lst.total}（點擊下方「▶ 原地執行」或「👣 逐步追蹤」即可計入完成）`)
+          : `⚡ 互動進度 ${lst.done}/${lst.total}（尚有 ${lst.total - lst.done} 項未執行）`)
       : (isPlaceholder
           ? (lst.isDone ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）')
           : '📖 配合上方影片閱讀（依觀影紀錄自動計算進度）');
 
-    // Only show an inline manual "mark done" button when there is NO playable video AND NO interactive code/Lab
-    const inlineReadDoneHtml = (isPlaceholder && lst.total === 0)
+    const inlineReadDoneHtml = (!videoOnly && isPlaceholder && lst.total === 0)
       ? `<div class="inline-read-done-bar">
            <span>📖 本小節無影片與互動程式，閱讀完畢後可點擊右側按鈕記錄完成狀態</span>
            <button type="button" class="inline-read-done-btn ${lst.isDone ? 'done' : ''}" data-toggle-read-done="${v.id}">
@@ -974,18 +1186,20 @@
          </div>`
       : '';
 
-    const lectureSectionHtml = `
-      <div id="lectureAnchor" class="lecture-section-head">
-        <div class="lecture-section-title">📖 講義與互動</div>
-        <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
-        <div id="lectureChecklistMount" style="width:100%;"></div>
-      </div>
-      <div class="lecture-card lecture-prose" id="videoLectureWrap">
-        ${lecHtml}
-      </div>
-      ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
-      ${inlineReadDoneHtml}
-    `;
+    const lectureSectionHtml = videoOnly
+      ? ''
+      : `
+        <div id="lectureAnchor" class="lecture-section-head">
+          <div class="lecture-section-title">📖 講義與互動</div>
+          <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
+          <div id="lectureChecklistMount" style="width:100%;"></div>
+        </div>
+        <div class="lecture-card lecture-prose" id="videoLectureWrap">
+          ${lecHtml}
+        </div>
+        ${fusedLab ? '<div id="fusedLabMount"></div>' : ''}
+        ${inlineReadDoneHtml}
+      `;
 
     if (isPlaceholder) {
       container.innerHTML = `
@@ -1138,12 +1352,13 @@
       loadChapterSubtitles(state.chId);
     }
 
-    enhanceLectureProse(document.getElementById('videoLectureWrap'), v.id);
-    if (fusedLab) {
-      mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, v.id);
+    if (!videoOnly) {
+      enhanceLectureProse(document.getElementById('videoLectureWrap'), v.id);
+      if (fusedLab) {
+        mountFusedLabCard(document.getElementById('fusedLabMount'), u, fusedLab, v.id);
+      }
+      renderLectureChecklist(v.id, lecHtml, fusedLab);
     }
-    renderLectureChecklist(v.id, lecHtml, fusedLab);
-    populateSectionToc(document.getElementById('videoLectureWrap'), document.getElementById('sectionTocMount'), !!fusedLab);
 
     // Only pure-reading sections (0 interactive items) auto-complete after 5s dwell
     if (lst.total === 0 && !lst.isDone) {
@@ -3655,6 +3870,7 @@
     state.unitId = unitId;
     state.itemType = itemType;
     state.videoId = videoId || '';
+    state.subId = videoId ? ('v_' + videoId) : '';
     state.ojId = ojId || '';
     state.openUnits.clear();
     if (itemType === 'oj') {
@@ -3709,17 +3925,32 @@
       return;
     }
 
+    const selSub = e.target.closest('[data-select-subpage]');
+    if (selSub) {
+      const subId = selSub.getAttribute('data-select-subpage');
+      if (subId) {
+        state.subId = subId;
+        if (subId.startsWith('v_')) {
+          state.itemType = 'video';
+          state.videoId = subId.slice(2);
+        } else {
+          state.itemType = 'lecture';
+        }
+        renderSidebar();
+        renderWorkspace();
+      }
+      return;
+    }
+
     const selUnit = e.target.closest('[data-select-unit]');
     if (selUnit) {
       const uid = selUnit.getAttribute('data-select-unit');
       const ch = getChapter();
       const u = ch.units.find((x) => x.id === uid);
       if (u) {
+        state.subId = '';
         if (u.videos && u.videos.length > 0) {
-          const keepVid = (state.unitId === u.id && u.videos.some((v) => v.id === state.videoId))
-            ? state.videoId
-            : u.videos[0].id;
-          navigateTo(state.chId, u.id, 'video', keepVid, '');
+          navigateTo(state.chId, u.id, 'video', u.videos[0].id, '');
         } else {
           navigateTo(state.chId, u.id, 'lecture', '', '');
         }
@@ -3805,6 +4036,8 @@
         renderSidebar();
         readDoneBtn.classList.toggle('done', next);
         readDoneBtn.textContent = next ? '✅ 已讀完本小節（點擊可取消）' : '○ 標記本小節已讀完';
+        const tabIcon = document.querySelector(`.subnav-tab[data-select-subpage="${scopeKey}"] [data-sub-icon]`);
+        if (tabIcon) tabIcon.textContent = next ? '✅' : '○';
         const pill = document.getElementById('lectureInteractPill');
         if (pill) {
           pill.className = `lecture-interact-pill ${next ? 'done' : ''}`;
