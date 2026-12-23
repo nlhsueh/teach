@@ -2336,6 +2336,24 @@ html.dark .subnav-tab-meta {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* Bottom Next / Prev Navigation Footer inside every Sub-Page */
+.ws-bottom-nav {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ws-bottom-nav .btn {
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .code-status-tag {
   display: inline-flex;
   align-items: center;

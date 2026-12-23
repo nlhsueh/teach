@@ -178,17 +178,46 @@
     return count;
   }
 
+  const _quizCountCache = new Map();
+
+  function countSelfQuizzesInHtml(html) {
+    if (!html) return 0;
+    if (_quizCountCache.has(html)) return _quizCountCache.get(html);
+    let count = 0;
+    const re = /<details\b[^>]*>([\s\S]*?)<\/details>/gi;
+    let m;
+    while ((m = re.exec(html)) !== null) {
+      const inner = m[1];
+      const sumM = inner.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i);
+      const sumTxt = sumM ? sumM[1].replace(/<[^>]+>/g, '') : '';
+      if (/參考解答|Solution/i.test(sumTxt)) continue;
+      const bodyTxt = inner.replace(/<summary[^>]*>[\s\S]*?<\/summary>/i, '');
+      if (/<pre><code/.test(bodyTxt) && !/正確答案|第一題/.test(bodyTxt)) continue;
+      const multi = Array.from(bodyTxt.matchAll(/第([一二三四五])題[：:]\s*([A-D])\)/g));
+      count += multi.length >= 2 ? multi.length : 1;
+    }
+    _quizCountCache.set(html, count);
+    return count;
+  }
+
   function getLectureInteractiveState(scopeKey, html, lab) {
     const codeCount = countRunnableCodeBlocksInHtml(html);
-    const total = codeCount + (lab ? 1 : 0);
+    const quizCount = countSelfQuizzesInHtml(html);
+    const total = codeCount + quizCount + (lab ? 1 : 0);
     const doneMap = (progress.interactions && progress.interactions[scopeKey]) || {};
     let done = 0;
     for (let i = 0; i < codeCount; i++) {
       if (doneMap['code_' + i]) done++;
     }
+    for (let q = 1; q <= quizCount; q++) {
+      const qKey = `${scopeKey}_q${q}`;
+      if (doneMap['quiz_' + q] || (progress.quizzes && progress.quizzes[qKey] && progress.quizzes[qKey].solved)) {
+        done++;
+      }
+    }
     if (lab && (doneMap.lab || progress.labs[scopeKey])) done++;
     const isDone = total > 0 ? (done >= total) : !!progress.lectures[scopeKey];
-    return { done, total, isDone };
+    return { done, total, codeCount, quizCount, isDone };
   }
 
   function markLectureInteractionDone(scopeKey, itemKey, unitIdForLab) {
@@ -539,22 +568,35 @@
     return { done, total, pct: m.rawPct, score: m.score, full: m.full };
   }
 
-  // ===== Flat Navigation List (for Prev/Next) =====
+  // ===== Flat Navigation List (for Prev/Next across all sub-pages) =====
   function buildFlatItems() {
     const list = [];
     DATA.chapters.forEach((ch) => {
       ch.units.forEach((u) => {
-        const vids = u.videos || [];
-        if (vids.length > 0) {
-          vids.forEach((v) => {
-            list.push({ chId: ch.id, unitId: u.id, itemType: 'video', videoId: v.id, ojId: '' });
+        if (u.isCastSetup) {
+          list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', subId: '', ojId: '', label: u.title });
+          return;
+        }
+        const pages = getUnitSubPages(u);
+        if (pages.length) {
+          pages.forEach((p) => {
+            const isVid = p.kind === 'video' || p.kind === 'video_combo';
+            list.push({
+              chId: ch.id,
+              unitId: u.id,
+              itemType: isVid ? 'video' : 'lecture',
+              videoId: isVid && p.video ? p.video.id : '',
+              subId: p.id,
+              ojId: '',
+              label: `${p.icon || ''} ${p.label}`.trim(),
+            });
           });
         } else {
-          list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', ojId: '' });
+          list.push({ chId: ch.id, unitId: u.id, itemType: 'lecture', videoId: '', subId: '', ojId: '', label: u.title });
         }
       });
       (ch.ojProblems || []).forEach((p) => {
-        list.push({ chId: ch.id, unitId: '__oj__', itemType: 'oj', videoId: '', ojId: p.id });
+        list.push({ chId: ch.id, unitId: '__oj__', itemType: 'oj', videoId: '', subId: '', ojId: p.id, label: `${p.code} ${p.title}` });
       });
     });
     return list;
@@ -567,15 +609,28 @@
 
   function getCurrentFlatIndex(items) {
     const list = items || getAccessibleFlatItems();
-    const normType = state.itemType === 'vlecture' ? 'video' : state.itemType;
+    if (state.itemType === 'oj') {
+      return list.findIndex((it) => it.chId === state.chId && it.itemType === 'oj' && it.ojId === state.ojId);
+    }
+    const u = getUnit();
+    const curPage = getActiveSubPage(u);
+    const curSubId = curPage ? curPage.id : '';
     return list.findIndex(
-      (it) =>
-        it.chId === state.chId &&
-        it.itemType === normType &&
-        (normType === 'oj'
-          ? it.ojId === state.ojId
-          : it.unitId === state.unitId && (normType !== 'video' || it.videoId === state.videoId))
+      (it) => it.chId === state.chId && it.unitId === state.unitId && it.subId === curSubId
     );
+  }
+
+  function buildBottomNavHtml() {
+    const prev = getPrevAccessibleItem();
+    const next = getNextAccessibleItem();
+    if (!prev && !next) return '';
+    const prevBtn = prev
+      ? `<button type="button" class="btn" data-nav-step="prev" title="${escapeHtml(prev.label || '上一個')}">← 上一頁：${escapeHtml(prev.label || '上一個')}</button>`
+      : '<span></span>';
+    const nextBtn = next
+      ? `<button type="button" class="btn primary" data-nav-step="next" title="${escapeHtml(next.label || '下一個')}">下一頁：${escapeHtml(next.label || '下一個')} →</button>`
+      : '<span></span>';
+    return `<div class="ws-bottom-nav">${prevBtn}${nextBtn}</div>`;
   }
 
   function getNextAccessibleItem() {
@@ -1148,6 +1203,7 @@
         <div class="ws-container">
           ${tabsHtml}
           <div id="fusedLabMount"></div>
+          ${buildBottomNavHtml()}
         </div>
       `;
       mountFusedLabCard(document.getElementById('fusedLabMount'), u, page.lab, page.id);
@@ -1159,7 +1215,9 @@
     const pillText = lst.total > 0
       ? (lst.isDone
           ? `✅ 本小節互動已完成（${lst.done}/${lst.total}）`
-          : `⚡ 互動進度 ${lst.done}/${lst.total}（尚有 ${lst.total - lst.done} 項未執行）`)
+          : (lst.quizCount > 0 && lst.codeCount === 0
+              ? `❓ 自我測驗進度 ${lst.done}/${lst.total}（完成作答即自動標記完成）`
+              : `⚡ 互動進度 ${lst.done}/${lst.total}（尚有 ${lst.total - lst.done} 項未完成）`))
       : (lst.isDone ? '✅ 本小節已完成閱讀' : '📖 純閱讀小節（讀完可於下方標記完成）');
 
     const inlineReadDoneHtml = lst.total === 0
@@ -1176,7 +1234,7 @@
         ${tabsHtml}
         ${lst.total > 0 ? `
           <div id="lectureAnchor" class="lecture-section-head" style="margin-top:0;">
-            <div class="lecture-section-title">📖 ${escapeHtml(page.label)}</div>
+            <div class="lecture-section-title">${page.icon || '📖'} ${escapeHtml(page.label)}</div>
             <span id="lectureInteractPill" class="lecture-interact-pill ${lst.isDone ? 'done' : ''}">${pillText}</span>
             <div id="lectureChecklistMount" style="width:100%;"></div>
           </div>
@@ -1185,10 +1243,11 @@
           ${lecHtml}
         </div>
         ${inlineReadDoneHtml}
+        ${buildBottomNavHtml()}
       </div>
     `;
     enhanceLectureProse(document.getElementById('lectureProseWrap'), page.id);
-    if (lst.total > 0) {
+    if (lst.codeCount > 0) {
       renderLectureChecklist(page.id, lecHtml, null);
     }
   }
@@ -1266,6 +1325,7 @@
           </div>
 
           ${lectureSectionHtml}
+          ${buildBottomNavHtml()}
         </div>
       `;
       const nextBtn = document.getElementById('btnPlaceholderNext');
@@ -1344,6 +1404,7 @@
           </div>
 
           ${lectureSectionHtml}
+          ${buildBottomNavHtml()}
         </div>
       `;
 
@@ -2968,7 +3029,12 @@
 
       if (!skipSave && quizKey) {
         progress.quizzes[quizKey] = { solved: true, solvedAt: Date.now() };
-        saveProgress();
+        const mScope = quizKey.match(/^(.*)_q(\d+)$/);
+        if (mScope) {
+          markLectureInteractionDone(mScope[1], 'quiz_' + mScope[2]);
+        } else {
+          saveProgress();
+        }
       }
 
       const stName = getCastDisplayName('student');
@@ -3060,7 +3126,12 @@
       btn.disabled = true;
       if (!skipSave && quizKey) {
         progress.quizzes[quizKey] = { solved: true, answer: input.value, solvedAt: Date.now() };
-        saveProgress();
+        const mScope = quizKey.match(/^(.*)_q(\d+)$/);
+        if (mScope) {
+          markLectureInteractionDone(mScope[1], 'quiz_' + mScope[2]);
+        } else {
+          saveProgress();
+        }
       }
       const stName = getCastDisplayName('student');
       fbEl.className = 'sq-feedback show right';
@@ -3903,14 +3974,14 @@
   }
 
   // ===== Navigation Helper =====
-  function navigateTo(chId, unitId, itemType, videoId, ojId) {
+  function navigateTo(chId, unitId, itemType, videoId, ojId, subId) {
     if (!isChapterUnlocked(chId)) return;
     pendingLockedHash = '';
     state.chId = chId;
     state.unitId = unitId;
     state.itemType = itemType;
     state.videoId = videoId || '';
-    state.subId = videoId ? ('v_' + videoId) : '';
+    state.subId = subId || (videoId ? ('v_' + videoId) : '');
     state.ojId = ojId || '';
     state.openUnits.clear();
     if (itemType === 'oj') {
@@ -3962,6 +4033,16 @@
         state.openUnits.add(uid);
       }
       renderSidebar();
+      return;
+    }
+
+    const navStepBtn = e.target.closest('[data-nav-step]');
+    if (navStepBtn) {
+      const dir = navStepBtn.getAttribute('data-nav-step');
+      const target = dir === 'prev' ? getPrevAccessibleItem() : getNextAccessibleItem();
+      if (target) {
+        navigateTo(target.chId, target.unitId, target.itemType, target.videoId, target.ojId, target.subId);
+      }
       return;
     }
 
@@ -4122,14 +4203,14 @@
   document.getElementById('btnPrev').addEventListener('click', () => {
     const prev = getPrevAccessibleItem();
     if (prev) {
-      navigateTo(prev.chId, prev.unitId, prev.itemType, prev.videoId, prev.ojId);
+      navigateTo(prev.chId, prev.unitId, prev.itemType, prev.videoId, prev.ojId, prev.subId);
     }
   });
 
   document.getElementById('btnNext').addEventListener('click', () => {
     const next = getNextAccessibleItem();
     if (next) {
-      navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
+      navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId, next.subId);
     }
   });
 
