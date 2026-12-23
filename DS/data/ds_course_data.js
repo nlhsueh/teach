@@ -358,6 +358,8 @@
   /* =========================================================================
    * DS Course Data (Ch 01 & Ch 02 — Multi-Unit, Multi-Subpage, External Quizzes)
    * ========================================================================= */
+  const L = window.DS_LECTURES || {};
+
   window.NLH_COURSE_LMS_DATA = {
     courseId: 'ds',
     courseTitle: '資料結構 Data Structures (C 語言)',
@@ -381,6 +383,14 @@
                 title: '1.1 系統生命週期與演算法正式定義',
                 src: './Slide/html/slide01t_intro.html?range=1-3&v=20261223b',
                 introHtml: '<p>從軟體開發五階段出發，掌握演算法（Algorithm）的五大正式準則：輸入、輸出、明確性、有限性與有效性。</p>'
+              },
+              {
+                id: 'ds_1_1_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '1.1 重點講義：系統生命週期與演算法五大準則',
+                bodyHtml: L.u1_1 || ''
               },
               {
                 id: 'ds_1_1_ccq',
@@ -417,6 +427,14 @@
                 title: '1.2 選擇排序、二元搜尋與遞迴排列',
                 src: './Slide/html/slide01t_intro.html?range=4-7&v=20261223b',
                 introHtml: '<p>透過選擇排序（Selection Sort）、二元搜尋（Binary Search）與遞迴排列（Permutations），建立迴圈不變量與分治遞迴思維。</p>'
+              },
+              {
+                id: 'ds_1_2_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '1.2 重點講義：選擇排序、二元搜尋與遞迴思維',
+                bodyHtml: L.u1_2 || ''
               },
               {
                 id: 'ds_1_2_selsort',
@@ -534,6 +552,14 @@
                 title: '1.3 抽象資料型別 (ADT) 與 NaturalNumber 規格',
                 src: './Slide/html/slide01t_intro.html?range=8-8&v=20261223b',
                 introHtml: '<p>理解如何將資料物件的公開規格（What）與底層表示法及實作細節（How）徹底分離。</p>'
+              },
+              {
+                id: 'ds_1_3_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '1.3 重點講義：資料抽象化與抽象資料型別 (ADT)',
+                bodyHtml: L.u1_3 || ''
               }
             ]
           },
@@ -550,6 +576,14 @@
                 title: '1.4 空間複雜度、遞迴堆疊與步驟計數法',
                 src: './Slide/html/slide01t_intro.html?range=9-10&v=20261223b',
                 introHtml: '<p>量化固定空間與變動空間（含遞迴呼叫堆疊深度），並以步驟計數表分析程式時間複雜度。</p>'
+              },
+              {
+                id: 'ds_1_4_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '1.4 重點講義：空間複雜度、遞迴堆疊與時間複雜度',
+                bodyHtml: L.u1_4 || ''
               },
               {
                 id: 'ds_1_4_ccq',
@@ -586,6 +620,14 @@
                 title: '1.5 漸近表示法、複雜度階梯、常見誤區與總整理',
                 src: './Slide/html/slide01t_intro.html?range=11-15&v=20261223b',
                 introHtml: '<p>掌握 Big-O、Ω、Θ 的正式數學定義、成長階梯對照與常見分析陷阱。</p>'
+              },
+              {
+                id: 'ds_1_5_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '1.5 重點講義：漸近表示法 (Big-O, Ω, Θ) 與成長階梯',
+                bodyHtml: L.u1_5 || ''
               },
               {
                 id: 'ds_1_5_bigo_lab',
@@ -766,6 +808,14 @@
                 introHtml: '<p>掌握陣列連續記憶體位址計算公式（Row-Major）與動態二維陣列配置／釋放順序。</p>'
               },
               {
+                id: 'ds_2_1_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '2.1 重點講義：陣列 ADT、多維尋址與動態陣列',
+                bodyHtml: L.u2_1 || ''
+              },
+              {
                 id: 'ds_2_1_ccq',
                 kind: 'quiz',
                 icon: '❓',
@@ -800,6 +850,14 @@
                 title: '2.2 C 語言結構 (struct) 與聯合 (union) 記憶體配置',
                 src: './Slide/html/ch02/u2_2_structs.html?v=20261223c',
                 introHtml: '<p>比較 <code>struct</code> 各欄位獨立配置與 <code>union</code> 共用起始記憶體的差異與應用場景。</p>'
+              },
+              {
+                id: 'ds_2_2_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '2.2 重點講義：結構 (Struct)、聯合 (Union) 與記憶體對齊',
+                bodyHtml: L.u2_2 || ''
               }
             ]
           },
@@ -816,6 +874,14 @@
                 title: '2.3 多項式 ADT 與雙指標相加演算法 padd',
                 src: './Slide/html/ch02/u2_3_polynomials.html?v=20261223c',
                 introHtml: '<p>比較稠密陣列與非零項陣列兩種表示法，並分析雙指標合併 <code>padd</code> 的 <code>O(m + n)</code> 效率。</p>'
+              },
+              {
+                id: 'ds_2_3_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '2.3 重點講義：多項式 ADT 與雙指標合併演算法',
+                bodyHtml: L.u2_3 || ''
               },
               {
                 id: 'ds_2_3_ccq',
@@ -852,6 +918,14 @@
                 title: '2.4 稀疏矩陣三元組、一般轉置與快速轉置',
                 src: './Slide/html/ch02/u2_4_sparse_matrix.html?v=20261223c',
                 introHtml: '<p>理解 <code>rowTerms[]</code> 與前綴和 <code>startingPos[]</code> 如何將轉置由 <code>O(cols × terms)</code> 降至 <code>O(cols + terms)</code>。</p>'
+              },
+              {
+                id: 'ds_2_4_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '2.4 重點講義：稀疏矩陣三元組與快速轉置演算法',
+                bodyHtml: L.u2_4 || ''
               },
               {
                 id: 'ds_2_4_lab',
@@ -907,6 +981,14 @@
                 title: '2.5 KMP 字串配對、失敗函數與全章總整理',
                 src: './Slide/html/ch02/u2_5_kmp.html?v=20261223c',
                 introHtml: '<p>掌握 KMP 失敗函數 <code>failure[]</code> 的推導，以及如何在 <code>O(n + m)</code> 線性時間內完成字串配對。</p>'
+              },
+              {
+                id: 'ds_2_5_lecture',
+                kind: 'reading',
+                icon: '📖',
+                shortLabel: '重點講義',
+                title: '2.5 重點講義：字串配對與 KMP 失敗函數演算法',
+                bodyHtml: L.u2_5 || ''
               },
               {
                 id: 'ds_2_5_kmp_trace',
