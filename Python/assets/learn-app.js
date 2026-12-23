@@ -1335,9 +1335,9 @@
     return pkgs;
   }
 
-  // Lightweight browser SVG turtle shim for Pyodide (supports OO & functional API)
+  // Lightweight browser animated turtle shim for Pyodide (supports OO & functional API)
   const TURTLE_SHIM_PY = [
-    'import sys, types, math, html as _html',
+    'import sys, types, math, json as _json',
     'def _install_nlh_turtle():',
     '    mod = types.ModuleType("turtle")',
     '    class Vec2D(tuple):',
@@ -1357,15 +1357,18 @@
     '    class Turtle:',
     '        def __init__(self, shape="classic", undobuffersize=1000, visible=True):',
     '            self._x = 0.0; self._y = 0.0; self._angle = 0.0',
-    '            self._down = True; self._pen = "#111827"; self._fill = "#111827"',
+    '            self._down = True; self._pen = "#111827"; self._fill = "#16a34a"',
     '            self._width = 2; self._shape = shape; self._visible = visible',
     '            self._filling = False; self._fill_pts = []',
     '            _state["turtles"].append(self)',
     '        def _rec_pt(self, x, y): _state["pts"].append((x, y))',
     '        def _move(self, nx, ny):',
+    '            nx, ny = float(nx), float(ny)',
     '            if self._down:',
-    '                _state["ops"].append(("line", self._x, self._y, nx, ny, self._pen, self._width))',
-    '            self._x, self._y = float(nx), float(ny)',
+    '                _state["ops"].append(["line", self._x, self._y, nx, ny, self._pen, self._width, self._angle, self._fill, self._shape, self._visible])',
+    '            elif abs(nx - self._x) > 1e-6 or abs(ny - self._y) > 1e-6:',
+    '                _state["ops"].append(["move", self._x, self._y, nx, ny, self._angle, self._fill, self._pen, self._shape, self._visible])',
+    '            self._x, self._y = nx, ny',
     '            self._rec_pt(self._x, self._y)',
     '            if self._filling: self._fill_pts.append((self._x, self._y))',
     '        def forward(self, d):',
@@ -1374,9 +1377,13 @@
     '        fd = forward',
     '        def backward(self, d): self.forward(-d)',
     '        bk = back = backward',
-    '        def left(self, a): self._angle = (self._angle + a) % 360',
+    '        def left(self, a):',
+    '            old = self._angle; self._angle = (self._angle + float(a)) % 360',
+    '            _state["ops"].append(["turn", self._x, self._y, old, old + float(a), self._fill, self._pen, self._shape, self._visible])',
     '        lt = left',
-    '        def right(self, a): self._angle = (self._angle - a) % 360',
+    '        def right(self, a):',
+    '            old = self._angle; self._angle = (self._angle - float(a)) % 360',
+    '            _state["ops"].append(["turn", self._x, self._y, old, old - float(a), self._fill, self._pen, self._shape, self._visible])',
     '        rt = right',
     '        def goto(self, x, y=None):',
     '            if y is None and isinstance(x, (tuple, list)): x, y = x[0], x[1]',
@@ -1417,30 +1424,32 @@
     '            self._filling = True; self._fill_pts = [(self._x, self._y)]',
     '        def end_fill(self):',
     '            if self._filling and len(self._fill_pts) >= 3:',
-    '                _state["ops"].append(("poly", list(self._fill_pts), self._fill, self._pen, self._width))',
+    '                _state["ops"].append(["poly", list(self._fill_pts), self._fill, self._pen, self._width])',
     '            self._filling = False; self._fill_pts = []',
     '        def circle(self, radius, extent=360, steps=None):',
     '            n = steps or max(16, int(abs(extent) / 6))',
     '            step_a = extent / n',
     '            step_l = 2 * math.pi * radius * (abs(extent) / 360.0) / n',
     '            for _ in range(n):',
-    '                self.left(step_a / 2); self.forward(step_l); self.left(step_a / 2)',
+    '                self._angle = (self._angle + step_a / 2) % 360',
+    '                self.forward(step_l)',
+    '                self._angle = (self._angle + step_a / 2) % 360',
     '        def dot(self, size=None, *color):',
     '            c = str(color[0]) if color else self._pen',
     '            r = (size or max(self._width + 4, 2 * self._width)) / 2.0',
-    '            _state["ops"].append(("dot", self._x, self._y, r, c))',
+    '            _state["ops"].append(["dot", self._x, self._y, r, c])',
     '            self._rec_pt(self._x, self._y)',
     '        def shape(self, s=None):',
     '            if s is not None: self._shape = str(s)',
     '            return self._shape',
     '        def stamp(self):',
-    '            _state["ops"].append(("stamp", self._x, self._y, self._angle, self._fill, self._pen, self._shape))',
+    '            _state["ops"].append(["stamp", self._x, self._y, self._angle, self._fill, self._pen, self._shape])',
     '            self._rec_pt(self._x, self._y)',
     '            return len(_state["ops"])',
     '        def write(self, arg, move=False, align="left", font=("Arial", 14, "normal")):',
     '            sz = font[1] if isinstance(font, (tuple, list)) and len(font) >= 2 else 14',
     '            wt = "bold" if isinstance(font, (tuple, list)) and len(font) >= 3 and "bold" in str(font[2]).lower() else "normal"',
-    '            _state["ops"].append(("text", self._x, self._y, str(arg), self._pen, align, sz, wt))',
+    '            _state["ops"].append(["text", self._x, self._y, str(arg), self._pen, align, sz, wt])',
     '            self._rec_pt(self._x, self._y + sz)',
     '        def speed(self, s=None): return 0',
     '        def hideturtle(self): self._visible = False',
@@ -1457,44 +1466,306 @@
     '        setattr(mod, _fn, (lambda _name: lambda *a, **k: getattr(_get_def(), _name)(*a, **k))(_fn))',
     '    mod.done = lambda: None; mod.mainloop = lambda: None; mod.exitonclick = lambda: None',
     '    mod.bgcolor = lambda *a, **k: _Screen().bgcolor(*a, **k)',
-    '    def _render_svg():',
+    '    def _export_scene():',
     '        if not _state["ops"]: return ""',
     '        xs = [p[0] for p in _state["pts"]]; ys = [-p[1] for p in _state["pts"]]',
-    '        pad = 36',
+    '        pad = 38',
     '        minx, maxx = min(xs) - pad, max(xs) + pad',
     '        miny, maxy = min(ys) - pad, max(ys) + pad',
-    '        w = max(maxx - minx, 220); h = max(maxy - miny, 180)',
-    '        svg = [f\'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{minx:.1f} {miny:.1f} {w:.1f} {h:.1f}" width="{min(520, max(320, int(w)))}">\']',
-    '        svg.append(f\'<rect x="{minx:.1f}" y="{miny:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{_state["bg"]}"/>\')',
-    '        for op in _state["ops"]:',
-    '            kind = op[0]',
-    '            if kind == "poly":',
-    '                pts_str = " ".join(f"{x:.1f},{-y:.1f}" for x, y in op[1])',
-    '                svg.append(f\'<polygon points="{pts_str}" fill="{op[2]}" stroke="{op[3]}" stroke-width="{op[4]}" stroke-linejoin="round"/>\')',
-    '            elif kind == "line":',
-    '                svg.append(f\'<line x1="{op[1]:.1f}" y1="{-op[2]:.1f}" x2="{op[3]:.1f}" y2="{-op[4]:.1f}" stroke="{op[5]}" stroke-width="{op[6]}" stroke-linecap="round"/>\')',
-    '            elif kind == "dot":',
-    '                svg.append(f\'<circle cx="{op[1]:.1f}" cy="{-op[2]:.1f}" r="{op[3]:.1f}" fill="{op[4]}"/>\')',
-    '            elif kind == "stamp":',
-    '                _, x, y, ang, fc, pc, sh = op',
-    '                rot = -ang',
-    '                if sh == "turtle":',
-    '                    svg.append(f\'<g transform="translate({x:.1f},{-y:.1f}) rotate({rot:.1f})"><ellipse cx="0" cy="0" rx="8" ry="6" fill="{fc}" stroke="{pc}" stroke-width="1.2"/><circle cx="9" cy="0" r="3" fill="{fc}"/><circle cx="4" cy="-6" r="2" fill="{fc}"/><circle cx="4" cy="6" r="2" fill="{fc}"/><circle cx="-5" cy="-6" r="2" fill="{fc}"/><circle cx="-5" cy="6" r="2" fill="{fc}"/></g>\')',
-    '                else:',
-    '                    svg.append(f\'<polygon points="8,0 -5,-5 -2,0 -5,5" transform="translate({x:.1f},{-y:.1f}) rotate({rot:.1f})" fill="{fc}" stroke="{pc}" stroke-width="1"/>\')',
-    '            elif kind == "text":',
-    '                _, x, y, txt, col, al, sz, wt = op',
-    '                anch = {"center": "middle", "right": "end"}.get(str(al).lower(), "start")',
-    '                svg.append(f\'<text x="{x:.1f}" y="{-y:.1f}" fill="{col}" text-anchor="{anch}" font-size="{sz}" font-weight="{wt}" font-family="sans-serif">{_html.escape(txt)}</text>\')',
-    '        for t in _state["turtles"]:',
-    '            if t._visible:',
-    '                svg.append(f\'<polygon points="9,0 -5,-5 -2,0 -5,5" transform="translate({t._x:.1f},{-t._y:.1f}) rotate({-t._angle:.1f})" fill="{t._fill}" stroke="#0f172a" stroke-width="1"/>\')',
-    '        svg.append("</svg>")',
-    '        return "".join(svg)',
-    '    mod._nlh_render_svg = _render_svg',
+    '        return _json.dumps({"bg": _state["bg"], "minx": minx, "maxx": maxx, "miny": miny, "maxy": maxy, "ops": _state["ops"]})',
+    '    mod._nlh_export_scene = _export_scene',
     '    sys.modules["turtle"] = mod',
     '_install_nlh_turtle()'
   ].join('\n');
+
+  function createTurtlePlayer(scene) {
+    const stage = document.createElement('div');
+    stage.className = 'turtle-stage';
+
+    const worldW = Math.max(scene.maxx - scene.minx, 220);
+    const worldH = Math.max(scene.maxy - scene.miny, 180);
+    const maxW = 500;
+    const maxH = 340;
+    const scale = Math.min(maxW / worldW, maxH / worldH, 1.8);
+    const cssW = Math.max(260, Math.round(worldW * scale));
+    const cssH = Math.max(200, Math.round(worldH * scale));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    const ctx = canvas.getContext('2d');
+
+    const ctrl = document.createElement('div');
+    ctrl.className = 'turtle-controls';
+    ctrl.innerHTML = `
+      <button type="button" class="turtle-ctrl-btn" data-t-pause>⏸ 暫停</button>
+      <button type="button" class="turtle-ctrl-btn" data-t-replay>🔄 重播</button>
+      <button type="button" class="turtle-ctrl-btn" data-t-speed="0.5">0.5x</button>
+      <button type="button" class="turtle-ctrl-btn active" data-t-speed="1">1x</button>
+      <button type="button" class="turtle-ctrl-btn" data-t-speed="3">3x</button>
+      <button type="button" class="turtle-ctrl-btn" data-t-finish>⚡ 立即完成</button>
+      <span class="turtle-status" data-t-status>🐢 繪製中...</span>
+    `;
+    stage.appendChild(canvas);
+    stage.appendChild(ctrl);
+
+    const tx = (x) => (x - scene.minx) * scale;
+    const ty = (y) => (-y - scene.miny) * scale;
+
+    function drawTurtleIcon(x, y, angDeg, fillColor, penColor, shape) {
+      ctx.save();
+      ctx.translate(tx(x), ty(y));
+      ctx.rotate((-angDeg * Math.PI) / 180);
+      ctx.fillStyle = fillColor || '#16a34a';
+      ctx.strokeStyle = penColor || '#0f172a';
+      ctx.lineWidth = 1.2;
+      if (shape === 'turtle') {
+        const s = Math.max(0.75, Math.min(1.1, scale));
+        ctx.scale(s, s);
+        ctx.beginPath(); ctx.ellipse(0, 0, 8, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(9, 0, 3, 0, Math.PI * 2); ctx.fill();
+        [[4, -6], [4, 6], [-5, -6], [-5, 6]].forEach(([lx, ly]) => {
+          ctx.beginPath(); ctx.arc(lx, ly, 2, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.lineTo(-5, -5);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-5, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const ops = scene.ops || [];
+    // Auto-pace total duration around 2.5s–6.5s at 1x depending on complexity
+    let totalLineLen = 0;
+    let totalOpsWeight = 0;
+    for (const op of ops) {
+      if (op[0] === 'line') totalLineLen += Math.hypot(op[3] - op[1], op[4] - op[2]);
+      totalOpsWeight += op[0] === 'stamp' ? 1 : 0.3;
+    }
+    const basePxPerSec = totalLineLen > 2000 ? Math.min(1400, totalLineLen / 4.8) : 170;
+    const turnDurMs = ops.length > 40 ? 35 : 130;
+    const stampDurMs = ops.length > 50 ? 60 : 110;
+    const moveDurMs = ops.length > 50 ? 40 : 80;
+
+    let speedMult = 1;
+    let paused = false;
+    let finished = false;
+    let opIdx = 0;
+    let opElapsed = 0;
+    let lastTs = 0;
+    let rafId = null;
+    let cursor = null;
+
+    function getOpDurationMs(op) {
+      const k = op[0];
+      if (k === 'line') {
+        const dist = Math.hypot(op[3] - op[1], op[4] - op[2]);
+        return Math.max(45, (dist / basePxPerSec) * 1000);
+      }
+      if (k === 'move') return moveDurMs;
+      if (k === 'turn') return turnDurMs;
+      if (k === 'stamp') return stampDurMs;
+      if (k === 'poly') return 180;
+      if (k === 'text') return 140;
+      return 30;
+    }
+
+    function drawStaticOp(op) {
+      const k = op[0];
+      if (k === 'poly') {
+        const pts = op[1];
+        if (!pts.length) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tx(pts[0][0]), ty(pts[0][1]));
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(tx(pts[i][0]), ty(pts[i][1]));
+        ctx.closePath();
+        ctx.fillStyle = op[2];
+        ctx.fill();
+        ctx.strokeStyle = op[3];
+        ctx.lineWidth = Math.max(1, op[4] * scale);
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      } else if (k === 'line') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tx(op[1]), ty(op[2]));
+        ctx.lineTo(tx(op[3]), ty(op[4]));
+        ctx.strokeStyle = op[5];
+        ctx.lineWidth = Math.max(1.2, op[6] * scale);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      } else if (k === 'dot') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(tx(op[1]), ty(op[2]), Math.max(1.5, op[3] * scale), 0, Math.PI * 2);
+        ctx.fillStyle = op[4];
+        ctx.fill();
+        ctx.restore();
+      } else if (k === 'stamp') {
+        drawTurtleIcon(op[1], op[2], op[3], op[4], op[5], op[6]);
+      } else if (k === 'text') {
+        ctx.save();
+        ctx.fillStyle = op[4];
+        const alignMap = { center: 'center', right: 'right', left: 'left' };
+        ctx.textAlign = alignMap[String(op[5] || 'left').toLowerCase()] || 'left';
+        ctx.font = `${op[7] || 'normal'} ${Math.max(10, Math.round((op[6] || 14) * scale))}px sans-serif`;
+        ctx.fillText(op[3], tx(op[1]), ty(op[2]));
+        ctx.restore();
+      }
+    }
+
+    function renderFrame() {
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = scene.bg || '#ffffff';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Draw all completed ops
+      for (let i = 0; i < opIdx; i++) {
+        drawStaticOp(ops[i]);
+      }
+
+      // Draw current in-progress op
+      if (opIdx < ops.length) {
+        const op = ops[opIdx];
+        const dur = getOpDurationMs(op) / speedMult;
+        const t = dur > 0 ? Math.min(1, opElapsed / dur) : 1;
+        const k = op[0];
+        if (k === 'line') {
+          const cx = op[1] + (op[3] - op[1]) * t;
+          const cy = op[2] + (op[4] - op[2]) * t;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tx(op[1]), ty(op[2]));
+          ctx.lineTo(tx(cx), ty(cy));
+          ctx.strokeStyle = op[5];
+          ctx.lineWidth = Math.max(1.2, op[6] * scale);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+          cursor = op[10] ? { x: cx, y: cy, ang: op[7], fill: op[8], pen: op[5], shape: op[9] } : null;
+        } else if (k === 'move') {
+          const cx = op[1] + (op[3] - op[1]) * t;
+          const cy = op[2] + (op[4] - op[2]) * t;
+          cursor = op[9] ? { x: cx, y: cy, ang: op[5], fill: op[6], pen: op[7], shape: op[8] } : null;
+        } else if (k === 'turn') {
+          const cang = op[3] + (op[4] - op[3]) * t;
+          cursor = op[8] ? { x: op[1], y: op[2], ang: cang, fill: op[5], pen: op[6], shape: op[7] } : null;
+        } else if (t >= 0.5) {
+          drawStaticOp(op);
+        }
+      }
+
+      if (cursor) {
+        drawTurtleIcon(cursor.x, cursor.y, cursor.ang, cursor.fill, cursor.pen, cursor.shape);
+      }
+      ctx.restore();
+    }
+
+    const pauseBtn = ctrl.querySelector('[data-t-pause]');
+    const statusEl = ctrl.querySelector('[data-t-status]');
+
+    function tick(ts) {
+      if (!canvas.isConnected) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(80, ts - lastTs);
+      lastTs = ts;
+
+      if (!paused && !finished) {
+        opElapsed += dt;
+        while (opIdx < ops.length) {
+          const dur = getOpDurationMs(ops[opIdx]) / speedMult;
+          if (opElapsed >= dur) {
+            opElapsed -= dur;
+            const doneOp = ops[opIdx];
+            if (doneOp[0] === 'line' && doneOp[10]) {
+              cursor = { x: doneOp[3], y: doneOp[4], ang: doneOp[7], fill: doneOp[8], pen: doneOp[5], shape: doneOp[9] };
+            } else if (doneOp[0] === 'turn' && doneOp[8]) {
+              cursor = { x: doneOp[1], y: doneOp[2], ang: doneOp[4], fill: doneOp[5], pen: doneOp[6], shape: doneOp[7] };
+            } else if (doneOp[0] === 'move' && doneOp[9]) {
+              cursor = { x: doneOp[3], y: doneOp[4], ang: doneOp[5], fill: doneOp[6], pen: doneOp[7], shape: doneOp[8] };
+            }
+            opIdx++;
+          } else {
+            break;
+          }
+        }
+        if (opIdx >= ops.length) {
+          finished = true;
+          statusEl.textContent = '✅ 繪製完成';
+          pauseBtn.textContent = '▶ 繼續';
+        }
+      }
+
+      renderFrame();
+      if (!finished) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function startAnim(reset) {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (reset) {
+        opIdx = 0;
+        opElapsed = 0;
+        finished = false;
+        cursor = null;
+      }
+      paused = false;
+      lastTs = 0;
+      pauseBtn.textContent = '⏸ 暫停';
+      statusEl.textContent = '🐢 繪製中...';
+      rafId = requestAnimationFrame(tick);
+    }
+
+    pauseBtn.addEventListener('click', () => {
+      if (finished) { startAnim(true); return; }
+      paused = !paused;
+      pauseBtn.textContent = paused ? '▶ 繼續' : '⏸ 暫停';
+      statusEl.textContent = paused ? '⏸ 已暫停' : '🐢 繪製中...';
+      if (!paused) { lastTs = 0; rafId = requestAnimationFrame(tick); }
+    });
+
+    ctrl.querySelector('[data-t-replay]').addEventListener('click', () => startAnim(true));
+
+    ctrl.querySelector('[data-t-finish]').addEventListener('click', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      opIdx = ops.length;
+      finished = true;
+      paused = false;
+      // Set final cursor if last visible turtle op exists
+      for (let i = ops.length - 1; i >= 0; i--) {
+        const o = ops[i];
+        if (o[0] === 'line' && o[10]) { cursor = { x: o[3], y: o[4], ang: o[7], fill: o[8], pen: o[5], shape: o[9] }; break; }
+        if (o[0] === 'turn' && o[8]) { cursor = { x: o[1], y: o[2], ang: o[4], fill: o[5], pen: o[6], shape: o[7] }; break; }
+      }
+      renderFrame();
+      statusEl.textContent = '✅ 繪製完成';
+      pauseBtn.textContent = '▶ 繼續';
+    });
+
+    ctrl.querySelectorAll('[data-t-speed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        speedMult = Number(btn.getAttribute('data-t-speed')) || 1;
+        ctrl.querySelectorAll('[data-t-speed]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    startAnim(true);
+    return stage;
+  }
 
   const MPL_HOOK_PY = [
     'import matplotlib',
@@ -1524,9 +1795,9 @@
     );
   }
 
-  function renderConsoleWithMedia(outEl, stdoutText, stderrText, svgList, imgList) {
+  function renderConsoleWithMedia(outEl, stdoutText, stderrText, turtleScenes, imgList) {
     outEl.innerHTML = '';
-    const hasMedia = (svgList && svgList.length) || (imgList && imgList.length);
+    const hasMedia = (turtleScenes && turtleScenes.length) || (imgList && imgList.length);
     const textContent = stderrText
       ? (stdoutText ? stdoutText + '\n' : '') + stderrText
       : (stdoutText || (hasMedia ? '' : '（程式執行完成，無標準輸出）'));
@@ -1539,10 +1810,8 @@
     if (hasMedia) {
       const mediaBox = document.createElement('div');
       mediaBox.className = 'inline-run-media';
-      (svgList || []).forEach((svgStr) => {
-        const holder = document.createElement('div');
-        holder.innerHTML = svgStr;
-        mediaBox.appendChild(holder);
+      (turtleScenes || []).forEach((scene) => {
+        mediaBox.appendChild(createTurtlePlayer(scene));
       });
       (imgList || []).forEach((src) => {
         const img = document.createElement('img');
@@ -1583,11 +1852,13 @@
 
       await py.runPythonAsync(code);
 
-      const svgList = [];
+      const turtleScenes = [];
       const imgList = [];
       if (usesTurtle) {
-        const svgStr = await py.runPythonAsync('import sys; sys.modules["turtle"]._nlh_render_svg()');
-        if (svgStr) svgList.push(String(svgStr));
+        const rawScene = await py.runPythonAsync('import sys; sys.modules["turtle"]._nlh_export_scene()');
+        if (rawScene) {
+          try { turtleScenes.push(JSON.parse(String(rawScene))); } catch {}
+        }
       }
       if (usesMpl) {
         const rawImgs = await py.runPythonAsync('_nlh_capture_figs(); import json; json.dumps(_nlh_mpl_images)');
@@ -1600,7 +1871,7 @@
       const stdoutText = outBuf.join('\n');
       const stderrText = errBuf.join('\n');
       outEl.className = stderrText ? 'inline-run-console show err' : 'inline-run-console show';
-      renderConsoleWithMedia(outEl, stdoutText, stderrText, svgList, imgList);
+      renderConsoleWithMedia(outEl, stdoutText, stderrText, turtleScenes, imgList);
     } catch (err) {
       outEl.className = 'inline-run-console show err';
       let msg = String(err && err.message ? err.message : err);
@@ -2272,11 +2543,13 @@
 
       await py.runPythonAsync(code);
 
-      const svgList = [];
+      const turtleScenes = [];
       const imgList = [];
       if (usesTurtle) {
-        const svgStr = await py.runPythonAsync('import sys; sys.modules["turtle"]._nlh_render_svg()');
-        if (svgStr) svgList.push(String(svgStr));
+        const rawScene = await py.runPythonAsync('import sys; sys.modules["turtle"]._nlh_export_scene()');
+        if (rawScene) {
+          try { turtleScenes.push(JSON.parse(String(rawScene))); } catch {}
+        }
       }
       if (usesMpl) {
         const rawImgs = await py.runPythonAsync('_nlh_capture_figs(); import json; json.dumps(_nlh_mpl_images)');
@@ -2289,7 +2562,7 @@
       const stdoutText = outBuf.join('\n');
       const stderrText = errBuf.join('\n');
       con.className = stderrText ? 'ide-console err' : 'ide-console';
-      renderConsoleWithMedia(con, stdoutText, stderrText, svgList, imgList);
+      renderConsoleWithMedia(con, stdoutText, stderrText, turtleScenes, imgList);
 
       // Check expected output
       const expected = u.lab.expectedContains || [];
