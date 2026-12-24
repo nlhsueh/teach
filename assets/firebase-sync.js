@@ -143,6 +143,51 @@
         display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;
         font-size: 0.88rem; font-weight: 700; color: #1e293b;
       }
+      .olc-nav-wrap {
+        display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+      }
+      .olc-nav-btn {
+        font-family: inherit; cursor: pointer; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 0.4rem 0.8rem; border-radius: 9px;
+        font-size: 0.82rem; font-weight: 700; line-height: 1.2;
+        border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        transition: all 0.14s ease; white-space: nowrap;
+      }
+      .olc-nav-btn:hover { background: #f1f5f9; border-color: #0f766e; color: #0f766e; }
+      .olc-nav-btn.primary { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+      .olc-nav-btn.primary:hover { background: #115e59; color: #ffffff; border-color: #115e59; }
+      .olc-nav-btn.warn { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+      .olc-nav-btn.warn:hover { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+      .olc-nav-user {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        padding: 0.22rem 0.35rem 0.22rem 0.26rem; border-radius: 999px;
+        background: #f8fafc; border: 1.5px solid #cbd5e1;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      }
+      .olc-nav-avatar {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 0; border-radius: 50%; cursor: pointer;
+        border: 1.5px solid #0f766e; background: #0f766e; color: #ffffff;
+        width: 28px; height: 28px; font-size: 0.78rem; font-weight: 800;
+        overflow: hidden; flex-shrink: 0;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .olc-nav-avatar:hover { transform: scale(1.06); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25); }
+      .olc-nav-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .olc-nav-name {
+        font-size: 0.82rem; font-weight: 700; color: #0f172a;
+        max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .olc-nav-signout {
+        font-family: inherit; cursor: pointer;
+        padding: 0.22rem 0.58rem; border-radius: 999px;
+        font-size: 0.76rem; font-weight: 700; color: #475569;
+        background: #ffffff; border: 1px solid #cbd5e1;
+        transition: all 0.12s ease; white-space: nowrap;
+      }
+      .olc-nav-signout:hover { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
       .olc-backdrop {
         position: fixed; inset: 0; z-index: 10050;
         background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px);
@@ -999,7 +1044,38 @@
     const cfg = getConfiguredOffering();
 
     if (!currentUser) {
-      if (mode === 'banner') {
+      if (mode === 'navbar') {
+      const navName = locked
+        ? `${cloudProfile.studentId}${cloudProfile.studentName ? ' ' + cloudProfile.studentName : ''}`
+        : (currentUser.displayName || currentUser.email || '已登入');
+      const navAvatar = `<button type="button" class="olc-nav-avatar" data-olc-avatar-signout title="點擊頭像登出（${currentUser.email || ''}）">${currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt="">` : initial}</button>`;
+      let navJoin = '';
+      if (cfg && currentOffering && currentOffering.status !== 'archived' && !currentEnrollment && !teacher) {
+        navJoin = locked
+          ? `<button type="button" class="olc-nav-btn primary" data-olc-join>🎓 加入本班</button>`
+          : `<button type="button" class="olc-nav-btn warn" data-olc-bind>🔒 綁定學號</button>`;
+      }
+      const navTeacher = (teacher && cfg)
+        ? `<a class="olc-nav-btn warn" href="${cfg.adminUrl}${currentOffering ? '?offering=' + encodeURIComponent(cfg.id) : ''}" target="_blank" rel="noopener">⚙️ ${currentOffering ? '管理本班' : '教師後台'}</a>`
+        : '';
+      const navRole = realTeacher
+        ? (viewingStudent
+          ? `<button type="button" class="olc-nav-btn warn" data-olc-toggle-role="teacher" title="切回管理者／教師視角">👩‍🏫 返回教師視角</button>`
+          : `<button type="button" class="olc-nav-btn" data-olc-toggle-role="student" title="以一般學生視角預覽此頁面">🧑‍🎓 學生視角</button>`)
+        : '';
+      el.innerHTML = `
+        <div class="olc-nav-wrap">
+          ${navJoin}
+          ${navTeacher}
+          ${navRole}
+          <div class="olc-nav-user" title="${currentUser.email || ''}">
+            ${navAvatar}
+            <span class="olc-nav-name">${navName}</span>
+            <button type="button" class="olc-nav-signout" data-olc-signout title="登出目前帳號（${currentUser.email || ''}）">登出</button>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'banner') {
         const termLabel = cfg ? cfg.id : '本學期課程';
         el.innerHTML = `
           <div class="olc-index-banner">
@@ -1011,6 +1087,8 @@
             </div>
           </div>
         `;
+      } else if (mode === 'navbar') {
+        el.innerHTML = `<div class="olc-nav-wrap"><button type="button" class="olc-nav-btn primary" data-olc-signin title="使用 Google 帳號登入以同步雲端進度並解鎖課程">🎓 Google 登入</button></div>`;
       } else {
         const termLabel = cfg ? `加入 ${cfg.id}` : '登入';
         el.innerHTML = `<button type="button" class="olc-btn success" data-olc-signin title="修課同學請登入並加入學期課程，以同步進度並解鎖學習成就">🎓 ${termLabel}</button>`;
@@ -1088,7 +1166,38 @@
 
     const signOutBtn = `<button type="button" class="olc-btn ghost" data-olc-signout title="登出目前帳號（${currentUser.email || ''}）">🚪 登出</button>`;
 
-    if (mode === 'banner') {
+    if (mode === 'navbar') {
+      const navName = locked
+        ? `${cloudProfile.studentId}${cloudProfile.studentName ? ' ' + cloudProfile.studentName : ''}`
+        : (currentUser.displayName || currentUser.email || '已登入');
+      const navAvatar = `<button type="button" class="olc-nav-avatar" data-olc-avatar-signout title="點擊頭像登出（${currentUser.email || ''}）">${currentUser.photoURL ? `<img src="${currentUser.photoURL}" alt="">` : initial}</button>`;
+      let navJoin = '';
+      if (cfg && currentOffering && currentOffering.status !== 'archived' && !currentEnrollment && !teacher) {
+        navJoin = locked
+          ? `<button type="button" class="olc-nav-btn primary" data-olc-join>🎓 加入本班</button>`
+          : `<button type="button" class="olc-nav-btn warn" data-olc-bind>🔒 綁定學號</button>`;
+      }
+      const navTeacher = (teacher && cfg)
+        ? `<a class="olc-nav-btn warn" href="${cfg.adminUrl}${currentOffering ? '?offering=' + encodeURIComponent(cfg.id) : ''}" target="_blank" rel="noopener">⚙️ ${currentOffering ? '管理本班' : '教師後台'}</a>`
+        : '';
+      const navRole = realTeacher
+        ? (viewingStudent
+          ? `<button type="button" class="olc-nav-btn warn" data-olc-toggle-role="teacher" title="切回管理者／教師視角">👩‍🏫 返回教師視角</button>`
+          : `<button type="button" class="olc-nav-btn" data-olc-toggle-role="student" title="以一般學生視角預覽此頁面">🧑‍🎓 學生視角</button>`)
+        : '';
+      el.innerHTML = `
+        <div class="olc-nav-wrap">
+          ${navJoin}
+          ${navTeacher}
+          ${navRole}
+          <div class="olc-nav-user" title="${currentUser.email || ''}">
+            ${navAvatar}
+            <span class="olc-nav-name">${navName}</span>
+            <button type="button" class="olc-nav-signout" data-olc-signout title="登出目前帳號（${currentUser.email || ''}）">登出</button>
+          </div>
+        </div>
+      `;
+    } else if (mode === 'banner') {
       el.innerHTML = `
         <div class="olc-index-banner">
           <div class="olc-index-info">

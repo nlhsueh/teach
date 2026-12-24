@@ -153,6 +153,24 @@
     .action-pill.teal { background: var(--accent); color: #fff; }
     .action-pill.amber { background: #d97706; color: #fff; }
 
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .status-chip.ok { background: var(--ok-soft); color: #065f46; border-color: #a7f3d0; }
+    .status-chip.info { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+    .status-chip.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .sync-mini-btn {
+      font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border-strong);
+      transition: all 0.12s ease;
+    }
+    .sync-mini-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
     footer { text-align: center; padding: 1.8rem 1rem; color: var(--subtle); font-size: 0.83rem; border-top: 1px solid var(--border); background: var(--surface); font-weight: 600; }
     footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
     footer a:hover { text-decoration: underline; }
@@ -163,9 +181,8 @@
     <div class="nav-inner">
       <a class="nav-brand" href="./index.html">🐍 Python 與資料科學入門</a>
       <nav class="nav-links" id="siteNav">
-        <a class="nav-btn primary" href="./learn.html">🚀 進入互動學習平台</a>
         <a class="nav-btn" href="../index.html">← 回 Teach 首頁</a>
-        <button type="button" class="nav-btn" id="navSignOutBtn" data-olc-signout style="display:none;cursor:pointer;">🚪 登出</button>
+        <div id="navCloudMount"></div>
       </nav>
     </div>
   </header>
@@ -189,19 +206,20 @@
 
   <main class="container">
     <div id="offeringContextBar" class="info-bar">
-      <div id="offeringContextInfo" style="font-size:0.88rem;font-weight:700;color:#0f172a;">
-        📍 目前所在課程班級：讀取中…
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.86rem;font-weight:800;color:#334155;">📍 目前班級</span>
+        <div id="offeringSwitchBtns" style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span id="offeringFallbackLabel" style="font-size:0.86rem;font-weight:700;color:#0f172a;">讀取中…</span>
+        </div>
       </div>
-      <div id="offeringSwitchBtns" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+      <div id="offeringStatusSlot" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
     </div>
 
-    <div id="cloudSyncBanner"></div>
-
-    <div id="enrolledCoursePanel" style="display:none;margin-top:0.85rem;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem;margin-bottom:0.5rem;">
+    <div id="enrolledCoursePanel" style="display:none;margin-bottom:0.85rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0.85rem;">
         <div class="action-card cert">
           <div style="font-size:0.88rem;font-weight:700;color:#0f172a;">
-            🎖️ <strong>學習成就（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
+            🎖️ <strong>學習成就</strong><br>
             <span style="font-size:0.8rem;font-weight:500;color:#475569;">檢視各章互動進度、學習徽章與下載成就卡 PNG</span>
           </div>
           <a href="./certificate.html" class="action-pill teal">🎖️ 查看學習成就</a>
@@ -209,7 +227,7 @@
 
         <div class="action-card quiz">
           <div style="font-size:0.88rem;font-weight:700;color:#0f172a;">
-            📝 <strong>隨堂小考（<span data-active-oid>FCU-115w-PY</span>）</strong><br>
+            📝 <strong>隨堂小考</strong><br>
             <span style="font-size:0.8rem;font-weight:500;color:#475569;">Ch 01–03 基礎、變數與流程控制（10 題 · 15 分鐘 · 含切頁存證）</span>
           </div>
           <a href="./quiz_ch01_03.html" class="action-pill amber">🚀 進入 Ch 01–03 小考</a>
@@ -230,10 +248,10 @@
   </footer>
 
   <script src="./course-config.js?v=20261223h"></script>
-  <script src="../assets/firebase-sync.js?v=20261223k"></script>
+  <script src="../assets/firebase-sync.js?v=20261224a"></script>
   <script src="./data/course_data.js?v=20261223h"></script>
   <script>
-    window.OLearnCloud && window.OLearnCloud.mount('#cloudSyncBanner', 'banner');
+    window.OLearnCloud && window.OLearnCloud.mount('#navCloudMount', 'navbar');
 
     const COURSE_HOME = {
       python: './index.html',
@@ -404,9 +422,17 @@
 
     function renderOfferingSelect() {
       const box = document.getElementById('offeringSwitchBtns');
-      if (!box || !cachedOfferings.length) return;
-      const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
-      const isSignedIn = !!(window.OLearnCloud && window.OLearnCloud.isSignedIn && window.OLearnCloud.isSignedIn());
+      if (!box) return;
+      const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 與資料科學入門' };
+      const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
+      const curId = (off && off.id) || cfg.id || '';
+      const curTitle = (off && off.title) || cfg.title || curId;
+
+      if (!cachedOfferings.length) {
+        box.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;background:#eff6ff;color:#1e40af;padding:3px 9px;border-radius:7px;border:1px solid #93c5fd;font-size:0.83rem;font-weight:700;">${curId}</span>${curTitle !== curId ? `<span style="font-size:0.86rem;font-weight:700;color:#0f172a;">— ${curTitle}</span>` : ''}`;
+        return;
+      }
+
       const curInList = cachedOfferings.some((o) => o.id === curId);
       const currentArchivedOpt = (!curInList && curId)
         ? `<option value="${curId}" selected disabled>${curId}（已封存／請改選下方開放班級）</option>`
@@ -415,27 +441,15 @@
         const sel = o.id === curId ? ' selected' : '';
         return `<option value="${o.id}" data-course="${o.course || ''}"${sel}>${o.id} — ${o.title || o.id}</option>`;
       }).join('');
-      const signOutOpt = isSignedIn
-        ? `<option disabled>──────────────</option><option value="__signout__">🚪 登出目前帳號</option>`
-        : '';
       box.innerHTML = `
-        <label for="offeringQuickSelect" style="font-size:0.78rem;font-weight:800;color:#334155;">切換開課班級：</label>
-        <select id="offeringQuickSelect" style="font-family:'Noto Sans TC',sans-serif;font-size:0.82rem;font-weight:700;padding:4px 10px;border-radius:8px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;">
+        <select id="offeringQuickSelect" aria-label="切換開課班級" style="font-family:'Noto Sans TC',sans-serif;font-size:0.84rem;font-weight:700;padding:5px 11px;border-radius:8px;border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;">
           ${opts}
-          ${signOutOpt}
         </select>
       `;
       const selEl = document.getElementById('offeringQuickSelect');
       if (selEl) {
         selEl.addEventListener('change', () => {
           const nextId = selEl.value;
-          if (nextId === '__signout__') {
-            selEl.value = curId;
-            if (window.OLearnCloud && typeof window.OLearnCloud.signOut === 'function') {
-              window.OLearnCloud.signOut();
-            }
-            return;
-          }
           const opt = selEl.options[selEl.selectedIndex];
           const nextCourse = (opt && opt.getAttribute('data-course')) || 'python';
           if (nextCourse === 'python') {
@@ -448,31 +462,44 @@
       }
     }
 
-    function refreshEnrolledPanel() {
-      const cfg = window.OLEARN_OFFERING || { id: 'FCU-115w-PY', title: 'Python 與資料科學入門' };
-      const off = (window.OLearnCloud && window.OLearnCloud.getOffering && window.OLearnCloud.getOffering()) || null;
-      const activeId = (off && off.id) || cfg.id;
-      const activeTitle = (off && off.title) || cfg.title || activeId;
-
-      document.querySelectorAll('[data-active-oid]').forEach((el) => { el.textContent = activeId; });
-      const infoEl = document.getElementById('offeringContextInfo');
-      if (infoEl) {
-        infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${activeId}</span> ${activeTitle !== activeId ? '— ' + activeTitle : ''}`;
+    function renderOfferingStatus() {
+      const slot = document.getElementById('offeringStatusSlot');
+      if (!slot) return;
+      const cloud = window.OLearnCloud;
+      const isSignedIn = !!(cloud && cloud.isSignedIn && cloud.isSignedIn());
+      if (!isSignedIn) {
+        slot.innerHTML = `<span class="status-chip">📖 試看模式 · 登入並加入班級可解鎖全課程</span>`;
+        return;
       }
+      const viewingStudent = !!(cloud.isViewingAsStudent && cloud.isViewingAsStudent());
+      const enrolled = !!(cloud.isEnrolled && cloud.isEnrolled());
+      const teacher = !!(cloud.isTeacher && cloud.isTeacher());
+      const off = (cloud.getOffering && cloud.getOffering()) || null;
 
+      if (off && off.status === 'archived') {
+        slot.innerHTML = `<span class="status-chip">📦 此班級已封存唯讀</span>`;
+      } else if (viewingStudent) {
+        slot.innerHTML = enrolled
+          ? `<span class="status-chip warn">👀 學生視角（已加入）</span>`
+          : `<span class="status-chip warn">👀 學生視角（未加入 · 不同步）</span>`;
+      } else if (enrolled) {
+        slot.innerHTML = `<span class="status-chip ok">☁️ 雲端進度已同步</span><button type="button" class="sync-mini-btn" data-olc-syncnow title="立即與雲端同步">🔄 同步</button>`;
+      } else if (teacher) {
+        slot.innerHTML = `<span class="status-chip info">👑 管理者（全課程預設通行）</span>`;
+      } else {
+        slot.innerHTML = `<span class="status-chip">📖 尚未加入本班（試看模式）</span>`;
+      }
+    }
+
+    function refreshEnrolledPanel() {
       const panel = document.getElementById('enrolledCoursePanel');
       if (panel) {
         const canAccess = !!(window.OLearnCloud && window.OLearnCloud.hasCourseAccess && window.OLearnCloud.hasCourseAccess());
         panel.style.display = canAccess ? 'block' : 'none';
       }
 
-      const navSignOutBtn = document.getElementById('navSignOutBtn');
-      if (navSignOutBtn) {
-        const isSignedIn = !!(window.OLearnCloud && window.OLearnCloud.isSignedIn && window.OLearnCloud.isSignedIn());
-        navSignOutBtn.style.display = isSignedIn ? 'inline-flex' : 'none';
-      }
-
       renderOfferingSelect();
+      renderOfferingStatus();
       renderChapters();
     }
 
@@ -484,14 +511,6 @@
     if (window.OLearnCloud && window.OLearnCloud.listCourseOfferings) {
       window.OLearnCloud.listCourseOfferings('').then((allList) => {
         cachedOfferings = allList || [];
-        const curId = (window.OLEARN_OFFERING && window.OLEARN_OFFERING.id) || '';
-        const matched = cachedOfferings.find((o) => o.id === curId);
-        if (matched) {
-          const infoEl = document.getElementById('offeringContextInfo');
-          if (infoEl) {
-            infoEl.innerHTML = `📍 目前所在課程班級：<span style="font-family:'JetBrains Mono',monospace;background:#dbeafe;padding:2px 8px;border-radius:6px;border:1px solid #93c5fd;">${matched.id}</span> — ${matched.title || matched.id}`;
-          }
-        }
         renderOfferingSelect();
       }).catch(() => {});
     }
