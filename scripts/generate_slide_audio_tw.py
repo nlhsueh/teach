@@ -261,7 +261,7 @@ def synthesize_gemini_tts(
     model: str,
     mp3_path: pathlib.Path,
     bitrate: str = "96k",
-    max_retries: int = 5,
+    max_retries: int = 8,
 ) -> float:
     chunks = split_tts_chunks(text, max_chars=170)
     tmp_chunk_wavs: list[pathlib.Path] = []
@@ -449,12 +449,19 @@ def main():
             dur = synthesize_gemini_tts(api_key, spoken, voice, args.tts_model, mp3_path, args.bitrate)
             return sid, fname, dur, s["title"], voice, spoken, mp3_path.stat().st_size
 
+        failed_slides = []
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as ex:
-                futs = [ex.submit(worker, it) for it in tasks]
+                fut_to_item = {ex.submit(worker, it): it for it in tasks}
                 done_cnt = 0
-                for fut in concurrent.futures.as_completed(futs):
-                    sid, fname, dur, title, voice, spoken, sz = fut.result()
+                for fut in concurrent.futures.as_completed(fut_to_item):
+                    it = fut_to_item[fut]
+                    try:
+                        sid, fname, dur, title, voice, spoken, sz = fut.result()
+                    except Exception as exc:
+                        failed_slides.append((it[0]["id"], str(exc)))
+                        print(f"  [FAILED] {it[1]} -> {exc}", flush=True)
+                        continue
                     done_cnt += 1
                     saved_scripts[sid] = spoken
                     slides_meta[sid] = {"file": fname, "dur": dur, "title": title, "voice": voice}
@@ -475,6 +482,8 @@ def main():
             if slides_meta:
                 rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
                 update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+        if failed_slides:
+            print(f"WARNING: {len(failed_slides)} slide(s) failed: {[x[0] for x in failed_slides]}", flush=True)
 
     scripts_json_path.write_text(
         json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
