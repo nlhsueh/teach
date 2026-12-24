@@ -437,6 +437,36 @@
                 bodyHtml: L.u1_2 || ''
               },
               {
+                id: 'ds_1_2_video',
+                kind: 'video',
+                icon: '🎬',
+                shortLabel: '孔老師影音',
+                title: '延伸影音（臺大 孔令傑教授）：遞迴二元搜尋、階乘與排列組合',
+                sourceLabel: '臺大資管 孔令傑教授《資料結構》',
+                playlistUrl: 'https://www.youtube.com/playlist?list=PLMHSr8fseBzV7CHWQUXDGRPFkhKlbJjvj',
+                introHtml: '<div class="callout">💡 <strong>觀影導讀</strong>：對應 Horowitz 1.2 的經典遞迴典範（二元搜尋與排列組合），透過孔教授清楚的遞迴樹推演，幫助你掌握「基本案例（Base Case）」與「問題縮減（Recursive Step）」的拆解技巧。</div>',
+                videos: [
+                  {
+                    title: '第二講 #1：Binary Search（遞迴二元搜尋）',
+                    videoId: '5JLVPrFVwdE',
+                    duration: '10:08',
+                    note: '對應 Horowitz 1.2：推導每次將區間砍半如何達成 O(log n) 搜尋效率。'
+                  },
+                  {
+                    title: '第二講 #2：Factorial and Maximum（階乘與最大值遞迴）',
+                    videoId: 'PDMQvcAZZ6M',
+                    duration: '07:45',
+                    note: '強化遞迴呼叫堆疊（Call Stack）展開與回傳的追蹤直覺。'
+                  },
+                  {
+                    title: '第二講 #3：Combination（遞迴組合問題）',
+                    videoId: 'OUUg5GAA1aQ',
+                    duration: '09:37',
+                    note: '對照 Horowitz 1.2 遞迴排列（Permutations），練習將大問題拆成子問題。'
+                  }
+                ]
+              },
+              {
                 id: 'ds_1_2_selsort',
                 kind: 'trace',
                 icon: '⚡',
@@ -507,6 +537,30 @@
                 renderLab: renderSortSearchLab
               },
               {
+                id: 'ds_1_2_stl_py',
+                kind: 'reading',
+                icon: '🔀',
+                shortLabel: 'C++ / Py 對照',
+                title: '實務與刷題對照：純 C 手刻 ⇄ C++ STL ⇄ Python 標準函式庫',
+                bodyHtml: [
+                  '<div class="callout">🎯 <strong>為什麼要看實務對照？</strong><br>在資料結構課用 <strong>純 C 手刻</strong>是為了徹底理解底層記憶體與複雜度；但到了 <strong>CPE、LeetCode 面試或業界開發</strong>，我們會直接呼叫高度最佳化的 <strong>C++ STL</strong> 或 <strong>Python 標準函式庫</strong>。懂原理又會用工具，才是完整的資工能力！</div>',
+                  '<h3>📊 Ch 01 核心演算法：三語言對照總表</h3>',
+                  '<table class="stl-table">',
+                  '<thead><tr><th>演算法主題</th><th>本課純 C 手刻（Horowitz）</th><th>C++ STL（面試／競賽主力）</th><th>Python 標準函式庫</th><th>標準庫複雜度</th></tr></thead>',
+                  '<tbody>',
+                  '<tr><td><strong>排序（Sorting）</strong></td><td>手刻 <code>selection_sort()</code>（<code>O(n²)</code>）或 <code>qsort()</code></td><td><code>std::sort(v.begin(), v.end())</code>（Introsort）</td><td><code>sorted(arr)</code> / <code>arr.sort()</code>（Timsort）</td><td><code>O(n log n)</code></td></tr>',
+                  '<tr><td><strong>二元搜尋</strong></td><td>手刻遞迴／迴圈 <code>binary_search()</code></td><td><code>std::binary_search</code> / <code>std::lower_bound</code></td><td><code>bisect.bisect_left(arr, x)</code></td><td><code>O(log n)</code></td></tr>',
+                  '<tr><td><strong>字元／陣列排列</strong></td><td>手刻遞迴 <code>perm(list, i, n)</code></td><td><code>std::next_permutation()</code></td><td><code>itertools.permutations(arr)</code></td><td><code>O(n · n!)</code></td></tr>',
+                  '</tbody></table>',
+                  '<h3>💻 程式碼實戰並排對照</h3>',
+                  '<div class="stl-grid">',
+                  '<div class="stl-code-card"><div class="stl-code-head"><span>C++ STL（&lt;algorithm&gt;）</span><span class="stl-badge">C++17</span></div><pre class="stl-pre">#include &lt;algorithm&gt;\n#include &lt;vector&gt;\nusing namespace std;\n\nvector&lt;int&gt; a = {29, 10, 14, 7};\n// 1. 排序：O(n log n)\nsort(a.begin(), a.end());\n\n// 2. 二元搜尋：O(log n)\nbool ok = binary_search(a.begin(), a.end(), 14);\nauto it = lower_bound(a.begin(), a.end(), 14);\n\n// 3. 產生所有排列（需先排序）\nvector&lt;char&gt; s = {\'a\', \'b\', \'c\'};\ndo { /* 使用 s */ } while (\n    next_permutation(s.begin(), s.end())\n);</pre></div>',
+                  '<div class="stl-code-card"><div class="stl-code-head"><span>Python 標準函式庫</span><span class="stl-badge">Python 3</span></div><pre class="stl-pre">import bisect\nimport itertools\n\na = [29, 10, 14, 7]\n# 1. 排序：O(n log n) Timsort\na.sort()\n\n# 2. 二元搜尋：O(log n)\nidx = bisect.bisect_left(a, 14)\nfound = idx &lt; len(a) and a[idx] == 14\n\n# 3. 產生所有排列（產生器省記憶體）\nfor p in itertools.permutations(\'abc\'):\n    pass  # (\'a\', \'b\', \'c\'), ...</pre></div>',
+                  '</div>',
+                  '<p>💡 <strong>效能小提醒</strong>：C++ <code>std::sort</code> 採用 <em>Introsort</em>（QuickSort + HeapSort + InsertionSort 混合），比 <code>O(n²)</code> 的選擇排序在 <code>n = 100,000</code> 時快上數百倍；你也可以回頭執行本課程的 <code>LabDemo/u01_basic_concepts/benchmark/big_o_benchmark.py</code> 親眼驗證！</p>'
+                ].join('\n')
+              },
+              {
                 id: 'ds_1_2_quiz',
                 kind: 'quiz',
                 icon: '❓',
@@ -560,6 +614,25 @@
                 shortLabel: '重點講義',
                 title: '1.3 重點講義：資料抽象化與抽象資料型別 (ADT)',
                 bodyHtml: L.u1_3 || ''
+              },
+              {
+                id: 'ds_1_3_video',
+                kind: 'video',
+                icon: '🎬',
+                shortLabel: '孔老師影音',
+                title: '延伸影音（臺大 孔令傑教授）：ADT 抽象資料型別',
+                sourceLabel: '臺大資管 孔令傑教授《資料結構》',
+                playlistUrl: 'https://www.youtube.com/playlist?list=PLMHSr8fseBzV7CHWQUXDGRPFkhKlbJjvj',
+                introHtml: '<div class="callout">💡 <strong>觀影導讀</strong>：本課程實作以 <strong>Horowitz 純 C 語言</strong>為主；以下精選臺大孔令傑教授的觀念講解作為補充（孔教授範例使用 C++，觀看時請聚焦於「ADT 介面與實作分離」的核心觀念）。</div>',
+                videos: [
+                  {
+                    title: '第一講 #2：Abstract Data Types（抽象資料型別）',
+                    videoId: 'FgVOhDfbT-8',
+                    duration: '13:57',
+                    note: '對應 Horowitz 1.3：釐清資料抽象化、規格（What）與實作（How）分離的設計原則。'
+                  }
+                ],
+                takeawayHtml: '<p>📌 <strong>對照重點</strong>：在純 C 語言中，我們使用標頭檔（<code>.h</code>）宣告 <code>struct</code> 與函式原型來表達 ADT 介面，並將細節隱藏於 <code>.c</code> 實作檔中，其抽象精神與 C++ <code>class</code> 完全一致。</p>'
               }
             ]
           },
@@ -584,6 +657,24 @@
                 shortLabel: '重點講義',
                 title: '1.4 重點講義：空間複雜度、遞迴堆疊與時間複雜度',
                 bodyHtml: L.u1_4 || ''
+              },
+              {
+                id: 'ds_1_4_video',
+                kind: 'video',
+                icon: '🎬',
+                shortLabel: '孔老師影音',
+                title: '延伸影音（臺大 孔令傑教授）：遞迴與迭代的空間／效能比較',
+                sourceLabel: '臺大資管 孔令傑教授《資料結構》',
+                playlistUrl: 'https://www.youtube.com/playlist?list=PLMHSr8fseBzV7CHWQUXDGRPFkhKlbJjvj',
+                introHtml: '<div class="callout">💡 <strong>觀影導讀</strong>：對應 Horowitz 1.4 空間複雜度與遞迴堆疊深度分析，透過孔教授的比較理解遞迴呼叫堆疊（Call Stack）帶來的記憶體與執行期開銷。</div>',
+                videos: [
+                  {
+                    title: '第二講 #5：Recursion vs. Iteration（遞迴與迭代比較）',
+                    videoId: 'e97iSib3djU',
+                    duration: '05:20',
+                    note: '對應 Horowitz 1.4：理解遞迴呼叫堆疊（Call Stack）帶來的空間複雜度與執行期開銷。'
+                  }
+                ]
               },
               {
                 id: 'ds_1_4_ccq',
@@ -816,6 +907,36 @@
                 bodyHtml: L.u2_1 || ''
               },
               {
+                id: 'ds_2_1_video',
+                kind: 'video',
+                icon: '🎬',
+                shortLabel: '孔老師影音',
+                title: '延伸影音（臺大 孔令傑教授）：靜態陣列 vs. 動態陣列容器實作',
+                sourceLabel: '臺大資管 孔令傑教授《資料結構》',
+                playlistUrl: 'https://www.youtube.com/playlist?list=PLMHSr8fseBzV7CHWQUXDGRPFkhKlbJjvj',
+                introHtml: '<div class="callout">💡 <strong>觀影導讀</strong>：孔教授以 C++ <code>Array Bag</code> 示範靜態陣列的容量限制，以及為何需要動態陣列配置（對照本課純 C 的 <code>malloc</code> / <code>realloc</code>）。<br>📌 <strong>範圍提醒</strong>：Horowitz Ch02 獨有的<strong>多項式加法、稀疏矩陣快速轉置與 KMP 演算法</strong>並未包含於孔教授此系列，請以本課程投影片與互動實驗室為主。</div>',
+                videos: [
+                  {
+                    title: '第一講 #4：Static Array Bag — add（靜態陣列新增元素）',
+                    videoId: '9ogsMzDJHiU',
+                    duration: '12:01',
+                    note: '觀察陣列如何維護目前元素個數與邊界檢查（防止陣列溢位）。'
+                  },
+                  {
+                    title: '第一講 #6：Static Array Bag — remarks（靜態陣列限制與複雜度）',
+                    videoId: 'R2I-OoAloyo',
+                    duration: '07:00',
+                    note: '分析固定大小陣列在插入、刪除與空間浪費上的取捨。'
+                  },
+                  {
+                    title: '第一講 #7：Dynamic Array Bag（動態陣列配置）',
+                    videoId: '_IaSf0YG8Mc',
+                    duration: '07:56',
+                    note: '對照 C 語言動態配置 Heap 記憶體，理解為何動態陣列能突破編譯期固定大小限制。'
+                  }
+                ]
+              },
+              {
                 id: 'ds_2_1_ccq',
                 kind: 'quiz',
                 icon: '❓',
@@ -1030,6 +1151,30 @@
                 shortLabel: 'KMP 互動實驗室',
                 title: 'KMP 失敗函數與自訂字串配對互動實驗室',
                 renderLab: renderKMPLab
+              },
+              {
+                id: 'ds_2_5_stl_py',
+                kind: 'reading',
+                icon: '🔀',
+                shortLabel: 'C++ / Py 對照',
+                title: '實務與刷題對照：陣列、稀疏矩陣與字串比對（C ⇄ C++ STL ⇄ Python）',
+                bodyHtml: [
+                  '<div class="callout">🎯 <strong>從課本到真實工程</strong>：Horowitz Ch02 教會你「連續記憶體定址」、「三元組壓縮」與「O(n+m) KMP 狀態轉移」的底層原理；在真實專案（AI 推薦系統、資料庫引擎、刷題面試）中，這些概念直接化身為以下現代工具！</div>',
+                  '<h3>📊 Ch 02 核心結構：三語言對照總表</h3>',
+                  '<table class="stl-table">',
+                  '<thead><tr><th>主題</th><th>本課純 C 手刻（Horowitz）</th><th>C++ STL / 常用生態</th><th>Python / 科學計算生態</th><th>關鍵特性</th></tr></thead>',
+                  '<tbody>',
+                  '<tr><td><strong>動態陣列</strong></td><td><code>malloc()</code> + <code>realloc()</code> 手動擴容</td><td><code>std::vector&lt;T&gt;</code>（自動 2 倍擴容）</td><td><code>list</code> / <code>numpy.ndarray</code></td><td>尾端新增均攤 <code>O(1)</code>、隨機存取 <code>O(1)</code></td></tr>',
+                  '<tr><td><strong>稀疏矩陣</strong></td><td>三元組 <code>struct {row, col, val}</code> + Fast Transpose</td><td><code>Eigen::SparseMatrix</code> / <code>std::map&lt;pair, val&gt;</code></td><td><code>scipy.sparse.coo_matrix</code> / <code>csr_matrix</code></td><td>AI 圖神經網路與推薦系統核心儲存格式</td></tr>',
+                  '<tr><td><strong>字串比對</strong></td><td>手刻 KMP <code>failure[]</code>（保證 <code>O(n+m)</code>）</td><td><code>std::string::find()</code> / <code>std::boyer_moore_searcher</code></td><td><code>text.find(pat)</code>（CPython 混合雙向演算法）</td><td>遇到惡意重複字串時 KMP 仍嚴格線性</td></tr>',
+                  '</tbody></table>',
+                  '<h3>💻 程式碼實戰並排對照</h3>',
+                  '<div class="stl-grid">',
+                  '<div class="stl-code-card"><div class="stl-code-head"><span>C++ STL（vector &amp; string）</span><span class="stl-badge">C++17</span></div><pre class="stl-pre">#include &lt;vector&gt;\n#include &lt;string&gt;\nusing namespace std;\n\n// 1. 動態陣列：免手動 malloc/free\nvector&lt;int&gt; v = {10, 20, 30};\nv.push_back(40);  // 空間不足自動倍增\n\n// 2. 稀疏三元組封裝\nstruct Term { int row, col, val; };\nvector&lt;Term&gt; sparse = {{0, 3, 22}, {1, 1, 11}};\n\n// 3. 字串比對（未找到回傳 string::npos）\nstring text = "ababcababa", pat = "ababa";\nsize_t pos = text.find(pat);  // 5</pre></div>',
+                  '<div class="stl-code-card"><div class="stl-code-head"><span>Python（list / SciPy CSR / str）</span><span class="stl-badge">Python 3</span></div><pre class="stl-pre"># 1. 動態陣列：內建 list\nv = [10, 20, 30]\nv.append(40)  # 均攤 O(1)\n\n# 2. 稀疏矩陣（SciPy COO 轉 CSR，同課本概念！）\n# from scipy.sparse import coo_matrix\n# m = coo_matrix(([22, 11], ([0, 1], [3, 1])), shape=(6, 6))\n# mt = m.transpose().tocsr()  # 底層就是 Fast Transpose!\n\n# 3. 字串比對（未找到回傳 -1）\ntext, pat = "ababcababa", "ababa"\npos = text.find(pat)  # 5</pre></div>',
+                  '</div>',
+                  '<p>💡 <strong>工程冷知識</strong>：你在課本學的稀疏矩陣 <strong>Fast Transpose</strong>（先統計 <code>rowTerms[]</code> 再算前綴和 <code>startingPos[]</code>），正是 PyTorch 與 SciPy 底層將 <strong>COO 格式轉換為 CSR/CSC 壓縮稀疏矩陣</strong>的核心演算法！</p>'
+                ].join('\n')
               },
               {
                 id: 'ds_2_5_ccq',

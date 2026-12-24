@@ -134,6 +134,8 @@ html, body {
   box-shadow: 5px 5px 0 #0f172a;
 }
 .side-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.side-nav-btn.side-prev { order: -1; }
+.side-nav-btn.side-next { order: 1; }
 
 .slide {
   display: none;

@@ -102,7 +102,7 @@
         const d = isSubPageDone(p);
         total++;
         if (d) done++;
-        if (p.kind === 'slide' || p.kind === 'reading') {
+        if (p.kind === 'slide' || p.kind === 'reading' || p.kind === 'video') {
           slideTot++; if (d) slideDone++;
         } else if (p.kind === 'quiz') {
           quizTot++; if (d) quizDone++;
@@ -264,7 +264,7 @@
     const mBox = document.getElementById('sbMetricsBox');
     if (mBox) {
       const pills = [
-        mkPill('🎞️', '投影片', st.slide),
+        mkPill('🎞️', '講義/影音', st.slide),
         mkPill('⚡', '互動', st.inter),
         mkPill('❓', '測驗', st.quiz),
       ].filter(Boolean).join('');
@@ -650,6 +650,74 @@
         saveProgress();
         renderAll(true);
       });
+      return;
+    }
+
+    if (p.kind === 'video') {
+      const done = isSubPageDone(p);
+      const vids = Array.isArray(p.videos) ? p.videos : [];
+      let activeIdx = 0;
+
+      const renderVideoInner = () => {
+        const cur = vids[activeIdx] || { title: p.title, videoId: p.videoId || '', duration: '', note: '' };
+        const embedUrl = cur.videoId ? `https://www.youtube.com/embed/${encodeURIComponent(cur.videoId)}?rel=0` : '';
+        const watchUrl = cur.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(cur.videoId)}` : (p.playlistUrl || '#');
+        const switcherHtml = vids.length > 1
+          ? `<div class="video-switcher">${vids.map((v, i) => `
+              <button type="button" class="video-item-btn ${i === activeIdx ? 'active' : ''}" data-vid-idx="${i}">
+                <div class="video-item-top">
+                  <span>${i === activeIdx ? '▶ 播放中' : `第 ${i + 1} 段`}</span>
+                  <span>${escapeHtml(v.duration || '')}</span>
+                </div>
+                <div class="video-item-title">${escapeHtml(v.title)}</div>
+                ${v.note ? `<div class="video-item-note">${escapeHtml(v.note)}</div>` : ''}
+              </button>
+            `).join('')}</div>`
+          : '';
+
+        bodyEl.innerHTML = `
+          <div class="ws-container">
+            ${tabsHtml}
+            <div class="card">
+              <div class="card-head-row">
+                <h2>${escapeHtml(p.code)} ${escapeHtml(p.title)}</h2>
+                <a class="btn" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener" style="padding:4px 10px;font-size:0.76rem;flex-shrink:0;">↗ YouTube 開啟</a>
+              </div>
+              ${p.introHtml || ''}
+              ${switcherHtml}
+              <div class="video-stage">
+                ${embedUrl ? `<iframe src="${escapeHtml(embedUrl)}" title="${escapeHtml(cur.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>` : ''}
+              </div>
+              <div class="video-meta-bar">
+                <span>🎬 目前播放：<strong>${escapeHtml(cur.title)}</strong>${cur.duration ? `（${escapeHtml(cur.duration)}）` : ''}</span>
+                ${p.playlistUrl ? `<a class="btn" href="${escapeHtml(p.playlistUrl)}" target="_blank" rel="noopener" style="padding:3px 9px;font-size:0.75rem;">📺 完整播放清單（${escapeHtml(p.sourceLabel || 'YouTube')}）</a>` : ''}
+              </div>
+              ${p.takeawayHtml || ''}
+              <div class="inline-read-done-bar">
+                <span>🎬 觀看完成並對照本課程投影片重點後，可標記本小節完成</span>
+                <button type="button" class="btn ${done ? 'primary' : ''}" id="btnMarkVideoDone">
+                  ${done ? '✅ 已看完本小節影音' : '○ 標記本小節已觀看'}
+                </button>
+              </div>
+            </div>
+            ${buildBottomNavHtml()}
+          </div>
+        `;
+
+        bodyEl.querySelectorAll('[data-vid-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeIdx = Number(btn.getAttribute('data-vid-idx')) || 0;
+            renderVideoInner();
+          });
+        });
+        document.getElementById('btnMarkVideoDone')?.addEventListener('click', () => {
+          progress.done[p.id] = !progress.done[p.id];
+          saveProgress();
+          renderAll(true);
+        });
+      };
+
+      renderVideoInner();
       return;
     }
 

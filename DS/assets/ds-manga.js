@@ -81,7 +81,7 @@
       sideNextBtn.innerHTML = '&#8250;';
       sideNextBtn.title = isEn ? 'Next slide (→)' : '下一頁 (→)';
       sideNextBtn.addEventListener('click', () => showSlide(current + 1));
-      stage.appendChild(sidePrevBtn);
+      stage.insertBefore(sidePrevBtn, stage.firstChild);
       stage.appendChild(sideNextBtn);
     }
 

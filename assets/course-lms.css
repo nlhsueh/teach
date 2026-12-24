@@ -570,3 +570,95 @@ html.dark .sb-mastery-note { color: #fde68a; border-color: rgba(245,158,11,0.35)
   display: grid; grid-template-columns: 115px 1fr 120px; align-items: center;
   gap: 10px; margin-bottom: 8px; font-size: 0.92rem;
 }
+
+/* Standalone Video Lesson Renderer */
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 540px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  background: #020617;
+  margin: 12px 0;
+}
+.video-stage iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+.video-meta-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 0.82rem; color: var(--muted);
+  margin-bottom: 12px;
+}
+.video-meta-bar strong { color: var(--ink); }
+.video-switcher {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 9px;
+  margin: 10px 0 6px;
+}
+.video-item-btn {
+  display: flex; flex-direction: column; gap: 4px;
+  text-align: left; padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg); color: var(--ink);
+  font-family: inherit; cursor: pointer;
+  transition: all 0.14s ease;
+}
+.video-item-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.video-item-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.18);
+}
+.video-item-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 0.72rem; font-weight: 800; color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+}
+.video-item-title { font-size: 0.85rem; font-weight: 800; line-height: 1.35; }
+.video-item-note { font-size: 0.77rem; color: var(--muted); line-height: 1.4; }
+
+/* C vs C++ STL vs Python Practical Comparison Cards */
+.stl-table {
+  width: 100%; border-collapse: collapse; margin: 12px 0 16px;
+  font-size: 0.85rem; border: 1.5px solid var(--border-strong); border-radius: 10px; overflow: hidden;
+}
+.stl-table th, .stl-table td {
+  padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
+}
+.stl-table th {
+  background: var(--surface-2); font-weight: 800; color: var(--ink); font-size: 0.82rem;
+}
+.stl-table tr:last-child td { border-bottom: none; }
+.stl-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px; margin: 12px 0 14px;
+}
+.stl-code-card {
+  border: 1.5px solid var(--border-strong); border-radius: 11px;
+  overflow: hidden; background: var(--code-bg); color: var(--code-ink);
+  display: flex; flex-direction: column;
+}
+.stl-code-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 12px; background: #1e293b; border-bottom: 1px solid #334155;
+  font-size: 0.78rem; font-weight: 800; color: #e2e8f0;
+}
+.stl-badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.69rem;
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1px solid rgba(94, 234, 212, 0.35);
+}
+.stl-pre {
+  margin: 0; padding: 11px 13px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.79rem; line-height: 1.58;
+  color: #e2e8f0; white-space: pre;
+}

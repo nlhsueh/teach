@@ -88,3 +88,32 @@ make -C LabDemo/u04_linked_lists test-sol
 # 執行 Python 複雜度實測基準
 python3 LabDemo/u01_basic_concepts/benchmark/big_o_benchmark.py
 ```
+
+---
+
+## 5. 外部參考影片與視覺化資源（External Reference Videos）
+
+### 🎬 Learn Data Structures and Algorithms in Python with Visualizations
+- **來源**：freeCodeCamp.org（作者：Javid Bodurov）
+- **原始連結**：https://youtu.be/ybe6EGe_wjo?si=w85tILm-soJ62RgM
+- **用途**：作為各章節（特別是視覺化動畫、記憶體模型、互動教材與補充參考）之分段參考素材。
+
+| 對應本課程章節 | 影片章節主題 | 時間戳記 | 分段直達連結 |
+| :---: | :--- | :---: | :--- |
+| **Ch01** | Big O Part 1: How to Measure a Program | `0:02:55` | https://youtu.be/ybe6EGe_wjo?t=175 |
+| **Ch01** | Big O Part 2: The Dangerous Shapes and the Rules | `0:05:32` | https://youtu.be/ybe6EGe_wjo?t=332 |
+| **Ch01** | Recursion: A Function That Calls Itself | `1:37:30` | https://youtu.be/ybe6EGe_wjo?t=5850 |
+| **Ch01 / Ch07** | Searching: Finding a Needle Fast | `1:51:16` | https://youtu.be/ybe6EGe_wjo?t=6676 |
+| **Ch02** | Arrays Part 1: How Data Lives in Memory | `0:10:37` | https://youtu.be/ybe6EGe_wjo?t=637 |
+| **Ch02** | Arrays Part 2: Adding, Removing, and Searching | `0:13:34` | https://youtu.be/ybe6EGe_wjo?t=814 |
+| **Ch03** | Stacks Part 1: Last In, First Out | `0:27:14` | https://youtu.be/ybe6EGe_wjo?t=1634 |
+| **Ch03** | Stacks Part 2: Where Stacks Live and Balanced Brackets | `0:29:47` | https://youtu.be/ybe6EGe_wjo?t=1787 |
+| **Ch03** | Queues: First In, First Out | `0:35:00` | https://youtu.be/ybe6EGe_wjo?t=2100 |
+| **Ch04** | Linked Lists Part 1: The Node and the Pointer | `0:19:20` | https://youtu.be/ybe6EGe_wjo?t=1160 |
+| **Ch04** | Linked Lists Part 2: Insert, Remove, and the Doubly Linked List | `0:22:05` | https://youtu.be/ybe6EGe_wjo?t=1325 |
+| **Ch05** | Trees: Data with Branches | `0:56:09` | https://youtu.be/ybe6EGe_wjo?t=3369 |
+| **Ch05** | Heaps: Always the Smallest One First | `1:11:48` | https://youtu.be/ybe6EGe_wjo?t=4308 |
+| **Ch06** | Graphs: Everything Is Connected | `1:23:47` | https://youtu.be/ybe6EGe_wjo?t=5027 |
+| **Ch07** | Sorting Algorithms | `2:00:29` | https://youtu.be/ybe6EGe_wjo?t=7229 |
+| **Ch08** | Hash Tables: The Fastest Search in Programming | `0:42:20` | https://youtu.be/ybe6EGe_wjo?t=2540 |
+| **補充 / 總複習** | Problem-Solving Patterns / Interview Problems / Course Review | `2:10:18` | https://youtu.be/ybe6EGe_wjo?t=7818 |
