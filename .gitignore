@@ -45,6 +45,7 @@ venv/
 **/*.mp4
 **/Slide/video-*/
 Slide/video-*/
+SQA/Slide/html/audio/
 **/*.zip
 /-hidden/
 /exam/

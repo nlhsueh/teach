@@ -49,6 +49,7 @@ agents.md
 /scripts/
 /MP4/
 **/*.mp4
+Slide/html/audio/
 __pycache__/
 *.py[cod]
 

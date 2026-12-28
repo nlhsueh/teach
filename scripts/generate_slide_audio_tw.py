@@ -58,6 +58,22 @@ REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任�
 """
 
 
+SQA_REWRITE_SYSTEM_PROMPT = """你是一位五十歲、在逢甲大學資工系任教多年的台灣男教授，正在教室裡用台灣繁體中文口語講解「軟體品質保證與測試（SQA）」投影片。
+請根據這一頁投影片的內容與講師備註，寫出「真正在講台上對學生說話」的自然口語講稿。
+
+嚴格規則：
+1. 【絕對跳過難字解說】：完全忽略「難字與專業術語解說」或詞彙表段落，絕對不要像字典一樣逐條唸英文單字翻譯。
+2. 【台灣老師上課口吻】：像平常面對面帶學生上課，語氣親切斯文、標準得體（可適度使用「各位同學」、「我們來看一下」、「其實」、「這個地方要特別留意」等台灣高教自然口語，但不要過度口語或太台）。不要使用大陸用語（如「插件」、「視頻」、「代碼」、「內存」），請用台灣慣用語（外掛、影片、程式碼、記憶體）。
+3. 【依難度調整講解深度】：
+   - 封面頁或章節扉頁：簡短自然引導即可（約 90–140 字）。
+   - 一般概念或大綱頁：抓住主軸清楚說明（約 150–220 字）。
+   - 較難、抽象、含程式碼或理論計算的頁面：請講解清楚背後的「為什麼」（約 210–320 字，硬性上限 350 字），用實務測試經驗或生活比喻把核心講透，精煉不囉嗦。
+4. 【偶爾穿插合適的課堂小閒聊】：如果這一頁的主題剛好很適合連結業界測試經驗、學生寫單元測試常踩的坑或生活比喻，可以自然穿插 1～2 句輕鬆的經驗談；但「千萬不要每一頁都硬塞」，不適合的頁面就專心講解重點。
+5. 【隨堂測驗題（CCQ 題目頁）】：絕對不要逐字唸出 A/B/C/D 選項，只要簡短點出這題想考的核心觀念，並提醒學生「可以先按暫停想一下，準備好再翻下一頁看解答」。
+6. 【純口語輸出】：只輸出最後要唸出來的純文字段落（不要標題、不要條列符號、不要 Markdown 標記、不要舞台動作如「（笑）」）。英文縮寫如 SQA、SUT、BVA、EP、SRS、CFG、JUnit、Mockito 可直接保留自然混唸。
+"""
+
+
 def load_api_key() -> str:
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if key:
@@ -87,8 +103,20 @@ def parse_slides(md_path: pathlib.Path):
         body = md[end_fm + 4 :] if end_fm != -1 else md
     else:
         body = md
-    body = re.sub(r"<script\b[^>]*>.*?</script>", "", body, flags=re.S)
-    raw_slides = re.split(r"\n---\s*\n", body)
+    body = re.sub(r"^\s*<script\b[^>]*>[\s\S]*?^\s*</script\s*>", "", body, flags=re.M)
+    raw_slides = []
+    cur_lines = []
+    in_fence = False
+    for ln in body.splitlines():
+        if re.match(r"^\s*```", ln):
+            in_fence = not in_fence
+            cur_lines.append(ln)
+        elif not in_fence and re.match(r"^---[ \t]*$", ln):
+            raw_slides.append("\n".join(cur_lines))
+            cur_lines = []
+        else:
+            cur_lines.append(ln)
+    raw_slides.append("\n".join(cur_lines))
 
     slides = []
     for idx, s in enumerate(raw_slides, 1):
@@ -97,7 +125,7 @@ def parse_slides(md_path: pathlib.Path):
             strip_glossary_block(c.strip())
             for c in comments
             if not re.match(
-                r"^\s*_(?:class|header|footer|paginate|backgroundColor)\s*:", c.strip()
+                r"^\s*_?(?:class|header|footer|paginate|backgroundColor)\s*:", c.strip()
             )
         ]
         note_txt = "\n".join([n for n in notes if n]).strip()
@@ -132,8 +160,9 @@ def parse_slides(md_path: pathlib.Path):
     return slides
 
 
-def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_model: str = "gemini-2.5-flash") -> str:
+def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_model: str = "gemini-2.5-flash", course: str = "se") -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{text_model}:generateContent?key={api_key}"
+    sys_prompt = SQA_REWRITE_SYSTEM_PROMPT if course == "sqa" else REWRITE_SYSTEM_PROMPT
     kind = (
         "CCQ 隨堂測驗題目頁（不可唸選項）"
         if slide["is_ccq_q"]
@@ -152,7 +181,7 @@ def generate_lecture_script(api_key: str, slide: dict, total_slides: int, text_m
         f"請輸出這一頁的台灣教授課堂口語講稿："
     )
     payload = {
-        "systemInstruction": {"parts": [{"text": REWRITE_SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"parts": [{"text": user_msg}]}],
         "generationConfig": {"temperature": 0.7},
     }
@@ -337,11 +366,19 @@ def probe_mp3_duration(mp3_path: pathlib.Path) -> float:
         return 0.0
 
 
-def update_audio_map(map_js_path: pathlib.Path, chapter: str, base_path: str, voice: str, slides_meta: dict):
+def update_audio_map(
+    map_js_path: pathlib.Path,
+    chapter: str,
+    base_path: str,
+    voice: str,
+    slides_meta: dict,
+    map_var: str = "SE_AUDIO_MAP",
+    local_base_path: str = "",
+):
     existing = {}
     if map_js_path.exists():
         txt = map_js_path.read_text(encoding="utf-8")
-        m = re.search(r"Object\.assign\(window\.SE_AUDIO_MAP \|\| \{\}, (\{.*\})\);", txt, re.S)
+        m = re.search(rf"Object\.assign\(window\.{re.escape(map_var)} \|\| \{{\}}, (\{{.*\}})\);", txt, re.S)
         if m:
             try:
                 existing = json.loads(m.group(1))
@@ -357,18 +394,21 @@ def update_audio_map(map_js_path: pathlib.Path, chapter: str, base_path: str, vo
         merged_slides[sid] = merged
     ordered_slides = {k: merged_slides[k] for k in sorted(merged_slides.keys(), key=int)}
 
-    existing[str(chapter)] = {
+    ch_obj = {
         "basePath": base_path.rstrip("/") + "/",
-        "voice": voice,
-        "slides": ordered_slides,
     }
+    if local_base_path:
+        ch_obj["localBasePath"] = local_base_path.rstrip("/") + "/"
+    ch_obj["voice"] = voice
+    ch_obj["slides"] = ordered_slides
+    existing[str(chapter)] = ch_obj
 
     header = (
         "/**\n"
-        " * SE Slide Per-Slide Audio Map (Zero-CORS JS registry for file:// and GitHub Pages)\n"
+        f" * Slide Per-Slide Audio Map (window.{map_var})\n"
         " * Auto-generated by scripts/generate_slide_audio_tw.py\n"
         " */\n"
-        "window.SE_AUDIO_MAP = Object.assign(window.SE_AUDIO_MAP || {}, "
+        f"window.{map_var} = Object.assign(window.{map_var} || {{}}, "
     )
     map_js_path.write_text(
         header + json.dumps(existing, ensure_ascii=False, indent=2) + ");\n",
@@ -382,6 +422,10 @@ def main():
     ap.add_argument("--chapter", required=True, help="Chapter number (e.g. 8)")
     ap.add_argument("--out-dir", required=True, help="Output directory for p01.mp3..pNN.mp3")
     ap.add_argument("--map-js", default="SE/Slide/html/audio_map.js", help="Path to audio_map.js")
+    ap.add_argument("--course", choices=["se", "sqa"], default="se", help="Course prompt preset (default: se)")
+    ap.add_argument("--map-var", default="SE_AUDIO_MAP", help="Global JS map variable (default: SE_AUDIO_MAP)")
+    ap.add_argument("--base-url", default="", help="Optional remote basePath URL (e.g. GitHub Release URL)")
+    ap.add_argument("--local-base", default="", help="Optional relative localBasePath (e.g. audio/ch05/)")
     ap.add_argument("--voice", default="Umbriel", help="Default Gemini prebuilt voice name (default: Umbriel)")
     ap.add_argument("--voice-map", default="", help="Per-slide voice override, e.g. '1:Orus,2:Charon,3:Iapetus'")
     ap.add_argument("--slides", default="", help="Comma-separated slide IDs to process, e.g. '1,2,3' (empty = all)")
@@ -445,11 +489,14 @@ def main():
             if sid in saved_scripts and (args.keep_script or not args.force):
                 spoken = saved_scripts[sid]
             else:
-                spoken = generate_lecture_script(api_key, s, total_slides, args.text_model)
+                spoken = generate_lecture_script(api_key, s, total_slides, args.text_model, args.course)
             dur = synthesize_gemini_tts(api_key, spoken, voice, args.tts_model, mp3_path, args.bitrate)
             return sid, fname, dur, s["title"], voice, spoken, mp3_path.stat().st_size
 
         failed_slides = []
+        rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
+        eff_base = args.base_url.strip() or rel_base_tmp
+        eff_local = args.local_base.strip() or (rel_base_tmp if args.base_url.strip() else "")
         try:
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as ex:
                 fut_to_item = {ex.submit(worker, it): it for it in tasks}
@@ -471,8 +518,7 @@ def main():
                             json.dumps({k: saved_scripts[k] for k in sorted(saved_scripts.keys(), key=int)}, ensure_ascii=False, indent=2),
                             encoding="utf-8",
                         )
-                        rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
-                        update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+                        update_audio_map(map_js_path, args.chapter, eff_base, f"Gemini {args.voice} (zh-TW)", slides_meta, args.map_var, eff_local)
         finally:
             if saved_scripts:
                 scripts_json_path.write_text(
@@ -480,8 +526,7 @@ def main():
                     encoding="utf-8",
                 )
             if slides_meta:
-                rel_base_tmp = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
-                update_audio_map(map_js_path, args.chapter, rel_base_tmp, f"Gemini {args.voice} (zh-TW)", slides_meta)
+                update_audio_map(map_js_path, args.chapter, eff_base, f"Gemini {args.voice} (zh-TW)", slides_meta, args.map_var, eff_local)
         if failed_slides:
             print(f"WARNING: {len(failed_slides)} slide(s) failed: {[x[0] for x in failed_slides]}", flush=True)
 
@@ -491,7 +536,9 @@ def main():
     )
 
     rel_base = os.path.relpath(out_dir, map_js_path.parent).replace("\\", "/")
-    update_audio_map(map_js_path, args.chapter, rel_base, f"Gemini {args.voice} (zh-TW)", slides_meta)
+    eff_base = args.base_url.strip() or rel_base
+    eff_local = args.local_base.strip() or (rel_base if args.base_url.strip() else "")
+    update_audio_map(map_js_path, args.chapter, eff_base, f"Gemini {args.voice} (zh-TW)", slides_meta, args.map_var, eff_local)
     print(f"Updated {map_js_path} & {scripts_json_path}", flush=True)
 
     if not args.no_subtitles and target_slides:
@@ -514,6 +561,7 @@ def main():
                             "--chapter", str(args.chapter),
                             "--md", str(md_path),
                             "--map-js", str(map_js_path),
+                            "--map-var", str(args.map_var),
                             "--slides", target_id_arg,
                         ],
                         check=True,

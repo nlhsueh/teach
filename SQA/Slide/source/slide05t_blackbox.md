@@ -5825,3 +5825,5 @@ boolean spendMoreShouldNotPayLess(
   setTimeout(initHeaderDropdown, 400);
 })();
 </script>
+<script src="audio_map.js"></script>
+<script src="slide-audio-player.js"></script>

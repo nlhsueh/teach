@@ -493,6 +493,36 @@
       border-color: #cbd5e1;
     }
 
+    /* Audio Action Button */
+    .btn-audio {
+      background-color: #f0fdfa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+    }
+
+    .btn-audio:hover {
+      background-color: #ccfbf1;
+      color: #115e59;
+      border-color: #5eead4;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.14);
+    }
+
+    .audio-dropdown-menu {
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .audio-playall-link {
+      color: #0f766e;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 11.5px;
+    }
+
+    .audio-playall-link:hover {
+      text-decoration: underline;
+    }
+
     /* Lab Action Button & Dropdown Menu */
     .btn-lab {
       background-color: #ecfdf5;
@@ -992,6 +1022,102 @@
           <a href="https://github.com/nlhsueh/teach/releases/download/pdfs/SQA__Slide__pdf__slide05t_blackbox.pdf" class="btn btn-outline" target="_blank">
             📄 下載簡報 (PDF)
           </a>
+          <div class="dropdown">
+            <button class="btn btn-audio dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              <span>🔊 中文語音導讀 (12 節 · 114 頁)</span>
+              <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu audio-dropdown-menu">
+              <div class="dropdown-header">
+                <span>中文課堂語音（含同步字幕）</span>
+                <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#1" class="audio-playall-link" target="_blank">從頭連播 ▶</a>
+              </div>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#3" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.1</span>
+                <div class="item-text">
+                  <div class="item-title">黑箱測試本質與核心思想</div>
+                  <div class="item-desc">#3–7 · 5 頁 · 約 7 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#8" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.2</span>
+                <div class="item-text">
+                  <div class="item-title">單元測試與 JUnit 5 快速入門</div>
+                  <div class="item-desc">#8–15 · 8 頁 · 約 12 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#16" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.3</span>
+                <div class="item-text">
+                  <div class="item-title">邊界值分析 (BVA)</div>
+                  <div class="item-desc">#16–28 · 13 頁 · 約 21 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#29" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.4</span>
+                <div class="item-text">
+                  <div class="item-title">等價類分割測試 (EP)</div>
+                  <div class="item-desc">#29–48 · 20 頁 · 約 36 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#49" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.5</span>
+                <div class="item-text">
+                  <div class="item-title">全成對組合測試 (Pairwise)</div>
+                  <div class="item-desc">#49–61 · 13 頁 · 約 21 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#62" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.6</span>
+                <div class="item-text">
+                  <div class="item-title">案例優化與分類樹方法 (CTM)</div>
+                  <div class="item-desc">#62–69 · 8 頁 · 約 11 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#70" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.7</span>
+                <div class="item-text">
+                  <div class="item-title">因果圖與決策表測試</div>
+                  <div class="item-desc">#70–80 · 11 頁 · 約 17 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#81" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.8</span>
+                <div class="item-text">
+                  <div class="item-title">狀態轉換測試</div>
+                  <div class="item-desc">#81–89 · 9 頁 · 約 14 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#90" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.9</span>
+                <div class="item-text">
+                  <div class="item-title">使用案例與情境測試</div>
+                  <div class="item-desc">#90–94 · 5 頁 · 約 8 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#95" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.10</span>
+                <div class="item-text">
+                  <div class="item-title">經驗基礎：錯誤猜測與探索性測試</div>
+                  <div class="item-desc">#95–99 · 5 頁 · 約 8 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#100" class="dropdown-item" target="_blank">
+                <span class="item-icon">5.11</span>
+                <div class="item-text">
+                  <div class="item-title">屬性基礎測試 (PBT) 與測資收縮</div>
+                  <div class="item-desc">#100–111 · 12 頁 · 約 20 分鐘</div>
+                </div>
+              </a>
+              <a href="Slide/html/slide05t_blackbox.html?transition=fade&amp;audio=1#112" class="dropdown-item" target="_blank">
+                <span class="item-icon">總結</span>
+                <div class="item-text">
+                  <div class="item-title">黑箱測試總結與參考解答</div>
+                  <div class="item-desc">#112–114 · 3 頁 · 約 6 分鐘</div>
+                </div>
+              </a>
+            </div>
+          </div>
           <div class="dropdown">
             <button class="btn btn-lab dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
               <span>🛠️ 上機實習 (4 大分類)</span>
