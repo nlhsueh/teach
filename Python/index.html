@@ -171,6 +171,37 @@
     }
     .sync-mini-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
 
+    .welcome-video-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 1.25rem 1.35rem; margin: 1.1rem 0 1.4rem; box-shadow: var(--shadow-sm);
+      display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.35fr);
+      gap: 1.35rem; align-items: center;
+    }
+    @media (max-width: 780px) {
+      .welcome-video-card { grid-template-columns: 1fr; }
+    }
+    .welcome-video-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0.22rem 0.72rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+      font-size: 0.76rem; font-weight: 800; margin-bottom: 0.65rem;
+    }
+    .welcome-video-info h2 {
+      font-size: 1.42rem; font-weight: 800; color: var(--ink); line-height: 1.32; margin-bottom: 0.5rem;
+    }
+    .welcome-video-info p {
+      font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;
+    }
+    .welcome-video-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
+    .welcome-video-frame {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px;
+      overflow: hidden; background: #020617; border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .welcome-video-frame iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;
+    }
+
     footer { text-align: center; padding: 1.8rem 1rem; color: var(--subtle); font-size: 0.83rem; border-top: 1px solid var(--border); background: var(--surface); font-weight: 600; }
     footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
     footer a:hover { text-decoration: underline; }
@@ -235,6 +266,27 @@
       </div>
     </div>
 
+    <section class="welcome-video-card" aria-label="Welcome to Python course">
+      <div class="welcome-video-info">
+        <span class="welcome-video-badge">🎬 課程歡迎影片</span>
+        <h2>Welcome to Python course</h2>
+        <p>歡迎加入 Python 與資料科學入門！開始學習各章節前，先花幾分鐘觀看這支課程歡迎影片，快速認識本課程的學習方向與安排。</p>
+        <div class="welcome-video-actions">
+          <a class="nav-btn primary" href="./learn.html#ch00/u0-1/video/py0-0-0_course_intro">📖 進入 Ch 00 課程介紹</a>
+          <a class="nav-btn" href="https://drive.google.com/file/d/1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1/view" target="_blank" rel="noopener noreferrer">↗ 在 Google 雲端硬碟開啟</a>
+        </div>
+      </div>
+      <div class="welcome-video-frame">
+        <iframe
+          src="https://drive.google.com/file/d/1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1/preview"
+          title="Welcome to Python course"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+          loading="lazy">
+        </iframe>
+      </div>
+    </section>
+
     <div class="sec-head">
       <h2>📚 課程章節目錄（點選章節或單元直接進入學習）</h2>
       <span class="sec-sub" id="overallSummaryText">未加入課程亦可自由觀看影片與操作線上 Lab；加入班級可同步雲端進度與成績</span>
@@ -249,7 +301,7 @@
 
   <script src="./course-config.js?v=20261223h"></script>
   <script src="../assets/firebase-sync.js?v=20261224a"></script>
-  <script src="./data/course_data.js?v=20261223h"></script>
+  <script src="./data/course_data.js?v=20261224b"></script>
   <script>
     window.OLearnCloud && window.OLearnCloud.mount('#navCloudMount', 'navbar');
 

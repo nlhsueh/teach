@@ -1341,7 +1341,8 @@
     const o = opts || {};
     const subUnitTabsHtml = o.topTabsHtml != null ? o.topTabsHtml : buildUnitSubPagesBarHtml(u, 'v_' + v.id);
     const videoOnly = !!o.videoOnly;
-    const isPlaceholder = !!(v.placeholder || !v.youtubeId);
+    const isDrive = !!v.driveId;
+    const isPlaceholder = !!(v.placeholder || (!v.youtubeId && !v.driveId));
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
     const speedBtns = SPEED_OPTIONS.map((sp) => {
@@ -1417,6 +1418,51 @@
         nextBtn.addEventListener('click', () => {
           const next = getNextAccessibleItem();
           if (next) navigateTo(next.chId, next.unitId, next.itemType, next.videoId, next.ojId);
+        });
+      }
+    } else if (isDrive) {
+      const drivePreviewUrl = `https://drive.google.com/file/d/${encodeURIComponent(v.driveId)}/preview`;
+      const driveViewUrl = `https://drive.google.com/file/d/${encodeURIComponent(v.driveId)}/view`;
+      const subText = v.driveSubtitle || 'Google 雲端硬碟教學影片';
+      container.innerHTML = `
+        <div class="ws-container">
+          ${subUnitTabsHtml}
+          <div id="sectionTocMount"></div>
+          <div class="video-stage">
+            <iframe
+              src="${drivePreviewUrl}"
+              title="${escapeHtml(v.title)}"
+              allow="autoplay; fullscreen"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <div class="video-meta-bar">
+            <div>
+              <div class="video-title">${escapeHtml(v.title)}</div>
+              <div class="video-sub">${escapeHtml(subText)} · <a href="${driveViewUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none;">在 Google 雲端硬碟開啟 ↗</a></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn ${done ? 'primary' : ''}" id="btnDriveToggleDone">
+                ${done ? '✅ 已完成觀看（點擊可取消）' : '○ 標記本影片已完成'}
+              </button>
+            </div>
+          </div>
+
+          ${lectureSectionHtml}
+          ${buildBottomNavHtml()}
+        </div>
+      `;
+      const toggleBtn = document.getElementById('btnDriveToggleDone');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const nextDone = !isVideoDone(v.id);
+          progress.videos[v.id] = { done: nextDone, pct: nextDone ? 100 : 0, lastSec: 0 };
+          saveProgress();
+          renderTopbar();
+          renderSidebar();
+          toggleBtn.classList.toggle('primary', nextDone);
+          toggleBtn.textContent = nextDone ? '✅ 已完成觀看（點擊可取消）' : '○ 標記本影片已完成';
         });
       }
     } else {

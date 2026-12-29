@@ -370,6 +370,23 @@ def build():
             "placeholderNote": note or "老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個項目！",
         }
 
+    def drive_vid(
+        vid_id: str,
+        title: str,
+        drive_id: str,
+        subtitle: str = "",
+        duration_label: str = "歡迎影片",
+    ) -> dict:
+        return {
+            "id": vid_id,
+            "title": title,
+            "youtubeId": "",
+            "driveId": drive_id,
+            "driveSubtitle": subtitle,
+            "duration": 0,
+            "durationLabel": duration_label,
+        }
+
     # Parse all 7 legacy lectures
     lec = {
         1: split_md_h2(LECTURE_DIR / "ch01_intro.md"),
@@ -519,10 +536,12 @@ def build():
                     "summary": "了解課程設計目的、適合對象、7 大核心章節學習地圖與評量方式。",
                     "lectureLabel": "課程目的與大綱介紹",
                     "videos": [
-                        placeholder_vid(
+                        drive_vid(
                             "py0-0-0_course_intro",
-                            "Python 與資料科學入門課程簡介（新版重拍中）",
-                            "本支課程總覽影片正在重新錄製中，完成後將更新於此。請先閱讀下方「課程目的與 7 章學習地圖」講義！",
+                            "Welcome to Python course",
+                            "1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1",
+                            subtitle="Python 與資料科學入門課程歡迎影片",
+                            duration_label="歡迎影片",
                         )
                     ],
                     "lectureHtml": md_to_html(ch00_u1_md),
