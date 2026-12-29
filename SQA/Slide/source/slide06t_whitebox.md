@@ -4910,3 +4910,5 @@ public class TriangleMuTest {
   setTimeout(initAll, 400);
 })();
 </script>
+<script src="audio_map.js"></script>
+<script src="slide-audio-player.js"></script>
