@@ -370,6 +370,26 @@ def build():
             "placeholderNote": note or "老師正在重新錄製新版教學影片，上線後將自動更新於此位置。請先閱讀下方重點講義或前往下一個項目！",
         }
 
+    def release_vid(
+        vid_id: str,
+        title: str,
+        video_url: str,
+        duration: int = 0,
+        duration_label: str = "",
+        no_skip_intro: bool = True,
+    ) -> dict:
+        if not duration_label and duration > 0:
+            duration_label = f"{duration // 60:02d}:{duration % 60:02d}"
+        return {
+            "id": vid_id,
+            "title": title,
+            "youtubeId": "",
+            "videoUrl": video_url,
+            "duration": duration,
+            "durationLabel": duration_label or "歡迎影片",
+            "noSkipIntro": no_skip_intro,
+        }
+
     def drive_vid(
         vid_id: str,
         title: str,
@@ -536,12 +556,13 @@ def build():
                     "summary": "了解課程設計目的、適合對象、7 大核心章節學習地圖與評量方式。",
                     "lectureLabel": "課程目的與大綱介紹",
                     "videos": [
-                        drive_vid(
+                        release_vid(
                             "py0-0-0_course_intro",
                             "Welcome to Python course",
-                            "1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1",
-                            subtitle="Python 與資料科學入門課程歡迎影片",
-                            duration_label="歡迎影片",
+                            "https://github.com/nlhsueh/teach/releases/download/python-videos/Welcome_to_Python_Course_Comic.mp4",
+                            duration=48,
+                            duration_label="00:48",
+                            no_skip_intro=True,
                         )
                     ],
                     "lectureHtml": md_to_html(ch00_u1_md),

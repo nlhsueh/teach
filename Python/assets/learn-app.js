@@ -1341,8 +1341,9 @@
     const o = opts || {};
     const subUnitTabsHtml = o.topTabsHtml != null ? o.topTabsHtml : buildUnitSubPagesBarHtml(u, 'v_' + v.id);
     const videoOnly = !!o.videoOnly;
-    const isDrive = !!v.driveId;
-    const isPlaceholder = !!(v.placeholder || (!v.youtubeId && !v.driveId));
+    const isHtml5Video = !!v.videoUrl;
+    const isDrive = !isHtml5Video && !!v.driveId;
+    const isPlaceholder = !!(v.placeholder || (!v.youtubeId && !v.driveId && !v.videoUrl));
     const pct = getVideoPct(v.id);
     const done = isVideoDone(v.id);
     const speedBtns = SPEED_OPTIONS.map((sp) => {
@@ -1520,9 +1521,9 @@
               <button type="button" class="cc-toggle-btn ${state.ccEnabled ? 'on' : ''}" id="btnToggleCC">
                 ${state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關'}
               </button>
-              <button type="button" class="cc-toggle-btn ${state.skipIntro ? 'on' : ''}" id="btnToggleSkipIntro" title="自動略過每支影片前 8 秒片頭動畫">
+              ${v.noSkipIntro ? '' : `<button type="button" class="cc-toggle-btn ${state.skipIntro ? 'on' : ''}" id="btnToggleSkipIntro" title="自動略過每支影片前 8 秒片頭動畫">
                 ${state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關'}
-              </button>
+              </button>`}
             </div>
           </div>
 
@@ -1538,6 +1539,14 @@
         </div>
       `;
 
+      const mountActivePlayer = (opts) => {
+        if (isHtml5Video) {
+          mountHtml5VideoPlayer(v, opts);
+        } else {
+          mountYouTubePlayer(v, opts);
+        }
+      };
+
       const coverBtn = document.getElementById('videoCoverBtn');
       const restartBtn = document.getElementById('btnCoverRestart');
       if (restartBtn && coverBtn) {
@@ -1545,14 +1554,14 @@
           e.stopPropagation();
           saveVideoTime(v, 0, v.duration || 0);
           coverBtn.remove();
-          mountYouTubePlayer(v, { autoplay: true, startSec: state.skipIntro ? INTRO_SKIP_SEC : 0 });
+          mountActivePlayer({ autoplay: true, startSec: (!v.noSkipIntro && state.skipIntro) ? INTRO_SKIP_SEC : 0 });
         });
       }
       if (coverBtn) {
         coverBtn.addEventListener('click', () => {
           coverBtn.remove();
-          const startAt = resumeSec > 0 ? resumeSec : undefined;
-          mountYouTubePlayer(v, { autoplay: true, startSec: startAt });
+          const startAt = resumeSec > 0 ? resumeSec : (v.noSkipIntro ? 0 : undefined);
+          mountActivePlayer({ autoplay: true, startSec: startAt });
         });
       }
 
@@ -1566,19 +1575,21 @@
         btn.textContent = state.ccEnabled ? '💬 CC 字幕：開' : '💬 CC 字幕：關';
       });
 
-      document.getElementById('btnToggleSkipIntro').addEventListener('click', () => {
-        state.skipIntro = !state.skipIntro;
-        localStorage.setItem('nlh_py_skip_intro', state.skipIntro ? '1' : '0');
-        const btn = document.getElementById('btnToggleSkipIntro');
-        btn.classList.toggle('on', state.skipIntro);
-        btn.textContent = state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關';
-        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
-          const cur = ytPlayer.getCurrentTime() || 0;
-          if (state.skipIntro && cur < INTRO_SKIP_SEC) {
-            ytPlayer.seekTo(INTRO_SKIP_SEC, true);
+      const skipIntroBtn = document.getElementById('btnToggleSkipIntro');
+      if (skipIntroBtn) {
+        skipIntroBtn.addEventListener('click', () => {
+          state.skipIntro = !state.skipIntro;
+          localStorage.setItem('nlh_py_skip_intro', state.skipIntro ? '1' : '0');
+          skipIntroBtn.classList.toggle('on', state.skipIntro);
+          skipIntroBtn.textContent = state.skipIntro ? '⏭ 跳過片頭：開' : '⏭ 跳過片頭：關';
+          if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
+            const cur = ytPlayer.getCurrentTime() || 0;
+            if (state.skipIntro && cur < INTRO_SKIP_SEC) {
+              ytPlayer.seekTo(INTRO_SKIP_SEC, true);
+            }
           }
-        }
-      });
+        });
+      }
 
       loadChapterSubtitles(state.chId);
     }
@@ -1621,6 +1632,63 @@
     if (ytPlayer && typeof ytPlayer.setPlaybackRate === 'function') {
       try { ytPlayer.setPlaybackRate(rate); } catch {}
     }
+  }
+
+  function mountHtml5VideoPlayer(v, opts = {}) {
+    const mount = document.getElementById('ytPlayerMount');
+    if (!mount || !v || !v.videoUrl) return;
+    activeYtVideo = v;
+    const autoplay = !!opts.autoplay;
+    const startSec = typeof opts.startSec === 'number'
+      ? Math.max(0, Math.floor(opts.startSec))
+      : ((!v.noSkipIntro && state.skipIntro) ? INTRO_SKIP_SEC : 0);
+
+    mount.innerHTML = '';
+    const videoEl = document.createElement('video');
+    videoEl.src = v.videoUrl;
+    videoEl.controls = true;
+    videoEl.playsInline = true;
+    videoEl.preload = 'metadata';
+    videoEl.setAttribute('controlsList', 'nodownload');
+    mount.appendChild(videoEl);
+
+    ytPlayer = {
+      getCurrentTime: () => videoEl.currentTime || 0,
+      getDuration: () => (Number.isFinite(videoEl.duration) && videoEl.duration > 0) ? videoEl.duration : (v.duration || 0),
+      seekTo: (sec) => {
+        try { videoEl.currentTime = Math.max(0, Number(sec) || 0); } catch {}
+      },
+      playVideo: () => {
+        try { const p = videoEl.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+      },
+      setPlaybackRate: (rate) => {
+        try { videoEl.playbackRate = rate; } catch {}
+      },
+      destroy: () => {
+        try { videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load(); } catch {}
+      },
+    };
+
+    videoEl.addEventListener('loadedmetadata', () => {
+      applyPlaybackRate(state.playbackRate);
+      if (startSec > 0 && Number.isFinite(videoEl.duration) && startSec < videoEl.duration - 1) {
+        try { videoEl.currentTime = startSec; } catch {}
+      }
+      if (autoplay) ytPlayer.playVideo();
+    });
+    videoEl.addEventListener('play', () => {
+      applyPlaybackRate(state.playbackRate);
+      startYtPolling(v);
+      startSubtitleSync(v);
+    });
+    videoEl.addEventListener('pause', () => {
+      flushActiveVideoTime();
+    });
+    videoEl.addEventListener('ended', () => {
+      saveVideoTime(v, 0, ytPlayer.getDuration() || v.duration || 0);
+      markVideoProgress(v.id, 100, true);
+    });
+    if (autoplay) ytPlayer.playVideo();
   }
 
   function mountYouTubePlayer(v, opts = {}) {

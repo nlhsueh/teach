@@ -198,8 +198,10 @@
       overflow: hidden; background: #020617; border: 1.5px solid var(--border-strong);
       box-shadow: var(--shadow-md);
     }
-    .welcome-video-frame iframe {
+    .welcome-video-frame iframe,
+    .welcome-video-frame video {
       position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;
+      object-fit: contain; background: #020617;
     }
 
     footer { text-align: center; padding: 1.8rem 1rem; color: var(--subtle); font-size: 0.83rem; border-top: 1px solid var(--border); background: var(--surface); font-weight: 600; }
@@ -272,18 +274,17 @@
         <h2>Welcome to Python course</h2>
         <p>歡迎加入 Python 與資料科學入門！開始學習各章節前，先花幾分鐘觀看這支課程歡迎影片，快速認識本課程的學習方向與安排。</p>
         <div class="welcome-video-actions">
-          <a class="nav-btn primary" href="./learn.html#ch00/u0-1/video/py0-0-0_course_intro">📖 進入 Ch 00 課程介紹</a>
-          <a class="nav-btn" href="https://drive.google.com/file/d/1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1/view" target="_blank" rel="noopener noreferrer">↗ 在 Google 雲端硬碟開啟</a>
+          <a class="nav-btn primary" href="./learn.html#ch00/u0-1/video/py0-0-0_course_intro">📖 進入 Ch 00 完整觀看（含同步字幕與進度紀錄）</a>
         </div>
       </div>
       <div class="welcome-video-frame">
-        <iframe
-          src="https://drive.google.com/file/d/1NyXi5bgO-jMgQv5UT0n3x632c-XtFAW1/preview"
-          title="Welcome to Python course"
-          allow="autoplay; fullscreen"
-          allowfullscreen
-          loading="lazy">
-        </iframe>
+        <video
+          src="https://github.com/nlhsueh/teach/releases/download/python-videos/Welcome_to_Python_Course_Comic.mp4"
+          controls
+          playsinline
+          preload="metadata"
+          controlsList="nodownload">
+        </video>
       </div>
     </section>
 
